@@ -11,6 +11,12 @@
  * sm83-trace-hook.patch).
  *
  * usage: tracer ROM OUT.cdl [ITERATIONS] [FRAMES_PER_ITERATION] [SEED]
+ *
+ * Optional environment variables:
+ *   TRACER_GFX=file   map ROM bytes copied into VRAM (tiles / tilemaps)
+ *   TRACER_PALS=file  record the CGB palette each ROM tile is drawn with
+ *                     (needs TRACER_GFX)
+ *   TRACER_SHOTS=dir  save a PPM screenshot whenever something new is found
  */
 #include <mgba/flags.h>
 #include <mgba/core/core.h>
@@ -29,8 +35,145 @@ static uint8_t* gCdl;
 static size_t gRomSize;
 static long gNew;
 
+/* Graphics provenance (TRACER_GFX=out.map): which ROM bytes reach VRAM.
+ * A load remembers where its byte came from (a ROM offset, or the origin of
+ * a WRAM byte); a store within a few instructions propagates that origin to
+ * WRAM or records it for VRAM.  Map values: 1 = tile data ($8000-$97ff),
+ * 2 = tilemap/attributes ($9800-$9fff), 3 = both. */
+static uint8_t* gGfx;
+static int32_t* gWramProv; /* 8 banks x 4 KiB */
+static int32_t gLastProv = -1;
+static uint64_t gInsn, gLastLoadInsn;
+static int32_t gVramProv[0x4000]; /* 2 VRAM banks x $2000, ROM origin per byte */
+
+/* Palette observations (TRACER_PALS=out.pal): which CGB palette each ROM
+ * tile was actually drawn with.  Open-addressing table of
+ * (rom tile offset, 4 RGB555 colours, is-sprite) -> frames seen. */
+struct PalEntry { int32_t tile; uint32_t obj; uint64_t pal; uint32_t count; uint32_t pad; };
+#define PAL_SLOTS (1 << 20)
+static struct PalEntry* gPals;
+static long gPalUsed;
+
+static void palRecord(int32_t tile, uint64_t pal, uint32_t obj, uint32_t count) {
+	uint64_t h = ((uint64_t) tile * 0x9E3779B97F4A7C15ULL) ^ (pal * 0xC2B2AE3D27D4EB4FULL) ^ obj;
+	size_t i = (h >> 20) & (PAL_SLOTS - 1);
+	while (gPals[i].count) {
+		if (gPals[i].tile == tile && gPals[i].pal == pal && gPals[i].obj == obj) {
+			gPals[i].count += count;
+			return;
+		}
+		i = (i + 1) & (PAL_SLOTS - 1);
+	}
+	if (gPalUsed >= PAL_SLOTS * 3 / 4) return;
+	gPals[i].tile = tile; gPals[i].pal = pal; gPals[i].obj = obj; gPals[i].count = count;
+	++gPalUsed;
+	++gNew; /* a new tile/palette pairing counts as progress for the explorer */
+}
+
+/* ROM offset of the tile at VRAM bank/addr, if all 16 bytes came from consecutive ROM bytes */
+static int32_t tileOrigin(int bank, uint16_t addr) {
+	const int32_t* v = &gVramProv[bank * 0x2000 + (addr - 0x8000)];
+	if (v[0] < 0) return -1;
+	for (int i = 1; i < 16; ++i) if (v[i] != v[0] + i) return -1;
+	return v[0];
+}
+
+static uint64_t cgbPalette(int index) { /* 0-7 BG, 8-15 OBJ */
+	const uint16_t* p = &gGB->video.palette[index * 4];
+	return (uint64_t) p[0] | (uint64_t) p[1] << 16 | (uint64_t) p[2] << 32 | (uint64_t) p[3] << 48;
+}
+
+static void observeMapTile(uint16_t mapAddr, uint8_t lcdc) {
+	const uint8_t* vram = gGB->video.vram;
+	uint8_t idx = vram[mapAddr - 0x8000];
+	uint8_t attr = vram[0x2000 + mapAddr - 0x8000];
+	uint16_t addr = (lcdc & 0x10) ? 0x8000 + idx * 16 : 0x9000 + (int8_t) idx * 16;
+	int32_t t = tileOrigin((attr >> 3) & 1, addr);
+	if (t >= 0) palRecord(t, cgbPalette(attr & 7), 0, 1);
+}
+
+static void observeFrame(void) {
+	const uint8_t* io = gGB->memory.io;
+	uint8_t lcdc = io[0x40];
+	if (!(lcdc & 0x80)) return;
+	uint16_t bgMap = (lcdc & 0x08) ? 0x9C00 : 0x9800;
+	int scy = io[0x42], scx = io[0x43];
+	for (int y = 0; y < 19; ++y)
+		for (int x = 0; x < 21; ++x)
+			observeMapTile(bgMap + (((scy >> 3) + y) & 31) * 32 + (((scx >> 3) + x) & 31), lcdc);
+	int wy = io[0x4A], wx = io[0x4B] - 7;
+	if ((lcdc & 0x20) && wy < 144 && wx < 160) {
+		uint16_t winMap = (lcdc & 0x40) ? 0x9C00 : 0x9800;
+		for (int y = 0; y <= (143 - wy) / 8; ++y)
+			for (int x = 0; x <= (159 - (wx < 0 ? 0 : wx)) / 8 && x < 32; ++x)
+				observeMapTile(winMap + y * 32 + x, lcdc);
+	}
+	if (lcdc & 0x02) {
+		int tall = lcdc & 0x04;
+		for (int i = 0; i < 40; ++i) {
+			const struct GBObj* o = &gGB->video.oam.obj[i];
+			if (o->y == 0 || o->y >= 160 || o->x == 0 || o->x >= 168) continue;
+			int bank = (o->attr >> 3) & 1;
+			uint64_t pal = cgbPalette(8 + (o->attr & 7));
+			int n = tall ? 2 : 1;
+			for (int k = 0; k < n; ++k) {
+				uint8_t idx = tall ? (uint8_t) ((o->tile & 0xFE) + k) : o->tile;
+				int32_t t = tileOrigin(bank, 0x8000 + idx * 16);
+				if (t >= 0) palRecord(t, pal, 1, 1);
+			}
+		}
+	}
+}
+
+static void savePals(const char* path) {
+	FILE* f = fopen(path, "wb");
+	if (!f) return;
+	for (size_t i = 0; i < PAL_SLOTS; ++i)
+		if (gPals[i].count) fwrite(&gPals[i], sizeof(gPals[i]), 1, f);
+	fclose(f);
+}
+
+static uint8_t (*origLoad8)(struct SM83Core*, uint16_t);
+static void (*origStore8)(struct SM83Core*, uint16_t, int8_t);
+
+static int wramIndex(uint16_t a) {
+	if (a >= 0xC000 && a < 0xD000) return a - 0xC000;
+	if (a >= 0xD000 && a < 0xE000) {
+		int bank = gGB->memory.wramCurrentBank;
+		if (!bank) bank = 1;
+		return bank * 0x1000 + (a - 0xD000);
+	}
+	return -1;
+}
+
+static uint8_t gfxLoad8(struct SM83Core* cpu, uint16_t a) {
+	int32_t prov = -1;
+	if (a < 0x4000) prov = a;
+	else if (a < 0x8000) prov = gGB->memory.currentBank * 0x4000 + (a - 0x4000);
+	else {
+		int w = wramIndex(a);
+		if (w >= 0) prov = gWramProv[w];
+	}
+	gLastProv = prov;
+	gLastLoadInsn = gInsn;
+	return origLoad8(cpu, a);
+}
+
+static void gfxStore8(struct SM83Core* cpu, uint16_t a, int8_t v) {
+	int32_t prov = (gInsn - gLastLoadInsn <= 3) ? gLastProv : -1;
+	int w = wramIndex(a);
+	if (a >= 0x8000 && a < 0xA000) gVramProv[gGB->video.vramCurrentBank * 0x2000 + (a - 0x8000)] = prov;
+	if (w >= 0) gWramProv[w] = prov;
+	else if (a >= 0x8000 && a < 0xA000 && prov >= 0 && (size_t) prov < gRomSize) {
+		uint8_t kind = a < 0x9800 ? 1 : 2;
+		if ((gGfx[prov] | kind) != gGfx[prov]) { gGfx[prov] |= kind; ++gNew; }
+	}
+	origStore8(cpu, a, v);
+}
+
 static void hook(struct SM83Core* cpu, uint16_t pc) {
 	(void) cpu;
+	++gInsn;
 	size_t off;
 	if (pc < 0x4000) {
 		off = pc;
@@ -105,11 +248,35 @@ int main(int argc, char** argv) {
 	if (in) { fread(gCdl, 1, gRomSize, in); fclose(in); }
 
 	SM83TraceHook = hook;
+	const char* palPath = getenv("TRACER_PALS");
+	if (palPath) {
+		gPals = calloc(PAL_SLOTS, sizeof(*gPals));
+		FILE* pin = fopen(palPath, "rb");
+		if (pin) {
+			struct PalEntry e;
+			long saved = gNew;
+			while (fread(&e, sizeof(e), 1, pin) == 1) palRecord(e.tile, e.pal, e.obj, e.count);
+			gNew = saved;
+			fclose(pin);
+		}
+	}
+	const char* gfxPath = getenv("TRACER_GFX");
+	if (gfxPath) {
+		gGfx = calloc(gRomSize, 1);
+		gWramProv = malloc(sizeof(int32_t) * 0x8000);
+		for (int i = 0; i < 0x8000; ++i) gWramProv[i] = -1;
+		FILE* gin = fopen(gfxPath, "rb");
+		if (gin) { fread(gGfx, 1, gRomSize, gin); fclose(gin); }
+		for (int i = 0; i < 0x4000; ++i) gVramProv[i] = -1;
+		origLoad8 = gGB->cpu->memory.load8;
+		origStore8 = gGB->cpu->memory.store8;
+	}
 	size_t ssize = core->stateSize(core);
 	int maxStates = 256;
 	struct State* pool = calloc(maxStates, sizeof(*pool));
 	int nstates = 0;
 
+	if (gfxPath) { gGB->cpu->memory.load8 = gfxLoad8; gGB->cpu->memory.store8 = gfxStore8; }
 	/* boot: get through the intro with plenty of Start/A presses */
 	for (int f = 0; f < 1200; ++f) {
 		core->setKeys(core, (f % 40) < 4 ? ((f / 40) & 1 ? K_A : K_START) : 0);
@@ -126,6 +293,7 @@ int main(int argc, char** argv) {
 		/* pick a state, biased toward recent productive ones */
 		int pick = (rnd() % 3 == 0) ? (int) (rnd() % nstates) : nstates - 1 - (int) (rnd() % (nstates < 8 ? nstates : 8));
 		core->loadState(core, pool[pick].data);
+		if (gfxPath) { gGB->cpu->memory.load8 = gfxLoad8; gGB->cpu->memory.store8 = gfxStore8; }
 		gNew = 0;
 		uint32_t keys = 0;
 		int hold = 0;
@@ -133,6 +301,7 @@ int main(int argc, char** argv) {
 			if (--hold <= 0) { keys = randomKeys(); hold = 1 + rnd() % 30; }
 			core->setKeys(core, keys);
 			core->runFrame(core);
+			if (gPals && gGfx) observeFrame();
 		}
 		if (gNew > 0) {
 			total += gNew;
@@ -169,11 +338,23 @@ int main(int argc, char** argv) {
 			FILE* out = fopen(argv[2], "wb");
 			fwrite(gCdl, 1, gRomSize, out);
 			fclose(out);
+			if (gfxPath) {
+				FILE* g = fopen(gfxPath, "wb");
+				fwrite(gGfx, 1, gRomSize, g);
+				fclose(g);
+			}
+			if (gPals) savePals(palPath);
 		}
 	}
 	FILE* out = fopen(argv[2], "wb");
 	fwrite(gCdl, 1, gRomSize, out);
 	fclose(out);
+	if (gfxPath) {
+		FILE* g = fopen(gfxPath, "wb");
+		fwrite(gGfx, 1, gRomSize, g);
+		fclose(g);
+	}
+	if (gPals) savePals(palPath);
 	fprintf(stderr, "done: %ld executed opcode addresses\n", total);
 	core->deinit(core);
 	return 0;

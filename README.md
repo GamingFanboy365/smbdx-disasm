@@ -57,10 +57,10 @@ This is an **automatic first pass**:
   `Func_BB_AAAA` (code found by tracing or speculation, with no direct reference),
   `Data_BB_AAAA` (pointer operand), `JumpTable_BB_AAAA`, and `wXXXX`/`hXXXX`/`sXXXX` for RAM.
   A handful of core routines and variables have real names (see `tools/symbols.txt`).
-* Graphics and level data are not split out into files yet.
+* Graphics stay as `db` data in `src/`. `tools/gfx.py` can export them to PNG (see below), but
+  the PNGs are not committed. Level data has not been split out yet.
 
-Good next steps are naming routines and RAM, splitting graphics into `.png` + `rgbgfx`,
-documenting the level format (banks `$0c`–`$10`, `$32`, …), and turning raw
+Good next steps are naming routines and RAM, documenting the level format (banks `$0c`–`$10`, `$32`, …), and turning raw
 pointers inside data into labels.
 
 ## How `src/` was generated
@@ -96,3 +96,28 @@ tools/tracer/tracer baserom.gbc new.cdl 2000 900
 `tracer` adds to an existing `.cdl` file if one is given. `tools/disasm.py` accepts any number of
 trace files after the output directory. Set `TRACER_SHOTS=dir` to save a screenshot each time new
 code is found.
+
+## Graphics
+
+`tools/gfx.py` exports the 2bpp tile graphics to PNG, 16 tiles per row:
+
+```bash
+python3 tools/gfx.py baserom.gbc gfx tools/trace/gfx.map.gz \
+    --code tools/trace/smbdx.cdl.gz --pals tools/trace/tiles.pal.gz
+```
+
+* **Which bytes are graphics:** `tools/trace/gfx.map.gz` records the ROM bytes that were
+  seen being copied into VRAM tile memory while the game ran. The tracer follows copies
+  through WRAM staging buffers and HDMA (`TRACER_GFX=...`).
+* **Colours:** GBC tiles carry no palette; the game chooses one each time a tile is drawn.
+  `tools/trace/tiles.pal.gz` records, frame by frame, which CGB palette every visible
+  background, window and sprite tile was drawn with (`TRACER_PALS=...`). Each tile is drawn
+  with its most frequent real palette, and sprite colour 0 is transparent. Tiles never seen
+  on screen stay grayscale; no palette is guessed. Sheets with no observed tiles are skipped
+  unless you pass `--all`.
+* **Grayscale export:** without `--pals`, the output is plain 2-bit grayscale (colour 0
+  white), ready for `rgbgfx`. Each PNG is checked to decode back to the exact ROM bytes.
+  Adding `--all` also writes `gfx/unconfirmed/`: the rest of each graphics bank, plus banks
+  without code whose data looks like tiles. Some of those sheets are tilemaps or tables.
+
+The PNGs are deliberately not part of the repository (`.gitignore` excludes `*.png`).

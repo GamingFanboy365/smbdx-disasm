@@ -7,3 +7,8 @@
 *.cdl
 __pycache__/
 tools/tracer/tracer
+
+# Extracted graphics are distributed separately, never committed
+*.png
+*.zip
+gfx/
