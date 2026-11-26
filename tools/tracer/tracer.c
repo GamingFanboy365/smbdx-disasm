@@ -17,6 +17,7 @@
  *   TRACER_PALS=file  record the CGB palette each ROM tile is drawn with
  *                     (needs TRACER_GFX)
  *   TRACER_SHOTS=dir  save a PPM screenshot whenever something new is found
+ *   TRACER_SRAM=file  start from this SRAM image (see make_save.py)
  */
 #include <mgba/flags.h>
 #include <mgba/core/core.h>
@@ -241,6 +242,16 @@ int main(int argc, char** argv) {
 	core->reset(core);
 	gGB = core->board;
 	gRomSize = gGB->memory.romSize;
+	/* optional SRAM image (e.g. an unlocked save from make_save.py) */
+	const char* sramPath = getenv("TRACER_SRAM");
+	if (sramPath && gGB->memory.sram) {
+		FILE* sf = fopen(sramPath, "rb");
+		if (sf) {
+			size_t n = fread(gGB->memory.sram, 1, gGB->sramSize, sf);
+			fclose(sf);
+			fprintf(stderr, "loaded %zu bytes of SRAM\n", n);
+		}
+	}
 	gCdl = calloc(gRomSize, 1);
 
 	/* merge an existing trace so runs accumulate */

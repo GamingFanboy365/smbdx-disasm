@@ -42,13 +42,70 @@ Jump_06_4024:
 	ld a, [wC162]
 	ld [wC186], a
 	ret
-	db $21, $2c, $d1, $09, $7e, $a7, $28, $49, $11, $00, $00, $7b, $b9, $30, $3b, $21
-	db $00, $d0, $19, $7e, $a7, $28, $33, $21, $0f, $d0, $19, $7e, $fe, $38, $20, $2a
-	db $21, $2d, $d0, $19, $e5, $21, $1e, $d0, $19, $f0, $a7, $96, $e1, $f0, $a8, $9e
-	db $cb, $7f, $20, $16, $3e, $00, $21, $00, $d0, $19, $77, $21, $0f, $d0, $19, $77
-	db $21, $00, $d0, $09, $77, $21, $0f, $d0, $09, $77, $1c, $7b, $fe, $0f, $20, $bb
-	db $c9, $21, $96, $d0, $09, $7e, $35, $a7, $20, $39, $36, $20, $11, $00, $00, $7b
-	db $e0, $a5
+
+Func_06_4045:
+	ld hl, wD12C
+	add hl, bc
+	ld a, [hl]
+	and a
+	jr z, Jump_06_4096
+	ld de, $0000
+Jump_06_4050:
+	ld a, e
+	cp c
+	jr nc, Jump_06_408f
+	ld hl, wD000
+	add hl, de
+	ld a, [hl]
+	and a
+	jr z, Jump_06_408f
+	ld hl, wD00F
+	add hl, de
+	ld a, [hl]
+	cp $38
+	jr nz, Jump_06_408f
+	ld hl, wD02D
+	add hl, de
+	push hl
+	ld hl, wD01E
+	add hl, de
+	ldh a, [hFFA7]
+	sub [hl]
+	pop hl
+	ldh a, [hFFA8]
+	sbc a, [hl]
+	bit 7, a
+	jr nz, Jump_06_408f
+	ld a, $00
+	ld hl, wD000
+	add hl, de
+	ld [hl], a
+	ld hl, wD00F
+	add hl, de
+	ld [hl], a
+	ld hl, wD000
+	add hl, bc
+	ld [hl], a
+	ld hl, wD00F
+	add hl, bc
+	ld [hl], a
+Jump_06_408f:
+	inc e
+	ld a, e
+	cp $0f
+	jr nz, Jump_06_4050
+	ret
+Jump_06_4096:
+	ld hl, wD096
+	add hl, bc
+	ld a, [hl]
+	dec [hl]
+	and a
+	jr nz, Jump_06_40d8
+	ld [hl], $20
+	ld de, $0000
+	ld a, e
+	ldh [hFFA5], a
 Jump_06_40a7:
 	ld hl, wD000
 	add hl, de
@@ -59,15 +116,14 @@ Jump_06_40a7:
 	add hl, de
 	ld a, [hl]
 	cp $51
-	jr z, Func_06_40c4
+	jr z, Jump_06_40c4
 	cp $05
 	jr c, Jump_06_40c9
 	cp $08
-	jr c, Func_06_40c4
-	jr z, Func_06_40c4
+	jr c, Jump_06_40c4
+	jr z, Jump_06_40c4
 	jr Jump_06_40c9
-
-Func_06_40c4:
+Jump_06_40c4:
 	ldh a, [hFFA5]
 	inc a
 	ldh [hFFA5], a
@@ -309,8 +365,25 @@ Jump_06_422a:
 	add hl, de
 	call Call_27bd
 	ret
-	db $c9, $21, $69, $d0, $09, $36, $c2, $21, $3c, $d0, $09, $7e, $21, $d1, $d1, $09
-	db $77, $21, $4b, $d0, $09, $7e, $21, $e0, $d1, $09, $77, $c9
+	db $c9
+
+Func_06_4258:
+	ld hl, wD069
+	add hl, bc
+	ld [hl], $c2
+	ld hl, wD03C
+	add hl, bc
+	ld a, [hl]
+	ld hl, wD1D1
+	add hl, bc
+	ld [hl], a
+	ld hl, wD04B
+	add hl, bc
+	ld a, [hl]
+	ld hl, wD1E0
+	add hl, bc
+	ld [hl], a
+	ret
 
 Func_06_4273:
 	call Call_25cb

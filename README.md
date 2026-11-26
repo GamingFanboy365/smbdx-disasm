@@ -93,6 +93,17 @@ tools/tracer/build.sh /path/to/mgba
 tools/tracer/tracer baserom.gbc new.cdl 2000 900
 ```
 
+To reach unlockable content, start the tracer from a forged "everything unlocked" save:
+
+```bash
+python3 tools/tracer/make_save.py unlocked.sav
+TRACER_SRAM=unlocked.sav tools/tracer/tracer baserom.gbc new.cdl 2000 900
+```
+
+`make_save.py` documents the SRAM layout. There are four file records and four global records,
+each protected by a 16-bit byte sum. The forged save beats every level, sets 30,000 points and
+all medals per level (unlocking *Super Players* and *You vs Boo*), and leaves the rankings empty.
+
 `tracer` adds to an existing `.cdl` file if one is given. `tools/disasm.py` accepts any number of
 trace files after the output directory. Set `TRACER_SHOTS=dir` to save a screenshot each time new
 code is found.

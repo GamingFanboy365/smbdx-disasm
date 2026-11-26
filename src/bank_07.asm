@@ -78,10 +78,16 @@ Jump_07_4069:
 	ld [wC375], a
 Jump_07_4078:
 	ret
-	db $21, $96, $d0, $09, $7e, $a7, $28, $03, $35, $18
 
-Func_07_4083:
-	ld c, a
+Func_07_4079:
+	ld hl, wD096
+	add hl, bc
+	ld a, [hl]
+	and a
+	jr z, Jump_07_4084
+	dec [hl]
+	jr Jump_07_40d3
+Jump_07_4084:
 	ld [hl], $04
 	ld hl, wD0D2
 	add hl, bc
@@ -129,6 +135,7 @@ Jump_07_40c3:
 Jump_07_40cf:
 	ld d, a
 	call Call_07_411c
+Jump_07_40d3:
 	ret
 Data_07_40d4:
 	db $00, $40, $c0, $40, $80, $41, $40, $42, $00, $43, $c0, $43, $80, $44, $40, $45
@@ -384,21 +391,80 @@ Jump_07_4292:
 	ldh [hFFF2], a
 Jump_07_42a1:
 	ret
-	db $21, $1e, $d0, $09, $36, $48, $21, $3c, $d0, $09, $f0, $ba, $c6, $20, $77, $21
-	db $96, $d0, $09, $36, $20, $c9
+
+Func_07_42a2:
+	ld hl, wD01E
+	add hl, bc
+	ld [hl], $48
+	ld hl, wD03C
+	add hl, bc
+	ldh a, [hFFBA]
+	add a, $20
+	ld [hl], a
+	ld hl, wD096
+	add hl, bc
+	ld [hl], $20
+	ret
 Data_07_42b8:
 	db $a4, $0e, $a6, $0e, $a0, $0e, $a2, $0e, $9c, $0e, $9e, $0e, $94, $0e, $96, $0e
-	db $98, $0e, $9a, $0e, $7e, $7e, $7e, $68, $7e, $7e, $7e, $68, $21, $96, $d0, $09
-	db $7e, $a7, $28, $03, $35, $18, $50, $36, $30, $21, $d2, $d0, $09, $34, $7e, $fe
-	db $04, $20, $16, $3e, $65, $e0, $f2, $3e, $10, $ea, $8d, $c3, $3e, $01, $ea, $81
-	db $c1, $21, $96, $d0, $09, $36, $18, $18, $2e, $fe, $05, $20, $26, $3e, $00, $21
-	db $00, $d0, $09, $77, $21, $0f, $d0, $09, $77, $f0, $b5, $fe, $3e, $28, $13, $fa
-	db $62, $c1, $d6, $3a, $5f, $16, $00, $21, $cc, $42, $19, $7e, $ea, $68, $de, $ea
-	db $6f, $c3, $c9
+	db $98, $0e, $9a, $0e
+Data_07_42cc:
+	db $7e, $7e, $7e, $68, $7e, $7e, $7e, $68
 
-Func_07_432b:
+Func_07_42d4:
+	ld hl, wD096
+	add hl, bc
+	ld a, [hl]
+	and a
+	jr z, Jump_07_42df
+	dec [hl]
+	jr Jump_07_432f
+Jump_07_42df:
+	ld [hl], $30
+	ld hl, wD0D2
+	add hl, bc
+	inc [hl]
+	ld a, [hl]
+	cp $04
+	jr nz, Jump_07_4301
+	ld a, $65
+	ldh [hFFF2], a
+	ld a, $10
+	ld [wC38D], a
+	ld a, $01
+	ld [wC181], a
+	ld hl, wD096
+	add hl, bc
+	ld [hl], $18
+	jr Jump_07_432f
+Jump_07_4301:
+	cp $05
+	jr nz, Jump_07_432b
+	ld a, $00
+	ld hl, wD000
+	add hl, bc
+	ld [hl], a
+	ld hl, wD00F
+	add hl, bc
+	ld [hl], a
+	ldh a, [hGameState]
+	cp $3e
+	jr z, Jump_07_432a
+	ld a, [wC162]
+	sub $3a
+	ld e, a
+	ld d, $00
+	ld hl, Data_07_42cc
+	add hl, de
+	ld a, [hl]
+	ld [wDE68], a
+	ld [wC36F], a
+Jump_07_432a:
+	ret
+Jump_07_432b:
 	ld a, $64
 	ldh [hFFF2], a
+Jump_07_432f:
 	ld hl, wD0D2
 	add hl, bc
 	ld a, [hl]
@@ -829,14 +895,18 @@ Call_07_45a7:
 	call Call_1124
 Jump_07_45fc:
 	ret
-	db $20, $04, $50, $08, $e0, $09, $50, $01, $b0, $01, $60, $02, $80, $02, $40, $02
-	db $50, $03, $60, $01, $10, $02, $80, $03, $20, $05, $90, $05, $60, $07, $f0, $08
-	db $80, $09, $e0, $09, $90, $0a, $20, $02, $20, $03, $90, $03, $e0, $03, $70, $04
-	db $90, $05, $c0, $05, $a0, $06, $b0, $07, $50, $08, $50, $09, $70, $0a, $00, $0b
-	db $40, $0b, $30, $04, $10, $02, $60, $04, $fd, $45, $03, $46, $0b, $46, $0f, $46
-	db $23, $46, $3f, $46, $41, $46, $06, $00, $08, $00, $04, $00, $14, $00, $1c, $00
-	db $02, $00, $04, $00, $05, $19, $11, $15, $3f, $3f, $49, $49, $55, $55, $7e, $7e
-	db $87, $8c
+	db $20, $04, $50, $08, $e0, $09, $50, $01, $b0, $01, $60, $02, $80, $02
+Data_07_460b:
+	db $40, $02, $50, $03, $60, $01, $10, $02, $80, $03, $20, $05, $90, $05, $60, $07
+	db $f0, $08, $80, $09, $e0, $09, $90, $0a, $20, $02, $20, $03, $90, $03, $e0, $03
+	db $70, $04, $90, $05, $c0, $05, $a0, $06, $b0, $07, $50, $08, $50, $09, $70, $0a
+	db $00, $0b, $40, $0b, $30, $04, $10, $02, $60, $04
+Data_07_4645:
+	db $fd, $45, $03, $46, $0b, $46, $0f, $46, $23, $46, $3f, $46, $41, $46
+Data_07_4653:
+	db $06, $00, $08, $00, $04, $00, $14, $00, $1c, $00, $02, $00, $04, $00
+Data_07_4661:
+	db $05, $19, $11, $15, $3f, $3f, $49, $49, $55, $55, $7e, $7e, $87, $8c
 Data_07_466f:
 	db $d8, $ff, $38, $00, $b8, $ff, $58, $00, $c8, $ff, $48, $00, $e8, $ff, $38, $00
 	db $e8, $ff, $38, $00, $e8, $ff, $08, $00, $f8, $ff, $18, $00, $b8, $ff, $58, $00
@@ -848,23 +918,127 @@ Data_07_466f:
 	db $e8, $ff, $18, $00, $f8, $ff, $08, $00, $d8, $ff, $38, $00, $a8, $ff, $28, $00
 	db $e8, $ff, $18, $00, $c8, $ff, $28, $00, $e8, $ff, $28, $00, $e8, $ff, $28, $00
 Data_07_46ff:
-	db $00, $0c, $1c, $24, $4c, $84, $88, $fa, $63, $c1, $5f, $fa, $60, $c1, $a7, $28
-	db $06, $fa, $62, $c1, $c6, $40, $5f, $fa, $a8, $c1, $fe, $07, $28, $04, $fe, $02
-	db $20, $25, $21, $1e, $d0, $09, $7e, $cb, $37, $e6, $0f, $d6, $05, $cb, $27, $5f
-	db $16, $00, $21, $0b, $46, $19, $5e, $23, $56, $21, $1e, $d0, $09, $73, $21, $2d
-	db $d0, $09, $72, $fa, $62, $c1, $5f, $7b, $e0, $97, $11, $00, $00, $21, $61, $46
-	db $19, $f0, $97, $be, $28, $12, $1c, $7b, $fe, $0e, $20, $f1, $af, $21, $00, $d0
-	db $09, $77, $21, $0f, $d0, $09, $77, $c9, $21, $1e, $d0, $09, $7e, $e0, $97, $21
-	db $2d, $d0, $09, $7e, $e0, $98, $7b, $e6, $fe, $5f, $21, $1d, $d1, $09, $77, $21
-	db $53, $46, $19, $7e, $e0, $99, $21, $45, $46, $19, $2a, $5f, $7e, $67, $6b, $11
-	db $00, $00, $f0, $97, $be, $20, $08, $23, $f0, $98, $be, $28, $0d, $18, $01, $23
-	db $23, $1c, $1c, $f0, $99, $bb, $20, $ea, $18, $b2, $7b, $cb, $3f, $21, $2c, $d1
-	db $09, $77, $c9
-Data_07_47b2:
-	db $08, $f8, $cd
+	db $00, $0c, $1c, $24, $4c, $84, $88
 
-Func_07_47b5:
-	sla l
+Func_07_4706:
+	ld a, [wC163]
+	ld e, a
+	ld a, [wC160]
+	and a
+	jr z, Jump_07_4716
+	ld a, [wC162]
+	add a, $40
+	ld e, a
+Jump_07_4716:
+	ld a, [wC1A8]
+	cp $07
+	jr z, Jump_07_4721
+	cp $02
+	jr nz, Jump_07_4746
+Jump_07_4721:
+	ld hl, wD01E
+	add hl, bc
+	ld a, [hl]
+	swap a
+	and $0f
+	sub $05
+	sla a
+	ld e, a
+	ld d, $00
+	ld hl, Data_07_460b
+	add hl, de
+	ld e, [hl]
+	inc hl
+	ld d, [hl]
+	ld hl, wD01E
+	add hl, bc
+	ld [hl], e
+	ld hl, wD02D
+	add hl, bc
+	ld [hl], d
+	ld a, [wC162]
+	ld e, a
+Jump_07_4746:
+	ld a, e
+	ldh [hFF97], a
+	ld de, $0000
+Jump_07_474c:
+	ld hl, Data_07_4661
+	add hl, de
+	ldh a, [hFF97]
+	cp [hl]
+	jr z, Jump_07_4767
+	inc e
+	ld a, e
+	cp $0e
+	jr nz, Jump_07_474c
+Jump_07_475b:
+	xor a
+	ld hl, wD000
+	add hl, bc
+	ld [hl], a
+	ld hl, wD00F
+	add hl, bc
+	ld [hl], a
+	ret
+Jump_07_4767:
+	ld hl, wD01E
+	add hl, bc
+	ld a, [hl]
+	ldh [hFF97], a
+	ld hl, wD02D
+	add hl, bc
+	ld a, [hl]
+	ldh [hFF98], a
+	ld a, e
+	and $fe
+	ld e, a
+	ld hl, wD11D
+	add hl, bc
+	ld [hl], a
+	ld hl, Data_07_4653
+	add hl, de
+	ld a, [hl]
+	ldh [hFF99], a
+	ld hl, Data_07_4645
+	add hl, de
+	ld a, [hli]
+	ld e, a
+	ld a, [hl]
+	ld h, a
+	ld l, e
+	ld de, $0000
+Jump_07_4791:
+	ldh a, [hFF97]
+	cp [hl]
+	jr nz, Jump_07_479e
+	inc hl
+	ldh a, [hFF98]
+	cp [hl]
+	jr z, Jump_07_47a9
+	jr Jump_07_479f
+Jump_07_479e:
+	inc hl
+Jump_07_479f:
+	inc hl
+	inc e
+	inc e
+	ldh a, [hFF99]
+	cp e
+	jr nz, Jump_07_4791
+	jr Jump_07_475b
+Jump_07_47a9:
+	ld a, e
+	srl a
+	ld hl, wD12C
+	add hl, bc
+	ld [hl], a
+	ret
+Data_07_47b2:
+	db $08, $f8
+
+Func_07_47b4:
+	call Call_25cb
 	jp c, Jump_07_483e
 	ld a, [wC1A8]
 	cp $02
@@ -2156,12 +2330,33 @@ Jump_07_5119:
 	db $c9
 Data_07_511b:
 	db $76, $03, $78, $03, $78, $23, $76, $23, $8e, $23, $7a, $23, $7a, $03, $8e, $03
-	db $fa, $8d, $c3, $a7, $28, $09, $af, $21, $77, $d1, $09, $77, $cd, $3e, $51, $cd
-	db $0b, $53, $c9, $21, $86, $d1, $09, $7e, $c7, $54, $51, $0a, $53, $04, $53
-Data_07_514a:
-	db $d0, $0d, $d0, $0e, $18, $00, $20, $00, $ff, $01
 
-Func_07_5154:
+Func_07_512b:
+	ld a, [wC38D]
+	and a
+	jr z, Jump_07_513a
+	xor a
+	ld hl, wD177
+	add hl, bc
+	ld [hl], a
+	call Call_07_513e
+Jump_07_513a:
+	call Call_07_530b
+	ret
+
+Call_07_513e:
+	ld hl, wD186
+	add hl, bc
+	ld a, [hl]
+	rst $00
+JumpTable_07_5144:
+	dw Jump_07_5154
+	dw Jump_07_530a
+	dw Jump_07_5304
+Data_07_514a:
+	dw Jump_0dd0
+	db $d0, $0e, $18, $00, $20, $00, $ff, $01
+Jump_07_5154:
 	push bc
 	call Call_07_52b8
 	pop bc
@@ -2305,15 +2500,14 @@ Jump_07_523f:
 	ld a, [wC3B2]
 	or [hl]
 	and a
-	jr nz, Func_07_5254
+	jr nz, Jump_07_5254
 	ld hl, hFF98
 	ldh a, [hFF97]
 	or [hl]
 	and a
 	jr nz, Jump_07_526c
 	jr Jump_07_5260
-
-Func_07_5254:
+Jump_07_5254:
 	ld a, [wC3B2]
 	sub $01
 	ld [wC3B2], a
@@ -2425,10 +2619,15 @@ Jump_07_52e2:
 	call Call_07_4026
 Jump_07_5303:
 	ret
-	db $21, $77, $d1, $09, $36, $01, $c9, $21, $95
+Jump_07_5304:
+	ld hl, wD177
+	add hl, bc
+	ld [hl], $01
+Jump_07_530a:
+	ret
 
-Func_07_530d:
-	pop de
+Call_07_530b:
+	ld hl, wD195
 	add hl, bc
 	ld e, [hl]
 	sla e

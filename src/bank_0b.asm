@@ -778,10 +778,42 @@ Jump_0b_5360:
 	ld a, $01
 	ldh [hFFA6], a
 	rst $18
-	db $2b, $7f, $ff, $7f, $df, $0a, $00, $0a, $fa, $60, $c1, $a7, $28, $10, $fa, $63
-	db $c1, $fe, $1f, $20, $09, $21, $2d, $d0, $09, $7e, $fe, $04, $38, $1e, $c5, $01
-	db $00, $00, $11, $38, $00, $21, $65, $53, $09, $7e, $21, $c0, $df, $19, $77, $03
-	db $13, $7b, $fe, $40, $20, $ef, $21, $79, $c1, $cb, $ce, $c1, $df
+Data_0b_5365:
+	db $2b, $7f, $ff, $7f, $df, $0a, $00, $0a
+
+Call_0b_536d:
+	ld a, [wC160]
+	and a
+	jr z, Jump_0b_5383
+	ld a, [wC163]
+	cp $1f
+	jr nz, Jump_0b_5383
+	ld hl, wD02D
+	add hl, bc
+	ld a, [hl]
+	cp $04
+	jr c, Jump_0b_53a1
+Jump_0b_5383:
+	push bc
+	ld bc, $0000
+	ld de, $0038
+Jump_0b_538a:
+	ld hl, Data_0b_5365
+	add hl, bc
+	ld a, [hl]
+	ld hl, wDFC0
+	add hl, de
+	ld [hl], a
+	inc bc
+	inc de
+	ld a, e
+	cp $40
+	jr nz, Jump_0b_538a
+	ld hl, wC179
+	set 1, [hl]
+	pop bc
+Jump_0b_53a1:
+	rst $18
 Data_0b_53a2:
 	ds 108, $be
 	db $a0, $a1, $a2, $a3, $be, $be, $be, $be, $be, $be, $be, $be, $be, $be, $be, $be

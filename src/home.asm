@@ -1622,6 +1622,7 @@ Jump_0d97:
 	ld [hli], a
 	ld a, $05
 	ld [hl], a
+Jump_0dd0:
 	xor a
 	ld [wD971], a
 	ld [wD972], a
@@ -5254,8 +5255,6 @@ Call_2707:
 	push bc
 	ld d, b
 	ld e, c
-
-Func_270a:
 	call Call_2723
 	pop bc
 	ld hl, wD13B
