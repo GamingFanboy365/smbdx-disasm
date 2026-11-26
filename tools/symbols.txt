@@ -1,0 +1,45 @@
+; Hand-assigned names used by tools/disasm.py.  Format:  BANK:ADDR Name
+; RAM addresses use bank 00.  Everything not listed gets an automatic name
+; (Call_/Jump_/Func_/Data_ + bank + address, wXXXX/hXXXX/sXXXX for RAM).
+
+; --- RST / interrupt vectors -------------------------------------------
+00:0000 Rst00
+00:0008 Rst08
+00:0010 Rst10
+00:0018 Rst18
+00:0040 VBlankVector
+00:0048 LCDStatVector
+00:0050 TimerVector
+00:0058 SerialVector
+00:0060 JoypadVector
+00:0100 Boot
+00:0150 Start
+
+; --- home (bank 0) -----------------------------------------------------
+00:01ab MainLoop
+00:0263 RunGameState          ; rst JumpTable on hGameState
+00:0266 GameStateJumptable
+00:0c2d VBlankInterrupt
+00:0ed6 LCDStatInterrupt
+00:3032 TimerInterrupt
+00:3041 SerialInterrupt
+00:0f13 UpdateSound           ; runs sound engines in banks $1d and $1f
+00:10de Bankswitch            ; a = ROM bank; also stored in hROMBank
+00:11c8 ReadJoypad
+00:1211 JumpTable             ; rst $00: jump to inline dw table[a]
+00:1220 FarJumpTable          ; rst $08: jump to inline (dw, db bank) table[a]
+00:123c FarCall               ; rst $10: a = bank to return to; inline dw addr, db bank
+00:124e FarRet                ; rst $18: return from FarCall, restoring the bank
+00:126d DisableLCD            ; waits for line $91 then turns the LCD off
+00:1284 ClearMemory           ; zero bc bytes at hl
+
+; --- RAM ---------------------------------------------------------------
+00:c0c0 wNotCGB               ; nonzero when not running on a Game Boy Color
+00:ff8b hJoypadHeld
+00:ff8c hJoypadPressed
+00:ff91 hVBlankFlag           ; set by the VBlank handler, polled by MainLoop
+00:ff92 hSavedIE
+00:ffb5 hGameState            ; index into GameStateJumptable
+00:ffb7 hFrameCounter
+00:ffbe hROMBank              ; currently mapped ROMX bank
+00:ffbf hFarCallReturnBank

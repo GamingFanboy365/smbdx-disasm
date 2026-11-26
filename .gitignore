@@ -1,0 +1,9 @@
+# Never commit the ROM
+*.gbc
+*.gb
+*.o
+*.sym
+*.map
+*.cdl
+__pycache__/
+tools/tracer/tracer
