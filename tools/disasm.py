@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tracing disassembler for Super Mario Bros. Deluxe (GBC).
 
-Usage: disasm.py baserom.gbc OUTDIR [trace.cdl[.gz] ...]
+Usage: disasm.py baserom.gbc OUTDIR [trace.cdl[.gz] ...] [--gfx gfx.map[.gz]]
 
 Generates RGBDS sources that reassemble into a byte-identical ROM.
 
@@ -548,6 +548,107 @@ class Disassembler:
             return text.replace('{n8}', '${:02x}'.format(v))
         return text
 
+    def compute_external(self, gfxmap):
+        """Decide which data regions stay out of the committed sources.
+
+        Returns a list of (start, end, kind) with kind 'gfx' (2bpp tiles seen
+        being loaded into VRAM, extracted as PNG) or 'bin' (other bulk data:
+        everything in banks without code, e.g. level data, plus tile-like
+        blocks inside code banks), extracted as raw binary.  Small tables in
+        code banks stay in the sources as db."""
+        import gfx as gfxmod
+        rom = self.rom
+        n = len(rom)
+        code_banks = {off_bank(o) for o in self.insn}
+        taken = bytearray(n)
+        regions = []
+
+        def free(i):
+            return self.kind[i] == UNKNOWN and not taken[i] and not (0x100 <= i < 0x150)
+
+        # graphics seen in VRAM
+        i = 0
+        while i < n:
+            if gfxmap[i] & 1 and free(i):
+                j = i
+                bank_end = (off_bank(i) + 1) * BANK_SIZE
+                while j < bank_end and gfxmap[j] & 1 and free(j):
+                    j += 1
+                j = i + (j - i) // 16 * 16
+                if j > i:
+                    regions.append((i, j, 'gfx'))
+                    for k in range(i, j):
+                        taken[k] = 1
+                i = max(j, i + 1)
+            else:
+                i += 1
+
+        def is_fill(i):
+            v = rom[i]
+            if v not in (0, 0xff):
+                return False
+            a = i
+            while a > 0 and rom[a - 1] == v and i - a < 64:
+                a -= 1
+            b = i
+            while b < n and rom[b] == v and b - a < 64:
+                b += 1
+            return b - a >= 64
+
+        for b in range(1, self.nbanks):
+            lo, hi = b * BANK_SIZE, (b + 1) * BANK_SIZE
+            i = lo
+            while i < hi:
+                if not free(i) or is_fill(i):
+                    i += 1
+                    continue
+                j = i
+                while j < hi and free(j) and not is_fill(j):
+                    j += 1
+                big = (j - i) >= 128 and gfxmod.tile_score(rom[i:j]) < 2.6
+                if b not in code_banks or big:
+                    regions.append((i, j, 'bin'))
+                    for k in range(i, j):
+                        taken[k] = 1
+                i = j
+        regions.sort()
+        self.external = regions
+        self.ext_at = {}
+        for r in regions:
+            for k in range(r[0], r[1]):
+                self.ext_at[k] = r
+        return regions
+
+    @staticmethod
+    def ext_name(r):
+        b = off_bank(r[0])
+        return 'bank_{:02x}_{:04x}'.format(b, off_addr(r[0]))
+
+    def ext_path(self, r):
+        if r[2] == 'gfx':
+            return 'gfx/{}.2bpp'.format(self.ext_name(r))
+        return 'data/{}.bin'.format(self.ext_name(r))
+
+    def emit_span(self, out, start, end):
+        """Emit [start, end) as db/ds, or INCBIN slices of external files."""
+        i = start
+        ext_at = getattr(self, 'ext_at', {})
+        while i < end:
+            r = ext_at.get(i)
+            if r:
+                j = min(end, r[1])
+                if i == r[0] and j == r[1]:
+                    out.append('\tINCBIN "{}"'.format(self.ext_path(r)))
+                else:
+                    out.append('\tINCBIN "{}", ${:x}, ${:x}'.format(self.ext_path(r), i - r[0], j - i))
+                i = j
+            else:
+                j = i
+                while j < end and j not in ext_at:
+                    j += 1
+                self.emit_data(out, i, j)
+                i = j
+
     def emit_data(self, out, start, end):
         rom = self.rom
         i = start
@@ -588,8 +689,10 @@ class Disassembler:
         while off < end:
             if b == 0 and off == 0x104:
                 out.append('')
-                out.append('\t; Cartridge header (logo, title, flags, checksums)')
-                self.emit_data(out, 0x104, 0x150)
+                out.append('\t; Cartridge header')
+                out.append('\tds $30, $00 ; Nintendo logo, written by rgbfix -v')
+                out.append('\t; title, flags and checksums (rgbfix -v recomputes the checksums)')
+                self.emit_data(out, 0x134, 0x150)
                 out.append('')
                 off = 0x150
                 continue
@@ -623,7 +726,7 @@ class Disassembler:
                         not (e in self.labels and e in self.emittable) and \
                         not (b == 0 and e == 0x104):
                     e += 1
-                self.emit_data(out, off, e)
+                self.emit_span(out, off, e)
                 off = e
         return out
 
@@ -669,13 +772,39 @@ def load_symbols(path):
     return syms
 
 
+def write_layout(outdir, d, regions):
+    """layout.txt: regions extract.py pulls from baserom.gbc.
+    layout.mk: the files the build needs, and rgbgfx trim counts."""
+    gfx, data = [], []
+    with open(os.path.join(outdir, 'layout.txt'), 'w') as f:
+        f.write('# Generated by tools/disasm.py: kind  name  rom_start  rom_end (exclusive)\n')
+        for r in regions:
+            f.write('{} {} {:06x} {:06x}\n'.format(r[2], d.ext_name(r), r[0], r[1]))
+            (gfx if r[2] == 'gfx' else data).append(r)
+    with open(os.path.join(outdir, 'layout.mk'), 'w') as f:
+        f.write('# Generated by tools/disasm.py\n')
+        f.write('GFX := \\\n' + ''.join('\tgfx/{}.2bpp \\\n'.format(d.ext_name(r)) for r in gfx) + '\n')
+        f.write('DATA := \\\n' + ''.join('\tdata/{}.bin \\\n'.format(d.ext_name(r)) for r in data) + '\n')
+        for r in gfx:
+            tiles = (r[1] - r[0]) // 16
+            pad = (-tiles) % 16
+            if pad:
+                f.write('gfx/{}.2bpp: TRIM := {}\n'.format(d.ext_name(r), pad))
+
+
 def main():
     rom = open(sys.argv[1], 'rb').read()
     outdir = sys.argv[2]
     here = os.path.dirname(os.path.abspath(__file__))
     syms = load_symbols(os.path.join(here, 'symbols.txt'))
     d = Disassembler(rom, syms)
-    for path in sys.argv[3:]:
+    args = sys.argv[3:]
+    gfx_path = None
+    if '--gfx' in args:
+        k = args.index('--gfx')
+        gfx_path = args[k + 1]
+        args = args[:k] + args[k + 2:]
+    for path in args:
         import gzip
         opener = gzip.open if path.endswith('.gz') else open
         with opener(path, 'rb') as f:
@@ -688,6 +817,12 @@ def main():
         entries.append((v, 'Call'))
     d.analyze(entries)
     d.compute_emittable()
+    if gfx_path:
+        import gzip
+        opener = gzip.open if gfx_path.endswith('.gz') else open
+        with opener(gfx_path, 'rb') as f:
+            gmap = bytearray(f.read()[:len(rom)])
+        write_layout(outdir, d, d.compute_external(gmap))
 
     os.makedirs(os.path.join(outdir, 'src'), exist_ok=True)
     bank_files = []
@@ -695,7 +830,9 @@ def main():
         fn = 'home.asm' if b == 0 else 'bank_{:02x}.asm'.format(b)
         lines = d.emit_bank(b)
         with open(os.path.join(outdir, 'src', fn), 'w') as f:
-            f.write('; Disassembled from Super Mario Bros. Deluxe (USA, Europe)\n')
+            f.write('; Generated by tools/disasm.py from Super Mario Bros. Deluxe (USA, Europe).\n')
+            f.write('; Graphics and bulk data are INCBINed from files that `make` extracts\n')
+            f.write('; from your own baserom.gbc (see layout.txt).\n')
             f.write('\n'.join(lines) + '\n')
         bank_files.append(fn)
     with open(os.path.join(outdir, 'src', 'ram.asm'), 'w') as f:
