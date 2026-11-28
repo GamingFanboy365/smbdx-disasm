@@ -7,8 +7,7 @@
  *
  * Output: a ROM-sized bitmap, one byte per ROM offset, 1 = executed opcode.
  *
- * Requires mGBA built with the one-line hook in src/sm83/sm83.c (see
- * sm83-trace-hook.patch).
+ * Requires mGBA with a small hook added to src/sm83/sm83.c; build.sh adds it.
  *
  * usage: tracer ROM OUT.cdl [ITERATIONS] [FRAMES_PER_ITERATION] [SEED]
  *

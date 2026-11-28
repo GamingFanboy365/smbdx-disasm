@@ -12,3 +12,7 @@ tools/tracer/tracer
 *.png
 *.zip
 gfx/
+
+# Generated from your own ROM by `make`; it is the game's code and data,
+# so it is never committed
+src/

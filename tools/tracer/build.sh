@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the coverage tracer against a patched mGBA source tree.
+# Build the coverage tracer against an mGBA source tree (adds a small hook).
 #   tools/tracer/build.sh /path/to/mgba-source
 # Produces tools/tracer/tracer.  Run it with:
 #   tools/tracer/tracer baserom.gbc trace.cdl [iterations] [frames] [seed]
@@ -8,7 +8,20 @@ set -e
 MGBA=$(cd "$1" && pwd)
 HERE=$(cd "$(dirname "$0")" && pwd)
 cd "$MGBA"
-patch -p1 -N < "$HERE/sm83-trace-hook.patch" || true
+# Add the tracer's hook to the CPU core (idempotent): a global function
+# pointer, called with the PC just before each opcode fetch.
+python3 - src/sm83/sm83.c <<'EOF'
+import sys
+path = sys.argv[1]
+s = open(path).read()
+if 'SM83TraceHook' not in s:
+    decl = 'void (*SM83TraceHook)(struct SM83Core* cpu, uint16_t pc) = 0;\n\n'
+    s = s.replace('void SM83Init(', decl + 'void SM83Init(', 1)
+    fetch = s.index('case SM83_CORE_FETCH:')
+    load = s.index('cpu->bus = cpu->memory.cpuLoad8(cpu, cpu->pc);', fetch)
+    s = s[:load] + 'if (SM83TraceHook) SM83TraceHook(cpu, cpu->pc);\n\t\t' + s[load:]
+    open(path, 'w').write(s)
+EOF
 mkdir -p build-tracer && cd build-tracer
 OFF=""
 for o in USE_EDITLINE USE_FFMPEG USE_ZLIB USE_MINIZIP USE_PNG USE_LIBZIP USE_SQLITE3 \

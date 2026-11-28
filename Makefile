@@ -1,18 +1,40 @@
 # Super Mario Bros. Deluxe (USA, Europe) disassembly
+#
+# Bring your own ROM: put it at baserom.gbc.  `make` checks it, generates
+# src/ from it with tools/disasm.py, reassembles it and verifies the result.
 ROM     := smbdx.gbc
+BASEROM := baserom.gbc
 SHA1    := f84f26f22751b58ed57bd332274e18131660729a
 
 RGBASM  ?= rgbasm
 RGBLINK ?= rgblink
 RGBFIX  ?= rgbfix
+PYTHON  ?= python3
 
-SOURCES := main.asm $(wildcard include/*.inc src/*.asm)
+DISASM_INPUTS := tools/disasm.py tools/sm83.py tools/hwregs.py tools/symbols.txt \
+                 tools/trace/smbdx.cdl.gz
 
-.PHONY: all compare clean
+.PHONY: all compare clean distclean disasm
 
 all: $(ROM) compare
 
-main.o: $(SOURCES)
+# src/ is generated from your ROM and never committed (it is the game's own
+# code and data).  Improve the disassembly through tools/ (e.g. names in
+# tools/symbols.txt) and regenerate.
+src/home.asm: $(BASEROM) $(DISASM_INPUTS)
+	@echo "$(SHA1)  $(BASEROM)" | sha1sum -c --quiet - || \
+		{ echo "$(BASEROM) is not Super Mario Bros. Deluxe (USA, Europe)"; exit 1; }
+	$(PYTHON) tools/disasm.py $(BASEROM) . tools/trace/smbdx.cdl.gz
+
+$(BASEROM):
+	@echo "Missing $(BASEROM): copy your Super Mario Bros. Deluxe (USA, Europe) ROM there."
+	@exit 1
+
+disasm:
+	rm -f src/home.asm
+	$(MAKE) src/home.asm
+
+main.o: main.asm src/home.asm $(wildcard include/*.inc)
 	$(RGBASM) -o $@ main.asm
 
 $(ROM): main.o
@@ -25,8 +47,5 @@ compare: $(ROM)
 clean:
 	rm -f main.o $(ROM) $(ROM:.gbc=.sym) $(ROM:.gbc=.map)
 
-# Regenerate src/ from a clean ROM. This OVERWRITES src/*.asm, so only use it
-# before hand-editing starts (or to compare against tool improvements).
-.PHONY: disasm
-disasm:
-	python3 tools/disasm.py baserom.gbc . tools/trace/smbdx.cdl.gz
+distclean: clean
+	rm -rf src
