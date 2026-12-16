@@ -38,11 +38,11 @@ Jump_06_4024:
 	ld hl, wD11D
 	add hl, bc
 	ld [hl], $00
-	ld a, [wC182]
+	ld a, [wCarriedSpawners]
 	or $08
-	ld [wC182], a
+	ld [wCarriedSpawners], a
 	ld a, [wArea]
-	ld [wC186], a
+	ld [wCheepCheepSpawnArea], a
 	ret
 
 UpdateCheepCheepSpawner:
@@ -74,7 +74,7 @@ Jump_06_4050:
 	ldh a, [hPlayerX]
 	sub [hl]
 	pop hl
-	ldh a, [hFFA8]
+	ldh a, [hPlayerXHi]
 	sbc a, [hl]
 	bit 7, a
 	jr nz, Jump_06_408f
@@ -107,7 +107,7 @@ Jump_06_4096:
 	ld [hl], $20
 	ld de, $0000
 	ld a, e
-	ldh [hFFA5], a
+	ldh [hTemp14], a
 Jump_06_40a7:
 	ld hl, wD000
 	add hl, de
@@ -126,15 +126,15 @@ Jump_06_40a7:
 	jr z, Jump_06_40c4
 	jr Jump_06_40c9
 Jump_06_40c4:
-	ldh a, [hFFA5]
+	ldh a, [hTemp14]
 	inc a
-	ldh [hFFA5], a
+	ldh [hTemp14], a
 Jump_06_40c9:
 	inc e
 	ld a, e
 	cp $0f
 	jr nz, Jump_06_40a7
-	ldh a, [hFFA5]
+	ldh a, [hTemp14]
 	cp $03
 	jr nc, Jump_06_40d8
 	call SpawnSwimmingCheepCheep
@@ -152,8 +152,8 @@ SpawnSwimmingCheepCheep:
 	jp c, Jump_06_4196
 	ldh a, [hCameraX]
 	add a, $a0
-	ldh [hFF97], a
-	ldh a, [hFFB9]
+	ldh [hTemp0], a
+	ldh a, [hCameraXHi]
 	adc a, $00
 	ld hl, wObjectXHi
 	add hl, de
@@ -161,11 +161,11 @@ SpawnSwimmingCheepCheep:
 Data_06_4100:
 	ld hl, wObjectXLo
 	add hl, de
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld [hl], a
 	push de
 	call Random
-	ldh a, [hFFBC]
+	ldh a, [hRandom]
 	ld e, a
 Jump_06_410e:
 	ld a, e
@@ -203,7 +203,7 @@ Jump_06_412b:
 	ld c, $00
 	ld b, $00
 	call Random
-	ldh a, [hFFBC]
+	ldh a, [hRandom]
 	cp $aa
 	jr nc, Jump_06_414e
 	ld c, $01
@@ -237,13 +237,13 @@ Jump_06_415c:
 	ld [hl], $00
 	ld a, e
 	and $01
-	ldh [hFFA6], a
+	ldh [hTemp15], a
 	swap a
 	ld hl, wObjectYLo
 	add hl, de
 	add a, [hl]
 	ld [hl], a
-	ldh a, [hFFA6]
+	ldh a, [hTemp15]
 	sla a
 	ld hl, wObjectType
 	add hl, de
@@ -347,19 +347,19 @@ Jump_06_422a:
 	ld hl, wD177
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld hl, wD0E1
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	ld hl, $0000
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld e, a
 	sla e
 	sla e
 	ld d, $00
 	add hl, de
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	ld e, a
 	sla e
 	sla e
@@ -454,7 +454,7 @@ Jump_06_42c6:
 	add hl, bc
 	inc [hl]
 	call Random
-	ldh a, [hFFBC]
+	ldh a, [hRandom]
 	ld hl, wD0A5
 	add hl, bc
 	ld [hl], a
@@ -469,7 +469,7 @@ Jump_06_42e4:
 	add hl, bc
 	ld [hl], $00
 	call Random
-	ldh a, [hFFBC]
+	ldh a, [hRandom]
 	and $0f
 	add a, $c0
 	ld hl, wObjectYSpeed
@@ -495,7 +495,7 @@ Jump_06_4324:
 	ld hl, wD177
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
@@ -504,7 +504,7 @@ Jump_06_4324:
 	jr nz, Jump_06_4339
 	ld l, $08
 Jump_06_4339:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld e, a
 	sla e
 	sla e
@@ -560,7 +560,7 @@ UpdateUpsideDownPiranhaPlant:
 	call CheckPlayerCollision
 	jr nc, Jump_06_43bc
 	ld a, [wStarTimer]
-	ld hl, wC1DB
+	ld hl, wStarTimerHi
 	or [hl]
 	jr nz, Jump_06_43aa
 	ldh a, [hFrameCounter]
@@ -855,17 +855,17 @@ Jump_06_458e:
 	add hl, bc
 	ld a, [hl]
 	add a, $10
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld a, $00
-	ldh [hFF9B], a
+	ldh [hTemp4], a
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	ld a, $04
 	add a, e
 	ld e, a
@@ -884,17 +884,17 @@ Jump_06_45be:
 	add hl, bc
 	ld a, [hl]
 	add a, $0f
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld a, $00
-	ldh [hFF9B], a
+	ldh [hTemp4], a
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	ld de, $0004
 	ld hl, Data_06_4559
 	add hl, de
@@ -903,17 +903,17 @@ Jump_06_45be:
 	add hl, bc
 	ld a, [hl]
 	add a, $1f
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld a, $00
-	ldh [hFF9B], a
+	ldh [hTemp4], a
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	ld de, $0008
 	ld hl, Data_06_4559
 	add hl, de
@@ -1166,10 +1166,10 @@ DrawPeach:
 	add hl, bc
 	ld a, [hl]
 	add a, e
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld [wD2E4], a
 	xor a
-	ldh [hFF9B], a
+	ldh [hTemp4], a
 	pop de
 	ld hl, Data_06_47aa
 	add hl, de
@@ -1178,7 +1178,7 @@ DrawPeach:
 	add hl, bc
 	ld a, [hl]
 	sub e
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	ld [wD2E5], a
 	push af
 	ld hl, wObjectXHi
@@ -1186,7 +1186,7 @@ DrawPeach:
 	pop af
 	ld a, [hl]
 	sbc a, $00
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	ld [wD2E6], a
 	ld hl, wD177
 	add hl, bc
@@ -1201,17 +1201,17 @@ DrawPeach:
 	call DrawSpritePairAt
 	ld a, [wD2E4]
 	add a, $10
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	xor a
-	ldh [hFF9B], a
+	ldh [hTemp4], a
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	pop de
 	ld hl, Data_06_478a
 	add hl, de
@@ -1246,7 +1246,7 @@ Jump_06_483c:
 	ld hl, wD1B3
 	add hl, de
 	ld [hl], a
-	ld hl, hFFA8
+	ld hl, hPlayerXHi
 	pop af
 	ld a, [hl]
 	adc a, $00
@@ -1333,22 +1333,22 @@ DrawPeachFloatSprite:
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	ld hl, Data_06_48d6
 	call DrawSpriteAt
 	ret
 
 SpawnEnemyGroup:
 	xor a
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	ld de, $000e
 Jump_06_48fa:
 	ld hl, wObjectType
@@ -1363,12 +1363,12 @@ Jump_06_48fa:
 	cp $4d
 	jr c, Jump_06_4912
 Jump_06_490e:
-	ld hl, hFF98
+	ld hl, hTemp1
 	inc [hl]
 Jump_06_4912:
 	dec e
 	jr nz, Jump_06_48fa
-	ld hl, hFF98
+	ld hl, hTemp1
 	ld a, [hl]
 	cp $05
 	ret nc
@@ -1382,13 +1382,13 @@ Jump_06_4912:
 	ld e, a
 	and $01
 	add a, $03
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld a, e
 	and $02
 	srl a
 	or $02
 	ld e, a
-	ld hl, hFF98
+	ld hl, hTemp1
 	ld a, [hl]
 	sub e
 	jr nc, Jump_06_493e
@@ -1397,7 +1397,7 @@ Jump_06_493e:
 	ld d, $00
 Jump_06_4940:
 	push de
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	call SpawnObject
 	jr c, Jump_06_499a
 	push bc
@@ -1465,24 +1465,24 @@ SpawnCastleFlag:
 	jr c, Jump_06_49db
 	ldh a, [hPlayerX]
 	add a, $f0
-	ldh [hFF97], a
-	ldh a, [hFFA8]
+	ldh [hTemp0], a
+	ldh a, [hPlayerXHi]
 	adc a, $ff
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	ldh a, [hPlayerY]
 	add a, $d8
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	ld hl, wObjectXLo
 	add hl, de
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld [hl], a
 	ld hl, wObjectXHi
 	add hl, de
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	ld [hl], a
 	ld hl, wObjectYLo
 	add hl, de
-	ldh a, [hFF99]
+	ldh a, [hTemp2]
 	ld [hl], a
 	add a, $e8
 	ld hl, wD1D1
@@ -1539,15 +1539,15 @@ SpawnFirework:
 	jr c, Jump_06_4a36
 	ld hl, wObjectXLo
 	add hl, de
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld [hl], a
 	ld hl, wObjectXHi
 	add hl, de
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	ld [hl], a
 	ld hl, wObjectYLo
 	add hl, de
-	ldh a, [hFF99]
+	ldh a, [hTemp2]
 	ld [hl], a
 	ld hl, wD096
 	add hl, de
@@ -1603,21 +1603,21 @@ SetupLinkErrorScreen:
 	call DisableLCD
 	ld a, $00
 	ldh [rIE], a
-	ldh [hFF93], a
+	ldh [hIECopy], a
 	ld a, $01
 	ld b, $06
 	call LoadTilesetBothBanks
 	call ClearBGMaps
 	ld a, $00
 	ldh [hCameraX], a
-	ldh [hFFB9], a
-	ldh [hFFBB], a
+	ldh [hCameraXHi], a
+	ldh [hCameraYHi], a
 	ld a, $70
 	ldh [hCameraY], a
 	call DrawLinkErrorCodes
 	ld a, $01
 	ldh [rIE], a
-	ldh [hFF93], a
+	ldh [hIECopy], a
 	ld a, $87
 	ldh [rLCDC], a
 	ld hl, hGameState
@@ -1744,9 +1744,9 @@ ExchangeLinkInput:
 	ld [hli], a
 	ldh a, [hJoypadHeld]
 	ld [hli], a
-	ld a, [wC535]
+	ld a, [wVsRecordCameraMaxX]
 	ld [hli], a
-	ld a, [wC536]
+	ld a, [wVsRecordCameraMaxXHi]
 	ld [hl], a
 	ld hl, wD9A8
 	ld de, wDA38
@@ -1889,7 +1889,7 @@ Jump_06_4cbf:
 	ld c, a
 	ld a, [hli]
 	ld b, a
-	ld hl, wC535
+	ld hl, wVsRecordCameraMaxX
 	ld de, $0080
 	add hl, de
 	ld [hl], c
@@ -2011,7 +2011,7 @@ Jump_06_4d9d:
 	ld a, $27
 	ldh [hGameState], a
 	ld a, $00
-	ld [wC168], a
+	ld [wScreenStep], a
 	xor a
 	ld b, $e0
 	ld hl, wLinkSendBuffer
@@ -2128,7 +2128,7 @@ Jump_06_4e78:
 	ld a, $30
 	ldh [hSFX2Request], a
 	ld a, $00
-	ld [wC168], a
+	ld [wScreenStep], a
 	ld a, $18
 	ldh [hGameState], a
 	ld a, $02
@@ -2162,9 +2162,9 @@ Jump_06_4eb2:
 	ld [wVsJoypadPressed2], a
 	ld a, $e0
 	ld [wDA6C], a
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	inc a
-	ld [wC168], a
+	ld [wScreenStep], a
 	xor a
 	ldh [rSB], a
 	ld a, $82
@@ -2200,9 +2200,9 @@ Jump_06_4eff:
 	ld [wVsJoypadPressed2], a
 	ld a, $e0
 	ld [wDA6C], a
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	inc a
-	ld [wC168], a
+	ld [wScreenStep], a
 	xor a
 	ldh [rSB], a
 	ld a, $82
@@ -2244,7 +2244,7 @@ Jump_06_4f56:
 	jr z, Jump_06_4f7a
 	jp Jump_06_4f79
 Jump_06_4f6d:
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	jp Jump_06_4f79
 Jump_06_4f74:
@@ -2267,9 +2267,9 @@ Jump_06_4f7a:
 	ldh [rSB], a
 	ld a, $82
 	ldh [rSC], a
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	inc a
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_06_4f9e:
 	ld a, $03
@@ -2285,9 +2285,9 @@ Jump_06_4f9e:
 	ldh [rSB], a
 	ld a, $82
 	ldh [rSC], a
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	inc a
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 
 LinkHandshakeFinish:
@@ -2336,7 +2336,7 @@ Jump_06_4ff0:
 	ld a, $01
 	ld [wDA6D], a
 	ld a, $00
-	ld [wC168], a
+	ld [wScreenStep], a
 	ldh a, [hGameState]
 	inc a
 	ldh [hGameState], a
@@ -2349,7 +2349,7 @@ Jump_06_4ff0:
 	jp Jump_06_503c
 Jump_06_5032:
 	ld a, $00
-	ld [wC168], a
+	ld [wScreenStep], a
 	ldh a, [hGameState]
 	inc a
 	ldh [hGameState], a
@@ -2401,7 +2401,7 @@ RaiseLinkError:
 	pop af
 	and a
 	jp nz, Jump_06_5227
-	ld hl, sA3C2
+	ld hl, sLinkErrorDump
 	ld a, $45
 	ld [hli], a
 	ld a, $52
@@ -2504,21 +2504,21 @@ RaiseLinkError:
 	inc de
 	ld a, [de]
 	ld [hli], a
-	ld a, [wC502]
+	ld a, [wVsRecordXHi]
 	ld [hli], a
-	ld a, [wC501]
+	ld a, [wVsRecordX]
 	ld [hli], a
-	ld a, [wC504]
+	ld a, [wVsRecordYHi]
 	ld [hli], a
-	ld a, [wC503]
+	ld a, [wVsRecordY]
 	ld [hli], a
-	ld a, [wC582]
+	ld a, [wVsRecord2XHi]
 	ld [hli], a
-	ld a, [wC581]
+	ld a, [wVsRecord2X]
 	ld [hli], a
-	ld a, [wC584]
+	ld a, [wVsRecord2YHi]
 	ld [hli], a
-	ld a, [wC583]
+	ld a, [wVsRecord2Y]
 	ld [hli], a
 	ld a, $45
 	ld [hli], a
@@ -3004,7 +3004,7 @@ Jump_06_5559:
 	ret
 
 LoadRankingTrade:
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_06_5560:
@@ -3023,7 +3023,7 @@ Jump_06_5566:
 	ld [hli], a
 	ld a, $00
 	ldh [rIE], a
-	ldh [hFF93], a
+	ldh [hIECopy], a
 	call DisableLCD
 	ld a, $1b
 	ld b, $06
@@ -3039,8 +3039,8 @@ Jump_06_5566:
 	call CopyScreenTilemap
 	ld a, $00
 	ldh [hCameraX], a
-	ldh [hFFB9], a
-	ldh [hFFBB], a
+	ldh [hCameraXHi], a
+	ldh [hCameraYHi], a
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $06
@@ -3068,7 +3068,7 @@ Jump_06_55c6:
 	ld [wIRStatus], a
 	ld a, $01
 	ldh [rIE], a
-	ldh [hFF93], a
+	ldh [hIECopy], a
 	ld a, $87
 	ldh [rLCDC], a
 	ld a, $00
@@ -3289,9 +3289,9 @@ Jump_06_580b:
 	ld a, $06
 	rst $10
 	dwb LoadGlobalSaveData
-	ld a, [wC42A]
+	ld a, [wAlbumUnlocked2]
 	or $20
-	ld [wC42A], a
+	ld [wAlbumUnlocked2], a
 	ld a, $06
 	rst $10
 	dwb SaveGlobalSaveData
@@ -3391,7 +3391,7 @@ Jump_06_58fb:
 	db $ce, $00
 
 ChallengeMissScreen:
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	rst $00
 JumpTable_06_5912:
 	dw Jump_06_5916
@@ -3414,11 +3414,11 @@ Jump_06_5916:
 	ld hl, Data_06_7000
 	call CopyScreenTilemap
 	ld a, $00
-	ld [wC0C4], a
+	ld [wHUDSplitScroll], a
 	ldh [hGameSubState], a
 	ldh [hCameraX], a
-	ldh [hFFB9], a
-	ldh [hFFBB], a
+	ldh [hCameraXHi], a
+	ldh [hCameraYHi], a
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $40
@@ -3431,7 +3431,7 @@ Jump_06_5916:
 	ldh [rIE], a
 	ld a, $87
 	ldh [rLCDC], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_06_596b:
@@ -3479,7 +3479,7 @@ Jump_06_59ad:
 	ret
 
 EndingScene:
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	rst $00
 JumpTable_06_59b2:
 	dw Jump_06_59ba
@@ -3490,13 +3490,13 @@ Jump_06_59ba:
 	ld a, $06
 	rst $10
 	dwb FarBrightenBGPalettes
-	ld a, [wC1AD]
+	ld a, [wFadeTimer]
 	dec a
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	jr z, Jump_06_59ca
 	ret
 Jump_06_59ca:
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Data_06_59cf:
@@ -3593,21 +3593,21 @@ Jump_06_5a8a:
 	dec b
 	jr nz, Jump_06_5a8a
 	ld a, $00
-	ld [wC0C4], a
+	ld [wHUDSplitScroll], a
 	ldh [hGameSubState], a
 	ld [wVBlankMode], a
 	ldh [hCameraX], a
-	ldh [hFFB9], a
-	ldh [hFFBB], a
+	ldh [hCameraXHi], a
+	ldh [hCameraYHi], a
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $20
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	ld a, $01
 	ldh [rIE], a
 	ld a, $87
 	ldh [rLCDC], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_06_5ab9:
@@ -3618,16 +3618,16 @@ Jump_06_5ab9:
 	ld a, $06
 	rst $10
 	dwb FarFadeObjColoursToTarget
-	ld a, [wC1AD]
+	ld a, [wFadeTimer]
 	dec a
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	jr z, Jump_06_5ad2
 	ret
 Jump_06_5ad2:
 	call DrawEndingSprites
 	ld a, $d0
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_06_5adf:
@@ -3654,7 +3654,7 @@ Jump_06_5afb:
 	ldh a, [hCameraY]
 	dec a
 	and $f8
-	ldh [hFFC5], a
+	ldh [hLastScrollPosLo], a
 	ld a, $be
 	ldh [hLastScrollPos], a
 	ld hl, hGameSubState
@@ -3668,13 +3668,13 @@ Jump_06_5b13:
 	jr nc, Jump_06_5b1f
 	call DrawEndingSprites
 Jump_06_5b1f:
-	ldh a, [hFFC5]
+	ldh a, [hLastScrollPosLo]
 	ld b, a
 	ldh a, [hCameraY]
 	and $f8
 	cp b
 	jr z, Jump_06_5b4f
-	ldh [hFFC5], a
+	ldh [hLastScrollPosLo], a
 	ld hl, wVRAMBuffer
 	ldh a, [hLastScrollPos]
 	and $f0
@@ -3699,7 +3699,7 @@ Jump_06_5b4f:
 	ldh a, [hCameraY]
 	cp $d8
 	jr nz, Jump_06_5b61
-	ld hl, wC164
+	ld hl, wStateTimer
 	ld [hl], $bc
 	inc hl
 	ld [hl], $02
@@ -3734,20 +3734,20 @@ Jump_06_5b62:
 	ld b, $06
 	call LoadPalettes
 Jump_06_5b8e:
-	ldh a, [hFFC5]
+	ldh a, [hLastScrollPosLo]
 	ld b, a
 	ldh a, [hCameraY]
 	and $f8
 	cp b
 	jr z, Jump_06_5b9f
-	ldh [hFFC5], a
+	ldh [hLastScrollPosLo], a
 	ld a, $03
 	ld [wVBlankJob], a
 Jump_06_5b9f:
 	ldh a, [hCameraY]
 	cp $e0
 	jr nz, Jump_06_5bb1
-	ld hl, wC164
+	ld hl, wStateTimer
 	ld [hl], $68
 	inc hl
 	ld [hl], $01
@@ -3756,7 +3756,7 @@ Jump_06_5b9f:
 Jump_06_5bb1:
 	ret
 Jump_06_5bb2:
-	ld hl, wC164
+	ld hl, wStateTimer
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
@@ -3796,7 +3796,7 @@ Jump_06_5be9:
 	ld a, $ff
 	ld [wMusicRequest], a
 	ld a, $01
-	ld [wC1B1], a
+	ld [wSoftResetRequest], a
 	ret
 Data_06_5bf4:
 	db $98, $50, $14, $28, $98, $58, $12, $28, $98, $60, $10, $28, $ab, $50, $1a, $28
@@ -3855,9 +3855,9 @@ Jump_06_5c8f:
 	ld a, $06
 	rst $10
 	dwb FarBrightenBGPalettes
-	ld a, [wC1AD]
+	ld a, [wFadeTimer]
 	dec a
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	ret nz
 	ld a, [wLostLevels]
 	and a
@@ -3917,14 +3917,14 @@ Jump_06_62b2:
 	ld hl, Data_06_5fb0
 	call CopyScreenTilemap
 	ld a, $00
-	ld [wC0C4], a
+	ld [wHUDSplitScroll], a
 	ldh [hCameraX], a
-	ldh [hFFB9], a
-	ldh [hFFBB], a
+	ldh [hCameraXHi], a
+	ldh [hCameraYHi], a
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $20
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	ld a, $01
 	ldh [rIE], a
 	ld a, $87
@@ -3936,9 +3936,9 @@ Jump_06_62eb:
 	ld a, $06
 	rst $10
 	dwb FarFadeBGPalettesToTarget
-	ld a, [wC1AD]
+	ld a, [wFadeTimer]
 	dec a
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	ret nz
 	ld hl, hGameSubState
 	inc [hl]
@@ -3970,9 +3970,9 @@ Jump_06_6323:
 	ld a, $ff
 	ld [wMusicRequest], a
 	xor a
-	ld [wC168], a
+	ld [wScreenStep], a
 	ld a, $20
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	ld a, $1c
 	ldh [hGameState], a
 	ret

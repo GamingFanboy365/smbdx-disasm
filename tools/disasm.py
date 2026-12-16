@@ -40,6 +40,24 @@ FAR_CODE_TABLES = [
     (0x06, 0x6462, 100),    # object update routine per object type 1-100
 ]
 
+# `ld rr, n16` instructions whose operand is a number (a negative step), not
+# an address, although it looks like one: (bank, address of the instruction)
+NUMBER_OPERANDS = {
+    (0x14, 0x58e4), (0x14, 0x58f0), (0x14, 0x58fc),   # calendar steps -1, -10, -100
+    (0x08, 0x48e0), (0x14, 0x5e32), (0x1d, 0x4a36),   # -1
+}
+
+# Jump tables whose end the tracer can't see (data follows at once):
+# (bank, address of the first entry) -> number of entries
+JUMP_TABLE_LENGTHS = {
+    (0x14, 0x4003): 26,     # Toy Box sub-states; palettes follow
+}
+
+# Code nothing reaches (unused routines) that would otherwise be read as data
+CODE_ENTRIES = [
+    (0x15, 0x5f14),         # PrinterTrySendEmptyData
+]
+
 # Tables of near pointers (dw address, same bank) to code, reached the same way.
 NEAR_CODE_TABLES = [
     (0x1f, 0x41c2, 0x78),   # sound effect queue 1: start routine per id
@@ -316,6 +334,8 @@ class Disassembler:
         p = pos + idx * es
         if idx >= 256 or p + es > (off_bank(p) + 1) * BANK_SIZE:
             return False
+        if idx >= JUMP_TABLE_LENGTHS.get((off_bank(pos), off_addr(pos)), 256):
+            return False
         for i in range(es):
             if self.kind[p + i] != UNKNOWN or self.executed[p + i]:
                 return False
@@ -547,6 +567,23 @@ class Disassembler:
         p = 'w' if v >= 0xc000 and v < 0xe000 else ('s' if v < 0xc000 else 'h')
         return '{}{:04X}'.format(p, v)
 
+    def is_number_operand(self, off, v):
+        """`ld rr, $ffxx` that is a negative number: listed in NUMBER_OPERANDS,
+        or followed at once by `add hl, rr`."""
+        if v < 0xff00:
+            return False
+        if (off_bank(off), off_addr(off)) in NUMBER_OPERANDS:
+            return True
+        nxt = off + 3
+        if nxt < len(self.rom) and self.kind[nxt] == CODE:
+            op = self.rom[off]
+            add = {0x01: 0x09, 0x11: 0x19, 0x21: None}.get(op)
+            n = self.rom[nxt]
+            if op == 0x21:
+                return n in (0x09, 0x19, 0x39)
+            return n == add
+        return False
+
     def fmt_insn(self, off):
         rom = self.rom
         op = rom[off]
@@ -567,6 +604,8 @@ class Disassembler:
             s = num
             if off in self.ptr_refs:
                 s = self.ref(self.ptr_refs[off], num)
+            elif op in (0x01, 0x11, 0x21, 0x31) and self.is_number_operand(off, v):
+                s = num
             elif op in (0x01, 0x11, 0x21, 0x31):
                 s = self.ram_name(v) if v >= 0xa000 else None
                 if s is None and v < 0x8000:
@@ -863,6 +902,7 @@ def main():
             if v:
                 d.executed[i] = 1
     entries = [(0x100, 'Jump'), (0x150, 'Jump')]
+    entries += [(rom_off(b, a), 'Func') for b, a in CODE_ENTRIES]
     for v in (0x00, 0x08, 0x10, 0x18, 0x40, 0x48, 0x50, 0x58, 0x60):
         entries.append((v, 'Call'))
     d.analyze(entries)

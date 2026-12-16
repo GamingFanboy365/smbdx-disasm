@@ -1224,7 +1224,7 @@ UpdateBulletBillSFX:
 	call LoadSFXSlideFreq
 	jp SetSquare1Regs
 Jump_1f_4ab6:
-	ld hl, hFF9C
+	ld hl, hTemp5
 	jp Jump_1f_4abc
 Jump_1f_4abc:
 	ld a, [wDEC0]

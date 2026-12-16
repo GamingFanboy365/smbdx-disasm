@@ -327,7 +327,7 @@ Jump_04_4a75:
 	ld a, [hli]
 	ld [wTime], a
 	ld a, [hl]
-	ld [wC17E], a
+	ld [wTimeHi], a
 	ld a, $00
 	ld [wDED0], a
 	ret
@@ -347,7 +347,7 @@ SetVsCourseTime:
 	ld a, [hli]
 	ld [wTime], a
 	ld a, [hl]
-	ld [wC17E], a
+	ld [wTimeHi], a
 	ld a, $00
 	ld [wDED0], a
 	ret
@@ -361,7 +361,7 @@ VsPauseMenu:
 	ret
 
 RunVsPauseMenuState:
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	dec a
 	rst $00
 JumpTable_04_4acc:
@@ -377,7 +377,7 @@ Jump_04_4ad6:
 	ldh [rLCDC], a
 	ld a, $31
 	ldh [hSFX2Request], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_04_4ae8:
@@ -387,7 +387,7 @@ Jump_04_4ae8:
 	jr c, Jump_04_4afc
 	ld a, $00
 	ld [wPauseMenuCursor], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ld a, $00
 Jump_04_4afc:
@@ -407,13 +407,13 @@ Jump_04_4b00:
 	ld a, $10
 	ld [wMenuScreenTimer], a
 	ld a, $05
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_04_4b21:
 	ld a, $44
 	ldh [hSFX1Request], a
 	xor a
-	ld [wC168], a
+	ld [wScreenStep], a
 	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_04_4b35
@@ -427,7 +427,7 @@ Jump_04_4b35:
 Jump_04_4b3a:
 	ld a, $31
 	ldh [hSFX2Request], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_04_4b43:
@@ -501,7 +501,7 @@ Jump_04_4bb5:
 	cp $90
 	jr c, Jump_04_4bd1
 	ld a, $00
-	ld [wC168], a
+	ld [wScreenStep], a
 	ld a, $87
 	ldh [rLCDC], a
 	ld a, $0f
@@ -523,18 +523,18 @@ Jump_04_4bd5:
 	ld a, $27
 	ldh [hGameState], a
 	ld a, $01
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_04_4bee:
 	ld a, $33
 	ldh [hGameState], a
 	xor a
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 
 PauseScreen:
 	call RunPauseScreenState
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	and a
 	jr z, Jump_04_4c0f
 	ld a, [wChallengeMode]
@@ -548,7 +548,7 @@ Jump_04_4c0f:
 	ret
 
 RunPauseScreenState:
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	rst $00
 JumpTable_04_4c14:
 	dw Jump_04_4c48
@@ -609,7 +609,7 @@ Jump_04_4c6a:
 	ldh [rLCDC], a
 	ld a, $31
 	ldh [hSFX2Request], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ld a, [wChallengeMode]
 	cp $01
@@ -638,10 +638,10 @@ Jump_04_4cb3:
 	cp $01
 	jr nz, Jump_04_4ccf
 	ld a, $08
-	ld [wC168], a
+	ld [wScreenStep], a
 	jr Jump_04_4cd3
 Jump_04_4ccf:
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 Jump_04_4cd3:
 	ld a, $00
@@ -667,9 +667,9 @@ Jump_04_4ce9:
 	cp $02
 	jr z, Jump_04_4d45
 	ld a, $05
-	ld [wC168], a
+	ld [wScreenStep], a
 	ld a, $00
-	ld [wC174], a
+	ld [wObjectsFrozen], a
 	ld [wPauseMenuCursor], a
 	ld a, $31
 	ldh [hSFX2Request], a
@@ -686,7 +686,7 @@ Jump_04_4d0c:
 	rst $10
 	dwb SaveGlobalSaveData
 	ld a, $0a
-	ld [wC168], a
+	ld [wScreenStep], a
 	ld a, $20
 	ld [wMenuScreenTimer], a
 	ld a, $44
@@ -711,7 +711,7 @@ Jump_04_4d45:
 	rst $10
 	dwb SaveGlobalSaveData
 	ld a, $09
-	ld [wC168], a
+	ld [wScreenStep], a
 	ld a, $10
 	ld [wMenuScreenTimer], a
 	ret
@@ -738,7 +738,7 @@ Jump_04_4d7c:
 	ld [wPauseMenuCursor], a
 	cp $01
 	jr nz, Jump_04_4d8a
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	cp $04
 	jr z, Jump_04_4d5a
 Jump_04_4d8a:
@@ -781,9 +781,9 @@ Jump_04_4dc6:
 	ld [wMenuScreenTimer], a
 	ret nz
 	xor a
-	ld [wC174], a
+	ld [wObjectsFrozen], a
 	ld [wPauseMenuCursor], a
-	ld [wC168], a
+	ld [wScreenStep], a
 	ldh [hGameSubState], a
 	ld a, [wChallengeMode]
 	and a
@@ -813,7 +813,7 @@ Jump_04_4df3:
 	ld a, $24
 	ldh [hSFX2Request], a
 	ld a, $04
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 
 ChallengePauseStrips:
@@ -860,7 +860,7 @@ Jump_04_4e86:
 	ld a, b
 	cp $05
 	jr nz, Jump_04_4e65
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_04_4e91:
@@ -902,18 +902,18 @@ Jump_04_4ecb:
 	and a
 	jr nz, Jump_04_4ee9
 	ld a, $00
-	ld [wC174], a
+	ld [wObjectsFrozen], a
 	ld [wPauseMenuCursor], a
 	ld a, $31
 	ldh [hSFX2Request], a
 	ld a, $05
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_04_4ee9:
 	ld a, $24
 	ldh [hSFX2Request], a
 	ld a, $09
-	ld [wC168], a
+	ld [wScreenStep], a
 	ld a, $10
 	ld [wMenuScreenTimer], a
 Jump_04_4ef7:
@@ -933,7 +933,7 @@ Jump_04_4f0e:
 	rst $10
 	dwb FarLoadPlayerPalette
 	ld a, $00
-	ld [wC168], a
+	ld [wScreenStep], a
 	ld a, $87
 	ldh [rLCDC], a
 	ld a, $03
@@ -978,23 +978,23 @@ PositionPauseLivesSprites:
 	push af
 	call DrawLivesSprites
 	pop af
-	ld hl, wC040
+	ld hl, wShadowOAM16
 	ld [hl], a
-	ld hl, wC044
+	ld hl, wShadowOAM17
 	ld [hl], a
 	add a, $10
-	ld hl, wC048
+	ld hl, wShadowOAM18
 	ld [hl], a
-	ld hl, wC04C
+	ld hl, wShadowOAM19
 	ld [hl], a
 	add a, $04
-	ld hl, wC050
+	ld hl, wShadowOAM20
 	ld [hl], a
-	ld hl, wC054
+	ld hl, wShadowOAM21
 	ld [hl], a
-	ld hl, wC058
+	ld hl, wShadowOAM22
 	ld [hl], a
-	ld hl, wC05C
+	ld hl, wShadowOAM23
 	ld [hl], a
 	call CollapseLivesIconSprites
 Jump_04_4fb4:
@@ -1028,7 +1028,7 @@ DrawPauseChallengeItem:
 Jump_04_4fde:
 	ret
 Jump_04_4fdf:
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ld a, $04
 	rst $10
@@ -1059,7 +1059,7 @@ Jump_04_5050:
 	and $08
 	jr z, Jump_04_5068
 	ld a, $00
-	ld [wC174], a
+	ld [wObjectsFrozen], a
 	ld a, $03
 	ldh [rIE], a
 	ld a, $0b
@@ -1110,7 +1110,7 @@ Jump_04_50bc:
 	inc d
 	jr Jump_04_50bc
 Jump_04_50c5:
-	ldh [hFFA1], a
+	ldh [hTemp10], a
 	ld e, $00
 	ld a, d
 Jump_04_50ca:
@@ -1122,12 +1122,12 @@ Jump_04_50ca:
 Jump_04_50d3:
 	ldh [hObjectScreen], a
 	ld a, e
-	ldh [hFFA3], a
+	ldh [hTemp12], a
 	ld bc, $0056
-	ldh a, [hFFA3]
+	ldh a, [hTemp12]
 	and a
 	jr z, Jump_04_50e7
-	ldh a, [hFFA3]
+	ldh a, [hTemp12]
 	call PutLivesDigitSprite
 	jr Jump_04_50ec
 Jump_04_50e7:
@@ -1138,13 +1138,13 @@ Jump_04_50ec:
 	ldh a, [hObjectScreen]
 	call PutLivesDigitSprite
 Jump_04_50f1:
-	ldh a, [hFFA1]
+	ldh a, [hTemp10]
 	call PutLivesDigitSprite
 	ld hl, Data_04_5092
 	ld a, [hli]
-	ldh [hFFAF], a
+	ldh [hTileDMASource], a
 	ld a, [hl]
-	ldh [hFFB0], a
+	ldh [hTileDMASourceHi], a
 	call CollapseLivesIconSprites
 	ret
 
@@ -1181,14 +1181,14 @@ PutLivesDigitSprite:
 Jump_04_5137:
 	add hl, de
 	ld a, [hli]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld a, [hl]
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	ld hl, wShadowOAM
 	add hl, bc
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld [hli], a
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	ld [hl], a
 	inc bc
 	inc bc
@@ -1255,7 +1255,7 @@ FarBrightenBGPalettes:
 	rst $18
 
 FarBrightenBGColour:
-	ld a, [wC1AE]
+	ld a, [wFadeColourOffset]
 	ld c, a
 	ld b, $00
 	ld hl, wBGPalettes
@@ -1270,14 +1270,14 @@ BrightenBGPalettes:
 
 BrightenColours:
 	ld a, $01
-	ldh [hFFA4], a
+	ldh [hTemp13], a
 	ld a, $02
-	ldh [hFFA5], a
+	ldh [hTemp14], a
 	ld a, $04
-	ldh [hFFA6], a
+	ldh [hTemp15], a
 Jump_04_51c9:
 	push hl
-	ldh a, [hFFA4]
+	ldh a, [hTemp13]
 	ld c, a
 	ld a, [hl]
 	and $1f
@@ -1286,8 +1286,8 @@ Jump_04_51c9:
 	jr c, Jump_04_51d7
 	ld a, $1f
 Jump_04_51d7:
-	ldh [hFF97], a
-	ldh a, [hFFA5]
+	ldh [hTemp0], a
+	ldh a, [hTemp14]
 	ld c, a
 	ld a, [hli]
 	and $e0
@@ -1303,8 +1303,8 @@ Jump_04_51d7:
 	jr c, Jump_04_51f1
 	ld a, $3e
 Jump_04_51f1:
-	ldh [hFF98], a
-	ldh a, [hFFA6]
+	ldh [hTemp1], a
+	ldh a, [hTemp15]
 	ld c, a
 	ld a, [hl]
 	and $7c
@@ -1313,17 +1313,17 @@ Jump_04_51f1:
 	jr c, Jump_04_5200
 	ld a, $7c
 Jump_04_5200:
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	pop hl
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld b, a
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	swap a
 	ld c, a
 	and $e0
 	or b
 	ld [hli], a
-	ldh a, [hFF99]
+	ldh a, [hTemp2]
 	ld b, a
 	ld a, c
 	and $03
@@ -1342,35 +1342,35 @@ FarFadeBGPalettesToTarget:
 	rst $18
 
 FarFadeBGColourToTarget:
-	ld a, [wC1AE]
+	ld a, [wFadeColourOffset]
 	ld c, a
 	ld b, $00
 	ld hl, wBGPalettes
 	add hl, bc
 	ld a, $01
-	ldh [hFF9A], a
+	ldh [hTemp3], a
 	call FadeColoursToTarget
 	rst $18
 
 FarFadeObjColoursToTarget:
 	ld hl, wObjPalettes
 	ld a, $0c
-	ldh [hFF9A], a
+	ldh [hTemp3], a
 	call FadeColoursToTarget
 	rst $18
 
 FadeBGPalettesToTarget:
 	ld hl, wBGPalettes
 	ld a, $20
-	ldh [hFF9A], a
+	ldh [hTemp3], a
 
 FadeColoursToTarget:
 	ld a, $01
-	ldh [hFFA4], a
+	ldh [hTemp13], a
 	ld a, $02
-	ldh [hFFA5], a
+	ldh [hTemp14], a
 	ld a, $04
-	ldh [hFFA6], a
+	ldh [hTemp15], a
 Jump_04_5255:
 	push hl
 	ld a, $07
@@ -1382,7 +1382,7 @@ Jump_04_5255:
 	dec hl
 	xor a
 	ldh [rSVBK], a
-	ldh a, [hFFA4]
+	ldh a, [hTemp13]
 	ld c, a
 	ld a, e
 	and $1f
@@ -1399,7 +1399,7 @@ Jump_04_5255:
 Jump_04_5277:
 	ld a, b
 Jump_04_5278:
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld a, e
 	and $e0
 	swap a
@@ -1418,7 +1418,7 @@ Jump_04_5278:
 	swap a
 	or c
 	push af
-	ldh a, [hFFA5]
+	ldh a, [hTemp14]
 	ld c, a
 	pop af
 	cp b
@@ -1431,8 +1431,8 @@ Jump_04_5278:
 Jump_04_52a3:
 	ld a, b
 Jump_04_52a4:
-	ldh [hFF98], a
-	ldh a, [hFFA6]
+	ldh [hTemp1], a
+	ldh a, [hTemp15]
 	ld c, a
 	ld a, d
 	and $7c
@@ -1449,25 +1449,25 @@ Jump_04_52a4:
 Jump_04_52bb:
 	ld a, b
 Jump_04_52bc:
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	pop hl
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld b, a
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	swap a
 	ld c, a
 	and $e0
 	or b
 	ld [hli], a
-	ldh a, [hFF99]
+	ldh a, [hTemp2]
 	ld b, a
 	ld a, c
 	and $03
 	or b
 	ld [hli], a
-	ldh a, [hFF9A]
+	ldh a, [hTemp3]
 	dec a
-	ldh [hFF9A], a
+	ldh [hTemp3], a
 	and a
 	jp nz, Jump_04_5255
 	ld a, $01
@@ -1541,14 +1541,14 @@ Jump_04_682e:
 	ld a, $03
 	ld [wVBlankMode], a
 	ld a, $20
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_04_686e:
-	ld a, [wC1AD]
+	ld a, [wFadeTimer]
 	dec a
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	jr z, Jump_04_687e
 	ld a, $04
 	rst $10
@@ -1586,7 +1586,7 @@ Jump_04_68af:
 	jr Jump_04_68bf
 Jump_04_68b5:
 	ld a, $20
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	ld a, [wScreenAnimTempA]
 	ldh [hGameSubState], a
 Jump_04_68bf:
@@ -1595,9 +1595,9 @@ Jump_04_68c0:
 	ld a, $04
 	rst $10
 	dwb FarBrightenBGPalettes
-	ld a, [wC1AD]
+	ld a, [wFadeTimer]
 	dec a
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	jr z, Jump_04_68d0
 	ret
 Jump_04_68d0:
@@ -1659,14 +1659,14 @@ Jump_04_68f9:
 	ld a, $81
 	ldh [rLCDC], a
 	ld a, $20
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_04_694a:
-	ld a, [wC1AD]
+	ld a, [wFadeTimer]
 	dec a
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	jr z, Jump_04_695a
 	ld a, $04
 	rst $10
@@ -1710,7 +1710,7 @@ Jump_04_6991:
 	ld a, $04
 	ld [wCongratsWaitHi], a
 	ld a, $20
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	ld a, $07
 	ld [wScreenAnimTempA], a
 	ld a, $02
@@ -1718,7 +1718,7 @@ Jump_04_6991:
 	ret
 Jump_04_69af:
 	xor a
-	ld [wC168], a
+	ld [wScreenStep], a
 	ldh [hGameSubState], a
 	ld a, $00
 	and a

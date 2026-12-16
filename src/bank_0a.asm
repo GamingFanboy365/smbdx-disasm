@@ -40,17 +40,17 @@ Jump_0a_4ec6:
 	call SilenceAndDisableLCD
 	xor a
 	ldh [rIE], a
-	ldh [hFF93], a
+	ldh [hIECopy], a
 	ld hl, wD900
 	ld bc, $0077
 	call ClearMemory
 	ld a, $0a
 	rst $10
 	dwb LoadGlobalSaveData
-	ld a, [wC42C]
+	ld a, [wAlbumUnlocked4]
 	and $01
 	jr nz, Jump_0a_4f08
-	ld hl, wC429
+	ld hl, wAlbumUnlocked
 	ld a, [hli]
 	and $07
 	cp $07
@@ -81,7 +81,7 @@ Jump_0a_4f18:
 	call DisableLCD
 	xor a
 	ldh [rIE], a
-	ldh [hFF93], a
+	ldh [hIECopy], a
 Jump_0a_4f20:
 	call AlbumBuildPageTilemap
 	ld hl, wD000
@@ -147,10 +147,10 @@ Jump_0a_4f20:
 	ld [wWindowY], a
 	xor a
 	ldh [hCameraX], a
-	ldh [hFFB9], a
+	ldh [hCameraXHi], a
 	ldh [hCameraY], a
-	ldh [hFFBB], a
-	ld [wC177], a
+	ldh [hCameraYHi], a
+	ld [wWindowX], a
 	ld a, $08
 	ld [wD90C], a
 	ld a, $02
@@ -159,7 +159,7 @@ Jump_0a_4f20:
 	ld [wMusicRequest], a
 	ld a, $01
 	ldh [rIE], a
-	ldh [hFF93], a
+	ldh [hIECopy], a
 	ld a, $e7
 	ldh [rLCDC], a
 	jp AlbumNextSubState
@@ -189,7 +189,7 @@ JumpTable_0a_4fff:
 Data_0a_5009:
 	db $44, $00, $c9, $00, $4e, $00, $44, $01, $4e, $01
 Jump_0a_5013:
-	ld a, [wC42C]
+	ld a, [wAlbumUnlocked4]
 	and $01
 	jr z, Jump_0a_5030
 	ld a, $d4
@@ -202,9 +202,9 @@ Jump_0a_5013:
 	ld [wD3E2], a
 Jump_0a_5030:
 	xor a
-	ldh [hFF97], a
+	ldh [hTemp0], a
 Jump_0a_5033:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld c, a
 	srl a
 	srl a
@@ -218,24 +218,24 @@ Jump_0a_5033:
 	ld a, $53
 	adc a, $00
 	ld b, a
-	ld hl, wC429
+	ld hl, wAlbumUnlocked
 	add hl, de
 	ld a, [bc]
 	and [hl]
 	jr nz, Jump_0a_5058
 	ld a, $04
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	jr Jump_0a_5064
 Jump_0a_5058:
-	ld hl, wC42D
+	ld hl, wAlbumViewed
 	add hl, de
 	ld a, [bc]
 	and [hl]
 	jr nz, Jump_0a_508d
 	ld a, $05
-	ldh [hFF99], a
+	ldh [hTemp2], a
 Jump_0a_5064:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	sla a
 	ld c, a
 	ld b, $00
@@ -248,7 +248,7 @@ Jump_0a_5064:
 	adc a, $d2
 	ld h, a
 	ld l, e
-	ldh a, [hFF99]
+	ldh a, [hTemp2]
 	ld e, a
 	ld c, $06
 Jump_0a_507d:
@@ -266,9 +266,9 @@ Jump_0a_507d:
 	dec c
 	jr nz, Jump_0a_507d
 Jump_0a_508d:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	inc a
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	cp $05
 	jr nz, Jump_0a_5033
 	ret
@@ -286,11 +286,11 @@ Jump_0a_50a9:
 	ld h, [hl]
 	ld l, a
 	ld a, [hl]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	xor a
-	ldh [hFF98], a
+	ldh [hTemp1], a
 Jump_0a_50be:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld c, a
 	srl a
 	srl a
@@ -304,24 +304,24 @@ Jump_0a_50be:
 	ld a, $53
 	adc a, $00
 	ld b, a
-	ld hl, wC429
+	ld hl, wAlbumUnlocked
 	add hl, de
 	ld a, [bc]
 	and [hl]
 	jr nz, Jump_0a_50e3
 	ld a, $04
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	jr Jump_0a_50ef
 Jump_0a_50e3:
-	ld hl, wC42D
+	ld hl, wAlbumViewed
 	add hl, de
 	ld a, [bc]
 	and [hl]
 	jr nz, Jump_0a_5118
 	ld a, $05
-	ldh [hFF99], a
+	ldh [hTemp2], a
 Jump_0a_50ef:
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	sla a
 	ld c, a
 	ld b, $00
@@ -334,7 +334,7 @@ Jump_0a_50ef:
 	adc a, $d2
 	ld h, a
 	ld l, e
-	ldh a, [hFF99]
+	ldh a, [hTemp2]
 	ld e, a
 	ld c, $03
 Jump_0a_5108:
@@ -352,12 +352,12 @@ Jump_0a_5108:
 	dec c
 	jr nz, Jump_0a_5108
 Jump_0a_5118:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	inc a
-	ldh [hFF97], a
-	ldh a, [hFF98]
+	ldh [hTemp0], a
+	ldh a, [hTemp1]
 	inc a
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	cp $09
 	jr nz, Jump_0a_50be
 	ret
@@ -374,11 +374,11 @@ Jump_0a_512f:
 	ld h, [hl]
 	ld l, a
 	ld a, [hl]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	xor a
-	ldh [hFF98], a
+	ldh [hTemp1], a
 Jump_0a_5144:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld c, a
 	srl a
 	srl a
@@ -392,24 +392,24 @@ Jump_0a_5144:
 	ld a, $53
 	adc a, $00
 	ld b, a
-	ld hl, wC429
+	ld hl, wAlbumUnlocked
 	add hl, de
 	ld a, [bc]
 	and [hl]
 	jr nz, Jump_0a_5169
 	ld a, $04
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	jr Jump_0a_5175
 Jump_0a_5169:
-	ld hl, wC42D
+	ld hl, wAlbumViewed
 	add hl, de
 	ld a, [bc]
 	and [hl]
 	jr nz, Jump_0a_51a1
 	ld a, $05
-	ldh [hFF99], a
+	ldh [hTemp2], a
 Jump_0a_5175:
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	sla a
 	ld c, a
 	ld b, $00
@@ -422,7 +422,7 @@ Jump_0a_5175:
 	adc a, $d2
 	ld h, a
 	ld l, e
-	ldh a, [hFF99]
+	ldh a, [hTemp2]
 	ld e, a
 	ld c, $06
 Jump_0a_518e:
@@ -443,12 +443,12 @@ Jump_0a_518e:
 	dec c
 	jr nz, Jump_0a_518e
 Jump_0a_51a1:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	inc a
-	ldh [hFF97], a
-	ldh a, [hFF98]
+	ldh [hTemp0], a
+	ldh a, [hTemp1]
 	inc a
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	cp $04
 	jr nz, Jump_0a_5144
 	ret
@@ -466,9 +466,9 @@ JumpTable_0a_51b9:
 	dw Jump_0a_52b2
 Jump_0a_51c3:
 	xor a
-	ldh [hFF97], a
+	ldh [hTemp0], a
 Jump_0a_51c6:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld c, a
 	sla a
 	add a, c
@@ -476,9 +476,9 @@ Jump_0a_51c6:
 	srl a
 	rr e
 	add a, $90
-	ldh [hFF9A], a
+	ldh [hTemp3], a
 	ld a, e
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	ld a, c
 	srl a
 	srl a
@@ -492,7 +492,7 @@ Jump_0a_51c6:
 	ld a, $53
 	adc a, $00
 	ld b, a
-	ld hl, wC429
+	ld hl, wAlbumUnlocked
 	add hl, de
 	ld a, [bc]
 	and [hl]
@@ -502,7 +502,7 @@ Jump_0a_51c6:
 	ld [wCopyBank], a
 	jr Jump_0a_5210
 Jump_0a_5200:
-	ld hl, wC42D
+	ld hl, wAlbumViewed
 	add hl, de
 	ld a, [bc]
 	and [hl]
@@ -511,17 +511,17 @@ Jump_0a_5200:
 	ld a, $17
 	ld [wCopyBank], a
 Jump_0a_5210:
-	ldh a, [hFF99]
+	ldh a, [hTemp2]
 	ld e, a
-	ldh a, [hFF9A]
+	ldh a, [hTemp3]
 	ld d, a
 	ld bc, $0180
 	ld a, $0a
 	call CopyBytesFromBank
 Jump_0a_521e:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	inc a
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	cp $05
 	jr nz, Jump_0a_51c6
 	ret
@@ -536,11 +536,11 @@ Jump_0a_5228:
 	ld h, [hl]
 	ld l, a
 	ld a, [hl]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	xor a
-	ldh [hFF98], a
+	ldh [hTemp1], a
 Jump_0a_523d:
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	ld c, a
 	sla a
 	add a, c
@@ -550,10 +550,10 @@ Jump_0a_523d:
 	srl a
 	rr e
 	add a, $90
-	ldh [hFF9A], a
+	ldh [hTemp3], a
 	ld a, e
-	ldh [hFF99], a
-	ldh a, [hFF97]
+	ldh [hTemp2], a
+	ldh a, [hTemp0]
 	ld c, a
 	srl a
 	srl a
@@ -567,7 +567,7 @@ Jump_0a_523d:
 	ld a, $53
 	adc a, $00
 	ld b, a
-	ld hl, wC429
+	ld hl, wAlbumUnlocked
 	add hl, de
 	ld a, [bc]
 	and [hl]
@@ -577,7 +577,7 @@ Jump_0a_523d:
 	ld [wCopyBank], a
 	jr Jump_0a_528d
 Jump_0a_527d:
-	ld hl, wC42D
+	ld hl, wAlbumViewed
 	add hl, de
 	ld a, [bc]
 	and [hl]
@@ -586,20 +586,20 @@ Jump_0a_527d:
 	ld a, $17
 	ld [wCopyBank], a
 Jump_0a_528d:
-	ldh a, [hFF99]
+	ldh a, [hTemp2]
 	ld e, a
-	ldh a, [hFF9A]
+	ldh a, [hTemp3]
 	ld d, a
 	ld bc, $00c0
 	ld a, $0a
 	call CopyBytesFromBank
 Jump_0a_529b:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	inc a
-	ldh [hFF97], a
-	ldh a, [hFF98]
+	ldh [hTemp0], a
+	ldh a, [hTemp1]
 	inc a
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	cp $09
 	jr nz, Jump_0a_523d
 	ret
@@ -616,21 +616,21 @@ Jump_0a_52b2:
 	ld h, [hl]
 	ld l, a
 	ld a, [hl]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	xor a
-	ldh [hFF98], a
+	ldh [hTemp1], a
 Jump_0a_52c7:
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	sla a
 	ld c, a
 	ld b, $00
 	ld hl, Data_0a_52aa
 	add hl, bc
 	ld a, [hli]
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	ld a, [hl]
-	ldh [hFF9A], a
-	ldh a, [hFF97]
+	ldh [hTemp3], a
+	ldh a, [hTemp0]
 	ld c, a
 	srl a
 	srl a
@@ -644,7 +644,7 @@ Jump_0a_52c7:
 	ld a, $53
 	adc a, $00
 	ld b, a
-	ld hl, wC429
+	ld hl, wAlbumUnlocked
 	add hl, de
 	ld a, [bc]
 	and [hl]
@@ -654,7 +654,7 @@ Jump_0a_52c7:
 	ld [wCopyBank], a
 	jr Jump_0a_5344
 Jump_0a_5301:
-	ld hl, wC42D
+	ld hl, wAlbumViewed
 	add hl, de
 	ld a, [bc]
 	and [hl]
@@ -664,7 +664,7 @@ Jump_0a_5301:
 	ld [wCopyBank], a
 	jr Jump_0a_5344
 Jump_0a_5313:
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	ld d, a
 	sla a
 	sla a
@@ -693,19 +693,19 @@ Jump_0a_5313:
 	ld l, a
 	add hl, de
 Jump_0a_5344:
-	ldh a, [hFF99]
+	ldh a, [hTemp2]
 	ld e, a
-	ldh a, [hFF9A]
+	ldh a, [hTemp3]
 	ld d, a
 	ld bc, $02a0
 	ld a, $0a
 	call CopyBytesFromBank
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	inc a
-	ldh [hFF97], a
-	ldh a, [hFF98]
+	ldh [hTemp0], a
+	ldh a, [hTemp1]
 	inc a
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	cp $04
 	jp nz, Jump_0a_52c7
 	ret
@@ -910,7 +910,7 @@ Jump_0a_550c:
 	jr nz, Jump_0a_555c
 	cp $00
 	jr nz, Jump_0a_5552
-	ld a, [wC42C]
+	ld a, [wAlbumUnlocked4]
 	and $01
 	jr z, Jump_0a_5552
 	ld a, $05
@@ -1040,15 +1040,15 @@ Jump_0a_55ee:
 	dec b
 	jr nz, Jump_0a_55ee
 	ld a, $01
-	ld [wC423], a
+	ld [wBGMapHDMARequest], a
 	ld a, $00
-	ld [wC425], a
+	ld [wBGMapHDMASrc], a
 	ld a, $d0
-	ld [wC426], a
+	ld [wBGMapHDMASrcHi], a
 	ld a, $40
-	ld [wC427], a
+	ld [wBGAttrHDMASrc], a
 	ld a, $d2
-	ld [wC428], a
+	ld [wBGAttrHDMASrcHi], a
 	xor a
 	ld [wD902], a
 	ld [wD903], a
@@ -1089,7 +1089,7 @@ Jump_0a_5c31:
 	ld hl, Data_0a_5bb6
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld hl, Data_0a_5652
 	add hl, bc
 	ld e, [hl]
@@ -1172,9 +1172,9 @@ Jump_0a_5caf:
 	ld a, [hli]
 	ld [bc], a
 	inc bc
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	dec a
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	jr nz, Jump_0a_5caf
 Jump_0a_5cc4:
 	ldh a, [hFrameCounter]
@@ -1257,7 +1257,7 @@ Jump_0a_5d38:
 	cp $03
 	jr nz, Jump_0a_5d68
 	ld a, $1c
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld hl, Data_0a_5bae
 	ldh a, [hFrameCounter]
 	srl a
@@ -1362,7 +1362,7 @@ Jump_0a_5df0:
 	ld a, [wD902]
 	srl a
 	add a, [hl]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld c, a
 	srl a
 	srl a
@@ -1381,16 +1381,16 @@ Jump_0a_5df0:
 	and [hl]
 	jr nz, Jump_0a_5e3e
 	ld a, $00
-	ld [wC4ED], a
+	ld [wHDMASrc], a
 	ld a, [wD902]
 	and $01
 	add a, $70
-	ld [wC4EE], a
+	ld [wHDMASrcHi], a
 	ld a, $17
-	ld [wC4EF], a
+	ld [wHDMASrcBank], a
 	jr Jump_0a_5e9f
 Jump_0a_5e3e:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld c, a
 	srl a
 	srl a
@@ -1410,15 +1410,15 @@ Jump_0a_5e3e:
 	and [hl]
 	jr nz, Jump_0a_5e75
 	ld a, $00
-	ld [wC4ED], a
+	ld [wHDMASrc], a
 	ld a, [wD902]
 	and $01
 	inc a
 	inc a
 	add a, $70
-	ld [wC4EE], a
+	ld [wHDMASrcHi], a
 	ld a, $17
-	ld [wC4EF], a
+	ld [wHDMASrcBank], a
 	jr Jump_0a_5e9f
 Jump_0a_5e75:
 	ld a, [wD902]
@@ -1438,11 +1438,11 @@ Jump_0a_5e75:
 	ld c, $00
 	add hl, bc
 	ld a, l
-	ld [wC4ED], a
+	ld [wHDMASrc], a
 	ld a, h
-	ld [wC4EE], a
+	ld [wHDMASrcHi], a
 	ld a, $21
-	ld [wC4EF], a
+	ld [wHDMASrcBank], a
 Jump_0a_5e9f:
 	ld a, [wD902]
 	ld c, a
@@ -1450,21 +1450,21 @@ Jump_0a_5e9f:
 	ld hl, Data_0a_5de6
 	add hl, bc
 	ld a, [hl]
-	ld [wC4F2], a
+	ld [wHDMALength], a
 	sla c
 	ld hl, Data_0a_5dd2
 	add hl, bc
 	ld a, [hli]
-	ld [wC4F0], a
+	ld [wHDMADest], a
 	ld a, [hl]
-	ld [wC4F1], a
+	ld [wHDMADestHi], a
 	ld a, [wD902]
 	inc a
 	ld [wD902], a
 	ld a, $01
-	ld [wC424], a
+	ld [wHDMARequest], a
 	xor a
-	ld [wC4F4], a
+	ld [wHDMAWRAMBank], a
 	ret
 Data_0a_5ecc:
 	db $00, $90, $c0, $90, $80, $91, $40, $92, $00, $93, $c0, $93, $80, $94, $40, $95
@@ -1486,7 +1486,7 @@ Jump_0a_5ee7:
 	ld l, a
 	ld a, [wD902]
 	add a, [hl]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld c, a
 	srl a
 	srl a
@@ -1505,15 +1505,15 @@ Jump_0a_5ee7:
 	and [hl]
 	jr nz, Jump_0a_5f30
 	ld a, $00
-	ld [wC4ED], a
+	ld [wHDMASrc], a
 	ld a, $04
 	add a, $70
-	ld [wC4EE], a
+	ld [wHDMASrcHi], a
 	ld a, $17
-	ld [wC4EF], a
+	ld [wHDMASrcBank], a
 	jr Jump_0a_5f92
 Jump_0a_5f30:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld c, a
 	srl a
 	srl a
@@ -1533,12 +1533,12 @@ Jump_0a_5f30:
 	and [hl]
 	jr nz, Jump_0a_5f62
 	ld a, $00
-	ld [wC4ED], a
+	ld [wHDMASrc], a
 	ld a, $05
 	add a, $70
-	ld [wC4EE], a
+	ld [wHDMASrcHi], a
 	ld a, $17
-	ld [wC4EF], a
+	ld [wHDMASrcBank], a
 	jr Jump_0a_5f92
 Jump_0a_5f62:
 	ld a, [wD902]
@@ -1561,13 +1561,13 @@ Jump_0a_5f62:
 	ld e, a
 	ld d, [hl]
 	ld a, $21
-	ld [wC4EF], a
+	ld [wHDMASrcBank], a
 	ld a, c
 	add a, e
-	ld [wC4ED], a
+	ld [wHDMASrc], a
 	ld a, b
 	adc a, d
-	ld [wC4EE], a
+	ld [wHDMASrcHi], a
 Jump_0a_5f92:
 	ld a, [wD902]
 	ld c, a
@@ -1575,21 +1575,21 @@ Jump_0a_5f92:
 	ld hl, Data_0a_5ede
 	add hl, bc
 	ld a, [hl]
-	ld [wC4F2], a
+	ld [wHDMALength], a
 	sla c
 	ld hl, Data_0a_5ecc
 	add hl, bc
 	ld a, [hli]
-	ld [wC4F0], a
+	ld [wHDMADest], a
 	ld a, [hl]
-	ld [wC4F1], a
+	ld [wHDMADestHi], a
 	ld a, [wD902]
 	inc a
 	ld [wD902], a
 	ld a, $01
-	ld [wC424], a
+	ld [wHDMARequest], a
 	xor a
-	ld [wC4F4], a
+	ld [wHDMAWRAMBank], a
 	ret
 Data_0a_5fbf:
 	db $00, $90, $00, $91, $00, $92, $00, $00, $a0, $92, $a0, $93, $a0, $94, $00, $00
@@ -1620,7 +1620,7 @@ Jump_0a_5fff:
 	srl a
 	srl a
 	add a, [hl]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld c, a
 	srl a
 	srl a
@@ -1639,17 +1639,17 @@ Jump_0a_5fff:
 	and [hl]
 	jr nz, Jump_0a_604c
 	ld a, $00
-	ld [wC4ED], a
+	ld [wHDMASrc], a
 	ld a, [wD902]
 	and $03
 	add a, $06
 	add a, $70
-	ld [wC4EE], a
+	ld [wHDMASrcHi], a
 	ld a, $17
-	ld [wC4EF], a
+	ld [wHDMASrcBank], a
 	jp Jump_0a_60be
 Jump_0a_604c:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	srl a
 	srl a
 	srl a
@@ -1662,14 +1662,14 @@ Jump_0a_604c:
 	and [hl]
 	jr nz, Jump_0a_6078
 	ld a, $00
-	ld [wC4ED], a
+	ld [wHDMASrc], a
 	ld a, [wD902]
 	and $03
 	add a, $09
 	add a, $70
-	ld [wC4EE], a
+	ld [wHDMASrcHi], a
 	ld a, $17
-	ld [wC4EF], a
+	ld [wHDMASrcBank], a
 	jr Jump_0a_60be
 Jump_0a_6078:
 	ld a, [wD902]
@@ -1700,17 +1700,17 @@ Jump_0a_6078:
 	ld e, a
 	ld d, [hl]
 	ld a, $21
-	ld [wC4EF], a
+	ld [wHDMASrcBank], a
 	ld a, [wD902]
 	and $03
 	add a, d
 	ld d, a
 	ld a, c
 	add a, e
-	ld [wC4ED], a
+	ld [wHDMASrc], a
 	ld a, b
 	adc a, d
-	ld [wC4EE], a
+	ld [wHDMASrcHi], a
 Jump_0a_60be:
 	ld a, [wD902]
 	ld c, a
@@ -1718,21 +1718,21 @@ Jump_0a_60be:
 	ld hl, Data_0a_5fdd
 	add hl, bc
 	ld a, [hl]
-	ld [wC4F2], a
+	ld [wHDMALength], a
 	sla c
 	ld hl, Data_0a_5fbf
 	add hl, bc
 	ld a, [hli]
-	ld [wC4F0], a
+	ld [wHDMADest], a
 	ld a, [hl]
-	ld [wC4F1], a
+	ld [wHDMADestHi], a
 	ld a, [wD902]
 	inc a
 	ld [wD902], a
 	ld a, $01
-	ld [wC424], a
+	ld [wHDMARequest], a
 	xor a
-	ld [wC4F4], a
+	ld [wHDMAWRAMBank], a
 	ret
 Data_0a_60eb:
 	db $13, $12, $11
@@ -1879,13 +1879,13 @@ Jump_0a_61ae:
 	ld hl, Data_0a_6103
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld a, [wD900]
 	sla a
 	ld c, a
 	ld hl, Data_0a_4e90
 	add hl, bc
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	add a, [hl]
 	ld c, a
 	inc hl
@@ -1900,7 +1900,7 @@ Jump_0a_61ae:
 	adc a, $02
 	ld b, a
 	ld a, $11
-	ldh [hFF98], a
+	ldh [hTemp1], a
 Jump_0a_61ef:
 	ld a, [hl]
 	cp $aa
@@ -1941,21 +1941,21 @@ Jump_0a_6208:
 	ld a, b
 	adc a, $00
 	ld b, a
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	dec a
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	jr nz, Jump_0a_61ef
 Jump_0a_6227:
 	ld a, $01
-	ld [wC423], a
+	ld [wBGMapHDMARequest], a
 	ld a, $00
-	ld [wC425], a
+	ld [wBGMapHDMASrc], a
 	ld a, $d0
-	ld [wC426], a
+	ld [wBGMapHDMASrcHi], a
 	ld a, $40
-	ld [wC427], a
+	ld [wBGAttrHDMASrc], a
 	ld a, $d2
-	ld [wC428], a
+	ld [wBGAttrHDMASrcHi], a
 	ret
 Data_0a_6241:
 	db $00, $01, $02
@@ -2070,13 +2070,13 @@ Jump_0a_62c3:
 	ld hl, Data_0a_6259
 	add hl, bc
 	ld a, [hl]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld a, [wD900]
 	sla a
 	ld c, a
 	ld hl, Data_0a_4e90
 	add hl, bc
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	add a, [hl]
 	ld c, a
 	inc hl
@@ -2091,7 +2091,7 @@ Jump_0a_62c3:
 	adc a, $02
 	ld b, a
 	ld a, $11
-	ldh [hFF98], a
+	ldh [hTemp1], a
 Jump_0a_631d:
 	ld a, [hl]
 	cp $aa
@@ -2132,21 +2132,21 @@ Jump_0a_6336:
 	ld a, b
 	adc a, $00
 	ld b, a
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	dec a
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	jr nz, Jump_0a_631d
 Jump_0a_6355:
 	ld a, $01
-	ld [wC423], a
+	ld [wBGMapHDMARequest], a
 	ld a, $00
-	ld [wC425], a
+	ld [wBGMapHDMASrc], a
 	ld a, $d0
-	ld [wC426], a
+	ld [wBGMapHDMASrcHi], a
 	ld a, $40
-	ld [wC427], a
+	ld [wBGAttrHDMASrc], a
 	ld a, $d2
-	ld [wC428], a
+	ld [wBGAttrHDMASrcHi], a
 	ret
 Data_0a_636f:
 	db $ff, $7f, $5f, $4a, $1f, $00, $00, $00, $ff, $7f, $b5, $56, $60, $7e, $00, $00
@@ -2303,13 +2303,13 @@ Jump_0a_6c67:
 	call DisableLCD
 	xor a
 	ldh [rIE], a
-	ldh [hFF93], a
+	ldh [hIECopy], a
 	ld a, $0a
 	rst $10
 	dwb SaveGlobalSaveData
 	ld a, $0a
 	rst $10
-	dwb LoadRecordC471ByD900
+	dwb LoadAlbumMessage
 	ld a, [wD90F]
 	sla a
 	ld c, a
@@ -2317,15 +2317,15 @@ Jump_0a_6c67:
 	ld hl, Data_0a_6b6f
 	add hl, bc
 	ld a, [hli]
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	ld a, [hl]
-	ldh [hFF9A], a
+	ldh [hTemp3], a
 	ld a, [wD90F]
 	ld c, a
 	sla a
 	add a, c
 	ld c, a
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld b, $00
 	push bc
 	ld hl, Data_0a_6bad
@@ -2339,9 +2339,9 @@ Jump_0a_6c67:
 	ld l, e
 	ld h, d
 	ld de, $8800
-	ldh a, [hFF99]
+	ldh a, [hTemp2]
 	ld c, a
-	ldh a, [hFF9A]
+	ldh a, [hTemp3]
 	ld b, a
 	ld a, $0a
 	call CopyBytesFromBank
@@ -2390,15 +2390,15 @@ Jump_0a_6c67:
 	ldh [hPalettesDirty], a
 	call UpdatePalettes
 	xor a
-	ld [wC4EC], a
+	ld [wPopupWindowVariant], a
 	ld a, $0a
 	call LoadBank25TilesToVRAM1
 	xor a
 	ldh [hCameraX], a
-	ldh [hFFB9], a
+	ldh [hCameraXHi], a
 	ldh [hCameraY], a
-	ldh [hFFBB], a
-	ld [wC431], a
+	ldh [hCameraYHi], a
+	ld [wPopupSkipPrintFlag], a
 	ld [wPopupChoice], a
 	ld a, $0f
 	ld [wD90C], a
@@ -2406,7 +2406,7 @@ Jump_0a_6c67:
 	ld [wMusicRequest], a
 	ld a, $09
 	ldh [rIE], a
-	ldh [hFF93], a
+	ldh [hIECopy], a
 	ld a, $e7
 	ldh [rLCDC], a
 	jp AlbumNextSubState
@@ -2442,15 +2442,15 @@ AlbumSetupPrint:
 	ld hl, Data_0a_6e08
 	add hl, de
 	ld a, [hli]
-	ld [wCDF3], a
+	ld [wPrintPageCount], a
 	ld a, [hl]
-	ld [wC4E1], a
+	ld [wPrintLastPageBands], a
 	jr Jump_0a_6e39
 Jump_0a_6e31:
 	ld hl, Data_0a_6e03
 	add hl, bc
 	ld a, [hl]
-	ld [wCDF3], a
+	ld [wPrintPageCount], a
 Jump_0a_6e39:
 	ld a, $00
 	ld [wD913], a
@@ -2459,7 +2459,7 @@ Jump_0a_6e39:
 	ld a, $02
 	ld [wD915], a
 	ld a, [wD90F]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld a, c
 	cp $03
 	jr c, Jump_0a_6e7f
@@ -2468,9 +2468,9 @@ Jump_0a_6e39:
 	cp $03
 	jr nz, Jump_0a_6e7f
 	ld a, $02
-	ld [wCDF3], a
+	ld [wPrintPageCount], a
 	ld a, $09
-	ld [wC4E1], a
+	ld [wPrintLastPageBands], a
 	ld a, [wD90D]
 	sla a
 	ld e, a
@@ -2485,9 +2485,9 @@ Jump_0a_6e39:
 	ld l, a
 	ld a, [hl]
 	add a, e
-	ldh [hFF97], a
+	ldh [hTemp0], a
 Jump_0a_6e7f:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld c, a
 	sla a
 	add a, c
@@ -2502,11 +2502,11 @@ Jump_0a_6e7f:
 	ld a, [hl]
 	inc hl
 	ld [wCopyBank], a
-	ld [wC438], a
+	ld [wPrintTilesBank], a
 	ld a, [hli]
-	ld [wC436], a
+	ld [wPrintTilesPtr], a
 	ld a, [hli]
-	ld [wC437], a
+	ld [wPrintTilesPtrHi], a
 	ld l, e
 	ld h, d
 	ld a, $02
@@ -2521,7 +2521,7 @@ Jump_0a_6e7f:
 	call CopyBytesFromBank
 	ld a, $00
 	ldh [rSVBK], a
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld c, a
 	sla a
 	add a, c
@@ -2535,15 +2535,15 @@ Jump_0a_6e7f:
 	inc hl
 	ld a, [hl]
 	ld [wCopyBank], a
-	ld [wC435], a
+	ld [wPrintTilemapBank], a
 	ld l, e
 	ld h, d
 	ld a, $0a
 	call ExpandScreenTilemap
 	ld a, l
-	ld [wC433], a
+	ld [wPrintTilemapPtr], a
 	ld a, h
-	ld [wC434], a
+	ld [wPrintTilemapPtrHi], a
 	ret
 Data_0a_6ee8:
 	db $00, $98, $20, $99, $0a, $98, $2a, $99
@@ -2562,7 +2562,7 @@ AlbumBlankMissingQuarters:
 	ld a, [hl]
 	ld c, a
 	ld a, $04
-	ldh [hFF9A], a
+	ldh [hTemp3], a
 Jump_0a_6f07:
 	ld a, c
 	srl a
@@ -2584,14 +2584,14 @@ Jump_0a_6f07:
 	ld h, a
 	ld a, [de]
 	and [hl]
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	ld a, c
 	and $07
 	ld e, a
 	ld d, $00
 	ld hl, Data_0a_5368
 	add hl, de
-	ldh a, [hFF99]
+	ldh a, [hTemp2]
 	and [hl]
 	jr z, Jump_0a_6f3c
 	ld a, b
@@ -2600,9 +2600,9 @@ Jump_0a_6f07:
 Jump_0a_6f3c:
 	srl b
 	inc c
-	ldh a, [hFF9A]
+	ldh a, [hTemp3]
 	dec a
-	ldh [hFF9A], a
+	ldh [hTemp3], a
 	jr nz, Jump_0a_6f07
 	ld c, $00
 Jump_0a_6f48:
@@ -2735,7 +2735,7 @@ Jump_0a_7071:
 	and a
 	jr z, Jump_0a_7092
 	ld a, $09
-	ld [wCDF4], a
+	ld [wPrintBandCount], a
 	ld a, $2e
 	ldh [hGameState], a
 	ld a, $05
@@ -2791,7 +2791,7 @@ Jump_0a_714b:
 	call DisableLCD
 	xor a
 	ldh [rIE], a
-	ldh [hFF93], a
+	ldh [hIECopy], a
 	ld a, $26
 	ld [wCopyBank], a
 	ld hl, Data_0a_7de0
@@ -2804,7 +2804,7 @@ Jump_0a_714b:
 	ld hl, wMessageText
 	ld de, $8800
 	ld a, $6c
-	ldh [hFF97], a
+	ldh [hTemp0], a
 Jump_0a_7175:
 	ld a, [hli]
 	push hl
@@ -2825,9 +2825,9 @@ Jump_0a_7175:
 	ld a, $0a
 	call CopyBytesFromBank
 	pop hl
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	dec a
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	jr nz, Jump_0a_7175
 	ld a, $02
 	ldh [rSVBK], a
@@ -2877,7 +2877,7 @@ Jump_0a_71c6:
 	xor a
 	ldh [rVBK], a
 	ld a, $03
-	ld [wC4EC], a
+	ld [wPopupWindowVariant], a
 	ld a, $0a
 	call LoadBank25TilesToVRAM1
 	ld a, $0a
@@ -2887,13 +2887,13 @@ Jump_0a_71c6:
 	call UpdatePalettes
 	xor a
 	ldh [hCameraX], a
-	ldh [hFFB9], a
+	ldh [hCameraXHi], a
 	ldh [hCameraY], a
-	ldh [hFFBB], a
-	ld [wC4EC], a
+	ldh [hCameraYHi], a
+	ld [wPopupWindowVariant], a
 	ld [wPopupChoice], a
 	ld a, $01
-	ld [wCDF3], a
+	ld [wPrintPageCount], a
 	ld a, $80
 	ld [wD913], a
 	ld a, $d0
@@ -2901,12 +2901,12 @@ Jump_0a_71c6:
 	ld a, $02
 	ld [wD915], a
 	ld a, $05
-	ld [wCDF4], a
+	ld [wPrintBandCount], a
 	ld a, $01
-	ld [wC431], a
+	ld [wPopupSkipPrintFlag], a
 	ld a, $09
 	ldh [rIE], a
-	ldh [hFF93], a
+	ldh [hIECopy], a
 	ld a, $e7
 	ldh [rLCDC], a
 	ld hl, hGameSubState
@@ -2918,7 +2918,7 @@ Data_0a_7262:
 AlbumLoadOverlayMap:
 	ld a, $24
 	ld [wCopyBank], a
-	ld a, [wC4FD]
+	ld a, [wAlbumOverlayIndex]
 	cp $03
 	jr z, Jump_0a_7296
 	sla a
@@ -2988,21 +2988,21 @@ Jump_0a_72c9:
 Jump_0a_72e8:
 	and $30
 	jr z, Jump_0a_7315
-	ld a, [wC4FD]
+	ld a, [wAlbumOverlayIndex]
 	inc a
 	and $03
-	ld [wC4FD], a
+	ld [wAlbumOverlayIndex], a
 	call AlbumLoadOverlayMap
 	ld a, $01
-	ld [wC423], a
+	ld [wBGMapHDMARequest], a
 	ld a, $00
-	ld [wC425], a
+	ld [wBGMapHDMASrc], a
 	ld a, $d0
-	ld [wC426], a
+	ld [wBGMapHDMASrcHi], a
 	ld a, $40
-	ld [wC427], a
+	ld [wBGAttrHDMASrc], a
 	ld a, $d2
-	ld [wC428], a
+	ld [wBGAttrHDMASrcHi], a
 	ld a, $47
 	ldh [hSFX1Request], a
 Jump_0a_7315:
@@ -3022,10 +3022,10 @@ Jump_0a_7396:
 	call SilenceAndDisableLCD
 	xor a
 	ldh [rIE], a
-	ldh [hFF93], a
+	ldh [hIECopy], a
 	ld a, $0a
 	rst $10
-	dwb LoadRecordC471ByD900
+	dwb LoadAlbumMessage
 	ld a, $21
 	ld [wCopyBank], a
 	ld hl, Data_0a_7c00
@@ -3074,17 +3074,17 @@ Jump_0a_7396:
 	call LoadPalettes
 	call UpdatePalettes
 	ld a, $03
-	ld [wC4EC], a
+	ld [wPopupWindowVariant], a
 	ld a, $0a
 	call LoadBank25TilesToVRAM1
 	xor a
 	ldh [hCameraX], a
-	ldh [hFFB9], a
+	ldh [hCameraXHi], a
 	ldh [hCameraY], a
-	ldh [hFFBB], a
-	ld [wC177], a
+	ldh [hCameraYHi], a
+	ld [wWindowX], a
 	ld a, $01
-	ld [wCDF3], a
+	ld [wPrintPageCount], a
 	ld a, $00
 	ld [wD913], a
 	ld a, $d0
@@ -3092,14 +3092,14 @@ Jump_0a_7396:
 	ld a, $02
 	ld [wD915], a
 	ld a, $09
-	ld [wCDF4], a
+	ld [wPrintBandCount], a
 	ld a, $6d
 	ld [wMusicRequest], a
 	ld a, $46
 	ldh [hSFX3Request], a
 	ld a, $09
 	ldh [rIE], a
-	ldh [hFF93], a
+	ldh [hIECopy], a
 	ld a, $e7
 	ldh [rLCDC], a
 	jp AlbumNextSubState
@@ -3108,7 +3108,7 @@ AlbumDrawC471Tiles:
 	ld hl, wMessageText
 	ld de, $9100
 	ld a, $6c
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld a, $25
 	ld [wCopyBank], a
 Jump_0a_7473:
@@ -3131,9 +3131,9 @@ Jump_0a_7473:
 	ld a, $0a
 	call CopyBytesFromBank
 	pop hl
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	dec a
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	jr nz, Jump_0a_7473
 	ret
 Jump_0a_749f:

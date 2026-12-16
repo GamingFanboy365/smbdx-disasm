@@ -915,12 +915,12 @@
 07:5cce ResetBooCourseRecord       ; far: default goal X/time for course wC36B, then save
 07:5d06 SaveBooCourseRecord        ; far: player's X and race time (wC3AE) become course wC36B's record, then save
 07:5d36 WriteBooRecordsToSRAM      ; wC3B6-wC3E5 -> sA3F2 + checksum
-07:5d90 LoadRecordC471ByD900       ; far: copy 108-byte SRAM slot (by wD900/wD90F) to wC471 (purpose unclear)
-07:5dfc StoreRecordC471ByD900      ; far: copy wC471 to that SRAM slot (purpose unclear)
-07:5e6d LoadRecordC471ByD928       ; far: copy 108-byte slot sB0CD + wD928 * $6c to wC471 (purpose unclear)
-07:5eb7 StoreRecordC471ByD928      ; far: copy wC471 to that slot (purpose unclear)
-07:5f15 LoadRecordC471ByC500       ; far: copy 108-byte slot (table by wC500) to wC471 (purpose unclear)
-07:5f38 StoreRecordC471ByC500      ; far: copy wC471 to that slot (purpose unclear)
+07:5d90 LoadAlbumMessage           ; far: copy the 108-byte SRAM message slot of Album picture wD90F (or page wD900) to wMessageText
+07:5dfc StoreAlbumMessage          ; far: copy wMessageText back to that Album slot
+07:5e6d LoadCalendarMemo           ; far: copy memo slot sB0CD + calendar entry * $6c to wMessageText
+07:5eb7 StoreCalendarMemo          ; far: copy wMessageText back to that memo slot
+07:5f15 LoadMysteryRoomMessage     ; far: copy the Mystery Room item's message slot (table Data_07_5f05) to wMessageText
+07:5f38 StoreMysteryRoomMessage    ; far: copy wMessageText back to that slot
 
 ; --- bank 08 (remaining routines) -------------------------------------------
 08:40ec SpawnFlyingCheepCheep    ; type $23 near the player (2-4 at once by level), sound $4f
@@ -1193,7 +1193,7 @@
 14:6129 CalendarMemoCopyDigitTile    ; copy 16-byte digit tile a (or blank if c bit 0) from bank $3a to de in WRAM2
 14:614d CalendarMemoDrawDateTiles    ; render year, month, day digits as tiles in WRAM2 $df00-$df7f
 14:6208 CalendarMemoDrawStamp        ; draw stamp wD96E (0-9, clamped) as 2x2 tiles at wD083
-14:624a CalendarMemoLoadMessage      ; load entry wD928's message to wC471 and render 108 chars as tiles (WRAM2 wD800), queue VRAM copy
+14:624a CalendarMemoLoadMessage      ; load the calendar entry's message to wC471 and render 108 chars as tiles (WRAM2 wD800), queue VRAM copy
 14:62d8 CalendarFindDateEntry        ; wD928 = entry for current date (wD96E = its stamp) or first free slot; wD96E = $ff if all 14 used
 14:63d1 CalendarMemoTitleRow
 14:67d4 CalendarMemoBlinkCursor      ; toggle wD92A every 30 frames; draw 2-sprite cursor (place depends on substate)
@@ -1246,7 +1246,7 @@
 15:5da5 PrinterTickReplyWait         ; wCB08 += 1 up to 3; z when it reached 3
 15:5daf PrinterTrySendPrint          ; send PRINT packet once printer is ready
 15:5df6 PrinterTrySendImageData      ; a = bands; build each 640-byte band (wCB60) and send DATA packets, then end
-15:5f28 PrinterTrySendEmptyData      ; send empty DATA packet (unreferenced)
+15:5f14 PrinterTrySendEmptyData      ; if the printer state (wCB03) is 1, 3 or 6, send an empty DATA packet; else a = $ff (idle) or $f0 (unused)
 15:5f42 PrinterTrySendBreak          ; send BREAK packet when connected
 15:5f77 PrinterTrySendStatus         ; send STATUS packet when connected
 15:5fa1 PrinterSetupPacket           ; a = packet id, d = has payload, hl = bytes, bc = length; reset counters
@@ -1298,7 +1298,7 @@
 00:c189 wChallengeRedCoins      ; 0-5 for the level
 00:c18a wChallengeBestScore     ; 3 bytes, for the level
 00:c18d wChallengeScoreGoalMet
-00:c18e wChallengeOpenLevels    ; 4 bytes, one per level 1-4, bit per world
+00:c18e wChallengeOpenLevels    ; 4 bytes, one per level 1-4, bit per world; the 4th byte (c191) is also read as the Mystery Room unlock bits
 00:c192 wUnlockedModes          ; bit 0 Lost Levels, bit 1 You vs Boo
 00:c193 wYoshiEggFound          ; this run
 00:c194 wChallengeHasEgg        ; level's Yoshi egg already found
@@ -1845,3 +1845,472 @@
 00:c3fd wScreenAnimTempA        ; scratch: Congratulations substate after the wait; title screen frame parity
 00:c3fe wScreenAnimTempB        ; scratch: title logo drop frame countdown; printing: cancel colour step 0-15
 00:c3ff wScreenAnimTempC        ; scratch: title sparkle step; printing: colour step direction (+1/-1)
+
+; --- RAM c400-cfff and the SRAM save data -------------------------------------------
+00:a100 sSaveFileLevel           ; start of 4 save files x $40 bytes (file n at +n*$40, 07:53bb); +$00 wLevel
+00:a101 sSaveFileQuest           ; +$01 wSecondQuest
+00:a102 sSaveFileScore           ; +$02 3 bytes: wScore, wC17B, wC17C (written, not loaded back)
+00:a103 sSaveFileScore2          ; +$03 second byte of the saved score (wC17B)
+00:a104 sSaveFileScore3          ; +$04 third byte of the saved score (wC17C)
+00:a105 sSaveFileCoins           ; +$05 wCoins (written, not loaded back)
+00:a106 sSaveFileLives           ; +$06 wLives
+00:a107 sSaveFileCompletion      ; +$07 wC169: bit 0 game beaten, bit 1 second quest beaten
+00:a108 sSaveFileQuest2Level     ; +$08 wC16A: furthest level reached in the second quest
+00:a109 sSaveFileFurthestScreen  ; +$09 wFurthestScreen (written, not loaded back)
+00:a10a sSaveFileSpawners        ; +$0a wC182 carried spawner bits (written, not loaded back)
+00:a10b sSaveFileSpawnerState    ; +$0b 4 bytes: wC183-wC186 carried spawner state (written, not loaded back)
+00:a10f sSaveFileBig             ; +$0f wPlayerBig (written, not loaded back)
+00:a110 sSaveFileFire            ; +$10 wPlayerFire (written, not loaded back)
+00:a111 sSaveFileClearedLevels   ; +$11 4 bytes: wClearedLevels-wC1AC
+00:a115 sSaveFileHighScore       ; +$15 3 bytes: wFileHighScore-wC16F
+00:a118 sSaveFileValid           ; +$18 $01 when the file holds a save (checked by CheckSaveFile)
+00:a119 sSaveFileChecksum        ; +$19 16-bit sum of bytes +$00-$18
+00:a140 sSaveFile2               ; save file 2 (wSaveFile 1), same $40-byte layout
+00:a180 sSaveFile3               ; save file 3 (wSaveFile 2)
+00:a1c0 sSaveFile4               ; save file 4 (wSaveFile 3)
+00:a200 sRankingNames            ; ranking table ($aa bytes, copied to wD800 in WRAM 7): 10 names x 12 bytes
+00:a201 sRankingNamesPlus1       ; second byte of the first name; addressed only by disabled debug code in ResetRankingTable
+00:a278 sRankingScores           ; 10 scores x 3 bytes
+00:a296 sRankingLevels           ; 10 bytes: wLevel of each entry
+00:a2a0 sRankingQuests           ; 10 bytes: wSecondQuest of each entry
+00:a2aa sRankingValid            ; $01 when the ranking table is valid (DebugEraseSaveData clears it)
+00:a2ab sRankingChecksum         ; 16-bit sum of the $ab bytes sA200-sA2AA
+00:a2ad sChallengeBestScores     ; Challenge records: 32 levels x 3-byte best score (wChallengeBestScore-wC18C)
+00:a30d sChallengeRedCoins       ; 32 bytes: red coins collected per level (wChallengeRedCoins)
+00:a32d sChallengeEggs           ; 32 bytes: Yoshi egg found per level (wChallengeHasEgg)
+00:a34d sChallengeScoreGoals     ; 32 bytes: score goal met per level (wChallengeScoreGoalMet)
+00:a36d sChallengeValid          ; $01 when the Challenge block is valid
+00:a36e sChallengeChecksum       ; 16-bit sum of the $c1 bytes sA2AD-sA36D
+00:a370 sChallengeOpenLevels     ; start of the global block ($50 bytes summed): 4 bytes wChallengeOpenLevels, then wC1A1-wC1A3 at sA374
+00:a37b sUnlockedModes           ; wUnlockedModes
+00:a37c sAlbumUnlocked           ; 4 bytes wAlbumUnlocked, then 4 bytes wAlbumViewed at sA380; ResetSRAMDefaultTable clears this byte
+00:a384 sCalendarEntries         ; $38 bytes: copy of wCalendarEntries (14 x 4)
+00:a3be sGlobalValid             ; $01 when the global block is valid
+00:a3bf sCustomOpening           ; wCustomOpening (chosen opening picture)
+00:a3c0 sGlobalChecksum          ; 16-bit sum of the $50 bytes sA370-sA3BF
+00:a3c2 sLinkErrorDump           ; 48 bytes written on the first link error: "ERR", link state, buffers, both players' positions, "END"
+00:a3f2 sBooRecordGoalX          ; Boo records: 8 courses x 16-bit goal X (wC3B6)
+00:a402 sBooRecordTimes          ; 8 courses x 16-bit race time (wC3C6)
+00:a412 sBooLevels               ; 16 bytes: copy of wBooLevels
+00:a422 sBooRecordsValid         ; $01 when the Boo records are valid
+00:a423 sBooRecordsChecksum      ; 16-bit sum of the $31 bytes sA3F2-sA422
+00:a425 sMessageSlots            ; 44 message slots x $6c bytes (to sB6B4), defaults from SRAMDefaultTable; slots 0-22 by wD90F (Album pictures)
+00:add9 sAlbumPageMessages       ; slot 23: slots 23-29 by Album page wD900-3; Mystery Room items use slots 26-29
+00:b0cd sCalendarMessages        ; slot 30: 14 calendar memos (wCalendarEntry), $6c bytes each
+00:b6b5 sMessageSlotsInitialized ; $01 once SRAMDefaultTable has been copied to sA425
+00:b6b7 sCalendarStamps          ; 14 bytes: copy of wCalendarStamps
+00:b6c5 sSignature               ; 5 bytes "XAHYE"; if wrong, InitGameOnReset rewrites it and clears sB6B5
+00:c400 wTitleUnused             ; cleared when the title screen loads, never read (purpose unclear)
+00:c401 wScreenCounter           ; title: frames left in the sprite animation frame; print: error beeps still to play
+00:c402 wTitleAnimDelay          ; title: frames before the sprite animation runs again ($5a between runs)
+00:c403 wTitleIntroDelayRounds   ; title: rounds of 255 frames before the shimmer and sprite animation start
+00:c404 wTitleAnimFrame          ; title: sprite animation frame (OAM set in Data_09_4342)
+00:c407 wTitlePaletteSet         ; title shimmer: palette set 0-3, bouncing
+00:c408 wTitlePaletteIndex       ; title shimmer: palette 0-5 within the set, bouncing
+00:c409 wTitlePaletteSetStep     ; +1/-1 step for wTitlePaletteSet
+00:c40a wTitlePaletteIndexStep   ; +1/-1 step for wTitlePaletteIndex
+00:c40b wTitleSplitDone          ; LCD STAT split stage: 0 until the band starting at line $50, 1 after (reset each VBlank)
+00:c40c wTitleFlashAll           ; set when Start is pressed: palette cycling copies all 8 BG palettes
+00:c40d wScreenTimer2            ; title: palette bounce rounds (pause after 3); print: frames to show the status / done sprites
+00:c40e wTitleScrollX            ; title: SCX for the band at lines $50-$7f, +1 every 2 frames
+00:c40f wScreenTimer             ; countdown: title palette hold, Super Players title delays, print page / end delays
+00:c410 wTitleScrollSplit        ; nonzero: VBlank/STAT scroll only lines $50-$7f by wTitleScrollX (title; cleared by demos and menus)
+00:c411 wScreenFlag              ; title: Start pressed (leaving); print: PRINT packet sent for the current page
+00:c412 wTitleExitTimer          ; title: frames after Start until the game state changes
+00:c413 wMainMenuUnused          ; cleared by MainMenu before substate $2c, never read (purpose unclear)
+00:c419 wMessageEntryKeyRow      ; message entry: keyboard cursor row (4 = bottom command row)
+00:c41a wMessageEntryKeyCol      ; message entry: keyboard cursor column
+00:c41b wMessageEntryTextLine    ; message entry: text cursor line 0-2
+00:c41c wMessageEntryTextCol     ; message entry: text cursor column 0-17 ($12 = end)
+00:c41d wToyBoxCursorRow         ; Toy Box menu cursor row 0-1
+00:c41e wToyBoxCursorCol         ; Toy Box menu cursor column 0-1
+00:c41f wMessageEntryCharset     ; message entry: character set 0/1
+00:c420 wMessageEntryKeyChar     ; message entry: character of the key under the cursor
+00:c421 wMessageEntryKeyFlags    ; message entry: flags of that key (bit 7 command, bits 4-6 mark type; $ff unusable)
+00:c422 wMessageEntryTextFull    ; message entry: 1 when the cursor is past the last of the 54 chars
+00:c423 wBGMapHDMARequest        ; nonzero: VBlank HDMAs $240 bytes from wBGMapHDMASrc to $9800 and wBGAttrHDMASrc to VRAM1 $9800
+00:c424 wHDMARequest             ; nonzero: VBlank runs the HDMA described by wHDMASrc-wHDMAWRAMBank
+00:c425 wBGMapHDMASrc            ; 16-bit source of the tile map copy
+00:c426 wBGMapHDMASrcHi
+00:c427 wBGAttrHDMASrc           ; 16-bit source of the attribute map copy
+00:c428 wBGAttrHDMASrcHi
+00:c429 wAlbumUnlocked           ; 4 bytes, one bit per Album picture obtained (saved at sA37C)
+00:c42a wAlbumUnlocked2          ; also enemy defeat bits (SetEnemyDefeatFlag)
+00:c42b wAlbumUnlocked3          ; also enemy defeat bits
+00:c42c wAlbumUnlocked4          ; bit 0 set by the Album once all other pictures are obtained
+00:c42d wAlbumViewed             ; 4 bytes, one bit per Album picture already looked at (saved at sA380)
+00:c42e wAlbumViewed2
+00:c42f wAlbumViewed3
+00:c430 wAlbumViewed4
+00:c431 wPopupSkipPrintFlag      ; set by message entry setup and an Album view; print popup context 2 then returns at once and clears it (purpose unclear)
+00:c433 wPrintTilemapPtr         ; far pointer (lo, hi, bank) to the next print page tilemap
+00:c434 wPrintTilemapPtrHi
+00:c435 wPrintTilemapBank
+00:c436 wPrintTilesPtr           ; far pointer (lo, hi, bank) to the next print page tiles (Album 4-part pictures)
+00:c437 wPrintTilesPtrHi
+00:c438 wPrintTilesBank
+00:c43a wCalendarEntriesYearLo   ; year low byte of calendar entry 0
+00:c43b wCalendarEntriesMonth    ; month+1 of entry 0 (0 = free); code steps by 4 from here over the 14 entries
+00:c43c wCalendarEntriesDay      ; day of calendar entry 0
+00:c472 wMessageTextMarks        ; second byte of each wMessageText pair: the mark above the char (pairs interleave)
+00:c4db wMessageTextLastChar     ; char 54 (last pair); BannerMeasureMessage scans back from here
+00:c4e0 wMysteryRoomItemKind     ; 0/2/4/6 written when an item page is built, never read (purpose unclear)
+00:c4e1 wPrintLastPageBands      ; bands on the last print page (to wPrintBandCount); 16-bit with wC4E2 while BannerMeasureMessage divides
+00:c4e2 wPrintLastPageBandsHi
+00:c4e3 wBannerCharIndex         ; banner printing: next message char to draw
+00:c4e4 wBannerColumnOffset      ; banner printing: columns of the current char/end piece already drawn
+00:c4e5 wBannerMessageLength     ; chars in the message (0-54)
+00:c4e6 wFortuneSpriteY          ; Fortune: Y offset of the sliding result sprites ($90 down to $3c)
+00:c4e7 wFortuneUnused           ; cleared with wFortuneSpriteY, never read (purpose unclear)
+00:c4e8 wFortuneHoldTimer        ; Fortune: frames the result stays before the next substate
+00:c4e9 wMysteryRoomBlinkTimer   ; Mystery Room: frame counter, bit 5 hides the arrow sprites
+00:c4ea wMessageEntryRepeatTimer ; message entry: frames until the held d-pad repeats
+00:c4eb wMessageEntryInput       ; message entry: keys pressed this frame (or repeated)
+00:c4ec wPopupWindowVariant      ; nonzero: popup window map $0c+(n-1)*2 instead of wPopupContext's; 1 also blocks the left choice
+00:c4ed wHDMASrc                 ; 16-bit HDMA source (lo, hi)
+00:c4ee wHDMASrcHi
+00:c4ef wHDMASrcBank             ; ROM bank mapped during the HDMA
+00:c4f0 wHDMADest                ; 16-bit VRAM destination (lo, hi)
+00:c4f1 wHDMADestHi
+00:c4f2 wHDMALength              ; value for rHDMA5 (blocks-1, mode)
+00:c4f4 wHDMAWRAMBank            ; WRAM bank selected during the HDMA
+00:c4f5 wMelodyPlaying           ; nonzero while the message is played as a melody (also opening screen)
+00:c4f6 wMelodyCharIndex         ; melody: next message char
+00:c4f7 wMelodyNoteLength        ; melody: frames per note (from the tempo char)
+00:c4f8 wMelodyNoteTimer         ; melody: frames until the next note
+00:c4f9 wToyBoxMysteryRoomOpen   ; Toy Box: copy of wC191, nonzero enables the Mystery Room item
+00:c4fa wToyBoxEggFound          ; Toy Box: nonzero if a Challenge Yoshi egg was found; enables the fourth item
+00:c4fb wCustomOpening           ; opening picture chosen in the Mystery Room (0 = normal opening; saved at sA3BF)
+00:c4fd wAlbumOverlayIndex       ; Album: overlay map 0-3, cycled with left/right (purpose unclear)
+00:c4fe wFortuneSelectPreset     ; Fortune: Select cycles 0-4, loading wD90E/wD90D from tables
+00:c4ff wMysteryRoomCursor       ; Mystery Room: position in MysteryRoomItemOrder
+00:c501 wVsRecordX               ; VS player 1 record ($55 bytes; player 2 at +$80): hPlayerX
+00:c502 wVsRecordXHi             ; record +$01: hFFA8
+00:c503 wVsRecordY               ; record +$02: hPlayerY
+00:c504 wVsRecordYHi             ; record +$03: hFFAA
+00:c505 wVsRecordXSpeed          ; record +$04: hPlayerXSpeed
+00:c506 wVsRecordYSpeed          ; record +$05: hPlayerYSpeed
+00:c507 wVsRecordXFraction       ; record +$06: hPlayerXFraction
+00:c508 wVsRecordYFraction       ; record +$07: hPlayerYFraction
+00:c509 wVsRecordState           ; record +$08: copy of wPlayerState ($4d bytes from wPlayerState follow)
+00:c50a wVsRecordAnimFrame       ; wPlayerAnimFrame
+00:c50b wVsRecordFacing          ; wPlayerFacing
+00:c50c wVsRecordAnimTimer       ; wC1C4: grow/shrink animation frame delay
+00:c50d wVsRecordBig             ; wPlayerBig
+00:c50e wVsRecordPrevAnimFrame   ; wC1C6: previous animation frame
+00:c50f wVsRecordJumpHoldTimer   ; wC1C7: frames A can still extend the jump
+00:c512 wVsRecordPlayerX         ; wPlayerX
+00:c513 wVsRecordPlayerXHi       ; wC1CB (wPlayerX high byte)
+00:c514 wVsRecordPlayerY         ; wPlayerY
+00:c516 wVsRecordFire            ; wPlayerFire
+00:c517 wVsRecordDeathTimer      ; wPlayerDeathTimer
+00:c51b wVsRecordSubState        ; wPlayerSubState
+00:c51c wVsRecordTransformStep   ; wC1D4: grow/shrink animation step
+00:c51d wVsRecordBlinkTimer      ; wPlayerBlinkTimer
+00:c51f wVsRecordDY              ; wPlayerDY
+00:c520 wVsRecordOnGround        ; wPlayerOnGround
+00:c521 wVsRecordSavedState      ; wPlayerSavedState
+00:c522 wVsRecordStarTimer       ; wStarTimer (16-bit)
+00:c523 wVsRecordStarTimerHi     ; wC1DB
+00:c525 wVsRecordDucking         ; wPlayerDucking
+00:c52f wVsRecordCameraFlag      ; wC1E7, cleared at the flagpole (purpose unclear)
+00:c535 wVsRecordCameraMaxX      ; wCameraMaxX (16-bit)
+00:c536 wVsRecordCameraMaxXHi    ; wC1EE
+00:c538 wVsRecordJumpXSpeed      ; wC1F0: X speed at takeoff
+00:c53a wVsRecordCoins           ; wCoins
+00:c53b wVsRecordGoalLock        ; wC1F3: set at the flagpole / level end, locks camera and controls
+00:c53d wVsRecordCurrentPush     ; wC1F5: water current push
+00:c53e wVsRecordCurrentTimer    ; wC1F6: water current push frames
+00:c540 wVsRecordPendingCoins    ; wPendingCoins
+00:c541 wVsRecordCoinDelay       ; wC1F9: frames between paid-out coins
+00:c542 wVsRecordLookFlag        ; wC1FA, set with wCameraLook (purpose unclear)
+00:c545 wVsRecordXSubpixel       ; wC1FD: X subpixel accumulator
+00:c548 wVsRecordYSubpixel       ; wC200: Y subpixel accumulator
+00:c549 wVsRecordJumpStartY      ; wC201: 16-bit Y at takeoff
+00:c54a wVsRecordJumpStartYHi    ; wC202
+00:c54b wVsRecordRiseGravity     ; wC203: 16-bit gravity while A is held
+00:c54c wVsRecordRiseGravityHi   ; wC204
+00:c54d wVsRecordFallGravity     ; wC205: 16-bit gravity otherwise
+00:c54e wVsRecordFallGravityHi   ; wC206
+00:c551 wVsRecordSavedAnimFrame  ; wC209: animation frame before a grow/shrink
+00:c581 wVsRecord2X              ; VS player 2 record (same layout as wVsRecordX): hPlayerX
+00:c582 wVsRecord2XHi
+00:c583 wVsRecord2Y
+00:c584 wVsRecord2YHi
+00:c585 wVsRecord2XSpeed
+00:c586 wVsRecord2YSpeed
+00:c589 wVsRecord2State          ; wPlayerState
+00:c58a wVsRecord2AnimFrame
+00:c58b wVsRecord2Facing
+00:c58d wVsRecord2Big
+00:c596 wVsRecord2Fire
+00:c597 wVsRecord2DeathTimer
+00:c5b5 wVsRecord2CameraMaxX
+00:c5ba wVsRecord2Coins
+00:c5bb wVsRecord2GoalLock
+00:c5bd wVsRecord2CurrentPush
+00:c5be wVsRecord2CurrentTimer
+00:cb03 wPrinterState            ; 0 no printer/error, 1 ready, 2-6 id of the packet being sent, 7 awaiting the status byte
+00:cb04 wPrinterUnused           ; cleared by PrinterInit, never read (purpose unclear)
+00:cb08 wPrinterReplyWait        ; frames since the reply, counts up to 3
+00:cb09 wPrinterSerialDone       ; set by the serial interrupt when a byte finished
+00:cb0b wPrinterMagicSent        ; $88 $33 sent
+00:cb0c wPrinterHeaderSent       ; first buffer (header) sent
+00:cb0d wPrinterPayloadSent      ; payload buffer sent
+00:cb0e wPrinterChecksumIndex    ; checksum bytes sent 0-2
+00:cb0f wPrinterReplyIndex       ; reply bytes received 0-2
+00:cb10 wPrinterChecksum         ; 16-bit running sum of the sent bytes
+00:cb11 wPrinterChecksumHi
+00:cb12 wPrinterByteIndex        ; 16-bit index into the current buffer (also magic byte index)
+00:cb13 wPrinterByteIndexHi
+00:cb14 wPrinterAbort            ; set on a printer error: the serial handler stops
+00:cb15 wPrinterPrinting         ; status bit 1 (printing) was set; cleared before each status poll
+00:cb1a wPrinterPollTimer        ; frames since the last STATUS poll (every 6)
+00:cb1b wPrinterBufferPtr        ; 16-bit pointer into the buffer being sent
+00:cb1c wPrinterBufferPtrHi
+00:cb1d wPrinterHeaderPtr        ; 16-bit saved header pointer (restored by PrinterRewindPacketBuffer)
+00:cb1e wPrinterHeaderPtrHi
+00:cb1f wPrinterPayloadPtr       ; 16-bit payload pointer (DATA packets)
+00:cb20 wPrinterPayloadPtrHi
+00:cb21 wPrinterBufferLength     ; 16-bit length of the buffer being sent
+00:cb22 wPrinterBufferLengthHi
+00:cb23 wPrinterHeaderLength     ; 16-bit saved header length
+00:cb24 wPrinterHeaderLengthHi
+00:cb25 wPrinterPayloadLength    ; 16-bit payload length
+00:cb26 wPrinterPayloadLengthHi
+00:cb27 wPrinterLastRxByte       ; byte received while sending (becomes wPrinterKeepAlive)
+00:cb28 wPrinterHasPayload       ; current packet has a payload
+00:cb29 wPrinterPacketId         ; packet being sent: 1 INIT, 2 PRINT, 3 DATA, 4 BREAK, 5 STATUS, 6 empty DATA
+00:cb2a wPrinterLastPacketId     ; packet whose reply was last received
+00:cb2b wPrinterPrevStatus       ; status byte before the last reply (never read)
+00:cb2c wPrinterBandsLeft        ; DATA packets left to send + 1
+00:cb31 wPrinterCompress         ; nonzero: use wPrinterBandLengths/wPrinterBandCompress (never written, so 0)
+00:cb32 wPrinterBandLengths      ; 9 x 16-bit band lengths (never written)
+00:cb44 wPrinterBandCompress     ; 9 bytes per-band compression flags (never written)
+00:cb4d wPrinterDataCompress     ; compression byte for the DATA packet
+00:cb4e wPrinterSendEndData      ; send an empty DATA packet after the last band
+00:cb4f wPrinterPacket           ; 12-byte packet buffer: command
+00:cb50 wPrinterPacketCompress   ; compression flag
+00:cb51 wPrinterPacketLength     ; 16-bit payload length
+00:cb52 wPrinterPacketLengthHi
+00:cb53 wPrinterPacketSheets     ; PRINT data: sheets
+00:cb54 wPrinterPacketMargins    ; PRINT data: margins
+00:cb55 wPrinterPacketPalette    ; PRINT data: palette
+00:cb56 wPrinterPacketExposure   ; PRINT data: exposure
+00:cb57 wPrinterPacketChecksum   ; 16-bit PRINT packet checksum
+00:cb58 wPrinterPacketChecksumHi
+00:cb59 wPrinterPacketReply      ; 2 zero bytes clocked out for the reply
+00:cb5a wPrinterPacketReply2
+00:cb5e wPrintNextSubState       ; print screen: substate to enter after the 6-frame wait (substate $0b)
+00:cb5f wPrintWaitTimer          ; print screen: wait frame counter
+00:cde0 wPrintBand               ; band (2 tile rows) of the page being sent
+00:cde1 wPrintPagesLeft          ; pages still to print
+00:cde2 wPrintTileAttr           ; BG attribute of the tile being copied (bit 4 blank, flips)
+00:cde3 wPrintTileBuffer         ; 16-byte tile buffer for rotating banner tiles
+00:cdf3 wPrintPageCount          ; bits 0-6 pages in the print job, bit 7 banner mode (tiles rotated)
+00:cdf4 wPrintBandCount          ; bands on the current print page
+00:cdf6 wPrintCancelled          ; B pressed during a multi-page print
+00:cdf7 wPrintCommandSent        ; a PRINT packet has been sent
+00:cfff wStackTop                ; initial SP (stack grows down from here)
+
+; --- RAM: HRAM and c000-c1ff ----------------------------------------------------
+00:c001 wShadowOAM0X          ; OAM entry 0 X
+00:c002 wShadowOAM0Tile       ; OAM entry 0 tile
+00:c003 wShadowOAM0Attr       ; OAM entry 0 attributes
+00:c004 wShadowOAM1           ; OAM entry 1 (Y, X, tile, attr)
+00:c005 wShadowOAM1X
+00:c006 wShadowOAM1Tile
+00:c007 wShadowOAM1Attr
+00:c008 wShadowOAM2           ; OAM entry 2 (Y, X, tile, attr)
+00:c009 wShadowOAM2X
+00:c00a wShadowOAM2Tile
+00:c00b wShadowOAM2Attr
+00:c00c wShadowOAM3           ; OAM entry 3 (Y, X, tile, attr)
+00:c00d wShadowOAM3X
+00:c00e wShadowOAM3Tile
+00:c00f wShadowOAM3Attr
+00:c010 wShadowOAM4           ; OAM entry 4 (Y, X, tile, attr)
+00:c011 wShadowOAM4X
+00:c012 wShadowOAM4Tile
+00:c013 wShadowOAM4Attr
+00:c014 wShadowOAM5           ; OAM entry 5 (Y, X, tile, attr)
+00:c015 wShadowOAM5X
+00:c016 wShadowOAM5Tile
+00:c017 wShadowOAM5Attr
+00:c018 wShadowOAM6           ; OAM entry 6 (Y, X, tile, attr)
+00:c019 wShadowOAM6X
+00:c01a wShadowOAM6Tile
+00:c01b wShadowOAM6Attr
+00:c01c wShadowOAM7           ; OAM entry 7 (Y, X, tile, attr)
+00:c01d wShadowOAM7X
+00:c01e wShadowOAM7Tile
+00:c01f wShadowOAM7Attr
+00:c020 wShadowOAM8           ; OAM entry 8 (Y, X, tile, attr)
+00:c021 wShadowOAM8X
+00:c022 wShadowOAM8Tile
+00:c023 wShadowOAM8Attr
+00:c024 wShadowOAM9           ; OAM entry 9 (Y, X, tile, attr)
+00:c025 wShadowOAM9X
+00:c026 wShadowOAM9Tile
+00:c027 wShadowOAM9Attr
+00:c028 wShadowOAM10          ; OAM entry 10 (Y, X, tile, attr)
+00:c029 wShadowOAM10X
+00:c02a wShadowOAM10Tile
+00:c02b wShadowOAM10Attr
+00:c030 wShadowOAM12          ; OAM entry 12 (Y, X, tile, attr)
+00:c038 wShadowOAM14          ; OAM entry 14 (Y, X, tile, attr)
+00:c040 wShadowOAM16          ; OAM entry 16 (Y, X, tile, attr)
+00:c044 wShadowOAM17          ; OAM entry 17 (Y, X, tile, attr)
+00:c048 wShadowOAM18          ; OAM entry 18 (Y, X, tile, attr)
+00:c04c wShadowOAM19          ; OAM entry 19 (Y, X, tile, attr)
+00:c050 wShadowOAM20          ; OAM entry 20 (Y, X, tile, attr)
+00:c054 wShadowOAM21          ; OAM entry 21 (Y, X, tile, attr)
+00:c058 wShadowOAM22          ; OAM entry 22 (Y, X, tile, attr)
+00:c05c wShadowOAM23          ; OAM entry 23 (Y, X, tile, attr)
+00:c060 wShadowOAM24          ; OAM entry 24 (Y, X, tile, attr); world map marker sprites
+00:c061 wShadowOAM24X
+00:c063 wShadowOAM24Attr
+00:c064 wShadowOAM25          ; OAM entry 25 (Y, X, tile, attr)
+00:c065 wShadowOAM25X
+00:c067 wShadowOAM25Attr
+00:c068 wShadowOAM26          ; OAM entry 26 (Y, X, tile, attr)
+00:c06c wShadowOAM27          ; OAM entry 27 (Y, X, tile, attr)
+00:c070 wShadowOAM28          ; OAM entry 28 (Y, X, tile, attr)
+00:c0c2 wClearedOnReset       ; only cleared, in InitGameOnReset; never read (purpose unclear)
+00:c0c3 wVsRoundFlag          ; set to 1 when a VS race ends (and when a VS course is picked), cleared on reset; never read (purpose unclear)
+00:c0c4 wHUDSplitScroll       ; nonzero: status bar split: SCX/SCY 0 for the top lines, then the LCD STAT interrupt loads wPlayfieldSCX/SCY
+00:c101 wHUDScoreTiles        ; 6 tiles: score digits in wHUDTiles
+00:c107 wHUDVsCoinTiles       ; VS HUD: coin digits
+00:c109 wHUDRedCoinTiles      ; Challenge HUD: 5 red coin icons
+00:c10b wHUDCoinTiles         ; coin digits (VS HUD: time digits)
+00:c10e wHUDYoshiEggTile      ; Challenge HUD: Yoshi egg icon
+00:c111 wHUDTimeTiles         ; 3 tiles: time digits (blanks while wHUDHideTime)
+00:c120 wMapColumnTiles       ; 64 bytes: (attr, tile) pairs of the map column BuildMapColumnTiles makes, 4 bytes per block row
+00:c130 wMapColumnTilesPlus16 ; block rows 4-15 of wMapColumnTiles: the part VBlank job 2 writes to the BG map from $9900
+00:c164 wStateTimer           ; 16-bit; countdown / frame counter shared by many screens (often only the low byte); the ending uses it as a credits offset
+00:c165 wStateTimerHi         ; high byte of wStateTimer
+00:c168 wScreenStep           ; step counter used by many screens next to hGameSubState (pause screen, ending, link handshake, results, menus)
+00:c169 wFileQuestsBeaten     ; save file: bit 0 game beaten, bit 1 second quest beaten ($03)
+00:c16a wFileSecondQuestBest  ; save file: furthest level (wLevel) reached in the second quest
+00:c16c wVsWinCountStep       ; step of the VS results screen's win count-up (VsResultCountUpWins)
+00:c16e wFileHighScoreMid     ; middle byte of wFileHighScore
+00:c16f wFileHighScoreHi      ; high byte of wFileHighScore
+00:c170 wHUDHideTime          ; nonzero: the HUD time shows blanks (pipe/vine entry, demos)
+00:c174 wObjectsFrozen        ; nonzero makes CheckObjectsFrozen freeze objects; the code only ever clears it
+00:c175 wPlayfieldSCX         ; SCX loaded by the LCD STAT interrupt below the status bar (when wHUDSplitScroll)
+00:c176 wPlayfieldSCY         ; SCY loaded by the LCD STAT interrupt below the status bar
+00:c177 wWindowX              ; copied to rWX
+00:c179 wObjPalettesDirty     ; bit 0: upload OBJ palette 4 (3-4 in VS), bit 1: OBJ palette 7; cleared by UpdatePartialPalettes
+00:c17b wScoreMid             ; middle byte of wScore
+00:c17c wScoreHi              ; high byte of wScore
+00:c17e wTimeHi               ; high byte of wTime
+00:c182 wCarriedSpawners      ; bit 0 Lakitu, 1 Bullet Bill spawner, 2 flying Cheep Cheep spawner, 3 Cheep Cheep spawner: respawned by LoadEnemies; saved
+00:c183 wLakituArea           ; area the Lakitu was set up in (wCarriedSpawners bit 0)
+00:c184 wBulletBillSpawnArea  ; area the Bullet Bill spawner was set up in (bit 1)
+00:c185 wFlyingCheepSpawnArea ; area the flying Cheep Cheep spawner was set up in (bit 2)
+00:c186 wCheepCheepSpawnArea  ; area the Cheep Cheep spawner was set up in (bit 3)
+00:c187 wTitleClearFlag       ; only cleared, by LoadTitleScreen; never read (purpose unclear)
+00:c18b wChallengeBestScoreMid ; middle byte of wChallengeBestScore
+00:c18c wChallengeBestScoreHi ; high byte of wChallengeBestScore
+00:c18f wChallengeOpenLevels2 ; wChallengeOpenLevels byte for level 2 (bit per world)
+00:c190 wChallengeOpenLevels3 ; wChallengeOpenLevels byte for level 3
+00:c191 wChallengeOpenLevels4 ; wChallengeOpenLevels byte for level 4; its bits also unlock Toy Box / Mystery Room items
+00:c195 wDebugOpenAllLevels   ; disabled debug code on the Challenge menu: once Select sets it, all Challenge levels are opened
+00:c196 wChallengeResultsStep ; first wScreenStep of the Challenge results screen: 0, or $1a after the Yoshi hatch screen
+00:c19e wChallengeScoreTarget ; 3 bytes: the level's Challenge score goal (from ChallengeScoreTargets)
+00:c19f wChallengeScoreTargetMid ; middle byte of wChallengeScoreTarget
+00:c1a0 wChallengeScoreTargetHi ; high byte of wChallengeScoreTarget
+00:c1a1 wChallengeTotalScore  ; 3 bytes: sum of the 32 levels' best Challenge scores (max 999999); saved
+00:c1a2 wChallengeTotalScoreMid ; middle byte of wChallengeTotalScore
+00:c1a3 wChallengeTotalScoreHi ; high byte of wChallengeTotalScore
+00:c1a4 wChallengeShownTotal  ; 3 bytes: total score shown on the Challenge menu, counts up to wChallengeTotalScore
+00:c1a5 wChallengeShownTotalMid ; middle byte of wChallengeShownTotal
+00:c1a6 wChallengeShownTotalHi ; high byte of wChallengeShownTotal
+00:c1a7 wChallengeTotalCountUp ; nonzero: the Challenge menu counts wChallengeShownTotal up to the new total
+00:c1aa wClearedLevels2       ; wClearedLevels byte for level 2 (bit per world)
+00:c1ab wClearedLevels3       ; wClearedLevels byte for level 3
+00:c1ac wClearedLevels4       ; wClearedLevels byte for level 4
+00:c1ad wFadeTimer            ; frames left in a palette fade (usually $20 or $40)
+00:c1ae wFadeColourOffset     ; offset in wBGPalettes of the one colour FarFadeBGColourToTarget / FarBrightenBGColour change
+00:c1b1 wSoftResetRequest     ; nonzero: MainLoop resets the game (set at the end of the ending, continue screen...)
+00:c1b2 wFortuneExtraLives    ; set by the Toy Box fortune's best result: new games and continues start with 10 lives instead of 5
+00:c1b3 wHideMetatile3F       ; set when a metatile $3f block is bumped: from then on map drawing turns $3f into $03 (sky)
+00:c1b4 wTitleDemoIndex       ; which demo the title screen runs next: 0 level demo, 1 and 3 ranking demo, 2 VS demo
+00:c1b7 wWorldMapCastleCleared ; 1 after a castle (x-4) is cleared: the world map plays the castle-cleared sequence, then moves to the next world
+00:c1b8 wWorldMapMarkerArrived ; set when the world map marker reaches the level: A can start it
+00:c1b9 wWorldMapMarkerY      ; world map marker sprite Y (also the hopping Yoshi on the Challenge results screen)
+00:c1ba wWorldMapMarkerX      ; world map marker sprite X
+00:c1bb wWorldMapMarkerYSpeed ; added to wWorldMapMarkerY each step of a hop (castle-cleared and Challenge results animations)
+00:c1bd wWorldMapMarkerTargetY ; Y of the next point on the marker's path
+00:c1be wWorldMapMarkerTargetX ; X of the next point on the marker's path
+00:c1bf wWorldMapPathIndex    ; index of the current point in WorldMapPathYPointers / XPointers
+00:c1c0 wWorldMapMarkerFlip   ; nonzero: the marker walks left and is drawn mirrored
+00:c1c4 wPlayerAnimTimer      ; frames until the next animation step (walk cycle; grow / shrink / fire-flower steps)
+00:c1c6 wPlayerAnimIndex      ; position in the current animation cycle (walk 0-2, swim, vine climb $07/$0c)
+00:c1c7 wJumpHoldTimer        ; $20 at take-off: frames in which holding A keeps the jump rising; zeroed by bonks and stomps
+00:c1c9 wPlayerClearedVar1    ; only cleared, by ResetPlayerState; never read (purpose unclear)
+00:c1cb wPlayerXHi            ; high byte of wPlayerX
+00:c1cd wPlayerYHi            ; high byte of wPlayerY
+00:c1d0 wPlayerClearedVar2    ; only cleared, by ResetPlayerState; never read (purpose unclear)
+00:c1d1 wPlayerStateTimer     ; countdown for the scripted player states (pipes, vine, flagpole, castle end, time bonus)
+00:c1d4 wPowerUpAnimStep      ; step of the grow / shrink / fire-flower animation (also its palette flash step)
+00:c1db wStarTimerHi          ; high byte of wStarTimer
+00:c1dc wStarPaletteStep      ; star power palette cycle step (0-3; 2 when star power ends)
+00:c1e0 wPlayerClearedVar3    ; only cleared, by FindPlayerBlockContacts; never read (purpose unclear)
+00:c1e1 wPipeTargetPos        ; 16-bit: X where the side-pipe walk stops (low byte only: Y for down pipes)
+00:c1e2 wPipeTargetPosHi      ; high byte of wPipeTargetPos
+00:c1e3 wPlayerBehindBG       ; nonzero: DrawPlayerSprites sets the behind-BG attribute (pipes); VS code also copies it to wC369
+00:c1e4 wPlayerOnVine         ; set while the player holds a vine (state $0c)
+00:c1e5 wVineHopInput         ; d-pad bit ($10 right, $20 left) fed as input while hopping off a vine (state $0d)
+00:c1e6 wFallExitsArea        ; set when climbing a vine into a bonus area: falling out the bottom returns to the main area (state $12) instead of dying
+00:c1e7 wCameraShiftMode      ; Select camera shift: 0 off, 1-3 mode run by UpdateCameraShift
+00:c1e8 wCameraShifted        ; set while the Select camera shift is in effect; Select again shifts back
+00:c1e9 wCameraLookBackMode   ; 0 off, 1 or 2 (by player screen X) set by StartCameraLookBack on a turn
+00:c1ea wCameraLookBackFacing ; wPlayerFacing when the look-back started
+00:c1eb wCameraScrollLeftX    ; player screen X below which the camera scrolls left ($20, $38 in area $18)
+00:c1ec wCameraSlowScrollTimer ; counts down 2,1: the camera moves 1 extra pixel every other frame near the screen edge
+00:c1ee wCameraMaxXHi         ; high byte of wCameraMaxX
+00:c1f0 wJumpStartXSpeed      ; hPlayerXSpeed at take-off (jumps, springs)
+00:c1f3 wPlayerLocked         ; nonzero during deaths, flagpole, pipes...: no pause, no damage, camera controls locked
+00:c1f4 wCameraLookBackTimer  ; frames standing still while facing back (look-back starts at $20)
+00:c1f5 wWaterCurrentXSpeed   ; added to the swimming player's X speed (set by UpdateWaterCurrent, cleared each frame by RunObjects)
+00:c1f6 wWaterCurrentYSpeed   ; added to the swimming player's Y speed (8 in a current)
+00:c1f7 wThrowPoseTimer       ; frames of the fireball-throw pose
+00:c1f9 wCoinPayoutTimer      ; frames until PayOutPendingCoins pays the next coin
+00:c1fa wCameraNoScrollUp     ; nonzero: the camera does not follow the player upward (set by look-down / camera triggers, cleared on landing)
+00:c1fb wPlayerApexTimer      ; 16-bit: player state $16: frames Y speed stays 0 at the top of the jump ($012c)
+00:c1fc wPlayerApexTimerHi    ; high byte of wPlayerApexTimer
+00:c1fd wPlayerXSpeedSub      ; fraction byte of hPlayerXSpeed used by acceleration and friction
+00:c1fe wRunHoldTimer         ; $0a while B is held; nonzero keeps run acceleration after B is let go (TickRunHoldTimer never counts it down)
+00:c1ff wPlayerSpeedAbs       ; absolute X speed, sampled on the ground and at take-off (0 after a skid)
+00:ff93 hIECopy               ; written with the same value as rIE (Start, link error screen...); never read
+00:ff97 hTemp0                ; scratch; often the low byte of a 16-bit value with hTemp1 (sums, score to add, positions)
+00:ff98 hTemp1                ; scratch; often the high byte of a 16-bit value with hTemp0
+00:ff99 hTemp2                ; scratch (sprite/object positions, counters...)
+00:ff9a hTemp3                ; scratch
+00:ff9b hTemp4                ; scratch (block column, points index, test-point bit...)
+00:ff9c hTemp5                ; scratch (screen number for block lookups, ...)
+00:ff9d hTemp6                ; scratch
+00:ff9e hTemp7                ; scratch
+00:ff9f hTemp8                ; scratch
+00:ffa0 hTemp9                ; scratch
+00:ffa1 hTemp10               ; scratch
+00:ffa3 hTemp12               ; scratch (24-bit number low byte for NumberToDigits, point offset for CheckObjectPoint, loop counters...)
+00:ffa4 hTemp13               ; scratch (number middle byte, point offset...)
+00:ffa5 hTemp14               ; scratch (number high byte, counters...)
+00:ffa6 hTemp15               ; scratch
+00:ffa8 hPlayerXHi            ; high byte (screen) of hPlayerX
+00:ffaa hPlayerYHi            ; high byte of hPlayerY
+00:ffaf hTileDMASource        ; 16-bit (low byte here): ROM bank 1 source of the HDMA done by DMATilesFromBank1 (set by DrawLivesSprites)
+00:ffb0 hTileDMASourceHi      ; high byte of hTileDMASource
+00:ffb4 hSoundInitMarker      ; set to $10 after each InitSound call; never read (purpose unclear)
+00:ffb9 hCameraXHi            ; high byte (screen) of hCameraX
+00:ffbb hCameraYHi            ; high byte of hCameraY
+00:ffbc hRandom               ; last value from Random (frame counter + LY + previous; VS: the frame counter)
+00:ffc3 hClearedOnReset       ; only cleared, in InitGameOnReset; never read (purpose unclear)
+00:ffc5 hLastScrollPosLo      ; low byte of hLastScrollPos: camera X & $f8 at the last column check; EndingScene reuses it for camera Y & $f8
+00:ffc7 hMapColumnX           ; block column (0-15) of the map column CheckCameraColumn builds; doubled after building = BG tile column
+00:ffc8 hMapColumnHalf        ; which 8-px half (0 left, 1 right) of the metatile column is drawn
+00:ffc9 hAreaStartScreen      ; set by LoadArea to the camera's screen; only read by misdisassembled bytes in bank $15 (purpose unclear)
+00:ffca hAreaStartScreen2     ; set by LoadArea to the camera's screen; never read (purpose unclear)
+00:ffcb hAreaStartMarker      ; set to $80 by LoadArea; never read (purpose unclear)

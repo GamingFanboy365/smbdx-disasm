@@ -120,11 +120,12 @@ DATA := \
 	data/bank_13_591e.bin \
 	data/bank_13_5d1e.bin \
 	data/bank_13_611e.bin \
+	data/bank_14_4037.bin \
 	data/bank_14_4494.bin \
 	data/bank_14_4694.bin \
 	data/bank_14_4bbf.bin \
 	data/bank_14_5317.bin \
-	data/bank_14_642d.bin \
+	data/bank_14_633c.bin \
 	data/bank_14_6af6.bin \
 	data/bank_14_6c57.bin \
 	data/bank_15_4449.bin \

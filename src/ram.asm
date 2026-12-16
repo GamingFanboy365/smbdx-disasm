@@ -3,267 +3,267 @@
 SECTION "SRAM", SRAM[$a000]
 
 	ds 256
-sA100:: ; a100
+sSaveFileLevel:: ; a100
 	ds 1
-sA101:: ; a101
+sSaveFileQuest:: ; a101
 	ds 1
-sA102:: ; a102
+sSaveFileScore:: ; a102
 	ds 1
-sA103:: ; a103
+sSaveFileScore2:: ; a103
 	ds 1
-sA104:: ; a104
+sSaveFileScore3:: ; a104
 	ds 1
-sA105:: ; a105
+sSaveFileCoins:: ; a105
 	ds 1
-sA106:: ; a106
+sSaveFileLives:: ; a106
 	ds 1
-sA107:: ; a107
+sSaveFileCompletion:: ; a107
 	ds 1
-sA108:: ; a108
+sSaveFileQuest2Level:: ; a108
 	ds 1
-sA109:: ; a109
+sSaveFileFurthestScreen:: ; a109
 	ds 1
-sA10A:: ; a10a
+sSaveFileSpawners:: ; a10a
 	ds 1
-sA10B:: ; a10b
+sSaveFileSpawnerState:: ; a10b
 	ds 4
-sA10F:: ; a10f
+sSaveFileBig:: ; a10f
 	ds 1
-sA110:: ; a110
+sSaveFileFire:: ; a110
 	ds 1
-sA111:: ; a111
+sSaveFileClearedLevels:: ; a111
 	ds 4
-sA115:: ; a115
+sSaveFileHighScore:: ; a115
 	ds 3
-sA118:: ; a118
+sSaveFileValid:: ; a118
 	ds 1
-sA119:: ; a119
+sSaveFileChecksum:: ; a119
 	ds 39
-sA140:: ; a140
+sSaveFile2:: ; a140
 	ds 64
-sA180:: ; a180
+sSaveFile3:: ; a180
 	ds 64
-sA1C0:: ; a1c0
+sSaveFile4:: ; a1c0
 	ds 64
-sA200:: ; a200
+sRankingNames:: ; a200
 	ds 1
-sA201:: ; a201
+sRankingNamesPlus1:: ; a201
 	ds 119
-sA278:: ; a278
+sRankingScores:: ; a278
 	ds 30
-sA296:: ; a296
+sRankingLevels:: ; a296
 	ds 10
-sA2A0:: ; a2a0
+sRankingQuests:: ; a2a0
 	ds 10
-sA2AA:: ; a2aa
+sRankingValid:: ; a2aa
 	ds 1
-sA2AB:: ; a2ab
+sRankingChecksum:: ; a2ab
 	ds 2
-sA2AD:: ; a2ad
+sChallengeBestScores:: ; a2ad
 	ds 96
-sA30D:: ; a30d
+sChallengeRedCoins:: ; a30d
 	ds 32
-sA32D:: ; a32d
+sChallengeEggs:: ; a32d
 	ds 32
-sA34D:: ; a34d
+sChallengeScoreGoals:: ; a34d
 	ds 32
-sA36D:: ; a36d
+sChallengeValid:: ; a36d
 	ds 1
-sA36E:: ; a36e
+sChallengeChecksum:: ; a36e
 	ds 2
-sA370:: ; a370
+sChallengeOpenLevels:: ; a370
 	ds 11
-sA37B:: ; a37b
+sUnlockedModes:: ; a37b
 	ds 1
-sA37C:: ; a37c
+sAlbumUnlocked:: ; a37c
 	ds 8
-sA384:: ; a384
+sCalendarEntries:: ; a384
 	ds 58
-sA3BE:: ; a3be
+sGlobalValid:: ; a3be
 	ds 1
-sA3BF:: ; a3bf
+sCustomOpening:: ; a3bf
 	ds 1
-sA3C0:: ; a3c0
+sGlobalChecksum:: ; a3c0
 	ds 2
-sA3C2:: ; a3c2
+sLinkErrorDump:: ; a3c2
 	ds 48
-sA3F2:: ; a3f2
+sBooRecordGoalX:: ; a3f2
 	ds 16
-sA402:: ; a402
+sBooRecordTimes:: ; a402
 	ds 16
-sA412:: ; a412
+sBooLevels:: ; a412
 	ds 16
-sA422:: ; a422
+sBooRecordsValid:: ; a422
 	ds 1
-sA423:: ; a423
+sBooRecordsChecksum:: ; a423
 	ds 2
-sA425:: ; a425
+sMessageSlots:: ; a425
 	ds 2484
-sADD9:: ; add9
+sAlbumPageMessages:: ; add9
 	ds 756
-sB0CD:: ; b0cd
+sCalendarMessages:: ; b0cd
 	ds 1512
-sB6B5:: ; b6b5
+sMessageSlotsInitialized:: ; b6b5
 	ds 2
-sB6B7:: ; b6b7
+sCalendarStamps:: ; b6b7
 	ds 14
-sB6C5:: ; b6c5
+sSignature:: ; b6c5
 
 SECTION "WRAM0", WRAM0[$c000]
 
 wShadowOAM:: ; c000
 	ds 1
-wC001:: ; c001
+wShadowOAM0X:: ; c001
 	ds 1
-wC002:: ; c002
+wShadowOAM0Tile:: ; c002
 	ds 1
-wC003:: ; c003
+wShadowOAM0Attr:: ; c003
 	ds 1
-wC004:: ; c004
+wShadowOAM1:: ; c004
 	ds 1
-wC005:: ; c005
+wShadowOAM1X:: ; c005
 	ds 1
-wC006:: ; c006
+wShadowOAM1Tile:: ; c006
 	ds 1
-wC007:: ; c007
+wShadowOAM1Attr:: ; c007
 	ds 1
-wC008:: ; c008
+wShadowOAM2:: ; c008
 	ds 1
-wC009:: ; c009
+wShadowOAM2X:: ; c009
 	ds 1
-wC00A:: ; c00a
+wShadowOAM2Tile:: ; c00a
 	ds 1
-wC00B:: ; c00b
+wShadowOAM2Attr:: ; c00b
 	ds 1
-wC00C:: ; c00c
+wShadowOAM3:: ; c00c
 	ds 1
-wC00D:: ; c00d
+wShadowOAM3X:: ; c00d
 	ds 1
-wC00E:: ; c00e
+wShadowOAM3Tile:: ; c00e
 	ds 1
-wC00F:: ; c00f
+wShadowOAM3Attr:: ; c00f
 	ds 1
-wC010:: ; c010
+wShadowOAM4:: ; c010
 	ds 1
-wC011:: ; c011
+wShadowOAM4X:: ; c011
 	ds 1
-wC012:: ; c012
+wShadowOAM4Tile:: ; c012
 	ds 1
-wC013:: ; c013
+wShadowOAM4Attr:: ; c013
 	ds 1
-wC014:: ; c014
+wShadowOAM5:: ; c014
 	ds 1
-wC015:: ; c015
+wShadowOAM5X:: ; c015
 	ds 1
-wC016:: ; c016
+wShadowOAM5Tile:: ; c016
 	ds 1
-wC017:: ; c017
+wShadowOAM5Attr:: ; c017
 	ds 1
-wC018:: ; c018
+wShadowOAM6:: ; c018
 	ds 1
-wC019:: ; c019
+wShadowOAM6X:: ; c019
 	ds 1
-wC01A:: ; c01a
+wShadowOAM6Tile:: ; c01a
 	ds 1
-wC01B:: ; c01b
+wShadowOAM6Attr:: ; c01b
 	ds 1
-wC01C:: ; c01c
+wShadowOAM7:: ; c01c
 	ds 1
-wC01D:: ; c01d
+wShadowOAM7X:: ; c01d
 	ds 1
-wC01E:: ; c01e
+wShadowOAM7Tile:: ; c01e
 	ds 1
-wC01F:: ; c01f
+wShadowOAM7Attr:: ; c01f
 	ds 1
-wC020:: ; c020
+wShadowOAM8:: ; c020
 	ds 1
-wC021:: ; c021
+wShadowOAM8X:: ; c021
 	ds 1
-wC022:: ; c022
+wShadowOAM8Tile:: ; c022
 	ds 1
-wC023:: ; c023
+wShadowOAM8Attr:: ; c023
 	ds 1
-wC024:: ; c024
+wShadowOAM9:: ; c024
 	ds 1
-wC025:: ; c025
+wShadowOAM9X:: ; c025
 	ds 1
-wC026:: ; c026
+wShadowOAM9Tile:: ; c026
 	ds 1
-wC027:: ; c027
+wShadowOAM9Attr:: ; c027
 	ds 1
-wC028:: ; c028
+wShadowOAM10:: ; c028
 	ds 1
-wC029:: ; c029
+wShadowOAM10X:: ; c029
 	ds 1
-wC02A:: ; c02a
+wShadowOAM10Tile:: ; c02a
 	ds 1
-wC02B:: ; c02b
+wShadowOAM10Attr:: ; c02b
 	ds 5
-wC030:: ; c030
+wShadowOAM12:: ; c030
 	ds 8
-wC038:: ; c038
+wShadowOAM14:: ; c038
 	ds 8
-wC040:: ; c040
+wShadowOAM16:: ; c040
 	ds 4
-wC044:: ; c044
+wShadowOAM17:: ; c044
 	ds 4
-wC048:: ; c048
+wShadowOAM18:: ; c048
 	ds 4
-wC04C:: ; c04c
+wShadowOAM19:: ; c04c
 	ds 4
-wC050:: ; c050
+wShadowOAM20:: ; c050
 	ds 4
-wC054:: ; c054
+wShadowOAM21:: ; c054
 	ds 4
-wC058:: ; c058
+wShadowOAM22:: ; c058
 	ds 4
-wC05C:: ; c05c
+wShadowOAM23:: ; c05c
 	ds 4
-wC060:: ; c060
+wShadowOAM24:: ; c060
 	ds 1
-wC061:: ; c061
+wShadowOAM24X:: ; c061
 	ds 2
-wC063:: ; c063
+wShadowOAM24Attr:: ; c063
 	ds 1
-wC064:: ; c064
+wShadowOAM25:: ; c064
 	ds 1
-wC065:: ; c065
+wShadowOAM25X:: ; c065
 	ds 2
-wC067:: ; c067
+wShadowOAM25Attr:: ; c067
 	ds 1
-wC068:: ; c068
+wShadowOAM26:: ; c068
 	ds 4
-wC06C:: ; c06c
+wShadowOAM27:: ; c06c
 	ds 4
-wC070:: ; c070
+wShadowOAM28:: ; c070
 	ds 80
 wNotCGB:: ; c0c0
 	ds 1
 wVBlankMode:: ; c0c1
 	ds 1
-wC0C2:: ; c0c2
+wClearedOnReset:: ; c0c2
 	ds 1
-wC0C3:: ; c0c3
+wVsRoundFlag:: ; c0c3
 	ds 1
-wC0C4:: ; c0c4
+wHUDSplitScroll:: ; c0c4
 	ds 60
 wHUDTiles:: ; c100
 	ds 1
-wC101:: ; c101
+wHUDScoreTiles:: ; c101
 	ds 6
-wC107:: ; c107
+wHUDVsCoinTiles:: ; c107
 	ds 2
-wC109:: ; c109
+wHUDRedCoinTiles:: ; c109
 	ds 2
-wC10B:: ; c10b
+wHUDCoinTiles:: ; c10b
 	ds 3
-wC10E:: ; c10e
+wHUDYoshiEggTile:: ; c10e
 	ds 3
-wC111:: ; c111
+wHUDTimeTiles:: ; c111
 	ds 15
-wC120:: ; c120
+wMapColumnTiles:: ; c120
 	ds 16
-wC130:: ; c130
+wMapColumnTilesPlus16:: ; c130
 	ds 48
 wLostLevels:: ; c160
 	ds 1
@@ -273,57 +273,57 @@ wArea:: ; c162
 	ds 1
 wLevel:: ; c163
 	ds 1
-wC164:: ; c164
+wStateTimer:: ; c164
 	ds 1
-wC165:: ; c165
+wStateTimerHi:: ; c165
 	ds 1
 wSecondQuest:: ; c166
 	ds 1
 wDebugPowerUp:: ; c167
 	ds 1
-wC168:: ; c168
+wScreenStep:: ; c168
 	ds 1
-wC169:: ; c169
+wFileQuestsBeaten:: ; c169
 	ds 1
-wC16A:: ; c16a
+wFileSecondQuestBest:: ; c16a
 	ds 1
 wSaveFile:: ; c16b
 	ds 1
-wC16C:: ; c16c
+wVsWinCountStep:: ; c16c
 	ds 1
 wFileHighScore:: ; c16d
 	ds 1
-wC16E:: ; c16e
+wFileHighScoreMid:: ; c16e
 	ds 1
-wC16F:: ; c16f
+wFileHighScoreHi:: ; c16f
 	ds 1
-wC170:: ; c170
+wHUDHideTime:: ; c170
 	ds 1
 wVRAMStripList:: ; c171
 	ds 1
 wVBlankJob:: ; c172
 	ds 2
-wC174:: ; c174
+wObjectsFrozen:: ; c174
 	ds 1
-wC175:: ; c175
+wPlayfieldSCX:: ; c175
 	ds 1
-wC176:: ; c176
+wPlayfieldSCY:: ; c176
 	ds 1
-wC177:: ; c177
+wWindowX:: ; c177
 	ds 1
 wWindowY:: ; c178
 	ds 1
-wC179:: ; c179
+wObjPalettesDirty:: ; c179
 	ds 1
 wScore:: ; c17a
 	ds 1
-wC17B:: ; c17b
+wScoreMid:: ; c17b
 	ds 1
-wC17C:: ; c17c
+wScoreHi:: ; c17c
 	ds 1
 wTime:: ; c17d
 	ds 1
-wC17E:: ; c17e
+wTimeHi:: ; c17e
 	ds 1
 wLives:: ; c17f
 	ds 1
@@ -331,17 +331,17 @@ wTimerFrames:: ; c180
 	ds 1
 wTimerRunning:: ; c181
 	ds 1
-wC182:: ; c182
+wCarriedSpawners:: ; c182
 	ds 1
-wC183:: ; c183
+wLakituArea:: ; c183
 	ds 1
-wC184:: ; c184
+wBulletBillSpawnArea:: ; c184
 	ds 1
-wC185:: ; c185
+wFlyingCheepSpawnArea:: ; c185
 	ds 1
-wC186:: ; c186
+wCheepCheepSpawnArea:: ; c186
 	ds 1
-wC187:: ; c187
+wTitleClearFlag:: ; c187
 	ds 1
 wRedCoinCount:: ; c188
 	ds 1
@@ -349,19 +349,19 @@ wChallengeRedCoins:: ; c189
 	ds 1
 wChallengeBestScore:: ; c18a
 	ds 1
-wC18B:: ; c18b
+wChallengeBestScoreMid:: ; c18b
 	ds 1
-wC18C:: ; c18c
+wChallengeBestScoreHi:: ; c18c
 	ds 1
 wChallengeScoreGoalMet:: ; c18d
 	ds 1
 wChallengeOpenLevels:: ; c18e
 	ds 1
-wC18F:: ; c18f
+wChallengeOpenLevels2:: ; c18f
 	ds 1
-wC190:: ; c190
+wChallengeOpenLevels3:: ; c190
 	ds 1
-wC191:: ; c191
+wChallengeOpenLevels4:: ; c191
 	ds 1
 wUnlockedModes:: ; c192
 	ds 1
@@ -369,9 +369,9 @@ wYoshiEggFound:: ; c193
 	ds 1
 wChallengeHasEgg:: ; c194
 	ds 1
-wC195:: ; c195
+wDebugOpenAllLevels:: ; c195
 	ds 1
-wC196:: ; c196
+wChallengeResultsStep:: ; c196
 	ds 1
 wNewChallengeGoals:: ; c197
 	ds 1
@@ -381,73 +381,73 @@ wChallengeScoreLevels:: ; c19c
 	ds 1
 wChallengeEggLevels:: ; c19d
 	ds 1
-wC19E:: ; c19e
+wChallengeScoreTarget:: ; c19e
 	ds 1
-wC19F:: ; c19f
+wChallengeScoreTargetMid:: ; c19f
 	ds 1
-wC1A0:: ; c1a0
+wChallengeScoreTargetHi:: ; c1a0
 	ds 1
-wC1A1:: ; c1a1
+wChallengeTotalScore:: ; c1a1
 	ds 1
-wC1A2:: ; c1a2
+wChallengeTotalScoreMid:: ; c1a2
 	ds 1
-wC1A3:: ; c1a3
+wChallengeTotalScoreHi:: ; c1a3
 	ds 1
-wC1A4:: ; c1a4
+wChallengeShownTotal:: ; c1a4
 	ds 1
-wC1A5:: ; c1a5
+wChallengeShownTotalMid:: ; c1a5
 	ds 1
-wC1A6:: ; c1a6
+wChallengeShownTotalHi:: ; c1a6
 	ds 1
-wC1A7:: ; c1a7
+wChallengeTotalCountUp:: ; c1a7
 	ds 1
 wGameMode:: ; c1a8
 	ds 1
 wClearedLevels:: ; c1a9
 	ds 1
-wC1AA:: ; c1aa
+wClearedLevels2:: ; c1aa
 	ds 1
-wC1AB:: ; c1ab
+wClearedLevels3:: ; c1ab
 	ds 1
-wC1AC:: ; c1ac
+wClearedLevels4:: ; c1ac
 	ds 1
-wC1AD:: ; c1ad
+wFadeTimer:: ; c1ad
 	ds 1
-wC1AE:: ; c1ae
+wFadeColourOffset:: ; c1ae
 	ds 1
 wPausedPlayerFire:: ; c1af
 	ds 1
 wEndingType:: ; c1b0
 	ds 1
-wC1B1:: ; c1b1
+wSoftResetRequest:: ; c1b1
 	ds 1
-wC1B2:: ; c1b2
+wFortuneExtraLives:: ; c1b2
 	ds 1
-wC1B3:: ; c1b3
+wHideMetatile3F:: ; c1b3
 	ds 1
-wC1B4:: ; c1b4
+wTitleDemoIndex:: ; c1b4
 	ds 1
 wCopyEraseChoice:: ; c1b5
 	ds 1
 wFileConfirmChoice:: ; c1b6
 	ds 1
-wC1B7:: ; c1b7
+wWorldMapCastleCleared:: ; c1b7
 	ds 1
-wC1B8:: ; c1b8
+wWorldMapMarkerArrived:: ; c1b8
 	ds 1
-wC1B9:: ; c1b9
+wWorldMapMarkerY:: ; c1b9
 	ds 1
-wC1BA:: ; c1ba
+wWorldMapMarkerX:: ; c1ba
 	ds 1
-wC1BB:: ; c1bb
+wWorldMapMarkerYSpeed:: ; c1bb
 	ds 2
-wC1BD:: ; c1bd
+wWorldMapMarkerTargetY:: ; c1bd
 	ds 1
-wC1BE:: ; c1be
+wWorldMapMarkerTargetX:: ; c1be
 	ds 1
-wC1BF:: ; c1bf
+wWorldMapPathIndex:: ; c1bf
 	ds 1
-wC1C0:: ; c1c0
+wWorldMapMarkerFlip:: ; c1c0
 	ds 1
 wPlayerState:: ; c1c1
 	ds 1
@@ -455,37 +455,37 @@ wPlayerAnimFrame:: ; c1c2
 	ds 1
 wPlayerFacing:: ; c1c3
 	ds 1
-wC1C4:: ; c1c4
+wPlayerAnimTimer:: ; c1c4
 	ds 1
 wPlayerBig:: ; c1c5
 	ds 1
-wC1C6:: ; c1c6
+wPlayerAnimIndex:: ; c1c6
 	ds 1
-wC1C7:: ; c1c7
+wJumpHoldTimer:: ; c1c7
 	ds 1
 wPlayerInputPressed:: ; c1c8
 	ds 1
-wC1C9:: ; c1c9
+wPlayerClearedVar1:: ; c1c9
 	ds 1
 wPlayerX:: ; c1ca
 	ds 1
-wC1CB:: ; c1cb
+wPlayerXHi:: ; c1cb
 	ds 1
 wPlayerY:: ; c1cc
 	ds 1
-wC1CD:: ; c1cd
+wPlayerYHi:: ; c1cd
 	ds 1
 wPlayerFire:: ; c1ce
 	ds 1
 wPlayerDeathTimer:: ; c1cf
 	ds 1
-wC1D0:: ; c1d0
+wPlayerClearedVar2:: ; c1d0
 	ds 1
-wC1D1:: ; c1d1
+wPlayerStateTimer:: ; c1d1
 	ds 2
 wPlayerSubState:: ; c1d3
 	ds 1
-wC1D4:: ; c1d4
+wPowerUpAnimStep:: ; c1d4
 	ds 1
 wPlayerBlinkTimer:: ; c1d5
 	ds 1
@@ -499,75 +499,75 @@ wPlayerSavedState:: ; c1d9
 	ds 1
 wStarTimer:: ; c1da
 	ds 1
-wC1DB:: ; c1db
+wStarTimerHi:: ; c1db
 	ds 1
-wC1DC:: ; c1dc
+wStarPaletteStep:: ; c1dc
 	ds 1
 wPlayerDucking:: ; c1dd
 	ds 1
 wPointsChain:: ; c1de
 	ds 2
-wC1E0:: ; c1e0
+wPlayerClearedVar3:: ; c1e0
 	ds 1
-wC1E1:: ; c1e1
+wPipeTargetPos:: ; c1e1
 	ds 1
-wC1E2:: ; c1e2
+wPipeTargetPosHi:: ; c1e2
 	ds 1
-wC1E3:: ; c1e3
+wPlayerBehindBG:: ; c1e3
 	ds 1
-wC1E4:: ; c1e4
+wPlayerOnVine:: ; c1e4
 	ds 1
-wC1E5:: ; c1e5
+wVineHopInput:: ; c1e5
 	ds 1
-wC1E6:: ; c1e6
+wFallExitsArea:: ; c1e6
 	ds 1
-wC1E7:: ; c1e7
+wCameraShiftMode:: ; c1e7
 	ds 1
-wC1E8:: ; c1e8
+wCameraShifted:: ; c1e8
 	ds 1
-wC1E9:: ; c1e9
+wCameraLookBackMode:: ; c1e9
 	ds 1
-wC1EA:: ; c1ea
+wCameraLookBackFacing:: ; c1ea
 	ds 1
-wC1EB:: ; c1eb
+wCameraScrollLeftX:: ; c1eb
 	ds 1
-wC1EC:: ; c1ec
+wCameraSlowScrollTimer:: ; c1ec
 	ds 1
 wCameraMaxX:: ; c1ed
 	ds 1
-wC1EE:: ; c1ee
+wCameraMaxXHi:: ; c1ee
 	ds 1
 wFurthestScreen:: ; c1ef
 	ds 1
-wC1F0:: ; c1f0
+wJumpStartXSpeed:: ; c1f0
 	ds 2
 wCoins:: ; c1f2
 	ds 1
-wC1F3:: ; c1f3
+wPlayerLocked:: ; c1f3
 	ds 1
-wC1F4:: ; c1f4
+wCameraLookBackTimer:: ; c1f4
 	ds 1
-wC1F5:: ; c1f5
+wWaterCurrentXSpeed:: ; c1f5
 	ds 1
-wC1F6:: ; c1f6
+wWaterCurrentYSpeed:: ; c1f6
 	ds 1
-wC1F7:: ; c1f7
+wThrowPoseTimer:: ; c1f7
 	ds 1
 wPendingCoins:: ; c1f8
 	ds 1
-wC1F9:: ; c1f9
+wCoinPayoutTimer:: ; c1f9
 	ds 1
-wC1FA:: ; c1fa
+wCameraNoScrollUp:: ; c1fa
 	ds 1
-wC1FB:: ; c1fb
+wPlayerApexTimer:: ; c1fb
 	ds 1
-wC1FC:: ; c1fc
+wPlayerApexTimerHi:: ; c1fc
 	ds 1
-wC1FD:: ; c1fd
+wPlayerXSpeedSub:: ; c1fd
 	ds 1
-wC1FE:: ; c1fe
+wRunHoldTimer:: ; c1fe
 	ds 1
-wC1FF:: ; c1ff
+wPlayerSpeedAbs:: ; c1ff
 	ds 1
 wPlayerYSpeedSub:: ; c200
 	ds 1
@@ -985,41 +985,41 @@ wScreenAnimTempB:: ; c3fe
 	ds 1
 wScreenAnimTempC:: ; c3ff
 	ds 1
-wC400:: ; c400
+wTitleUnused:: ; c400
 	ds 1
-wC401:: ; c401
+wScreenCounter:: ; c401
 	ds 1
-wC402:: ; c402
+wTitleAnimDelay:: ; c402
 	ds 1
-wC403:: ; c403
+wTitleIntroDelayRounds:: ; c403
 	ds 1
-wC404:: ; c404
+wTitleAnimFrame:: ; c404
 	ds 3
-wC407:: ; c407
+wTitlePaletteSet:: ; c407
 	ds 1
-wC408:: ; c408
+wTitlePaletteIndex:: ; c408
 	ds 1
-wC409:: ; c409
+wTitlePaletteSetStep:: ; c409
 	ds 1
-wC40A:: ; c40a
+wTitlePaletteIndexStep:: ; c40a
 	ds 1
-wC40B:: ; c40b
+wTitleSplitDone:: ; c40b
 	ds 1
-wC40C:: ; c40c
+wTitleFlashAll:: ; c40c
 	ds 1
-wC40D:: ; c40d
+wScreenTimer2:: ; c40d
 	ds 1
-wC40E:: ; c40e
+wTitleScrollX:: ; c40e
 	ds 1
-wC40F:: ; c40f
+wScreenTimer:: ; c40f
 	ds 1
-wC410:: ; c410
+wTitleScrollSplit:: ; c410
 	ds 1
-wC411:: ; c411
+wScreenFlag:: ; c411
 	ds 1
-wC412:: ; c412
+wTitleExitTimer:: ; c412
 	ds 1
-wC413:: ; c413
+wMainMenuUnused:: ; c413
 	ds 1
 wCurrentObject:: ; c414
 	ds 1
@@ -1031,283 +1031,283 @@ wPopupReturnSubState:: ; c417
 	ds 1
 wPopupChoice:: ; c418
 	ds 1
-wC419:: ; c419
+wMessageEntryKeyRow:: ; c419
 	ds 1
-wC41A:: ; c41a
+wMessageEntryKeyCol:: ; c41a
 	ds 1
-wC41B:: ; c41b
+wMessageEntryTextLine:: ; c41b
 	ds 1
-wC41C:: ; c41c
+wMessageEntryTextCol:: ; c41c
 	ds 1
-wC41D:: ; c41d
+wToyBoxCursorRow:: ; c41d
 	ds 1
-wC41E:: ; c41e
+wToyBoxCursorCol:: ; c41e
 	ds 1
-wC41F:: ; c41f
+wMessageEntryCharset:: ; c41f
 	ds 1
-wC420:: ; c420
+wMessageEntryKeyChar:: ; c420
 	ds 1
-wC421:: ; c421
+wMessageEntryKeyFlags:: ; c421
 	ds 1
-wC422:: ; c422
+wMessageEntryTextFull:: ; c422
 	ds 1
-wC423:: ; c423
+wBGMapHDMARequest:: ; c423
 	ds 1
-wC424:: ; c424
+wHDMARequest:: ; c424
 	ds 1
-wC425:: ; c425
+wBGMapHDMASrc:: ; c425
 	ds 1
-wC426:: ; c426
+wBGMapHDMASrcHi:: ; c426
 	ds 1
-wC427:: ; c427
+wBGAttrHDMASrc:: ; c427
 	ds 1
-wC428:: ; c428
+wBGAttrHDMASrcHi:: ; c428
 	ds 1
-wC429:: ; c429
+wAlbumUnlocked:: ; c429
 	ds 1
-wC42A:: ; c42a
+wAlbumUnlocked2:: ; c42a
 	ds 1
-wC42B:: ; c42b
+wAlbumUnlocked3:: ; c42b
 	ds 1
-wC42C:: ; c42c
+wAlbumUnlocked4:: ; c42c
 	ds 1
-wC42D:: ; c42d
+wAlbumViewed:: ; c42d
 	ds 1
-wC42E:: ; c42e
+wAlbumViewed2:: ; c42e
 	ds 1
-wC42F:: ; c42f
+wAlbumViewed3:: ; c42f
 	ds 1
-wC430:: ; c430
+wAlbumViewed4:: ; c430
 	ds 1
-wC431:: ; c431
+wPopupSkipPrintFlag:: ; c431
 	ds 1
 wPopupContext:: ; c432
 	ds 1
-wC433:: ; c433
+wPrintTilemapPtr:: ; c433
 	ds 1
-wC434:: ; c434
+wPrintTilemapPtrHi:: ; c434
 	ds 1
-wC435:: ; c435
+wPrintTilemapBank:: ; c435
 	ds 1
-wC436:: ; c436
+wPrintTilesPtr:: ; c436
 	ds 1
-wC437:: ; c437
+wPrintTilesPtrHi:: ; c437
 	ds 1
-wC438:: ; c438
+wPrintTilesBank:: ; c438
 	ds 1
 wCalendarEntries:: ; c439
 	ds 1
-wC43A:: ; c43a
+wCalendarEntriesYearLo:: ; c43a
 	ds 1
-wC43B:: ; c43b
+wCalendarEntriesMonth:: ; c43b
 	ds 1
-wC43C:: ; c43c
+wCalendarEntriesDay:: ; c43c
 	ds 53
 wMessageText:: ; c471
 	ds 1
-wC472:: ; c472
+wMessageTextMarks:: ; c472
 	ds 105
-wC4DB:: ; c4db
+wMessageTextLastChar:: ; c4db
 	ds 4
 wMysteryRoomDesign:: ; c4df
 	ds 1
-wC4E0:: ; c4e0
+wMysteryRoomItemKind:: ; c4e0
 	ds 1
-wC4E1:: ; c4e1
+wPrintLastPageBands:: ; c4e1
 	ds 1
-wC4E2:: ; c4e2
+wPrintLastPageBandsHi:: ; c4e2
 	ds 1
-wC4E3:: ; c4e3
+wBannerCharIndex:: ; c4e3
 	ds 1
-wC4E4:: ; c4e4
+wBannerColumnOffset:: ; c4e4
 	ds 1
-wC4E5:: ; c4e5
+wBannerMessageLength:: ; c4e5
 	ds 1
-wC4E6:: ; c4e6
+wFortuneSpriteY:: ; c4e6
 	ds 1
-wC4E7:: ; c4e7
+wFortuneUnused:: ; c4e7
 	ds 1
-wC4E8:: ; c4e8
+wFortuneHoldTimer:: ; c4e8
 	ds 1
-wC4E9:: ; c4e9
+wMysteryRoomBlinkTimer:: ; c4e9
 	ds 1
-wC4EA:: ; c4ea
+wMessageEntryRepeatTimer:: ; c4ea
 	ds 1
-wC4EB:: ; c4eb
+wMessageEntryInput:: ; c4eb
 	ds 1
-wC4EC:: ; c4ec
+wPopupWindowVariant:: ; c4ec
 	ds 1
-wC4ED:: ; c4ed
+wHDMASrc:: ; c4ed
 	ds 1
-wC4EE:: ; c4ee
+wHDMASrcHi:: ; c4ee
 	ds 1
-wC4EF:: ; c4ef
+wHDMASrcBank:: ; c4ef
 	ds 1
-wC4F0:: ; c4f0
+wHDMADest:: ; c4f0
 	ds 1
-wC4F1:: ; c4f1
+wHDMADestHi:: ; c4f1
 	ds 1
-wC4F2:: ; c4f2
+wHDMALength:: ; c4f2
 	ds 2
-wC4F4:: ; c4f4
+wHDMAWRAMBank:: ; c4f4
 	ds 1
-wC4F5:: ; c4f5
+wMelodyPlaying:: ; c4f5
 	ds 1
-wC4F6:: ; c4f6
+wMelodyCharIndex:: ; c4f6
 	ds 1
-wC4F7:: ; c4f7
+wMelodyNoteLength:: ; c4f7
 	ds 1
-wC4F8:: ; c4f8
+wMelodyNoteTimer:: ; c4f8
 	ds 1
-wC4F9:: ; c4f9
+wToyBoxMysteryRoomOpen:: ; c4f9
 	ds 1
-wC4FA:: ; c4fa
+wToyBoxEggFound:: ; c4fa
 	ds 1
-wC4FB:: ; c4fb
+wCustomOpening:: ; c4fb
 	ds 2
-wC4FD:: ; c4fd
+wAlbumOverlayIndex:: ; c4fd
 	ds 1
-wC4FE:: ; c4fe
+wFortuneSelectPreset:: ; c4fe
 	ds 1
-wC4FF:: ; c4ff
+wMysteryRoomCursor:: ; c4ff
 	ds 1
 wMysteryRoomItem:: ; c500
 	ds 1
-wC501:: ; c501
+wVsRecordX:: ; c501
 	ds 1
-wC502:: ; c502
+wVsRecordXHi:: ; c502
 	ds 1
-wC503:: ; c503
+wVsRecordY:: ; c503
 	ds 1
-wC504:: ; c504
+wVsRecordYHi:: ; c504
 	ds 1
-wC505:: ; c505
+wVsRecordXSpeed:: ; c505
 	ds 1
-wC506:: ; c506
+wVsRecordYSpeed:: ; c506
 	ds 1
-wC507:: ; c507
+wVsRecordXFraction:: ; c507
 	ds 1
-wC508:: ; c508
+wVsRecordYFraction:: ; c508
 	ds 1
-wC509:: ; c509
+wVsRecordState:: ; c509
 	ds 1
-wC50A:: ; c50a
+wVsRecordAnimFrame:: ; c50a
 	ds 1
-wC50B:: ; c50b
+wVsRecordFacing:: ; c50b
 	ds 1
-wC50C:: ; c50c
+wVsRecordAnimTimer:: ; c50c
 	ds 1
-wC50D:: ; c50d
+wVsRecordBig:: ; c50d
 	ds 1
-wC50E:: ; c50e
+wVsRecordPrevAnimFrame:: ; c50e
 	ds 1
-wC50F:: ; c50f
+wVsRecordJumpHoldTimer:: ; c50f
 	ds 3
-wC512:: ; c512
+wVsRecordPlayerX:: ; c512
 	ds 1
-wC513:: ; c513
+wVsRecordPlayerXHi:: ; c513
 	ds 1
-wC514:: ; c514
+wVsRecordPlayerY:: ; c514
 	ds 2
-wC516:: ; c516
+wVsRecordFire:: ; c516
 	ds 1
-wC517:: ; c517
+wVsRecordDeathTimer:: ; c517
 	ds 4
-wC51B:: ; c51b
+wVsRecordSubState:: ; c51b
 	ds 1
-wC51C:: ; c51c
+wVsRecordTransformStep:: ; c51c
 	ds 1
-wC51D:: ; c51d
+wVsRecordBlinkTimer:: ; c51d
 	ds 2
-wC51F:: ; c51f
+wVsRecordDY:: ; c51f
 	ds 1
-wC520:: ; c520
+wVsRecordOnGround:: ; c520
 	ds 1
-wC521:: ; c521
+wVsRecordSavedState:: ; c521
 	ds 1
-wC522:: ; c522
+wVsRecordStarTimer:: ; c522
 	ds 1
-wC523:: ; c523
+wVsRecordStarTimerHi:: ; c523
 	ds 2
-wC525:: ; c525
+wVsRecordDucking:: ; c525
 	ds 10
-wC52F:: ; c52f
+wVsRecordCameraFlag:: ; c52f
 	ds 6
-wC535:: ; c535
+wVsRecordCameraMaxX:: ; c535
 	ds 1
-wC536:: ; c536
+wVsRecordCameraMaxXHi:: ; c536
 	ds 2
-wC538:: ; c538
+wVsRecordJumpXSpeed:: ; c538
 	ds 2
-wC53A:: ; c53a
+wVsRecordCoins:: ; c53a
 	ds 1
-wC53B:: ; c53b
+wVsRecordGoalLock:: ; c53b
 	ds 2
-wC53D:: ; c53d
+wVsRecordCurrentPush:: ; c53d
 	ds 1
-wC53E:: ; c53e
+wVsRecordCurrentTimer:: ; c53e
 	ds 2
-wC540:: ; c540
+wVsRecordPendingCoins:: ; c540
 	ds 1
-wC541:: ; c541
+wVsRecordCoinDelay:: ; c541
 	ds 1
-wC542:: ; c542
+wVsRecordLookFlag:: ; c542
 	ds 3
-wC545:: ; c545
+wVsRecordXSubpixel:: ; c545
 	ds 3
-wC548:: ; c548
+wVsRecordYSubpixel:: ; c548
 	ds 1
-wC549:: ; c549
+wVsRecordJumpStartY:: ; c549
 	ds 1
-wC54A:: ; c54a
+wVsRecordJumpStartYHi:: ; c54a
 	ds 1
-wC54B:: ; c54b
+wVsRecordRiseGravity:: ; c54b
 	ds 1
-wC54C:: ; c54c
+wVsRecordRiseGravityHi:: ; c54c
 	ds 1
-wC54D:: ; c54d
+wVsRecordFallGravity:: ; c54d
 	ds 1
-wC54E:: ; c54e
+wVsRecordFallGravityHi:: ; c54e
 	ds 3
-wC551:: ; c551
+wVsRecordSavedAnimFrame:: ; c551
 	ds 48
-wC581:: ; c581
+wVsRecord2X:: ; c581
 	ds 1
-wC582:: ; c582
+wVsRecord2XHi:: ; c582
 	ds 1
-wC583:: ; c583
+wVsRecord2Y:: ; c583
 	ds 1
-wC584:: ; c584
+wVsRecord2YHi:: ; c584
 	ds 1
-wC585:: ; c585
+wVsRecord2XSpeed:: ; c585
 	ds 1
-wC586:: ; c586
+wVsRecord2YSpeed:: ; c586
 	ds 3
-wC589:: ; c589
+wVsRecord2State:: ; c589
 	ds 1
-wC58A:: ; c58a
+wVsRecord2AnimFrame:: ; c58a
 	ds 1
-wC58B:: ; c58b
+wVsRecord2Facing:: ; c58b
 	ds 2
-wC58D:: ; c58d
+wVsRecord2Big:: ; c58d
 	ds 9
-wC596:: ; c596
+wVsRecord2Fire:: ; c596
 	ds 1
-wC597:: ; c597
+wVsRecord2DeathTimer:: ; c597
 	ds 30
-wC5B5:: ; c5b5
+wVsRecord2CameraMaxX:: ; c5b5
 	ds 5
-wC5BA:: ; c5ba
+wVsRecord2Coins:: ; c5ba
 	ds 1
-wC5BB:: ; c5bb
+wVsRecord2GoalLock:: ; c5bb
 	ds 2
-wC5BD:: ; c5bd
+wVsRecord2CurrentPush:: ; c5bd
 	ds 1
-wC5BE:: ; c5be
+wVsRecord2CurrentTimer:: ; c5be
 	ds 1349
-wCB03:: ; cb03
+wPrinterState:: ; cb03
 	ds 1
-wCB04:: ; cb04
+wPrinterUnused:: ; cb04
 	ds 1
 wPrinterStatus:: ; cb05
 	ds 1
@@ -1315,33 +1315,33 @@ wPrinterKeepAlive:: ; cb06
 	ds 1
 wPrinterExposure:: ; cb07
 	ds 1
-wCB08:: ; cb08
+wPrinterReplyWait:: ; cb08
 	ds 1
-wCB09:: ; cb09
+wPrinterSerialDone:: ; cb09
 	ds 1
 wPrinterBusy:: ; cb0a
 	ds 1
-wCB0B:: ; cb0b
+wPrinterMagicSent:: ; cb0b
 	ds 1
-wCB0C:: ; cb0c
+wPrinterHeaderSent:: ; cb0c
 	ds 1
-wCB0D:: ; cb0d
+wPrinterPayloadSent:: ; cb0d
 	ds 1
-wCB0E:: ; cb0e
+wPrinterChecksumIndex:: ; cb0e
 	ds 1
-wCB0F:: ; cb0f
+wPrinterReplyIndex:: ; cb0f
 	ds 1
-wCB10:: ; cb10
+wPrinterChecksum:: ; cb10
 	ds 1
-wCB11:: ; cb11
+wPrinterChecksumHi:: ; cb11
 	ds 1
-wCB12:: ; cb12
+wPrinterByteIndex:: ; cb12
 	ds 1
-wCB13:: ; cb13
+wPrinterByteIndexHi:: ; cb13
 	ds 1
-wCB14:: ; cb14
+wPrinterAbort:: ; cb14
 	ds 1
-wCB15:: ; cb15
+wPrinterPrinting:: ; cb15
 	ds 1
 wPrinterMargins:: ; cb16
 	ds 1
@@ -1349,103 +1349,103 @@ wPrinterSheets:: ; cb17
 	ds 1
 wPrinterPalette:: ; cb18
 	ds 2
-wCB1A:: ; cb1a
+wPrinterPollTimer:: ; cb1a
 	ds 1
-wCB1B:: ; cb1b
+wPrinterBufferPtr:: ; cb1b
 	ds 1
-wCB1C:: ; cb1c
+wPrinterBufferPtrHi:: ; cb1c
 	ds 1
-wCB1D:: ; cb1d
+wPrinterHeaderPtr:: ; cb1d
 	ds 1
-wCB1E:: ; cb1e
+wPrinterHeaderPtrHi:: ; cb1e
 	ds 1
-wCB1F:: ; cb1f
+wPrinterPayloadPtr:: ; cb1f
 	ds 1
-wCB20:: ; cb20
+wPrinterPayloadPtrHi:: ; cb20
 	ds 1
-wCB21:: ; cb21
+wPrinterBufferLength:: ; cb21
 	ds 1
-wCB22:: ; cb22
+wPrinterBufferLengthHi:: ; cb22
 	ds 1
-wCB23:: ; cb23
+wPrinterHeaderLength:: ; cb23
 	ds 1
-wCB24:: ; cb24
+wPrinterHeaderLengthHi:: ; cb24
 	ds 1
-wCB25:: ; cb25
+wPrinterPayloadLength:: ; cb25
 	ds 1
-wCB26:: ; cb26
+wPrinterPayloadLengthHi:: ; cb26
 	ds 1
-wCB27:: ; cb27
+wPrinterLastRxByte:: ; cb27
 	ds 1
-wCB28:: ; cb28
+wPrinterHasPayload:: ; cb28
 	ds 1
-wCB29:: ; cb29
+wPrinterPacketId:: ; cb29
 	ds 1
-wCB2A:: ; cb2a
+wPrinterLastPacketId:: ; cb2a
 	ds 1
-wCB2B:: ; cb2b
+wPrinterPrevStatus:: ; cb2b
 	ds 1
-wCB2C:: ; cb2c
+wPrinterBandsLeft:: ; cb2c
 	ds 5
-wCB31:: ; cb31
+wPrinterCompress:: ; cb31
 	ds 1
-wCB32:: ; cb32
+wPrinterBandLengths:: ; cb32
 	ds 18
-wCB44:: ; cb44
+wPrinterBandCompress:: ; cb44
 	ds 9
-wCB4D:: ; cb4d
+wPrinterDataCompress:: ; cb4d
 	ds 1
-wCB4E:: ; cb4e
+wPrinterSendEndData:: ; cb4e
 	ds 1
-wCB4F:: ; cb4f
+wPrinterPacket:: ; cb4f
 	ds 1
-wCB50:: ; cb50
+wPrinterPacketCompress:: ; cb50
 	ds 1
-wCB51:: ; cb51
+wPrinterPacketLength:: ; cb51
 	ds 1
-wCB52:: ; cb52
+wPrinterPacketLengthHi:: ; cb52
 	ds 1
-wCB53:: ; cb53
+wPrinterPacketSheets:: ; cb53
 	ds 1
-wCB54:: ; cb54
+wPrinterPacketMargins:: ; cb54
 	ds 1
-wCB55:: ; cb55
+wPrinterPacketPalette:: ; cb55
 	ds 1
-wCB56:: ; cb56
+wPrinterPacketExposure:: ; cb56
 	ds 1
-wCB57:: ; cb57
+wPrinterPacketChecksum:: ; cb57
 	ds 1
-wCB58:: ; cb58
+wPrinterPacketChecksumHi:: ; cb58
 	ds 1
-wCB59:: ; cb59
+wPrinterPacketReply:: ; cb59
 	ds 1
-wCB5A:: ; cb5a
+wPrinterPacketReply2:: ; cb5a
 	ds 3
 wPrinterErrorCode:: ; cb5d
 	ds 1
-wCB5E:: ; cb5e
+wPrintNextSubState:: ; cb5e
 	ds 1
-wCB5F:: ; cb5f
+wPrintWaitTimer:: ; cb5f
 	ds 1
 wPrinterBandTiles:: ; cb60
 	ds 640
-wCDE0:: ; cde0
+wPrintBand:: ; cde0
 	ds 1
-wCDE1:: ; cde1
+wPrintPagesLeft:: ; cde1
 	ds 1
-wCDE2:: ; cde2
+wPrintTileAttr:: ; cde2
 	ds 1
-wCDE3:: ; cde3
+wPrintTileBuffer:: ; cde3
 	ds 16
-wCDF3:: ; cdf3
+wPrintPageCount:: ; cdf3
 	ds 1
-wCDF4:: ; cdf4
+wPrintBandCount:: ; cdf4
 	ds 2
-wCDF6:: ; cdf6
+wPrintCancelled:: ; cdf6
 	ds 1
-wCDF7:: ; cdf7
+wPrintCommandSent:: ; cdf7
 	ds 520
-wCFFF:: ; cfff
+wStackTop:: ; cfff
 
 SECTION "WRAMX", WRAMX[$d000], BANK[1]
 
@@ -2340,47 +2340,47 @@ hVBlankFlag:: ; ff91
 	ds 1
 hSavedIE:: ; ff92
 	ds 1
-hFF93:: ; ff93
+hIECopy:: ; ff93
 	ds 4
-hFF97:: ; ff97
+hTemp0:: ; ff97
 	ds 1
-hFF98:: ; ff98
+hTemp1:: ; ff98
 	ds 1
-hFF99:: ; ff99
+hTemp2:: ; ff99
 	ds 1
-hFF9A:: ; ff9a
+hTemp3:: ; ff9a
 	ds 1
-hFF9B:: ; ff9b
+hTemp4:: ; ff9b
 	ds 1
-hFF9C:: ; ff9c
+hTemp5:: ; ff9c
 	ds 1
-hFF9D:: ; ff9d
+hTemp6:: ; ff9d
 	ds 1
-hFF9E:: ; ff9e
+hTemp7:: ; ff9e
 	ds 1
-hFF9F:: ; ff9f
+hTemp8:: ; ff9f
 	ds 1
-hFFA0:: ; ffa0
+hTemp9:: ; ffa0
 	ds 1
-hFFA1:: ; ffa1
+hTemp10:: ; ffa1
 	ds 1
 hObjectScreen:: ; ffa2
 	ds 1
-hFFA3:: ; ffa3
+hTemp12:: ; ffa3
 	ds 1
-hFFA4:: ; ffa4
+hTemp13:: ; ffa4
 	ds 1
-hFFA5:: ; ffa5
+hTemp14:: ; ffa5
 	ds 1
-hFFA6:: ; ffa6
+hTemp15:: ; ffa6
 	ds 1
 hPlayerX:: ; ffa7
 	ds 1
-hFFA8:: ; ffa8
+hPlayerXHi:: ; ffa8
 	ds 1
 hPlayerY:: ; ffa9
 	ds 1
-hFFAA:: ; ffaa
+hPlayerYHi:: ; ffaa
 	ds 1
 hPlayerXSpeed:: ; ffab
 	ds 1
@@ -2390,11 +2390,11 @@ hPlayerXFraction:: ; ffad
 	ds 1
 hPlayerYFraction:: ; ffae
 	ds 1
-hFFAF:: ; ffaf
+hTileDMASource:: ; ffaf
 	ds 1
-hFFB0:: ; ffb0
+hTileDMASourceHi:: ; ffb0
 	ds 4
-hFFB4:: ; ffb4
+hSoundInitMarker:: ; ffb4
 	ds 1
 hGameState:: ; ffb5
 	ds 1
@@ -2404,13 +2404,13 @@ hFrameCounter:: ; ffb7
 	ds 1
 hCameraX:: ; ffb8
 	ds 1
-hFFB9:: ; ffb9
+hCameraXHi:: ; ffb9
 	ds 1
 hCameraY:: ; ffba
 	ds 1
-hFFBB:: ; ffbb
+hCameraYHi:: ; ffbb
 	ds 1
-hFFBC:: ; ffbc
+hRandom:: ; ffbc
 	ds 2
 hROMBank:: ; ffbe
 	ds 1
@@ -2422,37 +2422,25 @@ hOAMIndex:: ; ffc1
 	ds 1
 hAreaFlags:: ; ffc2
 	ds 1
-hFFC3:: ; ffc3
+hClearedOnReset:: ; ffc3
 	ds 1
 hLastScrollPos:: ; ffc4
 	ds 1
-hFFC5:: ; ffc5
+hLastScrollPosLo:: ; ffc5
 	ds 2
-hFFC7:: ; ffc7
+hMapColumnX:: ; ffc7
 	ds 1
-hFFC8:: ; ffc8
+hMapColumnHalf:: ; ffc8
 	ds 1
-hFFC9:: ; ffc9
+hAreaStartScreen:: ; ffc9
 	ds 1
-hFFCA:: ; ffca
+hAreaStartScreen2:: ; ffca
 	ds 1
-hFFCB:: ; ffcb
-	ds 5
-hFFD0:: ; ffd0
-	ds 16
-hFFE0:: ; ffe0
-	ds 12
-hFFEC:: ; ffec
-	ds 4
-hFFF0:: ; fff0
-	ds 1
-hFFF1:: ; fff1
-	ds 1
+hAreaStartMarker:: ; ffcb
+	ds 39
 hSFX1Request:: ; fff2
 	ds 1
 hSFX2Request:: ; fff3
 	ds 1
 hSFX3Request:: ; fff4
-	ds 2
-hFFF6:: ; fff6
 

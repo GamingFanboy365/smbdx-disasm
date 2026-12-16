@@ -1287,7 +1287,7 @@ Jump_1d_4a1c:
 	jp z, Jump_1d_4b8d
 	cp $02
 	jp z, Jump_1d_4b7b
-	ld hl, rIE
+	ld hl, $ffff
 	pop de
 	add hl, de
 	call SetMusicChannelFreq
@@ -1426,7 +1426,7 @@ Jump_1d_4b2e:
 	push hl
 	call GetMusicNoteFreq
 Jump_1d_4b3a:
-	ld hl, hFFE0
+	ld hl, $ffe0
 	add hl, de
 	call SetMusicChannelFreq
 	jp Jump_1d_49b6

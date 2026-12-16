@@ -20,7 +20,7 @@ LoadContinueScreen:
 	and a
 	jr z, Jump_11_4032
 	ld a, $01
-	ld [wC1B1], a
+	ld [wSoftResetRequest], a
 	ret
 Jump_11_4032:
 	call DisableLCD
@@ -32,11 +32,11 @@ Jump_11_4032:
 	call ClearBGMaps
 	ld a, $00
 	ldh [hGameSubState], a
-	ld [wC168], a
+	ld [wScreenStep], a
 	ld [wContinueChoice], a
 	ldh [hCameraX], a
-	ldh [hFFB9], a
-	ldh [hFFBB], a
+	ldh [hCameraXHi], a
+	ldh [hCameraYHi], a
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $00
@@ -119,7 +119,7 @@ Jump_11_40d4:
 	ld a, [wContinueChoice]
 	and a
 	jr nz, Jump_11_4136
-	ld a, [wC1B2]
+	ld a, [wFortuneExtraLives]
 	and a
 	jr nz, Jump_11_40e4
 	ld a, $05
@@ -135,10 +135,10 @@ Jump_11_40e6:
 	ld [hl], a
 	ld [wCoins], a
 	ld [wFurthestScreen], a
-	ld [wC182], a
-	ld [wC1B3], a
+	ld [wCarriedSpawners], a
+	ld [wHideMetatile3F], a
 	ldh [hGameSubState], a
-	ld hl, wC164
+	ld hl, wStateTimer
 	ld [hl], $ff
 	inc hl
 	ld [hl], $01
@@ -249,8 +249,8 @@ Jump_11_41cd:
 	ld a, $00
 	ld [wCoins], a
 	ld [wFurthestScreen], a
-	ld [wC182], a
-	ld [wC1B3], a
+	ld [wCarriedSpawners], a
+	ld [wHideMetatile3F], a
 	ldh [hGameSubState], a
 	ld a, $11
 	rst $10
@@ -284,8 +284,8 @@ LoadFileSelect:
 	ld hl, Data_11_72d0
 	call CopyScreenTilemap
 	ld a, $00
-	ld [wC174], a
-	ld [wC168], a
+	ld [wObjectsFrozen], a
+	ld [wScreenStep], a
 	ldh [hGameSubState], a
 	ld [wPlayerAnimFrame], a
 	ld [wPlayerFire], a
@@ -296,8 +296,8 @@ LoadFileSelect:
 	ld [wChallengeMode], a
 	ld [wArea], a
 	ldh [hCameraX], a
-	ldh [hFFB9], a
-	ldh [hFFBB], a
+	ldh [hCameraXHi], a
+	ldh [hCameraYHi], a
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $20
@@ -305,12 +305,12 @@ LoadFileSelect:
 	ld a, $01
 	ld [wMenuRepeatTimer], a
 	ld a, $10
-	ld [wC164], a
+	ld [wStateTimer], a
 	ld a, $ff
 	ld [wMusicRequest], a
 	ld a, $00
-	ldh [hFFAA], a
-	ldh [hFFA8], a
+	ldh [hPlayerYHi], a
+	ldh [hPlayerXHi], a
 	ld a, $b0
 	ldh [hPlayerY], a
 	ld a, $18
@@ -354,13 +354,13 @@ FileCursorX:
 	db $18, $48, $78
 
 FileSelect:
-	ld a, [wC164]
+	ld a, [wStateTimer]
 	cp $00
 	jr z, Jump_11_42df
 	dec a
-	ld [wC164], a
+	ld [wStateTimer], a
 	jr nz, Jump_11_42df
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	cp $02
 	jr z, Jump_11_42df
 	cp $03
@@ -368,7 +368,7 @@ FileSelect:
 	ld a, $75
 	ld [wMusicRequest], a
 Jump_11_42df:
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	rst $00
 JumpTable_11_42e3:
 	dw Jump_11_42ed
@@ -387,7 +387,7 @@ Jump_11_42ed:
 	xor a
 	ldh [hGameSubState], a
 	ld a, $04
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_11_4304:
 	ldh a, [hJoypadPressed]
@@ -410,7 +410,7 @@ Jump_11_431c:
 	ld a, [wFileLevelSelect]
 	and a
 	jr nz, Jump_11_4333
-	ld a, [wC169]
+	ld a, [wFileQuestsBeaten]
 	and a
 	jr z, Jump_11_434e
 	ld a, $01
@@ -424,7 +424,7 @@ Jump_11_4333:
 	ldh [hPlayerY], a
 	ld a, $04
 	ld [wPlayerAnimFrame], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	call DrawFileLevelChoice
 	ret
@@ -437,7 +437,7 @@ Jump_11_4350:
 	ld a, $18
 	ldh [hGameState], a
 	ld a, $00
-	ld [wC168], a
+	ld [wScreenStep], a
 	ld a, $63
 	ldh [hSFX1Request], a
 	ret
@@ -486,7 +486,7 @@ Jump_11_439f:
 	ld [wMusicRequest], a
 	ld a, $25
 	ldh [hSFX2Request], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	ld [hl], $02
 	ret
 Jump_11_43b6:
@@ -494,7 +494,7 @@ Jump_11_43b6:
 	bit 1, a
 	jr z, Jump_11_43d4
 	call DrawSaveFileLabel
-	ld hl, wC168
+	ld hl, wScreenStep
 	ld [hl], $00
 	ld a, $00
 	ld [wPlayerAnimFrame], a
@@ -505,7 +505,7 @@ Jump_11_43b6:
 	ret
 Jump_11_43d4:
 	xor a
-	ldh [hFF9C], a
+	ldh [hTemp5], a
 	ld b, $04
 	ldh a, [hJoypadHeld]
 	ld c, a
@@ -545,7 +545,7 @@ Jump_11_4400:
 Jump_11_441f:
 	ld e, $fc
 Jump_11_4421:
-	ld hl, hFF9C
+	ld hl, hTemp5
 	ld a, [wFileLevelChoice]
 	add a, e
 	bit 7, a
@@ -572,7 +572,7 @@ Jump_11_4444:
 	ld a, $00
 	and a
 	jp nz, DrawFileLevelChoice
-	ld a, [wC169]
+	ld a, [wFileQuestsBeaten]
 	cp $03
 	jp z, DrawFileLevelChoice
 	ld a, [wSecondQuest]
@@ -580,19 +580,19 @@ Jump_11_4444:
 	jp z, DrawFileLevelChoice
 	ld a, [wFileLevelChoice]
 	ld b, a
-	ld a, [wC16A]
+	ld a, [wFileSecondQuestBest]
 	cp b
 	jp nc, DrawFileLevelChoice
-	ldh a, [hFF9C]
+	ldh a, [hTemp5]
 	and a
 	jr z, Jump_11_449f
-	ld a, [wC16A]
+	ld a, [wFileSecondQuestBest]
 	and $1c
 	ld c, a
 	ld a, [wFileLevelChoice]
 	and $03
 	ld b, a
-	ld a, [wC16A]
+	ld a, [wFileSecondQuestBest]
 	and $03
 	cp b
 	jr nc, Jump_11_4498
@@ -639,7 +639,7 @@ Jump_11_44b3:
 	bit 7, a
 	jr z, Jump_11_44ce
 	ld a, $01
-	ldh [hFF9C], a
+	ldh [hTemp5], a
 Jump_11_44ce:
 	ld a, [wSecondQuest]
 	inc a
@@ -649,7 +649,7 @@ Jump_11_44d7:
 	ld a, $00
 	and a
 	jr nz, DrawFileLevelChoice
-	ld a, [wC169]
+	ld a, [wFileQuestsBeaten]
 	cp $03
 	jr z, DrawFileLevelChoice
 	ld a, [wSecondQuest]
@@ -657,13 +657,13 @@ Jump_11_44d7:
 	jr z, DrawFileLevelChoice
 	ld a, [wFileLevelChoice]
 	ld b, a
-	ld a, [wC16A]
+	ld a, [wFileSecondQuestBest]
 	cp b
 	jr nc, DrawFileLevelChoice
-	ldh a, [hFF9C]
+	ldh a, [hTemp5]
 	and a
 	jr z, Jump_11_4500
-	ld a, [wC16A]
+	ld a, [wFileSecondQuestBest]
 	ld [wFileLevelChoice], a
 	jr DrawFileLevelChoice
 Jump_11_4500:
@@ -700,7 +700,7 @@ Jump_11_4531:
 	ld a, $0b
 	ld [wPlayerAnimFrame], a
 	ld a, $01
-	ld [wC1E3], a
+	ld [wPlayerBehindBG], a
 	ld a, $18
 	ldh [hPlayerYSpeed], a
 	ld a, $11
@@ -713,7 +713,7 @@ Jump_11_4531:
 	ldh [hPlayerY], a
 	ld a, $40
 	ld [wFileStartDelay], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 Jump_11_4558:
 	ret
@@ -732,7 +732,7 @@ Jump_11_4559:
 	rst $10
 	dwb LoadSaveFile
 	pop af
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld a, [wFileLevelSelect]
 	and a
 	jr z, Jump_11_45a2
@@ -742,12 +742,12 @@ Jump_11_4559:
 	jr z, Jump_11_4594
 	ld a, $00
 	ld [wFurthestScreen], a
-	ld [wC182], a
-	ld [wC1B3], a
+	ld [wCarriedSpawners], a
+	ld [wHideMetatile3F], a
 	ld [wPlayerBig], a
 	ld [wPlayerFire], a
 Jump_11_4594:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	ld [wSecondQuest], a
 	ld a, [wFileLevelChoice]
 	ld [wLevel], a
@@ -891,7 +891,7 @@ AppendFileLevelLabel:
 	swap a
 	ld e, a
 	ld d, $00
-	ld hl, sA101
+	ld hl, sSaveFileQuest
 	add hl, de
 	ld a, [hl]
 	and a
@@ -901,7 +901,7 @@ AppendFileLevelLabel:
 Jump_11_469a:
 	ld b, $cd
 Jump_11_469c:
-	ld hl, sA100
+	ld hl, sSaveFileLevel
 	add hl, de
 	ld a, [hl]
 	srl a
@@ -1305,7 +1305,7 @@ Jump_11_49d3:
 	swap a
 	ld c, a
 	ld b, $00
-	ld hl, sA118
+	ld hl, sSaveFileValid
 	add hl, bc
 	ld [hl], $00
 	ld hl, $0000
@@ -1381,7 +1381,7 @@ Jump_11_4a7f:
 	ld a, $ff
 	ld [wMusicRequest], a
 	ld a, $01
-	ld [wC1B1], a
+	ld [wSoftResetRequest], a
 	ret
 
 ToggleCopyEraseChoice:
@@ -1491,7 +1491,7 @@ Jump_11_4b3f:
 	xor a
 	ld [wCopyEraseChoice], a
 	ld [wFileConfirmChoice], a
-	ld [wC168], a
+	ld [wScreenStep], a
 Jump_11_4b5f:
 	ret
 
@@ -1539,41 +1539,41 @@ Jump_11_4bb0:
 	call DrawVRAMStripsThenBankswitch
 Jump_11_4bbb:
 	xor a
-	ld [wC410], a
-	ld [wC0C4], a
+	ld [wTitleScrollSplit], a
+	ld [wHUDSplitScroll], a
 	ld [wLostLifeFlag], a
 	ld [wLostLevels], a
 	ld [wChallengeMode], a
-	ld [wC1B4], a
+	ld [wTitleDemoIndex], a
 	ld [wArea], a
-	ld [wC174], a
+	ld [wObjectsFrozen], a
 	ld [wLevel], a
 	ld [wGameBeaten], a
-	ld [wC168], a
+	ld [wScreenStep], a
 	ldh [hGameSubState], a
 	ld [wSaveFile], a
-	ld [wC1B7], a
+	ld [wWorldMapCastleCleared], a
 	ld [wClearedLevels], a
-	ld [wC1AA], a
-	ld [wC1AB], a
-	ld [wC1AC], a
+	ld [wClearedLevels2], a
+	ld [wClearedLevels3], a
+	ld [wClearedLevels4], a
 	ld [wNewChallengeGoals], a
 	ld [wChallengeRedCoinLevels], a
 	ld [wChallengeScoreLevels], a
 	ld [wChallengeEggLevels], a
-	ld [wC1A7], a
+	ld [wChallengeTotalCountUp], a
 	ld [wChallengeMenuLevel], a
 	ld [wVsCourse], a
 	ld [wEndingType], a
 	ldh [hCameraX], a
-	ldh [hFFB9], a
-	ldh [hFFBB], a
+	ldh [hCameraXHi], a
+	ldh [hCameraYHi], a
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $0a
 	ld [wRankingPlace], a
 	ld a, $10
-	ld [wC164], a
+	ld [wStateTimer], a
 	ld a, $ff
 	ld [wMusicRequest], a
 	ld a, $00
@@ -1590,7 +1590,7 @@ Jump_11_4bbb:
 
 DrawMainMenuIcon:
 	ld a, [hli]
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	ld b, [hl]
 	inc hl
 	ld d, [hl]
@@ -1604,7 +1604,7 @@ DrawMainMenuIcon:
 	add hl, de
 	pop de
 	ld a, $03
-	ldh [hFF99], a
+	ldh [hTemp2], a
 Jump_11_4c4f:
 	ld [hl], d
 	inc hl
@@ -1614,11 +1614,11 @@ Jump_11_4c4f:
 	inc hl
 	ld c, $03
 Jump_11_4c58:
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	ld [hli], a
 	ld [hl], b
 	inc hl
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	and $f0
 	jr nz, Jump_11_4c66
 	inc b
@@ -1637,20 +1637,20 @@ Jump_11_4c67:
 	ld a, b
 	add a, $0d
 	ld b, a
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	and $f0
 	swap a
 	sla a
 	add a, b
 	ld b, a
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	and $f0
 	swap a
 	add a, b
 	ld b, a
-	ldh a, [hFF99]
+	ldh a, [hTemp2]
 	dec a
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	jr nz, Jump_11_4c4f
 	ld [hl], $00
 	ld hl, wVRAMBufferSize
@@ -1674,16 +1674,16 @@ Data_11_4cb7:
 	db $11, $6a
 
 MainMenu:
-	ld a, [wC164]
+	ld a, [wStateTimer]
 	cp $00
 	jr z, Jump_11_4ccb
 	dec a
-	ld [wC164], a
+	ld [wStateTimer], a
 	jr nz, Jump_11_4ccb
 	ld a, $7d
 	ld [wMusicRequest], a
 Jump_11_4ccb:
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	rst $00
 JumpTable_11_4ccf:
 	dw Jump_11_4cd3
@@ -1756,15 +1756,15 @@ Jump_11_4d4e:
 	ld a, $11
 	rst $10
 	dwb LoadGlobalSaveData
-	ld a, [wC1A1]
-	ld [wC1A4], a
-	ld a, [wC1A2]
-	ld [wC1A5], a
-	ld a, [wC1A3]
-	ld [wC1A6], a
+	ld a, [wChallengeTotalScore]
+	ld [wChallengeShownTotal], a
+	ld a, [wChallengeTotalScoreMid]
+	ld [wChallengeShownTotalMid], a
+	ld a, [wChallengeTotalScoreHi]
+	ld [wChallengeShownTotalHi], a
 	xor a
 	ld [wChallengeMenuLevel], a
-	ld [wC195], a
+	ld [wDebugOpenAllLevels], a
 	ld a, $01
 	ld [wChallengeMode], a
 	ld a, $1d
@@ -1779,7 +1779,7 @@ Jump_11_4d7b:
 	xor a
 	ld [wSecondQuest], a
 	ld [wChallengeMode], a
-	ld [wC168], a
+	ld [wScreenStep], a
 	inc a
 	ld [wLostLevels], a
 	ld a, $03
@@ -1801,7 +1801,7 @@ Jump_11_4da2:
 	jr Jump_11_4dc2
 Jump_11_4dac:
 	xor a
-	ld [wC413], a
+	ld [wMainMenuUnused], a
 	ld a, $46
 	ldh [hSFX3Request], a
 	ld a, $2c
@@ -1815,7 +1815,7 @@ Jump_11_4dba:
 Jump_11_4dc2:
 	ld a, $3f
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 
@@ -2087,24 +2087,24 @@ Jump_11_4f8c:
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-	ld hl, wC010
+	ld hl, wShadowOAM4
 	call CopyUntilFF
 	ld de, Data_11_505c
-	ld hl, wC028
+	ld hl, wShadowOAM10
 	call CopyUntilFF
 	ld de, Data_11_508e
-	ld hl, wC040
+	ld hl, wShadowOAM16
 	call CopyUntilFF
 	jr Jump_11_4fff
 Jump_11_4fb9:
 	ld de, Data_11_5075
-	ld hl, wC028
+	ld hl, wShadowOAM10
 	call CopyUntilFF
 	ld de, Data_11_5010
-	ld hl, wC010
+	ld hl, wShadowOAM4
 	call CopyUntilFF
 	ld de, Data_11_508e
-	ld hl, wC040
+	ld hl, wShadowOAM16
 	call CopyUntilFF
 	jr Jump_11_4fff
 Jump_11_4fd6:
@@ -2117,13 +2117,13 @@ Jump_11_4fd6:
 Jump_11_4fe4:
 	ld de, Data_11_50a7
 Jump_11_4fe7:
-	ld hl, wC040
+	ld hl, wShadowOAM16
 	call CopyUntilFF
 	ld de, Data_11_5010
-	ld hl, wC010
+	ld hl, wShadowOAM4
 	call CopyUntilFF
 	ld de, Data_11_505c
-	ld hl, wC028
+	ld hl, wShadowOAM10
 	call CopyUntilFF
 Jump_11_4fff:
 	ld a, [wMenuScreenTimer]
@@ -2159,13 +2159,13 @@ Data_11_50a7:
 
 SetMainMenuSprites:
 	ld de, Data_11_5010
-	ld hl, wC010
+	ld hl, wShadowOAM4
 	call CopyUntilFF
 	ld de, Data_11_505c
-	ld hl, wC028
+	ld hl, wShadowOAM10
 	call CopyUntilFF
 	ld de, Data_11_508e
-	ld hl, wC040
+	ld hl, wShadowOAM16
 	call CopyUntilFF
 	ret
 
@@ -2192,16 +2192,16 @@ LoadChallengeMenu:
 	ld b, $11
 	call LoadTilesetBothBanks
 	ld a, $00
-	ld [wC0C4], a
+	ld [wHUDSplitScroll], a
 	ld [wArea], a
 	ld [wLevel], a
 	ld [wPlayerFire], a
 	ld [wPlayerBig], a
 	ld [wLostLifeFlag], a
 	ldh [hGameSubState], a
-	ld [wC168], a
-	ldh [hFFB9], a
-	ldh [hFFBB], a
+	ld [wScreenStep], a
+	ldh [hCameraXHi], a
+	ldh [hCameraYHi], a
 	ld a, $fc
 	ldh [hCameraX], a
 	ld a, $6e
@@ -2213,13 +2213,13 @@ LoadChallengeMenu:
 	ld a, $01
 	ld [wMenuRepeatTimer], a
 	ld a, $10
-	ld [wC164], a
+	ld [wStateTimer], a
 	ld a, $ff
 	ld [wMusicRequest], a
 	ld a, [wNewChallengeGoals]
 	and $e0
 	jr nz, Jump_11_532b
-	ld a, [wC1A7]
+	ld a, [wChallengeTotalCountUp]
 	and a
 	jr nz, Jump_11_532b
 	ld a, $01
@@ -2285,63 +2285,63 @@ Jump_11_5383:
 
 SumChallengeTotalScore:
 	ld a, [wLevel]
-	ldh [hFFA5], a
+	ldh [hTemp14], a
 	xor a
-	ld [wC1A1], a
-	ld [wC1A2], a
-	ld [wC1A3], a
-	ldh [hFFA6], a
+	ld [wChallengeTotalScore], a
+	ld [wChallengeTotalScoreMid], a
+	ld [wChallengeTotalScoreHi], a
+	ldh [hTemp15], a
 Jump_11_53af:
-	ldh a, [hFFA6]
+	ldh a, [hTemp15]
 	ld [wLevel], a
 	ld a, $11
 	rst $10
 	dwb LoadLevelChallengeRecord
 	ld a, [wChallengeBestScore]
 	ld b, a
-	ld a, [wC1A1]
+	ld a, [wChallengeTotalScore]
 	add a, b
-	ld [wC1A1], a
-	ld a, [wC18B]
+	ld [wChallengeTotalScore], a
+	ld a, [wChallengeBestScoreMid]
 	ld b, a
-	ld a, [wC1A2]
+	ld a, [wChallengeTotalScoreMid]
 	adc a, b
-	ld [wC1A2], a
-	ld a, [wC18C]
+	ld [wChallengeTotalScoreMid], a
+	ld a, [wChallengeBestScoreHi]
 	ld b, a
-	ld a, [wC1A3]
+	ld a, [wChallengeTotalScoreHi]
 	adc a, b
-	ld [wC1A3], a
-	ldh a, [hFFA6]
+	ld [wChallengeTotalScoreHi], a
+	ldh a, [hTemp15]
 	inc a
-	ldh [hFFA6], a
+	ldh [hTemp15], a
 	cp $20
 	jr c, Jump_11_53af
-	ldh a, [hFFA5]
+	ldh a, [hTemp14]
 	ld [wLevel], a
-	ld a, [wC1A3]
+	ld a, [wChallengeTotalScoreHi]
 	cp $0f
 	jr c, Jump_11_5411
 	jr nz, Jump_11_5402
-	ld a, [wC1A2]
+	ld a, [wChallengeTotalScoreMid]
 	cp $42
 	jr c, Jump_11_5411
 	jr nz, Jump_11_5402
-	ld a, [wC1A1]
+	ld a, [wChallengeTotalScore]
 	cp $3f
 	jr c, Jump_11_5411
 Jump_11_5402:
 	ld a, $3f
-	ld [wC1A1], a
+	ld [wChallengeTotalScore], a
 	ld a, $42
-	ld [wC1A2], a
+	ld [wChallengeTotalScoreMid], a
 	ld a, $0f
-	ld [wC1A3], a
+	ld [wChallengeTotalScoreHi], a
 Jump_11_5411:
 	ret
 
 DrawChallengeTotalScore:
-	ld de, wC1A4
+	ld de, wChallengeShownTotal
 	call FormatNumber
 	ld hl, wVRAMBuffer
 	ld [hl], $9b
@@ -2368,7 +2368,7 @@ Jump_11_5429:
 	ret
 
 GetChallengeMeterLength:
-	ld hl, wC1A4
+	ld hl, wChallengeShownTotal
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
@@ -2412,7 +2412,7 @@ Jump_11_5469:
 
 DrawChallengeMeter:
 	and $07
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	add a, b
 	srl b
 	srl b
@@ -2422,14 +2422,14 @@ DrawChallengeMeter:
 	jr c, Jump_11_5485
 	ld b, $11
 	xor a
-	ldh [hFF97], a
+	ldh [hTemp0], a
 Jump_11_5485:
 	ld hl, wVRAMBuffer
 	ld [hl], $9b
 	inc hl
 	ld [hl], $e1
 	inc hl
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	and a
 	jr z, Jump_11_5497
 	ld a, $01
@@ -2450,7 +2450,7 @@ Jump_11_549a:
 	dec b
 	jr Jump_11_549a
 Jump_11_54a7:
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	cp $00
 	jr z, Jump_11_54b3
 	add a, $a3
@@ -2481,7 +2481,7 @@ JumpTable_11_54c9:
 	dw Jump_11_54cd
 	dw Jump_11_5811
 Jump_11_54cd:
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	rst $00
 JumpTable_11_54d1:
 	dw Jump_11_6cf1
@@ -2517,18 +2517,18 @@ Jump_11_54f9:
 	ld a, [wChallengeRedCoinLevels]
 	cp $20
 	jr nc, Jump_11_551f
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	add a, $03
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_11_551f:
-	ld a, [wC42A]
+	ld a, [wAlbumUnlocked2]
 	or $10
-	ld [wC42A], a
+	ld [wAlbumUnlocked2], a
 	ld a, $40
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	ld a, $34
-	ld [wC1AE], a
+	ld [wFadeColourOffset], a
 	ld hl, wDFB4
 	ld c, [hl]
 	inc hl
@@ -2540,12 +2540,12 @@ Jump_11_551f:
 	ld [hl], c
 	xor a
 	ldh [rSVBK], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_5546:
 	ld a, $05
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_11_554c:
 	ld a, [wNewChallengeGoals]
@@ -2560,18 +2560,18 @@ Jump_11_554c:
 	ld a, [wChallengeScoreLevels]
 	cp $20
 	jr nc, Jump_11_5572
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	add a, $03
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_11_5572:
-	ld a, [wC42A]
+	ld a, [wAlbumUnlocked2]
 	or $08
-	ld [wC42A], a
+	ld [wAlbumUnlocked2], a
 	ld a, $40
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	ld a, $2c
-	ld [wC1AE], a
+	ld [wFadeColourOffset], a
 	ld hl, wDFAC
 	ld c, [hl]
 	inc hl
@@ -2583,12 +2583,12 @@ Jump_11_5572:
 	ld [hl], c
 	xor a
 	ldh [rSVBK], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_5599:
 	ld a, $0b
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_11_559f:
 	ld a, [wNewChallengeGoals]
@@ -2603,18 +2603,18 @@ Jump_11_559f:
 	ld a, [wChallengeEggLevels]
 	cp $20
 	jr nc, Jump_11_55c5
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	add a, $03
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_11_55c5:
-	ld a, [wC42A]
+	ld a, [wAlbumUnlocked2]
 	or $04
-	ld [wC42A], a
+	ld [wAlbumUnlocked2], a
 	ld a, $40
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	ld a, $24
-	ld [wC1AE], a
+	ld [wFadeColourOffset], a
 	ld hl, wDFA4
 	ld c, [hl]
 	inc hl
@@ -2626,15 +2626,15 @@ Jump_11_55c5:
 	ld [hl], c
 	xor a
 	ldh [rSVBK], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_55ec:
 	ld a, $01
-	ld [wC164], a
+	ld [wStateTimer], a
 	xor a
 	ld [wNewChallengeGoals], a
-	ld [wC168], a
+	ld [wScreenStep], a
 	ld hl, hGameSubState
 	inc [hl]
 	ret
@@ -2657,7 +2657,7 @@ DrawNewChallengeGoalMark:
 	sla a
 	sla a
 	ld e, a
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	srl a
 	srl a
 	add a, e
@@ -2684,9 +2684,9 @@ DrawNewChallengeGoalMark:
 	ld [wMenuScreenTimer], a
 	ret
 Jump_11_5644:
-	ld a, [wC1AD]
+	ld a, [wFadeTimer]
 	dec a
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 	cp $20
 	jr c, Jump_11_5656
 	ld a, $11
@@ -2697,7 +2697,7 @@ Jump_11_5656:
 	ld a, $11
 	rst $10
 	dwb FarFadeBGColourToTarget
-	ld a, [wC1AD]
+	ld a, [wFadeTimer]
 	and a
 	ret nz
 	ld a, [wChallengeRedCoinLevels]
@@ -2712,39 +2712,39 @@ Jump_11_5656:
 	ld a, [wNewChallengeGoals]
 	and $e0
 	jr nz, Jump_11_5695
-	ld a, [wC429]
+	ld a, [wAlbumUnlocked]
 	or $20
-	ld [wC429], a
+	ld [wAlbumUnlocked], a
 	ld a, $03
 	ld [wEndingType], a
 	ld a, $60
 	ld [wMenuScreenTimer], a
 	ld a, $13
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_11_5695:
 	ld a, $40
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_569f:
-	ld a, [wC1A7]
+	ld a, [wChallengeTotalCountUp]
 	and a
 	jr nz, Jump_11_56ab
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	inc [hl]
 	ret
 Jump_11_56ab:
 	ld a, $10
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_11_56b1:
 	ldh a, [hJoypadPressed]
 	and $01
 	jr nz, Jump_11_56d9
-	ld hl, wC1A4
+	ld hl, wChallengeShownTotal
 	ld a, [hl]
 	add a, $10
 	ld [hli], a
@@ -2754,8 +2754,8 @@ Jump_11_56b1:
 	ld a, [hl]
 	adc a, $00
 	ld [hl], a
-	ld hl, wC1A3
-	ld de, wC1A6
+	ld hl, wChallengeTotalScoreHi
+	ld de, wChallengeShownTotalHi
 	ld c, $03
 Jump_11_56ce:
 	ld a, [de]
@@ -2767,36 +2767,36 @@ Jump_11_56ce:
 	dec c
 	jr nz, Jump_11_56ce
 Jump_11_56d9:
-	ld a, [wC1A1]
-	ld [wC1A4], a
-	ld a, [wC1A2]
-	ld [wC1A5], a
-	ld a, [wC1A3]
-	ld [wC1A6], a
+	ld a, [wChallengeTotalScore]
+	ld [wChallengeShownTotal], a
+	ld a, [wChallengeTotalScoreMid]
+	ld [wChallengeShownTotalMid], a
+	ld a, [wChallengeTotalScoreHi]
+	ld [wChallengeShownTotalHi], a
 Jump_11_56eb:
 	ld a, $47
 	ldh [hSFX1Request], a
 	call DrawChallengeTotalScore
-	ld hl, wC1A3
-	ld a, [wC1A6]
+	ld hl, wChallengeTotalScoreHi
+	ld a, [wChallengeShownTotalHi]
 	cp [hl]
 	ret nz
 	dec hl
-	ld a, [wC1A5]
+	ld a, [wChallengeShownTotalMid]
 	cp [hl]
 	ret nz
 	dec hl
-	ld a, [wC1A4]
+	ld a, [wChallengeShownTotal]
 	cp [hl]
 	ret nz
-	ld a, [wC1A1]
-	ld [wC1A4], a
-	ld a, [wC1A2]
-	ld [wC1A5], a
-	ld a, [wC1A3]
-	ld [wC1A6], a
+	ld a, [wChallengeTotalScore]
+	ld [wChallengeShownTotal], a
+	ld a, [wChallengeTotalScoreMid]
+	ld [wChallengeShownTotalMid], a
+	ld a, [wChallengeTotalScoreHi]
+	ld [wChallengeShownTotalHi], a
 	xor a
-	ld [wC1A7], a
+	ld [wChallengeTotalCountUp], a
 	ld a, $40
 	ld [wMenuScreenTimer], a
 	ld a, [wChallengeMeterShown]
@@ -2810,13 +2810,13 @@ Jump_11_56eb:
 	cp b
 	jr nc, Jump_11_573f
 	ld a, b
-	ld [wC164], a
-	ld hl, wC168
+	ld [wStateTimer], a
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_573f:
 	ld a, $06
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_11_5745:
 	ld a, [wMenuScreenTimer]
@@ -2855,7 +2855,7 @@ Jump_11_577d:
 Jump_11_5784:
 	ld a, [wChallengeMeterShown]
 	ld b, a
-	ld a, [wC164]
+	ld a, [wStateTimer]
 	cp b
 	jr z, Jump_11_578f
 	ret
@@ -2865,19 +2865,19 @@ Jump_11_578f:
 	ld a, [wChallengeMeterShown]
 	cp $88
 	jr c, Jump_11_57b3
-	ld a, [wC429]
+	ld a, [wAlbumUnlocked]
 	or $80
-	ld [wC429], a
+	ld [wAlbumUnlocked], a
 	ld a, $01
 	ld [wEndingType], a
 	ld a, $80
 	ld [wMenuScreenTimer], a
 	ld a, $13
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_11_57b3:
 	ld a, $06
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 	db $21, $01, $df, $36, $9b, $23, $36, $f2, $23, $36, $01, $23, $36, $06, $23, $36
 	db $af, $23, $36, $00, $3e, $36, $e0, $f3, $fa, $29, $c4, $f6, $80, $ea, $29, $c4
@@ -2891,9 +2891,9 @@ Jump_11_57e9:
 	rst $10
 	dwb SaveGlobalSaveData
 	xor a
-	ld [wC168], a
+	ld [wScreenStep], a
 	ld a, $20
-	ld [wC1AD], a
+	ld [wFadeTimer], a
 Data_11_5800:
 	ld a, $1c
 	ldh [hGameState], a
@@ -2908,11 +2908,11 @@ ChallengeMeterColours2:
 ChallengeMeterColours3:
 	db $0f, $7f, $2d, $7d
 Jump_11_5811:
-	ld a, [wC164]
+	ld a, [wStateTimer]
 	cp $00
 	jr z, Jump_11_5823
 	dec a
-	ld [wC164], a
+	ld [wStateTimer], a
 	jr nz, Jump_11_5823
 	ld a, $75
 	ld [wMusicRequest], a
@@ -2920,14 +2920,14 @@ Jump_11_5823:
 	ld a, $00
 	and a
 	jr z, Jump_11_5842
-	ld a, [wC195]
+	ld a, [wDebugOpenAllLevels]
 	and a
 	jr nz, Jump_11_5839
 	ldh a, [hJoypadPressed]
 	and $04
 	jr z, Jump_11_5842
 	ld a, $01
-	ld [wC195], a
+	ld [wDebugOpenAllLevels], a
 Jump_11_5839:
 	ld a, $ff
 	ld hl, wChallengeOpenLevels
@@ -2968,18 +2968,18 @@ Jump_11_5872:
 	ld a, $00
 	ldh [hGameSubState], a
 	ld [wFurthestScreen], a
-	ld [wC182], a
-	ld [wC1B3], a
+	ld [wCarriedSpawners], a
+	ld [wHideMetatile3F], a
 	ld [wSecondQuest], a
 	ld [wScore], a
-	ld [wC17B], a
-	ld [wC17C], a
+	ld [wScoreMid], a
+	ld [wScoreHi], a
 	ld [wCoins], a
 	ld [wRedCoinCount], a
 	ld [wRedCoinsFound], a
 	ld [wD30B], a
 	ld [wD32C], a
-	ld [wC196], a
+	ld [wChallengeResultsStep], a
 	ld [wNewChallengeGoals], a
 	ld [wChallengeScoreLevels], a
 	ld [wChallengeEggLevels], a
@@ -3007,17 +3007,17 @@ BuildChallengeLevelGrid:
 	call CopyBytesFromBank
 	ld de, wChallengeOpenLevels
 	ld a, $00
-	ldh [hFFA6], a
+	ldh [hTemp15], a
 Jump_11_58e6:
 	ld a, [de]
 	ld c, a
 	ld a, $00
-	ldh [hFFA5], a
+	ldh [hTemp14], a
 Jump_11_58ec:
 	rrc c
 	jr nc, Jump_11_5939
 	push de
-	ldh a, [hFFA5]
+	ldh a, [hTemp14]
 	and $07
 	swap a
 	ld e, a
@@ -3028,7 +3028,7 @@ Jump_11_58ec:
 	ld a, $00
 	adc a, $00
 	ld d, a
-	ldh a, [hFFA6]
+	ldh a, [hTemp15]
 	sla a
 	sla a
 	add a, e
@@ -3066,15 +3066,15 @@ Jump_11_58ec:
 	ld [hl], a
 	pop de
 Jump_11_5939:
-	ldh a, [hFFA5]
+	ldh a, [hTemp14]
 	inc a
-	ldh [hFFA5], a
+	ldh [hTemp14], a
 	cp $08
 	jr c, Jump_11_58ec
 	inc de
-	ldh a, [hFFA6]
+	ldh a, [hTemp15]
 	inc a
-	ldh [hFFA6], a
+	ldh [hTemp15], a
 	cp $04
 	jr c, Jump_11_58e6
 	xor a
@@ -3082,9 +3082,9 @@ Jump_11_5939:
 	ld [wChallengeEggLevels], a
 	ld [wChallengeRedCoinLevels], a
 	ld a, $00
-	ldh [hFFA6], a
+	ldh [hTemp15], a
 Jump_11_595a:
-	ldh a, [hFFA6]
+	ldh a, [hTemp15]
 	ld [wLevel], a
 	ld a, $11
 	rst $10
@@ -3107,7 +3107,7 @@ Jump_11_595a:
 	ld a, [wNewChallengeGoals]
 	and $1f
 	ld b, a
-	ldh a, [hFFA6]
+	ldh a, [hTemp15]
 	cp b
 	jr nz, Jump_11_5998
 	ld a, [wNewChallengeGoals]
@@ -3126,7 +3126,7 @@ Jump_11_59a3:
 	ld a, [wNewChallengeGoals]
 	and $1f
 	ld b, a
-	ldh a, [hFFA6]
+	ldh a, [hTemp15]
 	cp b
 	jr nz, Jump_11_59bb
 	ld a, [wNewChallengeGoals]
@@ -3146,7 +3146,7 @@ Jump_11_59c7:
 	ld a, [wNewChallengeGoals]
 	and $1f
 	ld b, a
-	ldh a, [hFFA6]
+	ldh a, [hTemp15]
 	cp b
 	jr nz, Jump_11_59df
 	ld a, [wNewChallengeGoals]
@@ -3161,9 +3161,9 @@ Jump_11_59df:
 	add hl, de
 	ld [hl], $04
 Jump_11_59ec:
-	ldh a, [hFFA6]
+	ldh a, [hTemp15]
 	inc a
-	ldh [hFFA6], a
+	ldh [hTemp15], a
 	cp $20
 	jp c, Jump_11_595a
 	call CopyChallengeGridToBG
@@ -3172,7 +3172,7 @@ Jump_11_59ec:
 	ret
 
 GetChallengeGridCell:
-	ldh a, [hFFA6]
+	ldh a, [hTemp15]
 	and $1c
 	sla a
 	ld e, a
@@ -3183,7 +3183,7 @@ GetChallengeGridCell:
 	ld a, $00
 	adc a, $00
 	ld d, a
-	ldh a, [hFFA6]
+	ldh a, [hTemp15]
 	and $03
 	sla a
 	sla a
@@ -3343,10 +3343,10 @@ Jump_11_5aef:
 	ld b, h
 	ld hl, wShadowOAM
 	ld a, $02
-	ldh [hFF98], a
+	ldh [hTemp1], a
 Jump_11_5b21:
 	ld a, $04
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	push de
 Jump_11_5b26:
 	ld [hl], d
@@ -3362,17 +3362,17 @@ Jump_11_5b26:
 	ld a, e
 	add a, $08
 	ld e, a
-	ldh a, [hFF99]
+	ldh a, [hTemp2]
 	dec a
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	jr nz, Jump_11_5b26
 	pop de
 	ld a, d
 	add a, $10
 	ld d, a
-	ldh a, [hFF98]
+	ldh a, [hTemp1]
 	dec a
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	jr nz, Jump_11_5b21
 	ret
 Data_11_5b48:
@@ -3406,11 +3406,11 @@ JumpTable_11_5cd9:
 	dw Jump_11_5f2e
 	dw Jump_11_5fdf
 Jump_11_5ce3:
-	ld a, [wC1B7]
+	ld a, [wWorldMapCastleCleared]
 	cp $01
 	jr nz, Jump_11_5d17
 	xor a
-	ld [wC1B8], a
+	ld [wWorldMapMarkerArrived], a
 	ld hl, wLevel
 	dec [hl]
 Jump_11_5cf2:
@@ -3418,29 +3418,29 @@ Jump_11_5cf2:
 	ld hl, WorldMapLevelY
 	add hl, de
 	ld a, [hl]
-	ld [wC1B9], a
+	ld [wWorldMapMarkerY], a
 	ld hl, WorldMapLevelX
 	add hl, de
 	ld a, [hl]
-	ld [wC1BA], a
+	ld [wWorldMapMarkerX], a
 	xor a
-	ld [wC1C0], a
+	ld [wWorldMapMarkerFlip], a
 	ld a, [wLevel]
 	cp $1d
 	jr nz, Jump_11_5d65
 	ld a, $01
-	ld [wC1C0], a
+	ld [wWorldMapMarkerFlip], a
 	jr Jump_11_5d65
 Jump_11_5d17:
 	ld a, [wChallengeMode]
 	and a
 	jr nz, Jump_11_5cf2
-	ld a, [wC1B7]
+	ld a, [wWorldMapCastleCleared]
 	and a
 	jr nz, Jump_11_5cf2
 	xor a
-	ld [wC1B3], a
-	ld [wC1B8], a
+	ld [wHideMetatile3F], a
+	ld [wWorldMapMarkerArrived], a
 	call GetWorldMapLevel
 	sla e
 	ld c, e
@@ -3451,32 +3451,32 @@ Jump_11_5d17:
 	inc hl
 	ld d, [hl]
 	ld a, [de]
-	ld [wC1B9], a
+	ld [wWorldMapMarkerY], a
 	inc de
 	ld a, [de]
-	ld [wC1BD], a
+	ld [wWorldMapMarkerTargetY], a
 	ld hl, WorldMapPathXPointers
 	add hl, bc
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
 	ld a, [de]
-	ld [wC1BA], a
+	ld [wWorldMapMarkerX], a
 	ld b, a
 	inc de
 	ld a, [de]
-	ld [wC1BE], a
+	ld [wWorldMapMarkerTargetX], a
 	cp b
 	jr c, Jump_11_5d5b
 	xor a
-	ld [wC1C0], a
+	ld [wWorldMapMarkerFlip], a
 	jr Jump_11_5d60
 Jump_11_5d5b:
 	ld a, $01
-	ld [wC1C0], a
+	ld [wWorldMapMarkerFlip], a
 Jump_11_5d60:
 	ld a, $01
-	ld [wC1BF], a
+	ld [wWorldMapPathIndex], a
 Jump_11_5d65:
 	ld a, $0e
 	ld b, $11
@@ -3541,22 +3541,22 @@ Jump_11_5dcf:
 	call CopyBytes
 Jump_11_5dd8:
 	ld a, $00
-	ld [wC0C4], a
+	ld [wHUDSplitScroll], a
 	ld [wVBlankMode], a
-	ld [wC168], a
+	ld [wScreenStep], a
 	ldh [hCameraX], a
-	ldh [hFFB9], a
-	ldh [hFFBB], a
+	ldh [hCameraXHi], a
+	ldh [hCameraYHi], a
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, [wLevel]
 	ld [wArea], a
 	ld a, $fc
-	ld [wC1BB], a
+	ld [wWorldMapMarkerYSpeed], a
 	ld a, $48
 	ld [wMenuScreenTimer], a
 	ld a, $1f
-	ld [wC164], a
+	ld [wStateTimer], a
 	ld a, $11
 	rst $10
 	dwb LoadLevelChallengeRecord
@@ -3640,11 +3640,11 @@ Jump_11_5e87:
 	ld hl, ChallengeScoreTargets
 	add hl, de
 	ld a, [hli]
-	ld [wC19E], a
+	ld [wChallengeScoreTarget], a
 	ld a, [hli]
-	ld [wC19F], a
+	ld [wChallengeScoreTargetMid], a
 	ld a, [hl]
-	ld [wC1A0], a
+	ld [wChallengeScoreTargetHi], a
 	ld de, wChallengeBestScore
 	call FormatNumber
 	ld hl, wDF1B
@@ -3657,7 +3657,7 @@ Jump_11_5eaf:
 	inc de
 	dec b
 	jr nz, Jump_11_5eaf
-	ld de, wC19E
+	ld de, wChallengeScoreTarget
 	call FormatNumber
 	ld hl, wDF2B
 	ld de, wNumberStringPlus2
@@ -3730,7 +3730,7 @@ Jump_11_5f27:
 	inc [hl]
 	ret
 Jump_11_5f2e:
-	ld a, [wC1B7]
+	ld a, [wWorldMapCastleCleared]
 	cp $01
 	jp nz, Jump_11_5f45
 	ld de, wVRAMBuffer
@@ -3747,7 +3747,7 @@ Jump_11_5f45:
 	ld a, $05
 	ldh [hObjectScreen], a
 	ld a, $04
-	ldh [hFFA3], a
+	ldh [hTemp12], a
 Jump_11_5f5c:
 	ldh a, [hObjectScreen]
 	ld c, a
@@ -3757,30 +3757,30 @@ Jump_11_5f5c:
 	ld a, [de]
 	ld c, a
 	push de
-	ldh a, [hFFA5]
+	ldh a, [hTemp14]
 	ld e, a
-	ldh a, [hFFA4]
+	ldh a, [hTemp13]
 	ld d, a
 	ld a, [de]
 	ld b, a
 	pop de
 	ld a, $04
-	ldh [hFFA6], a
+	ldh [hTemp15], a
 Jump_11_5f75:
 	xor a
-	ldh [hFFA1], a
+	ldh [hTemp10], a
 	rrc c
 	jr nc, Jump_11_5f80
 	ld a, $10
-	ldh [hFFA1], a
+	ldh [hTemp10], a
 Jump_11_5f80:
 	rrc c
 	jr nc, Jump_11_5f89
-	ldh a, [hFFA1]
+	ldh a, [hTemp10]
 	inc a
-	ldh [hFFA1], a
+	ldh [hTemp10], a
 Jump_11_5f89:
-	ldh a, [hFFA1]
+	ldh a, [hTemp10]
 	cp $11
 	jr z, Jump_11_5f99
 	cp $01
@@ -3798,7 +3798,7 @@ Jump_11_5fa1:
 	ld a, $8c
 Jump_11_5fa3:
 	ld [hl], a
-	ldh a, [hFFA3]
+	ldh a, [hTemp12]
 	cp $01
 	jr nz, Jump_11_5fae
 	ld a, $10
@@ -3809,28 +3809,28 @@ Jump_11_5fae:
 	ld de, $000b
 	add hl, de
 	pop de
-	ldh a, [hFFA6]
+	ldh a, [hTemp15]
 	dec a
-	ldh [hFFA6], a
+	ldh [hTemp15], a
 	jp nz, Jump_11_5f75
 	inc de
 	push de
-	ldh a, [hFFA5]
+	ldh a, [hTemp14]
 	ld e, a
-	ldh a, [hFFA4]
+	ldh a, [hTemp13]
 	ld d, a
 	inc de
 	ld a, d
-	ldh [hFFA4], a
+	ldh [hTemp13], a
 	ld a, e
-	ldh [hFFA5], a
+	ldh [hTemp14], a
 	pop de
 	ldh a, [hObjectScreen]
 	add a, $02
 	ldh [hObjectScreen], a
-	ldh a, [hFFA3]
+	ldh a, [hTemp12]
 	dec a
-	ldh [hFFA3], a
+	ldh [hTemp12], a
 	jp nz, Jump_11_5f5c
 Jump_11_5fda:
 	ld hl, hGameSubState
@@ -3893,7 +3893,7 @@ WorldMapMarkerTiles:
 	INCBIN "data/bank_11_6018.bin", $192, $3
 
 UpdateWorldMapScreen:
-	ld a, [wC1B7]
+	ld a, [wWorldMapCastleCleared]
 	and $01
 	rst $00
 JumpTable_11_61b3:
@@ -3913,27 +3913,27 @@ Jump_11_61b7:
 	dwb FarLoadPlayerPalette
 Jump_11_61cf:
 	call DrawWorldMapMarker
-	ld a, [wC1C0]
+	ld a, [wWorldMapMarkerFlip]
 	and a
 	jr z, Jump_11_61f0
-	ld hl, wC061
+	ld hl, wShadowOAM24X
 	ld a, [hl]
 	add a, $08
 	ld [hl], a
-	ld hl, wC063
+	ld hl, wShadowOAM24Attr
 	ld [hl], $24
-	ld hl, wC065
+	ld hl, wShadowOAM25X
 	ld a, [hl]
 	sub $08
 	ld [hl], a
-	ld hl, wC067
+	ld hl, wShadowOAM25Attr
 	ld [hl], $24
 Jump_11_61f0:
 	ld a, [wChallengeMode]
 	cp $01
 	ret z
 	call DrawWorldMapClearMark
-	ld a, [wC1B7]
+	ld a, [wWorldMapCastleCleared]
 	and a
 	ret nz
 	ldh a, [hFrameCounter]
@@ -3943,17 +3943,17 @@ Jump_11_61f0:
 	ret
 
 DrawWorldMapMarker:
-	ld a, [wC1B9]
+	ld a, [wWorldMapMarkerY]
 	ld d, a
-	ld a, [wC1BA]
+	ld a, [wWorldMapMarkerX]
 	ld e, a
-	ld a, [wC164]
+	ld a, [wStateTimer]
 	dec a
-	ld [wC164], a
+	ld [wStateTimer], a
 	cp $06
 	jr nc, Jump_11_621f
 	ld a, $1f
-	ld [wC164], a
+	ld [wStateTimer], a
 Jump_11_621f:
 	and $1f
 	cp $14
@@ -3972,7 +3972,7 @@ Jump_11_6233:
 	ld hl, WorldMapMarkerTiles
 	add hl, bc
 	ld b, [hl]
-	ld hl, wC060
+	ld hl, wShadowOAM24
 	ld c, $02
 Jump_11_623f:
 	ld [hl], d
@@ -3993,29 +3993,29 @@ Jump_11_623f:
 	ret
 
 WalkWorldMapMarker:
-	ld a, [wC1B9]
+	ld a, [wWorldMapMarkerY]
 	ld b, a
-	ld a, [wC1BD]
+	ld a, [wWorldMapMarkerTargetY]
 	cp b
 	jr nz, Jump_11_62c2
-	ld a, [wC1BA]
+	ld a, [wWorldMapMarkerX]
 	ld b, a
-	ld a, [wC1BE]
+	ld a, [wWorldMapMarkerTargetX]
 	cp b
 	jr nz, Jump_11_62c2
 	call GetWorldMapLevel
 	ld hl, WorldMapLevelY
 	add hl, de
-	ld a, [wC1B9]
+	ld a, [wWorldMapMarkerY]
 	cp [hl]
 	jr nz, Jump_11_6283
 	ld hl, WorldMapLevelX
 	add hl, de
-	ld a, [wC1BA]
+	ld a, [wWorldMapMarkerX]
 	cp [hl]
 	jr nz, Jump_11_6283
 	ld a, $01
-	ld [wC1B8], a
+	ld [wWorldMapMarkerArrived], a
 	ret
 Jump_11_6283:
 	call GetWorldMapLevel
@@ -4027,68 +4027,68 @@ Jump_11_6283:
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-	ld hl, wC1BF
+	ld hl, wWorldMapPathIndex
 	inc [hl]
 	ld a, [hl]
 	ld l, a
 	ld h, $00
 	add hl, de
 	ld a, [hl]
-	ld [wC1BD], a
+	ld [wWorldMapMarkerTargetY], a
 	ld hl, WorldMapPathXPointers
 	add hl, bc
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-	ld a, [wC1BF]
+	ld a, [wWorldMapPathIndex]
 	ld l, a
 	ld h, $00
 	add hl, de
-	ld a, [wC1BE]
+	ld a, [wWorldMapMarkerTargetX]
 	ld b, a
 	ld a, [hl]
-	ld [wC1BE], a
+	ld [wWorldMapMarkerTargetX], a
 	cp b
 	jr c, Jump_11_62bd
 	xor a
-	ld [wC1C0], a
+	ld [wWorldMapMarkerFlip], a
 	jr Jump_11_62c2
 Jump_11_62bd:
 	ld a, $01
-	ld [wC1C0], a
+	ld [wWorldMapMarkerFlip], a
 Jump_11_62c2:
-	ld a, [wC1B9]
+	ld a, [wWorldMapMarkerY]
 	ld b, a
-	ld a, [wC1BD]
+	ld a, [wWorldMapMarkerTargetY]
 	cp b
 	jr z, Jump_11_62d8
 	jr nc, Jump_11_62d4
-	ld hl, wC1B9
+	ld hl, wWorldMapMarkerY
 	dec [hl]
 	jr Jump_11_62d8
 Jump_11_62d4:
-	ld hl, wC1B9
+	ld hl, wWorldMapMarkerY
 	inc [hl]
 Jump_11_62d8:
-	ld a, [wC1BA]
+	ld a, [wWorldMapMarkerX]
 	ld b, a
-	ld a, [wC1BE]
+	ld a, [wWorldMapMarkerTargetX]
 	cp b
 	jr z, Jump_11_62ee
 	jr nc, Jump_11_62ea
-	ld hl, wC1BA
+	ld hl, wWorldMapMarkerX
 	dec [hl]
 	jr Jump_11_62ee
 Jump_11_62ea:
-	ld hl, wC1BA
+	ld hl, wWorldMapMarkerX
 	inc [hl]
 Jump_11_62ee:
 	ret
 
 DrawWorldMapClearMark:
-	ldh a, [hFFA0]
+	ldh a, [hTemp9]
 	dec a
-	ldh [hFFA0], a
+	ldh [hTemp9], a
 	bit 5, a
 	jp nz, Jump_11_6323
 	ld hl, wClearedLevels
@@ -4107,7 +4107,7 @@ DrawWorldMapClearMark:
 	ld a, [hl]
 	and e
 	jr z, Jump_11_6322
-	ldh a, [hFFA0]
+	ldh a, [hTemp9]
 	and $1f
 	cp $1f
 	jr nz, Jump_11_6322
@@ -4123,20 +4123,20 @@ Jump_11_6323:
 	ld b, $00
 	add hl, bc
 	ld a, [hl]
-	ldh [hFFA1], a
+	ldh [hTemp10], a
 	ld a, [wLevel]
 	srl a
 	srl a
 	ld c, a
 	and $01
-	ldh [hFFA6], a
+	ldh [hTemp15], a
 	ld hl, Data_11_52ca
 	add hl, bc
 	ld d, [hl]
-	ldh a, [hFFA1]
+	ldh a, [hTemp10]
 	and d
 	jr nz, Jump_11_6354
-	ldh a, [hFFA0]
+	ldh a, [hTemp9]
 	and $1f
 	cp $1f
 	jr nz, Jump_11_6354
@@ -4149,19 +4149,19 @@ Jump_11_6354:
 	add hl, bc
 	ld d, [hl]
 	ld e, $00
-	ldh a, [hFFA1]
+	ldh a, [hTemp10]
 	and d
 	jr z, Jump_11_6366
 	ld e, $10
 Jump_11_6366:
 	inc hl
 	ld d, [hl]
-	ldh a, [hFFA1]
+	ldh a, [hTemp10]
 	and d
 	jr z, Jump_11_636e
 	inc e
 Jump_11_636e:
-	ldh a, [hFFA6]
+	ldh a, [hTemp15]
 	and a
 	jr nz, Jump_11_6382
 	ld a, e
@@ -4214,7 +4214,7 @@ Jump_11_63b9:
 Jump_11_63bd:
 	ld d, $28
 Jump_11_63bf:
-	ld hl, wC068
+	ld hl, wShadowOAM26
 	ld [hl], b
 	inc hl
 	ld [hl], c
@@ -4224,7 +4224,7 @@ Jump_11_63bf:
 	ld [hl], $01
 	ret
 Jump_11_63cb:
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	rst $00
 JumpTable_11_63cf:
 	dw Jump_11_63d7
@@ -4240,11 +4240,11 @@ Jump_11_63d7:
 	and $03
 	cp $03
 	jr nz, Jump_11_63ec
-	ld hl, wC1BB
+	ld hl, wWorldMapMarkerYSpeed
 	inc [hl]
 Jump_11_63ec:
-	ld hl, wC1B9
-	ld a, [wC1BB]
+	ld hl, wWorldMapMarkerY
+	ld a, [wWorldMapMarkerYSpeed]
 	add a, [hl]
 	ld [hl], a
 	ld b, $4c
@@ -4253,17 +4253,17 @@ Jump_11_63ec:
 Jump_11_63fb:
 	ld b, $10
 	call DrawWorldMapMarkerTile
-	ld hl, wC061
+	ld hl, wShadowOAM24X
 	ld a, [hl]
 	add a, $08
 	ld [hl], a
-	ld hl, wC063
+	ld hl, wShadowOAM24Attr
 	ld [hl], $24
-	ld hl, wC065
+	ld hl, wShadowOAM25X
 	ld a, [hl]
 	sub $08
 	ld [hl], a
-	ld hl, wC067
+	ld hl, wShadowOAM25Attr
 	ld [hl], $24
 Jump_11_6418:
 	ld a, [wMenuScreenTimer]
@@ -4272,10 +4272,10 @@ Jump_11_6418:
 	ld a, $43
 	ldh [hSFX1Request], a
 	ld a, $fe
-	ld [wC1BB], a
+	ld [wWorldMapMarkerYSpeed], a
 	ld a, $28
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_6430:
@@ -4312,8 +4312,8 @@ Jump_11_645f:
 	ld b, a
 	call DrawWorldMapCastleBurst
 Jump_11_6465:
-	ld hl, wC1B9
-	ld a, [wC1BB]
+	ld hl, wWorldMapMarkerY
+	ld a, [wWorldMapMarkerYSpeed]
 	add a, [hl]
 	ld [hl], a
 	ld b, $4c
@@ -4323,23 +4323,23 @@ Jump_11_6465:
 	jr z, Jump_11_648d
 	and $03
 	ret nz
-	ld a, [wC1BB]
+	ld a, [wWorldMapMarkerYSpeed]
 	cp $02
 	jr nz, Jump_11_6488
 	ld a, $fe
-	ld [wC1BB], a
+	ld [wWorldMapMarkerYSpeed], a
 	ret
 Jump_11_6488:
 	inc a
-	ld [wC1BB], a
+	ld [wWorldMapMarkerYSpeed], a
 	ret
 Jump_11_648d:
 	ld a, $50
 	ld [wMenuScreenTimer], a
 	ld a, $fd
-	ld [wC1BB], a
+	ld [wWorldMapMarkerYSpeed], a
 	ld a, $20
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_649e:
@@ -4357,7 +4357,7 @@ Jump_11_64ad:
 	and $03
 	cp $03
 	jr nz, Jump_11_64be
-	ld hl, wC1BB
+	ld hl, wWorldMapMarkerYSpeed
 	inc [hl]
 Jump_11_64be:
 	ld a, [wMenuScreenTimer]
@@ -4379,7 +4379,7 @@ Jump_11_64cf:
 	ld a, [wMenuScreenTimer]
 	and $01
 	jr nz, Jump_11_64f5
-	ld hl, wC1BA
+	ld hl, wWorldMapMarkerX
 	inc [hl]
 	ld a, [wMenuScreenTimer]
 	bit 1, a
@@ -4391,10 +4391,10 @@ Jump_11_64ed:
 	jr c, Jump_11_64f2
 	ld a, e
 Jump_11_64f2:
-	ld [wC1BA], a
+	ld [wWorldMapMarkerX], a
 Jump_11_64f5:
-	ld hl, wC1B9
-	ld a, [wC1BB]
+	ld hl, wWorldMapMarkerY
+	ld a, [wWorldMapMarkerYSpeed]
 	add a, [hl]
 	ld [hl], a
 	ld b, $4c
@@ -4424,7 +4424,7 @@ Jump_11_6522:
 	call DrawWorldMapClearedCastle
 	ld a, $90
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_6537:
@@ -4452,17 +4452,17 @@ Jump_11_655c:
 	ld a, [wMenuScreenTimer]
 	cp $28
 	jr nc, Jump_11_6580
-	ld hl, wC061
+	ld hl, wShadowOAM24X
 	ld a, [hl]
 	add a, $08
 	ld [hl], a
-	ld hl, wC063
+	ld hl, wShadowOAM24Attr
 	ld [hl], $24
-	ld hl, wC065
+	ld hl, wShadowOAM25X
 	ld a, [hl]
 	sub $08
 	ld [hl], a
-	ld hl, wC067
+	ld hl, wShadowOAM25Attr
 	ld [hl], $24
 Jump_11_6580:
 	ld a, [wMenuScreenTimer]
@@ -4473,18 +4473,18 @@ Jump_11_6580:
 	ld hl, wLevel
 	inc [hl]
 	xor a
-	ld [wC1B7], a
+	ld [wWorldMapCastleCleared], a
 	ld a, $04
 	ldh [hGameState], a
 	ret
 
 DrawWorldMapMarkerTile:
-	ld a, [wC1BA]
+	ld a, [wWorldMapMarkerX]
 	ld e, a
-	ld hl, wC060
+	ld hl, wShadowOAM24
 	ld c, $02
 Jump_11_65a1:
-	ld a, [wC1B9]
+	ld a, [wWorldMapMarkerY]
 	ld [hli], a
 	ld [hl], e
 	inc hl
@@ -4519,7 +4519,7 @@ DrawWorldMapCastleBurst:
 	jr c, Jump_11_65d2
 	ld d, $34
 Jump_11_65d2:
-	ld hl, wC06C
+	ld hl, wShadowOAM27
 	ld a, c
 	sub b
 	ld [hli], a
@@ -4594,16 +4594,16 @@ DrawWorldMapSpriteRow:
 	ld hl, WorldMapLevelY
 	add hl, de
 	ld a, [hl]
-	ldh [hFFA0], a
+	ldh [hTemp9], a
 	ld hl, WorldMapLevelX
 	add hl, de
 	ld a, [hl]
 	sub $08
 	ld e, a
-	ld hl, wC070
+	ld hl, wShadowOAM28
 	ld d, $04
 Jump_11_6650:
-	ldh a, [hFFA0]
+	ldh a, [hTemp9]
 	ld [hli], a
 	ld [hl], e
 	inc hl
@@ -4758,21 +4758,21 @@ Jump_11_6890:
 	ld [wArea], a
 	ld a, $60
 	ld [wMenuScreenTimer], a
-	ld a, [wC196]
-	ld [wC168], a
+	ld a, [wChallengeResultsStep]
+	ld [wScreenStep], a
 	xor a
-	ld [wC0C4], a
+	ld [wHUDSplitScroll], a
 	ld [wNameEntryCharPos], a
 	ld [wNameEntryListIndex], a
 	ldh [hCameraX], a
-	ldh [hFFB9], a
-	ldh [hFFBB], a
+	ldh [hCameraXHi], a
+	ldh [hCameraYHi], a
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $4e
-	ld [wC1B9], a
+	ld [wWorldMapMarkerY], a
 	ld a, $fd
-	ld [wC1BB], a
+	ld [wWorldMapMarkerYSpeed], a
 	ld a, [wRedCoinsFound]
 	and $1f
 	ld c, a
@@ -4804,7 +4804,7 @@ ChallengeResults:
 	rst $10
 	dwb UpdateResultsScreenPlayer
 	call DrawResultsFigureSprites
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	cp $1a
 	jr c, Jump_11_690e
 	ld a, [wYoshiEggFound]
@@ -4813,7 +4813,7 @@ ChallengeResults:
 	call DrawResultsEggSprites
 Jump_11_690e:
 	call BlinkResultsGoalBanner
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	rst $00
 JumpTable_11_6915:
 	dw Jump_11_6d08
@@ -4861,7 +4861,7 @@ Jump_11_6969:
 	ldh [hSFX1Request], a
 	ld a, $80
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_6977:
@@ -4879,7 +4879,7 @@ Jump_11_698f:
 	ldh [hSFX1Request], a
 	ld a, $30
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_699d:
@@ -4919,7 +4919,7 @@ Jump_11_69d4:
 	ldh [hSFX1Request], a
 	ld a, $40
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_69e2:
@@ -4967,7 +4967,7 @@ Jump_11_6a1b:
 Jump_11_6a2a:
 	ld a, $40
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_6a34:
@@ -4985,12 +4985,12 @@ Jump_11_6a34:
 	ld a, $70
 	ld [wNameEntryCharPos], a
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_6a5d:
 	ld a, $0d
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_11_6a63:
 	ld hl, Data_11_6788
@@ -5007,7 +5007,7 @@ Jump_11_6a7b:
 	ldh [hSFX1Request], a
 	ld a, $30
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_6a89:
@@ -5032,12 +5032,12 @@ Jump_11_6aa3:
 	ldh [hSFX1Request], a
 	ld a, $60
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_6aba:
-	ld de, wC18C
-	ld hl, wC17C
+	ld de, wChallengeBestScoreHi
+	ld hl, wScoreHi
 	ld c, $03
 Jump_11_6ac2:
 	ld a, [de]
@@ -5053,10 +5053,10 @@ Jump_11_6ac2:
 Jump_11_6ad0:
 	ld a, [wScore]
 	ld [wChallengeBestScore], a
-	ld a, [wC17B]
-	ld [wC18B], a
-	ld a, [wC17C]
-	ld [wC18C], a
+	ld a, [wScoreMid]
+	ld [wChallengeBestScoreMid], a
+	ld a, [wScoreHi]
+	ld [wChallengeBestScoreHi], a
 	ld hl, wVRAMBuffer
 	ld [hl], $9b
 	inc hl
@@ -5077,25 +5077,25 @@ Jump_11_6af3:
 	ld [hl], $00
 	ld a, $67
 	ldh [hSFX1Request], a
-	ld a, [wC1A4]
+	ld a, [wChallengeShownTotal]
 	cp $3f
 	jr nz, Jump_11_6b19
-	ld a, [wC1A5]
+	ld a, [wChallengeShownTotalMid]
 	cp $42
 	jr nz, Jump_11_6b19
-	ld a, [wC1A6]
+	ld a, [wChallengeShownTotalHi]
 	cp $0f
 	jr nz, Jump_11_6b19
 	jr Jump_11_6b1e
 Jump_11_6b19:
 	ld a, $01
-	ld [wC1A7], a
+	ld [wChallengeTotalCountUp], a
 Jump_11_6b1e:
 	ld a, [wChallengeScoreGoalMet]
 	and a
 	jr nz, Jump_11_6b4e
-	ld de, wC1A0
-	ld hl, wC18C
+	ld de, wChallengeScoreTargetHi
+	ld hl, wChallengeBestScoreHi
 	ld c, $03
 Jump_11_6b2c:
 	ld a, [de]
@@ -5121,14 +5121,14 @@ Jump_11_6b3a:
 Jump_11_6b4e:
 	ld a, $40
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_6b58:
 	ld a, $20
 	ld [wMenuScreenTimer], a
 	ld a, $16
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_11_6b63:
 	ld de, wVRAMBuffer
@@ -5142,7 +5142,7 @@ Jump_11_6b63:
 	ld a, $70
 	ld [wNameEntryCharPos], a
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_6b85:
@@ -5152,7 +5152,7 @@ Jump_11_6b85:
 	ld a, $01
 	ld [wMenuScreenTimer], a
 	ld a, $1c
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_11_6b96:
 	ldh a, [hJoypadPressed]
@@ -5161,7 +5161,7 @@ Jump_11_6b96:
 	xor a
 	ld [wMenuScreenTimer], a
 	ld a, $5c
-	ld [wC1B9], a
+	ld [wWorldMapMarkerY], a
 	ld e, $54
 	ld b, $58
 	jr Jump_11_6c1a
@@ -5222,18 +5222,18 @@ Jump_11_6bfe:
 	ld a, [wMenuScreenTimer]
 	bit 0, a
 	jr z, Jump_11_6c12
-	ld hl, wC1BB
+	ld hl, wWorldMapMarkerYSpeed
 	inc [hl]
 Jump_11_6c12:
-	ld hl, wC1B9
-	ld a, [wC1BB]
+	ld hl, wWorldMapMarkerY
+	ld a, [wWorldMapMarkerYSpeed]
 	add a, [hl]
 	ld [hl], a
 Jump_11_6c1a:
-	ld hl, wC048
+	ld hl, wShadowOAM18
 	ld c, $02
 Jump_11_6c1f:
-	ld a, [wC1B9]
+	ld a, [wWorldMapMarkerY]
 	ld [hli], a
 	ld [hl], e
 	inc hl
@@ -5284,7 +5284,7 @@ Jump_11_6c6c:
 	ld [wNameEntryCharPos], a
 	ld a, $80
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_6c80:
@@ -5295,7 +5295,7 @@ Jump_11_6c80:
 	ld [wMusicRequest], a
 	ld a, $c0
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_6c94:
@@ -5328,7 +5328,7 @@ Jump_11_6cc1:
 	call CopyBytes
 	ld a, $30
 	ld [wMenuScreenTimer], a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 
@@ -5359,7 +5359,7 @@ Jump_11_6cf1:
 	xor a
 	ld [wMenuScreenTimer], a
 Jump_11_6d03:
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 Jump_11_6d08:
@@ -5367,7 +5367,7 @@ Jump_11_6d08:
 	dec a
 	ld [wMenuScreenTimer], a
 	ret nz
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ret
 
@@ -5376,9 +5376,9 @@ DrawResultsEggSprites:
 	ld e, $53
 	ld b, $50
 	ld c, $05
-	ld a, [wC164]
+	ld a, [wStateTimer]
 	dec a
-	ld [wC164], a
+	ld [wStateTimer], a
 	bit 4, a
 	jr nz, Jump_11_6d30
 	ld d, $4c
@@ -5386,9 +5386,9 @@ DrawResultsEggSprites:
 	ld b, $38
 	ld c, $04
 Jump_11_6d30:
-	ld hl, wC048
+	ld hl, wShadowOAM18
 	ld a, $02
-	ldh [hFF97], a
+	ldh [hTemp0], a
 Jump_11_6d37:
 	ld [hl], d
 	inc hl
@@ -5419,14 +5419,14 @@ Jump_11_6d37:
 	ld e, a
 	inc b
 	inc b
-	ldh a, [hFF97]
+	ldh a, [hTemp0]
 	dec a
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	jr nz, Jump_11_6d37
 	ret
 
 DrawResultsFigureSprites:
-	ld a, [wC168]
+	ld a, [wScreenStep]
 	cp $02
 	jr z, Jump_11_6d79
 	cp $06
@@ -5449,7 +5449,7 @@ Jump_11_6d84:
 Jump_11_6d86:
 	ld d, $48
 	ld e, $88
-	ld hl, wC030
+	ld hl, wShadowOAM12
 	ld c, $02
 Jump_11_6d8f:
 	ld [hl], d
@@ -5556,8 +5556,8 @@ Jump_11_6e36:
 	call CopyScreenTilemap
 	ld a, $00
 	ldh [hCameraX], a
-	ldh [hFFB9], a
-	ldh [hFFBB], a
+	ldh [hCameraXHi], a
+	ldh [hCameraYHi], a
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $80
@@ -5584,9 +5584,9 @@ Jump_11_6e8d:
 	ld a, $01
 	ld [wMenuScreenTimer], a
 	xor a
-	ld [wC164], a
+	ld [wStateTimer], a
 	ld a, $1a
-	ld [wC196], a
+	ld [wChallengeResultsStep], a
 	ld a, $20
 	ldh [hGameState], a
 	ret
@@ -5600,9 +5600,9 @@ LevelSelectNumberStrip:
 
 LoadLevelSelect:
 	ldh a, [hCameraX]
-	ld [wC175], a
+	ld [wPlayfieldSCX], a
 	ldh a, [hCameraY]
-	ld [wC176], a
+	ld [wPlayfieldSCY], a
 	call DisableLCD
 	ld a, $00
 	ldh [rIE], a
@@ -5619,14 +5619,14 @@ LoadLevelSelect:
 	call ClearBGMaps
 	ld a, $00
 	ldh [hCameraX], a
-	ldh [hFFB9], a
-	ldh [hFFBB], a
+	ldh [hCameraXHi], a
+	ldh [hCameraYHi], a
 	ld [wArea], a
 	ld [wFurthestScreen], a
-	ld [wC182], a
-	ld [wC1B3], a
+	ld [wCarriedSpawners], a
+	ld [wHideMetatile3F], a
 	ld a, $01
-	ldh [hFFA6], a
+	ldh [hTemp15], a
 	ld a, $70
 	ldh [hCameraY], a
 	ld de, wVRAMBuffer
@@ -5650,12 +5650,12 @@ UpdateLevelSelect:
 	and $c0
 	jr nz, Jump_11_6f2f
 	ld a, $01
-	ldh [hFFA6], a
+	ldh [hTemp15], a
 	ret
 Jump_11_6f2f:
-	ldh a, [hFFA6]
+	ldh a, [hTemp15]
 	dec a
-	ldh [hFFA6], a
+	ldh [hTemp15], a
 	and $07
 	jr nz, Jump_11_6f83
 	ldh a, [hJoypadHeld]

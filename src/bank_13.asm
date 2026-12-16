@@ -43,7 +43,7 @@ LoadVsResultScreen:
 	call DisableLCD
 	xor a
 	ldh [rIE], a
-	ldh [hFF93], a
+	ldh [hIECopy], a
 	ld [wArea], a
 	call ClearBGMaps
 	xor a
@@ -110,11 +110,11 @@ Jump_13_6546:
 	ld b, a
 	call LoadPalettes
 	xor a
-	ld [wC174], a
-	ld [wC16C], a
+	ld [wObjectsFrozen], a
+	ld [wVsWinCountStep], a
 	ldh [hCameraX], a
-	ldh [hFFB9], a
-	ldh [hFFBB], a
+	ldh [hCameraXHi], a
+	ldh [hCameraYHi], a
 	ld a, $08
 	ldh [hCameraY], a
 	ld a, [wVsOutcome]
@@ -159,7 +159,7 @@ Jump_13_65e4:
 	ld hl, Data_13_66d5
 	add hl, de
 	ld e, [hl]
-	ld hl, wC53A
+	ld hl, wVsRecordCoins
 	add hl, de
 	ld a, [hl]
 	ld [wVsCountUpShown], a
@@ -171,7 +171,7 @@ Jump_13_65e4:
 	ld hl, Data_13_66d5
 	add hl, de
 	ld e, [hl]
-	ld hl, wC53A
+	ld hl, wVsRecordCoins
 	add hl, de
 	ld a, [hl]
 	ld [wVsCountUpShown], a
@@ -180,13 +180,13 @@ Jump_13_661b:
 	ld a, $01
 	ldh [hPalettesDirty], a
 	xor a
-	ld [wC0C4], a
+	ld [wHUDSplitScroll], a
 	ld a, $87
 	ldh [rLCDC], a
 	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_13_665a
-	ld hl, wC168
+	ld hl, wScreenStep
 	inc [hl]
 	ld a, [wVsOutcome]
 	cp $02
@@ -262,7 +262,7 @@ Data_13_66d5:
 	db $00, $80, $80, $00
 
 VsResultCountUpWins:
-	ld a, [wC16C]
+	ld a, [wVsWinCountStep]
 	rst $00
 JumpTable_13_66dd:
 	dw Jump_13_66e5
@@ -277,7 +277,7 @@ Jump_13_66e5:
 	dec [hl]
 	ret
 Jump_13_66ee:
-	ld hl, wC16C
+	ld hl, wVsWinCountStep
 	inc [hl]
 	ld a, [wVsResultSide]
 	xor $01
@@ -287,7 +287,7 @@ Jump_13_66ee:
 	ld hl, Data_13_66d5
 	add hl, de
 	ld e, [hl]
-	ld hl, wC53A
+	ld hl, wVsRecordCoins
 	add hl, de
 	ld a, [hl]
 	ld [wVsCountUpTarget], a
@@ -309,7 +309,7 @@ Jump_13_6720:
 	ld a, [wVsCountUpTarget]
 	cp [hl]
 	jr nz, Jump_13_6734
-	ld hl, wC16C
+	ld hl, wVsWinCountStep
 	inc [hl]
 	ld a, $20
 	ld [wVsCountUpDelay], a
@@ -334,7 +334,7 @@ Jump_13_6739:
 	ld hl, Data_13_66d5
 	add hl, de
 	ld e, [hl]
-	ld hl, wC53A
+	ld hl, wVsRecordCoins
 	add hl, de
 	ld a, [hl]
 	ld [wVsCountUpTarget], a
@@ -356,7 +356,7 @@ Jump_13_6770:
 	ld a, [wVsCountUpTarget]
 	cp [hl]
 	jr nz, Jump_13_6784
-	ld hl, wC16C
+	ld hl, wVsWinCountStep
 	inc [hl]
 	ld a, $60
 	ld [wVsCountUpDelay], a
@@ -374,11 +374,11 @@ Jump_13_6789:
 	dec [hl]
 	ret
 Jump_13_6792:
-	ld hl, wC16C
+	ld hl, wVsWinCountStep
 	inc [hl]
 	ld e, $02
-	ld hl, wC5BA
-	ld a, [wC53A]
+	ld hl, wVsRecord2Coins
+	ld a, [wVsRecordCoins]
 	cp [hl]
 	jr z, Jump_13_67a7
 	ld e, $00
@@ -391,7 +391,7 @@ Jump_13_67a7:
 	jr z, Jump_13_67bb
 	ld [wVsLastWinner], a
 	ld a, $00
-	ld [wC16C], a
+	ld [wVsWinCountStep], a
 	call LoadVsResultScreen
 	ret
 Jump_13_67bb:
@@ -400,7 +400,7 @@ Jump_13_67bb:
 	inc a
 	ld [wVsOutcome], a
 	ld a, $00
-	ld [wC16C], a
+	ld [wVsWinCountStep], a
 	call LoadVsResultScreen
 	pop af
 	ld [wVsOutcome], a
@@ -520,7 +520,7 @@ VsResultScreen:
 	ld a, $18
 	ldh [hGameState], a
 	xor a
-	ld [wC168], a
+	ld [wScreenStep], a
 	ld [wVsWinsP1], a
 	ld [wVsWinsP2], a
 	ld [wVsDraws], a
@@ -530,7 +530,7 @@ Jump_13_6887:
 	ld a, $27
 	ldh [hGameState], a
 	ld a, $01
-	ld [wC168], a
+	ld [wScreenStep], a
 	ret
 Jump_13_6891:
 	call UpdateBooResultSprite
@@ -544,7 +544,7 @@ Jump_13_6891:
 	ld a, $33
 	ldh [hGameState], a
 	xor a
-	ld [wC168], a
+	ld [wScreenStep], a
 Jump_13_68ab:
 	ret
 Data_13_68ac:
@@ -571,27 +571,27 @@ UpdateBooRaceRank:
 	ld hl, Data_13_68ac
 	add hl, de
 	ld a, [hli]
-	ldh [hFF97], a
+	ldh [hTemp0], a
 	ld a, [hl]
-	ldh [hFF98], a
+	ldh [hTemp1], a
 	ld hl, Data_13_68bc
 	add hl, de
 	ld a, [hli]
-	ldh [hFF99], a
+	ldh [hTemp2], a
 	ld a, [hl]
-	ldh [hFF9A], a
+	ldh [hTemp3], a
 	ld hl, Data_13_68cc
 	add hl, de
 	ld a, [hli]
-	ldh [hFF9B], a
+	ldh [hTemp4], a
 	ld a, [hl]
-	ldh [hFF9C], a
+	ldh [hTemp5], a
 	ld hl, wBooRecordTimes
 	add hl, de
 	ld a, [hli]
-	ldh [hFF9D], a
+	ldh [hTemp6], a
 	ld a, [hl]
-	ldh [hFF9E], a
+	ldh [hTemp7], a
 	ld hl, wBooLevels
 	add hl, de
 	ld a, [hl]
@@ -603,15 +603,15 @@ UpdateBooRaceRank:
 	ld e, a
 	ld d, $00
 Jump_13_692a:
-	ld hl, hFF98
+	ld hl, $ff98
 	add hl, de
 	push hl
-	ld hl, hFF97
+	ld hl, $ff97
 	add hl, de
-	ldh a, [hFF9D]
+	ldh a, [hTemp6]
 	sub [hl]
 	pop hl
-	ldh a, [hFF9E]
+	ldh a, [hTemp7]
 	sbc a, [hl]
 	bit 7, a
 	jr z, Jump_13_6946
