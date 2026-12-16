@@ -275,13 +275,13 @@ LoadFileSelect:
 	call LoadTilesetBothBanks
 	ld a, $19
 	ld b, $11
-	ld de, Data_11_7620
+	ld de, FileSelectPalettes
 	call LoadPalettes
 	call ClearBGMaps
 	ld a, $19
 	ld b, $11
 	ld de, $99c0
-	ld hl, Data_11_72d0
+	ld hl, FileSelectTilemap
 	call CopyScreenTilemap
 	ld a, $00
 	ld [wObjectsFrozen], a
@@ -1523,13 +1523,13 @@ LoadMainMenu:
 	call LoadTilesetBothBanks
 	ld a, $19
 	ld b, $11
-	ld de, Data_11_75a0
+	ld de, MainMenuPalettes
 	call LoadPalettes
 	call ClearBGMaps
 	ld a, $19
 	ld b, $11
 	ld de, $99c0
-	ld hl, Data_11_7000
+	ld hl, Data_19_7000
 	call CopyScreenTilemap
 	ld a, $00
 	and a
@@ -2263,7 +2263,7 @@ LoadChallengeMenu:
 Jump_11_532b:
 	ld a, $0e
 	ld b, $11
-	ld de, Data_11_5ad0
+	ld de, ChallengeMenuPalettes
 	call LoadPalettes
 	call BuildChallengeLevelGrid
 	ld hl, wRedCoinScreens
@@ -3334,7 +3334,6 @@ Jump_11_5ac1:
 Jump_11_5acb:
 	ld a, [wChallengeMode]
 	cp $01
-Data_11_5ad0:
 	jr nz, Jump_11_5aef
 	ld a, [wArea]
 	srl a
@@ -3425,7 +3424,8 @@ Data_11_5c00:
 	INCBIN "data/bank_11_5b48.bin", $b8, $10
 Data_11_5c10:
 	INCBIN "data/bank_11_5b48.bin", $c8, $30
-Data_11_5c40:
+
+WorldMapPalettes:
 	INCBIN "data/bank_11_5b48.bin", $f8, $80
 Data_11_5cc0:
 	INCBIN "data/bank_11_5b48.bin", $178, $b
@@ -3519,7 +3519,7 @@ Jump_11_5d65:
 	call LoadTilesetBothBanks
 	ld a, $11
 	ld b, a
-	ld de, Data_11_5c40
+	ld de, WorldMapPalettes
 	call LoadPalettes
 	call ClearBGMaps
 	ld a, [wLevel]
@@ -5594,12 +5594,12 @@ Jump_11_6e36:
 	call LoadTilesetBothBanks
 	ld a, $1c
 	ld b, $11
-	ld de, Data_11_75e0
+	ld de, YoshiHatchPalettes
 	call LoadPalettes
 	ld a, $1c
 	ld b, $11
 	ld de, $99c0
-	ld hl, Data_11_72d0
+	ld hl, Data_1c_72d0
 	call CopyScreenTilemap
 	ld a, $00
 	ldh [hCameraX], a
@@ -5658,7 +5658,7 @@ LoadLevelSelect:
 	call LoadTilesetBothBanks
 	ld a, $11
 	ld b, a
-	ld de, Data_11_5c40
+	ld de, WorldMapPalettes
 	call LoadPalettes
 	ld a, $11
 	rst $10
@@ -5757,8 +5757,6 @@ Data_11_7000:
 Data_11_72d0:
 	ds 720, $00
 Data_11_75a0:
-	ds 64, $00
-Data_11_75e0:
-	ds 64, $00
+	ds 128, $00
 Data_11_7620:
 	ds 2528, $00

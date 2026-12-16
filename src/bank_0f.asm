@@ -15,6 +15,7 @@ PauseWindowTilemap:
 
 ChallengePauseWindowTilemap:
 	INCBIN "data/bank_0f_5600.bin", $4d0, $2d0
+Data_0f_5da0:
 	INCBIN "gfx/bank_0f_5da0.2bpp"
 	INCBIN "data/bank_0f_6da0.bin"
 	ds 153, $00

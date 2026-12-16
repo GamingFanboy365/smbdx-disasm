@@ -6,10 +6,12 @@ SECTION "ROM Bank $3a", ROMX[$4000], BANK[$3a]
 Data_3a_4000:
 	INCBIN "data/bank_3a_4000.bin"
 	ds 307, $00
+Data_3a_4870:
 	INCBIN "gfx/bank_3a_4870.2bpp"
 	ds 1792, $00
 	INCBIN "data/bank_3a_5770.bin"
 	ds 130, $00
+Data_3a_5870:
 	INCBIN "gfx/bank_3a_5870.2bpp"
 	INCBIN "data/bank_3a_6070.bin"
 	ds 90, $00

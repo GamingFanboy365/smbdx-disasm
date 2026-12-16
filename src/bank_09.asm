@@ -25,13 +25,13 @@ Jump_09_401d:
 	call LoadTilesetBothBanks
 	ld a, $18
 	ld b, $09
-	ld de, Data_09_7850
+	ld de, OpeningLogoPalettes
 	call LoadPalettes
 	call ClearBGMaps
 	ld a, $18
 	ld b, $09
 	ld de, $99c0
-	ld hl, Data_09_7480
+	ld hl, Data_18_7480
 	call CopyScreenTilemap
 	ld a, $00
 	ldh [hGameSubState], a
@@ -137,7 +137,8 @@ Jump_09_40e0:
 	ldh [hGameSubState], a
 Jump_09_40f4:
 	ret
-Data_09_40f5:
+
+TitleObjPalettes:
 	db $00, $00, $bf, $03, $55, $02, $0b, $09, $00, $00, $bf, $03, $ff, $7f, $00, $00
 
 LoadTitleScreen:
@@ -153,7 +154,7 @@ LoadTitleScreen:
 	ldh [rSVBK], a
 	ld a, $18
 	ld b, $09
-	ld de, Data_09_7750
+	ld de, TitlePaletteSets
 	call LoadPalettes
 	xor a
 	ldh [rSVBK], a
@@ -167,7 +168,7 @@ Jump_09_412c:
 	dec b
 	jr nz, Jump_09_412c
 	ld hl, wObjPalettes
-	ld de, Data_09_40f5
+	ld de, TitleObjPalettes
 	ld b, $10
 Jump_09_413d:
 	ld a, [de]
@@ -178,7 +179,7 @@ Jump_09_413d:
 	call ClearBGMaps
 	ld a, $01
 	ldh [rVBK], a
-	ld hl, Data_09_7240
+	ld hl, Data_18_7240
 	ld de, $99c0
 	ld bc, $0240
 	ld a, $18
@@ -187,7 +188,7 @@ Jump_09_413d:
 	call CopyBytesFromBank
 	xor a
 	ldh [rVBK], a
-	ld hl, Data_09_7000
+	ld hl, Data_18_7000
 	ld de, $99c0
 	ld bc, $0240
 	ld a, $18
@@ -392,7 +393,7 @@ Jump_09_43ed:
 	ld l, a
 	ld c, $06
 	call ShiftHLLeftToDE
-	ld hl, Data_09_7750
+	ld hl, TitlePaletteSets
 	add hl, de
 	ld de, wBGPalettes
 	ld bc, $0040
@@ -1090,7 +1091,7 @@ Jump_09_4b82:
 	ld [wRankingDrawPlace], a
 	ld a, $09
 	ld b, a
-	ld de, Data_09_50a7
+	ld de, RankingScreenPalettes
 	call LoadPalettes
 	ld a, $09
 	ld b, a
@@ -1425,7 +1426,8 @@ NameEntryTilemap:
 	INCBIN "data/bank_09_5057.bin", $0, $28
 Data_09_507f:
 	INCBIN "data/bank_09_5057.bin", $28, $28
-Data_09_50a7:
+
+RankingScreenPalettes:
 	INCBIN "data/bank_09_5057.bin", $50, $40
 
 LoadRankingFindPlace:
@@ -1461,7 +1463,7 @@ LoadNameEntryScreen:
 	ld [wMenuScreenTimer], a
 	ld a, $09
 	ld b, a
-	ld de, Data_09_50a7
+	ld de, RankingScreenPalettes
 	call LoadPalettes
 	ld hl, wObjPal0Color1
 	ld [hl], $ff
@@ -1636,7 +1638,8 @@ NameEntryKeyChars:
 	INCBIN "data/bank_09_523e.bin", $c0, $60
 Data_09_535e:
 	INCBIN "data/bank_09_523e.bin", $120, $6
-Data_09_5364:
+
+NameEntryLetterColours:
 	INCBIN "data/bank_09_523e.bin", $126, $c
 
 NameEntryScreen:
@@ -1800,7 +1803,7 @@ Jump_09_5484:
 	sla a
 	ld c, a
 	ld b, $00
-	ld hl, Data_09_5364
+	ld hl, NameEntryLetterColours
 	add hl, bc
 	ld e, l
 	ld d, h
@@ -2021,14 +2024,14 @@ Jump_09_55e2:
 	ld [wVBlankMode], a
 	ld a, $e4
 	ldh [rBGP], a
-	ld hl, Data_09_7750
+	ld hl, CGBOnlyTiles
 	ld de, $8800
 	ld bc, $0600
 	ld a, $1b
 	ld [wCopyBank], a
 	ld a, $09
 	call CopyBytesFromBank
-	ld hl, Data_09_7d50
+	ld hl, CGBOnlyTilemap
 	ld de, $9800
 	ld bc, $0240
 	ld a, $1b
@@ -2055,7 +2058,8 @@ Data_09_5869:
 	ds 16, $04
 	ds 212, $00
 	INCBIN "data/bank_09_59ef.bin", $0, $ba
-Data_09_5aa9:
+
+SuperPlayersTitlePalettes:
 	INCBIN "data/bank_09_59ef.bin", $ba, $40
 
 SuperPlayersTitle:
@@ -2304,7 +2308,7 @@ Data_09_5ca4:
 	db $3e, $47, $e0, $f2, $c9
 
 LoadSuperPlayersTitleGfx:
-	ld hl, Data_09_5da0
+	ld hl, Data_0f_5da0
 	ld de, $8800
 	ld bc, $1000
 	ld a, $0f
@@ -2323,7 +2327,7 @@ LoadSuperPlayersTitleGfx:
 	ld de, $9800
 	ld bc, $0240
 	call CopyBytes
-	ld hl, Data_09_5aa9
+	ld hl, SuperPlayersTitlePalettes
 	ld b, $20
 	ld a, $80
 	ldh [rBCPS], a
@@ -2430,18 +2434,4 @@ Jump_09_5d90:
 	dec c
 	jr nz, Jump_09_5d90
 	ret
-	db $00, $00, $00, $00, $00, $00, $00, $00, $00
-Data_09_5da0:
-	ds 4704, $00
-Data_09_7000:
-	ds 576, $00
-Data_09_7240:
-	ds 576, $00
-Data_09_7480:
-	ds 720, $00
-Data_09_7750:
-	ds 256, $00
-Data_09_7850:
-	ds 1280, $00
-Data_09_7d50:
-	ds 688, $00
+	ds 8809, $00

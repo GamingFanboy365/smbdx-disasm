@@ -111,6 +111,36 @@ DATA_POINTER_TABLES = [
     (0x15, 0x71ce, 13, 'near'),    # screen tilemaps
 ]
 
+# Home-bank routines that read from a bank given by the caller:
+# address -> (where the bank comes from: 'a' or wCopyBank, pointer register).
+# A `ld rr, n16` feeding one of these points into that bank, not the caller's.
+FAR_ARG_ROUTINES = {
+    0x0f28: ('a', 'de'),     # LoadPalettes
+    0x0f3f: ('a', 'de'),     # LoadObjPalettes
+    0x0f56: ('a', 'hl'),     # CopyScreenTilemap
+    0x0fa6: ('a', 'bc'),     # StartHDMA
+    0x0fbd: ('a', 'hl'),     # CopyTilemapToScreenBuffer
+    0x1432: ('copy', 'hl'),  # CopyBytesFromBank
+    0x1570: ('copy', 'hl'),  # ExpandScreenTilemap
+    0x1596: ('copy', 'de'),  # CopyTileBlock18x4
+}
+COPY_BANK = 0xc415           # wCopyBank
+
+# `ld rr, n16` operands that point into another bank where the code is too
+# tangled for resolve_far_args: (bank, address of the instruction) -> bank
+OPERAND_BANKS = {
+    (0x09, 0x43f8): 0x18,    # title shimmer palette sets, copied from bank $18
+}
+
+# Instructions that change a register pair (other than `ld rr, n16`), by pair.
+PAIR_WRITERS = {
+    'hl': {0x22, 0x2a, 0x32, 0x3a, 0x23, 0x2b, 0x09, 0x19, 0x29, 0x39, 0xe1, 0x26, 0x2e, 0xf8} |
+          set(range(0x60, 0x70)),
+    'de': {0x13, 0x1b, 0xd1, 0x16, 0x1e} | set(range(0x50, 0x60)),
+    'bc': {0x03, 0x0b, 0xc1, 0x06, 0x0e} | set(range(0x40, 0x50)),
+}
+PAIR_LOAD = {'hl': 0x21, 'de': 0x11, 'bc': 0x01}
+
 # Tables of near pointers (dw address, same bank) to code, reached the same way.
 NEAR_CODE_TABLES = [
     (0x1f, 0x41c2, 0x78),   # sound effect queue 1: start routine per id
@@ -453,10 +483,83 @@ class Disassembler:
         while self.speculate():
             self.run()
             self.run_tables()
+        self.resolve_far_args()
         # data labels from pointer operands
         for ioff, t in self.ptr_refs.items():
             if self.kind[t] in (UNKNOWN, CODE) or t in self.units:
                 self.add_label(t, 'Data')
+
+    @staticmethod
+    def writes_a_op(op, text):
+        if op == 0xcb:
+            return False
+        if op in (0xf1, 0x27, 0x2f, 0x07, 0x0f, 0x17, 0x1f):
+            return True
+        return text.startswith(('ld a,', 'ldh a,', 'add a', 'adc a', 'sub ', 'sbc a', 'and ',
+                                'xor ', 'or ', 'inc a', 'dec a'))
+
+    def resolve_far_args(self):
+        """Point `ld rr, n16` operands that feed a FAR_ARG_ROUTINES call at
+        the bank the caller passes (ld a, N / ld [wCopyBank], a), when that
+        is found in the straight-line code just before the call."""
+        import bisect
+        rom = self.rom
+        order = sorted(self.insn)
+        for off in order:
+            op = rom[off]
+            if op not in (0xcd, 0xc3) or self.kind[off] != CODE:
+                continue
+            dest = rom[off + 1] | rom[off + 2] << 8
+            if dest not in FAR_ARG_ROUTINES:
+                continue
+            src, pair = FAR_ARG_ROUTINES[dest]
+            ld_off = None          # the ld rr, n16
+            pair_done = False
+            want_a = src == 'a'    # looking for the instruction that sets a
+            bank = None
+            cur = off
+            i = bisect.bisect_left(order, off)
+            for _ in range(24):
+                if cur in self.labels and cur != off:
+                    break          # control can arrive here from elsewhere
+                i -= 1
+                if i < 0:
+                    break
+                prev = order[i]
+                if prev + self.insn[prev][0] != cur or self.kind[prev] != CODE:
+                    break
+                pop = rom[prev]
+                text, ln, flow = OPS[pop] if pop != 0xcb else ('cb', 2, None)
+                if flow in ('jp', 'jr', 'ret', 'reti', 'call', 'rst') or pop in (0xc9, 0xd9, 0xe9):
+                    break
+                if not pair_done:
+                    if pop == PAIR_LOAD[pair]:
+                        ld_off = prev
+                        pair_done = True
+                    elif pop in PAIR_WRITERS[pair]:
+                        break
+                if src == 'copy' and not want_a and pop == 0xea and \
+                        (rom[prev + 1] | rom[prev + 2] << 8) == COPY_BANK:
+                    want_a = True
+                elif want_a and self.writes_a_op(pop, text):
+                    if pop == 0x3e:
+                        bank = rom[prev + 1]
+                    want_a = False
+                    if not pair_done and bank is None:
+                        break
+                if pair_done and not want_a:
+                    break
+                cur = prev
+            if ld_off is None or bank is None or not (1 <= bank < self.nbanks):
+                continue
+            v = rom[ld_off + 1] | rom[ld_off + 2] << 8
+            if not (0x4000 <= v < 0x8000):
+                continue
+            self.ptr_refs[ld_off] = rom_off(bank, v)
+        for (b, a), bank in OPERAND_BANKS.items():
+            o = rom_off(b, a)
+            v = rom[o + 1] | rom[o + 2] << 8
+            self.ptr_refs[o] = rom_off(bank, v)
 
     def add_data_pointers(self, ptrs):
         """Turn pointers that sit inside data into dw/dwb lines with labels.
@@ -758,13 +861,18 @@ class Disassembler:
         def free(i):
             return self.kind[i] == UNKNOWN and not taken[i] and not (0x100 <= i < 0x150)
 
+        # known non-graphics data that the trace saw copied to VRAM next to tiles
+        not_gfx = bytearray(n)
+        for s, e in getattr(self, 'not_gfx', ()):
+            not_gfx[s:e] = b'\x01' * (e - s)
+
         # graphics seen in VRAM
         i = 0
         while i < n:
-            if gfxmap[i] & 1 and free(i):
+            if gfxmap[i] & 1 and free(i) and not not_gfx[i]:
                 j = i
                 bank_end = (off_bank(i) + 1) * BANK_SIZE
-                while j < bank_end and gfxmap[j] & 1 and free(j):
+                while j < bank_end and gfxmap[j] & 1 and free(j) and not not_gfx[j]:
                     j += 1
                 j = i + (j - i) // 16 * 16
                 if j > i:
@@ -1020,6 +1128,8 @@ def main():
         opener = gzip.open if gfx_path.endswith('.gz') else open
         with opener(gfx_path, 'rb') as f:
             gmap = bytearray(f.read()[:len(rom)])
+        import palettes
+        d.not_gfx = [(s, e) for s, e, _ in palettes.regions(rom)]
         regions = d.compute_external(gmap)
     # pointers inside data: tables read by the code, and the decoders' formats
     for bank, addr, n, typ in DATA_POINTER_TABLES:

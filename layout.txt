@@ -40,7 +40,9 @@ bin bank_0b_62f0 02e2f0 02eda3
 bin bank_0b_6ec0 02eec0 02efb1
 bin bank_0c_4000 030000 03283d
 bin bank_0d_4000 034000 037ce3
-gfx bank_0e_4000 038000 03b000
+gfx bank_0e_4000 038000 039ad0
+bin bank_0e_5ad0 039ad0 039b50
+gfx bank_0e_5b50 039b50 03b000
 bin bank_0e_7000 03b000 03b338
 bin bank_0e_739a 03b39a 03b43a
 bin bank_0e_74a0 03b4a0 03b608

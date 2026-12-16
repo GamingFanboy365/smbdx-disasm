@@ -4,6 +4,15 @@
 SECTION "ROM Bank $1c", ROMX[$4000], BANK[$1c]
 
 	INCBIN "gfx/bank_1c_4000.2bpp"
-	INCBIN "data/bank_1c_7000.bin"
+Data_1c_7000:
+	INCBIN "data/bank_1c_7000.bin", $0, $2d0
+Data_1c_72d0:
+	INCBIN "data/bank_1c_7000.bin", $2d0, $2d0
+
+ChallengeMissPalettes:
+	INCBIN "data/bank_1c_7000.bin", $5a0, $40
+
+YoshiHatchPalettes:
+	INCBIN "data/bank_1c_7000.bin", $5e0, $40
 	INCBIN "gfx/bank_1c_7620.2bpp"
 	ds 512, $00

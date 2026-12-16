@@ -4,7 +4,11 @@
 SECTION "ROM Bank $1b", ROMX[$4000], BANK[$1b]
 
 	INCBIN "gfx/bank_1b_4000.2bpp"
-	INCBIN "data/bank_1b_7000.bin"
+Data_1b_7000:
+	INCBIN "data/bank_1b_7000.bin", $0, $2d0
+
+RankingTradePalettes:
+	INCBIN "data/bank_1b_7000.bin", $2d0, $80
 	INCBIN "gfx/bank_1b_7350.2bpp"
 
 CGBOnlyTiles:

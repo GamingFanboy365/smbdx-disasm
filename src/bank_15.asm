@@ -367,7 +367,8 @@ KeyboardPointers:
 	dw KeyboardSymbols
 	dw KeyboardHiragana
 	dw KeyboardKatakana
-Data_15_4e21:
+
+MessageEntryPalettes:
 	db $00, $00, $4a, $7e, $80, $01, $ff, $7f, $da, $4f, $bc, $7f, $4a, $29, $00, $00
 	db $4a, $7e, $bc, $7f, $ff, $7f, $00, $00, $ff, $7f, $94, $52, $4a, $29, $80, $01
 	db $00, $00, $94, $52, $4a, $29, $ff, $7f, $ff, $7f, $94, $52, $ad, $35, $00, $00
@@ -440,7 +441,7 @@ Jump_15_4efd:
 	call CopyBytes
 	ld a, $15
 	ld b, $15
-	ld de, Data_15_4e21
+	ld de, MessageEntryPalettes
 	call LoadPalettes
 	call UpdatePalettes
 	xor a
@@ -3069,7 +3070,8 @@ JumpTable_15_6360:
 	dw Jump_15_6855
 	dw Jump_15_6aec
 	dw Jump_15_7483
-Data_15_636a:
+
+MysteryRoomPalettes:
 	db $df, $2e, $fd, $0d, $30, $21, $c9, $04, $ff, $7f, $1f, $00, $df, $2e, $c9, $04
 	db $ff, $7f, $f1, $50, $df, $2e, $c9, $04, $ff, $7f, $1f, $00, $30, $21, $c9, $04
 	db $fd, $0d, $f1, $50, $df, $2e, $c9, $04, $30, $21, $f1, $50, $df, $2e, $c9, $04
@@ -3140,7 +3142,7 @@ Jump_15_6438:
 	call MysteryRoomDrawUnlockedItems
 	ld a, $15
 	ld b, $15
-	ld de, Data_15_636a
+	ld de, MysteryRoomPalettes
 	call LoadPalettes
 	call UpdatePalettes
 	xor a
@@ -3483,7 +3485,8 @@ Jump_15_6974:
 	dec c
 	jr nz, Jump_15_6974
 	ret
-Data_15_6984:
+
+MysteryRoomItemPalettes:
 	db $ff, $7f, $b5, $56, $4a, $29, $00, $00, $ff, $7f, $b5, $56, $4a, $29, $00, $00
 	db $ff, $7f, $b5, $56, $4a, $29, $00, $00, $ff, $7f, $b5, $56, $4a, $29, $00, $00
 	db $ff, $7f, $b5, $56, $4a, $29, $00, $00, $ff, $7f, $b5, $56, $4a, $29, $00, $00
@@ -3492,7 +3495,8 @@ Data_15_6984:
 	db $ff, $7f, $1e, $47, $3c, $04, $ac, $38, $ff, $7f, $3c, $04, $df, $77, $ac, $38
 	db $ff, $7f, $ff, $7f, $e0, $03, $00, $01, $ff, $7f, $ff, $7f, $ff, $7f, $ff, $7f
 	db $e0, $7d, $ff, $7f, $bc, $02, $19, $00, $ff, $7f, $ff, $22, $d3, $04, $00, $00
-Data_15_6a04:
+
+CustomOpeningPalettes:
 	db $9f, $63, $ff, $1c, $bf, $02, $00, $00, $06, $00, $d3, $04, $ff, $22, $ff, $7f
 	db $9f, $63, $7f, $66, $ff, $48, $29, $04, $9f, $63, $3f, $3b, $7a, $26, $29, $04
 	db $9f, $63, $36, $06, $2c, $04, $23, $04, $9f, $63, $75, $42, $b0, $2d, $29, $04
@@ -3512,8 +3516,9 @@ Data_15_6aac:
 	db $ff, $07, $ff, $01, $14, $00, $00, $00, $ff, $07, $ff, $01, $14, $00, $00, $00
 	db $ff, $07, $ff, $01, $14, $00, $00, $00, $ff, $07, $ff, $01, $14, $00, $00, $00
 	db $ff, $07, $ff, $01, $14, $00, $00, $00
-Data_15_6ae4:
-	dw Data_15_6a04
+
+CustomOpeningPalettePtrs:
+	dw CustomOpeningPalettes
 	dw Data_15_6a3c
 	dw Data_15_6a74
 	dw Data_15_6aac
@@ -3559,7 +3564,7 @@ Jump_15_6aec:
 	call LoadBank25TilesToVRAM1
 	ld a, $15
 	ld b, $15
-	ld de, Data_15_6984
+	ld de, MysteryRoomItemPalettes
 	call LoadPalettes
 	ld a, [wMysteryRoomItem]
 	cp $07
@@ -3568,7 +3573,7 @@ Jump_15_6aec:
 	sla a
 	ld c, a
 	ld b, $00
-	ld hl, Data_15_6ae4
+	ld hl, CustomOpeningPalettePtrs
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -5744,7 +5749,7 @@ LoadCustomOpeningScreen:
 	sla a
 	ld c, a
 	ld b, $00
-	ld hl, Data_15_6ae4
+	ld hl, CustomOpeningPalettePtrs
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]

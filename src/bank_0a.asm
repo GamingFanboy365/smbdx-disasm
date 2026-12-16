@@ -3,7 +3,8 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $0a", ROMX[$4000], BANK[$0a]
 
-Data_0a_4000:
+
+AlbumPalettes:
 	INCBIN "data/bank_0a_4000.bin", $0, $800
 Data_0a_4800:
 	INCBIN "data/bank_0a_4000.bin", $800, $300
@@ -140,7 +141,7 @@ Jump_0a_4f20:
 	call CopyBytesFromBank
 	ld a, $0a
 	ld b, $0a
-	ld de, Data_0a_4000
+	ld de, AlbumPalettes
 	call LoadPalettes
 	call UpdatePalettes
 	ld a, $90
@@ -1081,10 +1082,14 @@ Data_0a_5bb6:
 Data_0a_5bbb:
 	INCBIN "data/bank_0a_5628.bin", $593, $1f
 Data_0a_5bda:
-	INCBIN "data/bank_0a_5628.bin", $5b2, $26
+	INCBIN "data/bank_0a_5628.bin", $5b2, $1f
+
+AlbumCursorPalettes:
+	INCBIN "data/bank_0a_5628.bin", $5d1, $7
 Data_0a_5c00:
 	INCBIN "data/bank_0a_5628.bin", $5d8, $21
-Data_0a_5c21:
+
+AlbumCursorPalettePtrs:
 	INCBIN "data/bank_0a_5628.bin", $5f9, $10
 Jump_0a_5c31:
 	ld a, [wAlbumPage]
@@ -1186,7 +1191,7 @@ Jump_0a_5cc4:
 	and $0e
 	ld c, a
 	ld b, $00
-	ld hl, Data_0a_5c21
+	ld hl, AlbumCursorPalettePtrs
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -1434,7 +1439,7 @@ Jump_0a_5e75:
 	srl a
 	ld b, a
 	rr c
-	ld hl, Data_0a_4000
+	ld hl, AlbumPalettes
 	add hl, bc
 	ld a, [wAlbumDMAPicture]
 	and $01
@@ -2152,17 +2157,20 @@ Jump_0a_6355:
 	ld a, $d2
 	ld [wBGAttrHDMASrcHi], a
 	ret
-Data_0a_636f:
+
+AlbumPictureObjPalettes:
 	db $ff, $7f, $5f, $4a, $1f, $00, $00, $00, $ff, $7f, $b5, $56, $60, $7e, $00, $00
 	db $ff, $7f, $b5, $56, $4a, $29, $00, $00, $ff, $7f, $b5, $56, $4a, $29, $00, $00
 	db $ff, $7f, $b5, $56, $4a, $29, $00, $00, $ff, $7f, $b5, $56, $4a, $29, $00, $00
 	db $e0, $7d, $ff, $7f, $bc, $02, $19, $00, $ff, $7f, $ff, $22, $d3, $04, $00, $00
-Data_0a_63af:
+
+AlbumPicturePalettes:
 	db $00, $00, $ff, $7c, $ff, $7c, $00, $00, $4a, $7d, $ff, $7f, $3f, $03, $00, $00
 	db $ff, $7f, $ff, $01, $a0, $02, $00, $00, $ff, $7f, $4a, $7d, $19, $00, $00, $00
 	db $ff, $7f, $5f, $2e, $5f, $0d, $00, $00, $ff, $7f, $5f, $7d, $19, $00, $00, $00
 	db $ff, $7f, $5f, $2e, $19, $00, $00, $00
-Data_0a_63e7:
+
+AlbumFramePalette:
 	db $ff, $7f, $d3, $04, $ff, $22, $00, $00
 Data_0a_63ef:
 	db $00, $00, $ff, $03, $7b, $02, $59, $01, $00, $00, $ff, $03, $f9, $01, $00, $00
@@ -2433,15 +2441,15 @@ Jump_0a_6c67:
 	srl a
 	rr c
 	ld b, a
-	ld hl, Data_0a_63af
+	ld hl, AlbumPicturePalettes
 	add hl, bc
 	ld de, wBGPalettes
 	ld bc, $0038
 	call CopyBytes
-	ld hl, Data_0a_63e7
+	ld hl, AlbumFramePalette
 	ld bc, $0008
 	call CopyBytes
-	ld hl, Data_0a_636f
+	ld hl, AlbumPictureObjPalettes
 	ld bc, $0040
 	call CopyBytes
 	ld a, $01
@@ -2886,7 +2894,8 @@ Jump_0a_70ba:
 	ldh [hGameSubState], a
 Jump_0a_70c8:
 	jp Jump_0a_703a
-Data_0a_70cb:
+
+AlbumOverlayPalettes:
 	db $ff, $7f, $4a, $7e, $80, $01, $00, $00, $da, $4f, $bc, $7f, $4a, $29, $00, $00
 	db $4a, $7e, $bc, $7f, $ff, $7f, $00, $00, $ff, $7f, $94, $52, $ad, $35, $00, $00
 	db $00, $00, $94, $52, $4a, $29, $80, $01, $da, $4f, $5f, $36, $15, $00, $09, $00
@@ -2990,7 +2999,7 @@ Jump_0a_71c6:
 	call LoadBank25TilesToVRAM1
 	ld a, $0a
 	ld b, $0a
-	ld de, Data_0a_70cb
+	ld de, AlbumOverlayPalettes
 	call LoadPalettes
 	call UpdatePalettes
 	xor a
@@ -3117,7 +3126,8 @@ Jump_0a_72e8:
 	ldh [hSFX1Request], a
 Jump_0a_7315:
 	ret
-Data_0a_7316:
+
+AlbumMemoryPalettes:
 	db $ff, $7f, $99, $36, $4f, $04, $06, $00, $ff, $7f, $00, $00, $00, $00, $00, $00
 	db $ff, $7f, $77, $1a, $4f, $04, $06, $00, $ff, $7f, $99, $36, $4f, $04
 	ds 26, $00
@@ -3179,7 +3189,7 @@ Jump_0a_7396:
 	xor a
 	ldh [rVBK], a
 	ld a, $0a
-	ld de, Data_0a_7316
+	ld de, AlbumMemoryPalettes
 	ld b, $0a
 	call LoadPalettes
 	call UpdatePalettes

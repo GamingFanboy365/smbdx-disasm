@@ -3030,12 +3030,12 @@ Jump_06_5566:
 	call LoadTilesetBothBanks
 	ld a, $1b
 	ld b, $06
-	ld de, Data_06_72d0
+	ld de, RankingTradePalettes
 	call LoadPalettes
 	ld a, $1b
 	ld b, $06
 	ld de, $99c0
-	ld hl, Data_06_7000
+	ld hl, Data_1b_7000
 	call CopyScreenTilemap
 	ld a, $00
 	ldh [hCameraX], a
@@ -3409,13 +3409,13 @@ Jump_06_5916:
 	call LoadTilesetBothBanks
 	ld a, $1c
 	ld b, $06
-	ld de, Data_06_75a0
+	ld de, ChallengeMissPalettes
 	call LoadPalettes
 	call ClearBGMaps
 	ld a, $1c
 	ld b, $06
 	ld de, $99c0
-	ld hl, Data_06_7000
+	ld hl, Data_1c_7000
 	call CopyScreenTilemap
 	ld a, $00
 	ld [wHUDSplitScroll], a
@@ -3509,8 +3509,9 @@ Data_06_59cf:
 	dwb Data_29_4920
 	dwb Data_29_4e80
 	dwb Data_29_5410
-Data_06_59de:
-	dwb Data_0a_63af
+
+EndingPalettePtrs:
+	dwb AlbumPicturePalettes
 	dwb Data_0a_63ef
 	dwb Data_0a_642f
 	dwb Data_0a_646f
@@ -3736,7 +3737,7 @@ Jump_06_5b62:
 	add a, c
 	ld c, a
 	ld b, $00
-	ld hl, Data_06_59de
+	ld hl, EndingPalettePtrs
 	add hl, bc
 	ld e, [hl]
 	inc hl
@@ -7589,7 +7590,6 @@ Data_06_7000:
 	nop
 	nop
 	nop
-Data_06_72d0:
 	nop
 	nop
 	nop

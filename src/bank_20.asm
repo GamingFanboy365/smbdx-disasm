@@ -3,5 +3,8 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $20", ROMX[$4000], BANK[$20]
 
-	INCBIN "data/bank_20_4000.bin"
+	INCBIN "data/bank_20_4000.bin", $0, $3b40
+
+EndingTargetPalettes:
+	INCBIN "data/bank_20_4000.bin", $3b40, $3d0
 	ds 240, $00

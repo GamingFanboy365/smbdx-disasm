@@ -3,13 +3,20 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $0e", ROMX[$4000], BANK[$0e]
 
-	INCBIN "gfx/bank_0e_4000.2bpp", $0, $1800
+	INCBIN "gfx/bank_0e_4000.2bpp", $0, $800
+Data_0e_4800:
+	INCBIN "gfx/bank_0e_4000.2bpp", $800, $800
+Data_0e_5000:
+	INCBIN "gfx/bank_0e_4000.2bpp", $1000, $800
 
 ChallengeGridTilemap:
-	INCBIN "gfx/bank_0e_4000.2bpp", $1800, $350
+	INCBIN "gfx/bank_0e_4000.2bpp", $1800, $2d0
+
+ChallengeMenuPalettes:
+	INCBIN "data/bank_0e_5ad0.bin"
 
 WorldMapTilemaps:
-	INCBIN "gfx/bank_0e_4000.2bpp", $1b50, $14b0
+	INCBIN "gfx/bank_0e_5b50.2bpp"
 	INCBIN "data/bank_0e_7000.bin"
 	ds 98, $00
 	INCBIN "data/bank_0e_739a.bin"

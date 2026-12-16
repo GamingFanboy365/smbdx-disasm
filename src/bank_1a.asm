@@ -9,5 +9,11 @@ ChallengeResultsTilemap:
 	INCBIN "data/bank_1a_4000.bin", $3000, $2d0
 
 ChallengeResultsCastleTilemap:
-	INCBIN "data/bank_1a_4000.bin", $32d0, $3d0
+	INCBIN "data/bank_1a_4000.bin", $32d0, $2d0
+
+ChallengeResultsPalettes:
+	INCBIN "data/bank_1a_4000.bin", $35a0, $80
+
+ChallengeResultsCastlePalettes:
+	INCBIN "data/bank_1a_4000.bin", $3620, $80
 	ds 2400, $00

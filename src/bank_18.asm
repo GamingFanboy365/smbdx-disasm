@@ -4,9 +4,19 @@
 SECTION "ROM Bank $18", ROMX[$4000], BANK[$18]
 
 	INCBIN "gfx/bank_18_4000.2bpp"
+Data_18_7000:
 	INCBIN "data/bank_18_7000.bin"
+Data_18_7240:
 	ds 65, $00
-	INCBIN "data/bank_18_7281.bin"
+	INCBIN "data/bank_18_7281.bin", $0, $1ff
+Data_18_7480:
+	INCBIN "data/bank_18_7281.bin", $1ff, $2d0
+
+TitlePaletteSets:
+	INCBIN "data/bank_18_7281.bin", $4cf, $100
+
+OpeningLogoPalettes:
+	INCBIN "data/bank_18_7281.bin", $5cf, $1a8
 	ds 98, $00
 	INCBIN "data/bank_18_7a5a.bin"
 	ds 89, $00

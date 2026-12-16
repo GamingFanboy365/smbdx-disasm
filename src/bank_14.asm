@@ -34,7 +34,8 @@ JumpTable_14_4003:
 	dw RouletteSpin
 	dw Jump_14_5262
 	dw Jump_14_52d4
-Data_14_4037:
+
+ToyBoxPalettes:
 	INCBIN "data/bank_14_4037.bin"
 Jump_14_40b7:
 	call DisableLCD
@@ -100,7 +101,7 @@ Jump_14_4118:
 	call ExpandScreenTilemap
 	ld a, $14
 	ld b, $14
-	ld de, Data_14_4037
+	ld de, ToyBoxPalettes
 	call LoadPalettes
 	ld a, $90
 	ld [wWindowY], a
@@ -329,7 +330,8 @@ Jump_14_42e3:
 	dec b
 	jr nz, Jump_14_42e3
 	ret
-Data_14_42f3:
+
+FortunePalettes:
 	db $9f, $4b, $ff, $1c, $bf, $02, $00, $00, $06, $00, $d3, $04, $ff, $22, $ff, $7f
 	db $9f, $4b, $8c, $31, $1d, $2c, $0d, $30, $9f, $4b, $8c, $31, $da, $04, $01, $00
 	db $9f, $4b, $c0, $01, $60, $03, $01, $08, $9f, $4b, $da, $04, $93, $1d, $01, $00
@@ -368,7 +370,7 @@ Jump_14_4373:
 	call CopyBytesFromBank
 	ld a, $14
 	ld b, $14
-	ld de, Data_14_42f3
+	ld de, FortunePalettes
 	call LoadPalettes
 	ld a, $00
 	ld [wPopupWindowVariant], a
@@ -408,19 +410,19 @@ LoadPopupWindowGfx:
 	ld a, $01
 	ldh [rVBK], a
 	ld a, $25
-	ld bc, Data_14_5800
+	ld bc, Data_25_5800
 	ld de, $8000
 	ld h, $14
 	ld l, $7f
 	call StartHDMA
 	ld a, $25
-	ld bc, Data_14_6000
+	ld bc, Data_25_6000
 	ld de, $8800
 	ld h, $14
 	ld l, $7f
 	call StartHDMA
 	ld a, $25
-	ld bc, $6800
+	ld bc, Data_25_6800
 	ld de, $9000
 	ld h, $14
 	ld l, $7f
@@ -639,15 +641,16 @@ Jump_14_467c:
 	dec c
 	jr nz, Jump_14_467c
 	jp Jump_161d
+
+FortuneResultPalettes:
 	INCBIN "data/bank_14_4694.bin", $0, $a8
-Data_14_473c:
+
+FortunePalettePtrs:
 	INCBIN "data/bank_14_4694.bin", $a8, $a
 Data_14_4746:
 	INCBIN "data/bank_14_4694.bin", $b2, $ba
 Data_14_4800:
-	INCBIN "data/bank_14_4694.bin", $16c, $70
-Data_14_4870:
-	INCBIN "data/bank_14_4694.bin", $1dc, $3e
+	INCBIN "data/bank_14_4694.bin", $16c, $ae
 
 FortuneTextPointers:
 	INCBIN "data/bank_14_4694.bin", $21a, $a
@@ -754,7 +757,7 @@ Jump_14_4921:
 	sla a
 	ld c, a
 	ld b, $00
-	ld hl, Data_14_473c
+	ld hl, FortunePalettePtrs
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -1013,7 +1016,8 @@ Jump_14_4b6c:
 	ret
 Jump_14_4b7a:
 	jp Jump_14_4b4f
-Data_14_4b7d:
+
+RoulettePalettes:
 	ds 66, $00
 	INCBIN "data/bank_14_4bbf.bin"
 	ds 480, $00
@@ -1040,7 +1044,7 @@ Jump_14_4fbd:
 	call CopyBytesFromBank
 	ld a, $14
 	ld b, $14
-	ld de, Data_14_4b7d
+	ld de, RoulettePalettes
 	call LoadPalettes
 	xor a
 	ld [wRouletteSteps], a
@@ -1375,7 +1379,8 @@ Bank14UpdateSound:
 	ld a, $14
 	call UpdateSoundThenSetBank
 	ret
-Data_14_5317:
+
+CalendarPalettes:
 	INCBIN "data/bank_14_5317.bin", $0, $80
 Data_14_5397:
 	INCBIN "data/bank_14_5317.bin", $80, $2d0
@@ -1387,19 +1392,19 @@ Jump_14_5667:
 	xor a
 	ldh [rVBK], a
 	ld a, $24
-	ld bc, ToyBoxScreen
+	ld bc, Data_24_4000
 	ld de, $8000
 	ld h, $14
 	ld l, $7f
 	call StartHDMA
 	ld a, $24
-	ld bc, Data_14_4800
+	ld bc, Data_24_4800
 	ld de, $8800
 	ld h, $14
 	ld l, $7f
 	call StartHDMA
 	ld a, $24
-	ld bc, $5000
+	ld bc, Data_24_5000
 	ld de, $9000
 	ld h, $14
 	ld l, $7f
@@ -1421,7 +1426,7 @@ Jump_14_5667:
 	ldh [rSVBK], a
 	ld a, $14
 	ld b, $14
-	ld de, Data_14_5317
+	ld de, CalendarPalettes
 	call LoadPalettes
 	call UpdatePalettes
 	ld hl, Data_14_5397
@@ -3263,7 +3268,8 @@ Jump_14_6337:
 	ld a, c
 	ld [wCalendarEntry], a
 	ret
-Data_14_633c:
+
+CalendarMemoPalettes:
 	INCBIN "data/bank_14_633c.bin", $0, $80
 Data_14_63bc:
 	INCBIN "data/bank_14_633c.bin", $80, $15
@@ -3323,13 +3329,13 @@ Jump_14_66bd:
 	ld l, $23
 	call StartHDMA
 	ld a, $3a
-	ld bc, Data_14_4870
+	ld bc, Data_3a_4870
 	ld de, $8000
 	ld h, $14
 	ld l, $7f
 	call StartHDMA
 	ld a, $3a
-	ld bc, Data_14_5870
+	ld bc, Data_3a_5870
 	ld de, $9000
 	ld h, $14
 	ld l, $7f
@@ -3358,7 +3364,7 @@ Jump_14_66bd:
 	call StartHDMA
 	xor a
 	ldh [rSVBK], a
-	ld hl, Data_14_633c
+	ld hl, CalendarMemoPalettes
 	ld de, wBGPalettes
 	ld bc, $0080
 	call CopyBytes
@@ -3850,7 +3856,8 @@ RankingTableCopyTilemapHDMA:
 	ld l, $23
 	call StartHDMA
 	ret
-Data_14_6af6:
+
+RankingTablePalettes:
 	INCBIN "data/bank_14_6af6.bin"
 Jump_14_6b76:
 	ld a, $ff
@@ -3882,19 +3889,19 @@ Jump_14_6ba9:
 	ld [wPopupWindowVariant], a
 	call LoadPopupWindowGfx
 	ld a, $31
-	ld bc, ToyBoxScreen
+	ld bc, Data_31_4000
 	ld de, $8000
 	ld h, $14
 	ld l, $7f
 	call StartHDMA
 	ld a, $31
-	ld bc, Data_14_4800
+	ld bc, Data_31_4800
 	ld de, $8800
 	ld h, $14
 	ld l, $7f
 	call StartHDMA
 	ld a, $31
-	ld bc, $5000
+	ld bc, Data_31_5000
 	ld de, $9000
 	ld h, $14
 	ld l, $7f
@@ -3912,7 +3919,7 @@ Jump_14_6ba9:
 	ldh [rSVBK], a
 	call RankingTableBuildScreen
 	call RankingTableCopyTilemapHDMA
-	ld hl, Data_14_6af6
+	ld hl, RankingTablePalettes
 	ld de, wBGPalettes
 	ld bc, $0080
 	call CopyBytes
@@ -4766,19 +4773,19 @@ Jump_14_724f:
 	ld [wPopupWindowVariant], a
 	call LoadPopupWindowGfx
 	ld a, $31
-	ld bc, ToyBoxScreen
+	ld bc, Data_31_4000
 	ld de, $8000
 	ld h, $14
 	ld l, $7f
 	call StartHDMA
 	ld a, $0e
-	ld bc, Data_14_4800
+	ld bc, Data_0e_4800
 	ld de, $8800
 	ld h, $14
 	ld l, $7f
 	call StartHDMA
 	ld a, $0e
-	ld bc, $5000
+	ld bc, Data_0e_5000
 	ld de, $9000
 	ld h, $14
 	ld l, $7f
@@ -5002,7 +5009,8 @@ Jump_14_742b:
 	ld a, $01
 	ld [wBGMapHDMARequest], a
 	ret
-Data_14_7447:
+
+ScoreGaugeColours:
 	db $8b, $3f, $82, $26
 Data_14_744b:
 	db $ff, $07, $1f, $06
@@ -5073,7 +5081,7 @@ Jump_14_749e:
 	and $07
 	add a, $a3
 	ld [hl], a
-	ld hl, Data_14_7447
+	ld hl, ScoreGaugeColours
 	ld a, e
 	cp $2d
 	jr c, Jump_14_74bf

@@ -1900,7 +1900,7 @@ PrepareLevelScreen:
 	ld a, $0f
 	ld b, $0b
 	ld de, $9c00
-	ld hl, $5800
+	ld hl, PauseWindowTilemap
 	call CopyScreenTilemap
 	ret
 
@@ -1954,7 +1954,7 @@ PrepareVsRaceScreen:
 	ld a, $0f
 	ld b, $0b
 	ld de, $9c00
-	ld hl, $5ad0
+	ld hl, ChallengePauseWindowTilemap
 	call CopyScreenTilemap
 	ld a, $0b
 	rst $10

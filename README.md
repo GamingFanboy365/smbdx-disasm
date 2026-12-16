@@ -58,10 +58,11 @@ hand edits to `src/` are lost unless they are carried back into the tools.
 | `gfx/`, `data/` | *Extracted from your ROM, not committed:* graphics (PNG) and bulk data (binary) |
 | `include/hardware.inc` | Hardware register names (`rLCDC`, `rROMB`, …) |
 | `include/macros.inc` | `dwb` (a 3-byte far pointer: `dw addr` + `db BANK(addr)`) |
-| `tools/` | The disassembler, extractor, graphics exporter, level, text and music readers, emulator tracer and probe, and save forger |
+| `tools/` | The disassembler, extractor, graphics exporter, level, text, music and palette readers, emulator tracer and probe, and save forger |
 | `docs/levels.md` | The level format: areas, warps, objects, Challenge overlays, enemy lists |
 | `docs/text.md` | The fonts, text formats and where every piece of text is |
 | `docs/music.md` | The music format, the sound engine and the sound effects |
+| `docs/palettes.md` | Every colour palette table, and how palettes reach the screen |
 
 ### Engine notes
 
@@ -86,10 +87,10 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 
 | Measure | Progress | | Detail |
 | --- | --- | ---: | --- |
-| Labelled | `#############.......` | 64.8% | 679,293 of 1,048,576 ROM bytes have a known role |
+| Labelled | `#############.......` | 65.6% | 687,879 of 1,048,576 ROM bytes have a known role |
 | Named | `####################` | 100.0% | 1,160 of 1,160 routines have real names |
 | RAM named | `####################` | 100.0% | 1,217 of 1,217 RAM addresses the code uses have real names |
-| Decoded | `#########...........` | 46.5% | 325,213 of 698,640 data bytes are in a documented format |
+| Decoded | `##########..........` | 47.8% | 333,799 of 698,640 data bytes are in a documented format |
 
 <!-- progress:end -->
 
@@ -104,7 +105,8 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 * **Decoded:** data (everything except code, header and padding) in a documented format that a
   tool here can read: the graphics, the level data (areas, warps, objects, Challenge
   overlays, enemy lists and metatiles) that `tools/levels.py` reads, the text that
-  `tools/text.py` reads, and the songs and sound effect data that `tools/music.py` reads.
+  `tools/text.py` reads, the songs and sound effect data that `tools/music.py` reads, and the
+  palettes that `tools/palettes.py` reads.
 
 ### Notes
 
@@ -124,9 +126,9 @@ The generated disassembly is an **automatic first pass**:
   routines (and some variables) whose purpose is still uncertain are named for what they do, and their comment in
   `symbols.txt` says "purpose unclear". Jump targets inside routines keep mechanical names.
 * Graphics are extracted only where the tracer saw them loaded into VRAM. Other bulk data is
-  extracted as raw binaries. The level data, text and music among it are decoded: see
-  [docs/levels.md](docs/levels.md), [docs/text.md](docs/text.md) and
-  [docs/music.md](docs/music.md). Graphics the tracer
+  extracted as raw binaries. The level data, text, music and palettes among it are decoded: see
+  [docs/levels.md](docs/levels.md), [docs/text.md](docs/text.md),
+  [docs/music.md](docs/music.md) and [docs/palettes.md](docs/palettes.md). Graphics the tracer
   never saw loaded are still undecoded.
 * Pointers inside the data in the sources are written as `dw Label` / `dwb Label` (about
   1,500 of them): the song and sound effect pointers that `tools/music.py` finds, and the
@@ -134,8 +136,12 @@ The generated disassembly is an **automatic first pass**:
   code that indexes it. Music data labels are named after the song, channel and section
   (`Song62Square1Section3`); sound effect step blocks after the effect (`CoinSFXStep2`).
   Pointers inside data that is extracted rather than committed stay in the binary files.
+* Code often passes a bank and an address to a home-bank copy routine (`ld a, $18` /
+  `ld de, $7750` / `call LoadPalettes`). The disassembler follows that, so such operands name
+  the label in the bank that is really read, not a same-address label in the caller's bank.
 
-A good next step is decoding the other data, palettes first.
+A good next step is decoding the remaining data: the tilemaps and the graphics the tracer
+never saw loaded.
 
 ## How the code was found
 

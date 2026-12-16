@@ -6,5 +6,11 @@ SECTION "ROM Bank $25", ROMX[$4000], BANK[$25]
 	INCBIN "gfx/bank_25_4000.2bpp", $0, $800
 
 MessageFont:
-	INCBIN "gfx/bank_25_4000.2bpp", $800, $3000
+	INCBIN "gfx/bank_25_4000.2bpp", $800, $1000
+Data_25_5800:
+	INCBIN "gfx/bank_25_4000.2bpp", $1800, $800
+Data_25_6000:
+	INCBIN "gfx/bank_25_4000.2bpp", $2000, $800
+Data_25_6800:
+	INCBIN "gfx/bank_25_4000.2bpp", $2800, $1000
 	ds 2048, $00

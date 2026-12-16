@@ -741,8 +741,8 @@
 
 ; --- bank 04 (remaining routines) -------------------------------------------
 04:4000 AreaBGPalettes              ; 64 bytes per palette set
-04:4400 AreaPaletteIndexes          ; per area: palette set
-04:4442 LostAreaPaletteIndexes
+04:4400 AreaPaletteIndexes        ; per area $00-$41: set * 4 (offset = value * 16 into AreaBGPalettes/AreaObjPalettes); areas $42-$49 would read LostAreaPaletteIndexes
+04:4442 LostAreaPaletteIndexes    ; per area $00-$63, same encoding
 04:44a6 LoadAreaPalettes            ; BG colours for wArea (index table by wLostLevels), then falls to 04:48e8 for the OBJ colours
 04:44e8 AreaObjPalettes             ; 64 bytes per palette set
 04:492a HideAllSprites              ; Y = $f4 for all 40 wShadowOAM entries; MainLoop runs it every frame
@@ -1012,7 +1012,7 @@
 0b:4027 KillPlayerTimeUp        ; timer ran out: player state 3 (dying), Y speed $e0, small; both players in VS
 0b:4074 HurtPlayer              ; FarCall target for enemy contact: VS uses the touching player (wVsCheckPlayer), else falls into HurtMainPlayer
 0b:407c HurtMainPlayer          ; big: shrink (state 6, wPlayerBlinkTimer = $a0 safe time, sound $25); small: die (state 3, sound $49)
-0b:419a PlayerPaletteColours    ; 6-byte sets of OBJ colours 1-3
+0b:419a PlayerPaletteColours      ; 16 OBJ palettes, colour 0 unused ($7de0); loaders copy colours 1-3 at an offset from PlayerPaletteOffsets/StarPaletteOffsets/PowerUpFlashOffsets: 2 Mario, 6 Luigi, 10 fire Mario, 14 fire Luigi, 0-7 star cycle; 8, 9, 11-13, 15 filler
 0b:421a PlayerPaletteOffsets    ; Mario, Mario fire, Luigi, Luigi fire: offsets into PlayerPaletteColours
 0b:421e FarLoadPlayerPalette    ; LoadPlayerPalette, then FarRet
 0b:4222 LoadPlayerPalette       ; OBJ palette for wPlayerCharacter (Mario/Luigi) and wPlayerFire; VS picks slot by player
@@ -1023,7 +1023,7 @@
 0b:42aa FarLoadMarioLuigiPalettes ; both, then FarRet
 0b:42b1 LoadMarioLuigiPalettes  ; LoadMarioObjPalette and LoadLuigiObjPalette
 0b:42b8 LoadVsPlayerPalettes    ; VS: both palettes from the players' fire flags wVsRecordFire/wVsRecord2Fire, order by wLinkMaster
-0b:42e4 StarPaletteOffsets      ; 4-step colour cycles per fire state and character
+0b:42e4 StarPaletteOffsets        ; index wStarPaletteStep + wPlayerFire * 8 + character * 4, so fire players read on into PowerUpFlashOffsets (16 entries in effect)
 0b:42ec PowerUpFlashOffsets     ; 4-step colour cycles while growing into fire Mario/Luigi
 0b:42f4 FarLoadPowerUpFlashPalette ; LoadPowerUpFlashPalette, then FarRet
 0b:42f8 LoadPowerUpFlashPalette ; fire-flower power-up flashing: palette step wPowerUpAnimStep & 3
@@ -1166,7 +1166,7 @@
 14:504d RouletteFrameSprites         ; OAM entries for the roulette frame
 14:5110 RouletteSpin                 ; course roulette tick: on timer pick random world/level (wRouletteWorld/wRouletteLevel); after 8 steps settle on a course (wLevel)
 14:51a2 RouletteCourseTilemaps       ; far pointers, per course picture tilemap
-14:5202 RouletteCoursePalettes       ; far pointers, per course palettes
+14:5202 RouletteCoursePalettes    ; 32 far pointers (world * 4 + level) into AreaBGPalettes, 64-byte copy
 14:5306 RouletteDrawFrameSprites     ; copy 26 OAM entries from RouletteFrameSprites to shadow OAM
 14:5311 Bank14UpdateSound            ; run sound engine then return to bank $14 (unreferenced)
 14:576e CalendarNextSubState         ; hGameSubState += 1 (also end of calendar screen init)
@@ -1182,7 +1182,7 @@
 14:5d06 CalendarYearDigitDivisors    ; 1000, 100, 10
 14:5d0c CalendarDrawYearMonth        ; year -> 4 big digit tiles at wScreenTileRow1Col4/wScreenTileRow2Col4, month name tiles at $d02d/wScreenTileRow2Col13
 14:5da0 CalendarDrawDayDigit         ; a = digit (bit 7 = blank), hl = buffer; 2-tall tile, palette by weekday column
-14:5e03 CalendarStampPalettes
+14:5e03 CalendarStampPalettes     ; BG attribute palette number per stamp 0-9 (not colours)
 14:5e0d CalendarStampTilePtrs
 14:5e21 CalendarDrawDayStamp         ; a = grid cell, e = entry*4; draws the entry's stamp (or its blinking day digits when selected)
 14:5ebd CalendarDrawMonthStamps      ; draw a stamp on every marked date (wCalendarEntries) in the shown month
@@ -2860,3 +2860,51 @@
 1f:41b6 WriteSoundRegSkipZero     ; loop body of SetSquare1RegsSkipZero/SetSquare2RegsSkipZero: write [hl+] to port c unless 0
 1f:6871 WriteSoundRegs            ; b registers from port c; then timer -> [de]
 1f:67f1 PlaySFXNoteRequest        ; queue-1 ids $80-$a6: end effect / silence / note from SFXNoteFreqs
+
+; Palettes (format in docs/palettes.md)
+09:40f5 TitleObjPalettes          ; 2 OBJ palettes (16 bytes) copied to wObjPalettes by LoadTitleScreen
+09:50a7 RankingScreenPalettes     ; 8 BG palettes; LoadRankingScreen/LoadNameEntryScreen LoadPalettes 128 bytes, so OBJ comes from the code at 09:50e7
+09:5364 NameEntryLetterColours    ; 4 colours (white, red, green, blue) for BG palette 0 colour 1 by wNameEntryColour; 09:536c-536f unreferenced
+09:5aa9 SuperPlayersTitlePalettes ; 8 BG palettes written straight to rBCPD by LoadSuperPlayersTitleGfx
+0a:4000 AlbumPalettes             ; 8 BG + 8 OBJ palettes (first $80 bytes of the $800-byte Data_0a_4000 block)
+0a:5bf9 AlbumCursorPalettes       ; 5 OBJ palettes, cycled into OBJ palette 0 through AlbumCursorPalettePtrs
+0a:5c21 AlbumCursorPalettePtrs    ; 8 pointers into AlbumCursorPalettes, index (hFrameCounter >> 1) & $0e
+0a:636f AlbumPictureObjPalettes   ; 8 OBJ palettes for the Album picture view
+0a:63af AlbumPicturePalettes      ; 31 x 8 BG palettes, one set per wAlbumPicture (view copies palettes 0-6); pictures 0-4 double as the ending pictures
+0a:63e7 AlbumFramePalette         ; = palette 7 of picture 0; copied to BG palette 7 for every Album picture
+0a:70cb AlbumOverlayPalettes      ; 8 BG + 8 OBJ palettes, AlbumScreen substate 9 (overlay maps)
+0a:7316 AlbumMemoryPalettes       ; 8 BG + 8 OBJ palettes, AlbumScreen substate 11 ("Mario's Memory" message page)
+0e:5ad0 ChallengeMenuPalettes     ; 8 BG + 8 OBJ palettes (LoadChallengeMenu); RankingRecords copies the first 7. Inside layout.txt's gfx region bank_0e_4000
+11:5c40 WorldMapPalettes          ; 8 BG + 8 OBJ palettes, world map and level select
+13:511c VsMarioLosesPalettes      ; 8 BG + 8 OBJ palettes; start of an S-CG-CAD palette file (13:511c-533c, only $80 bytes read)
+13:551c VsMarioWinsPalettes       ; same, file 13:551c-573c
+13:591c VsDrawPalettes            ; same, file 13:591c-5b3c; outcomes 2 and 3 on both sides
+13:5d1c VsLuigiLosesPalettes      ; same, file 13:5d1c-5f3c
+13:611c VsLuigiWinsPalettes       ; same, file 13:611c-633c
+14:4037 ToyBoxPalettes            ; 8 BG + 8 OBJ palettes, Toy Box menu
+14:42f3 FortunePalettes           ; 8 BG + 8 OBJ palettes, fortune screen (BG palette 2 colours 1-3 rotate while the cards shuffle)
+14:4694 FortuneResultPalettes     ; 3 sets of 7 BG palettes (56 bytes each), chosen through FortunePalettePtrs
+14:4b7d RoulettePalettes          ; 8 black BG + 8 OBJ palettes (the OBJ half is the start of an S-CG-CAD file, 14:4bbd-4ddd)
+14:5317 CalendarPalettes          ; 8 BG + 8 OBJ palettes, calendar
+14:633c CalendarMemoPalettes      ; 8 BG + 8 OBJ palettes, calendar memo page
+14:6af6 RankingTablePalettes      ; 8 BG + 8 OBJ palettes, ranking table
+14:7447 ScoreGaugeColours         ; 4 x 2 colours for BG palette 1 colours 1-2 by total score (last three equal ChallengeMeterColours1-3)
+15:4e21 MessageEntryPalettes      ; 8 BG + 8 OBJ palettes, message entry keyboard
+15:636a MysteryRoomPalettes       ; 8 BG + 8 OBJ palettes, Mystery Room
+15:6984 MysteryRoomItemPalettes   ; 8 BG + 8 OBJ palettes, Mystery Room item preview
+15:6a04 CustomOpeningPalettes     ; 4 sets of 7 BG palettes (56 bytes each), opening designs 0-3
+18:7750 TitlePaletteSets          ; 4 x 8 BG palettes, title shimmer sets (wTitlePaletteSet); set 0 is the fade-in target
+18:7850 OpeningLogoPalettes       ; 8 BG palettes; LoadOpeningLogo loads 128 bytes, so OBJ comes from the tilemap bytes at 18:7890
+19:75a0 MainMenuPalettes          ; 8 BG + 8 OBJ palettes
+19:7620 FileSelectPalettes        ; 8 BG palettes; LoadFileSelect loads 128 bytes, so OBJ comes from the tilemap bytes at 19:7660
+1a:75a0 ChallengeResultsPalettes  ; 8 BG + 8 OBJ palettes, Challenge results for levels x-1 to x-3
+1a:7620 ChallengeResultsCastlePalettes ; 8 BG + 8 OBJ palettes, Challenge results for x-4
+1b:72d0 RankingTradePalettes      ; 8 BG + 8 OBJ palettes
+1c:75a0 ChallengeMissPalettes     ; 8 BG palettes of the Miss screen (its OBJ palettes are YoshiHatchPalettes)
+1c:75e0 YoshiHatchPalettes        ; 8 BG palettes of the Yoshi hatch screen; LoadPalettes takes OBJ from the gfx at 1c:7620
+20:7b40 EndingTargetPalettes      ; 2 x (8 BG + 8 OBJ) palettes, by wPlayerCharacter; fade target of the ending
+06:59de EndingPalettePtrs         ; 5 far pointers by wEndingType - 1 into AlbumPicturePalettes (pictures 0-4), 128-byte LoadPalettes
+13:402c VsResultPalettePtrs       ; 8 pointers, index VsResultSideOffsets[wVsResultSide ^ 1] + wVsOutcome * 2
+13:651e VsResultSideOffsets       ; 2 bytes (0, 8): index base into Data_13_401c (tilemaps) and VsResultPalettePtrs
+14:473c FortunePalettePtrs        ; 5 pointers by fortune result 0-4 into FortuneResultPalettes (3 distinct)
+15:6ae4 CustomOpeningPalettePtrs  ; 4 pointers by design into CustomOpeningPalettes

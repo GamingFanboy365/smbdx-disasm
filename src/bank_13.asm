@@ -9,7 +9,8 @@ Data_13_4004:
 	INCBIN "data/bank_13_4000.bin", $4, $18
 Data_13_401c:
 	INCBIN "data/bank_13_4000.bin", $1c, $10
-Data_13_402c:
+
+VsResultPalettePtrs:
 	INCBIN "data/bank_13_4000.bin", $2c, $178
 	ds 91, $00
 	INCBIN "data/bank_13_41ff.bin"
@@ -22,21 +23,37 @@ Data_13_402c:
 	ds 107, $00
 	INCBIN "data/bank_13_4d4f.bin"
 	ds 70, $00
-	INCBIN "data/bank_13_4ffa.bin"
+	INCBIN "data/bank_13_4ffa.bin", $0, $122
+
+VsMarioLosesPalettes:
+	INCBIN "data/bank_13_4ffa.bin", $122, $220
 	ds 224, $00
 	db $77, $76, $70
-	ds 255, $00
+	ds 253, $00
+
+VsMarioWinsPalettes:
+	db $00, $00
 	INCBIN "data/bank_13_551e.bin"
-	ds 482, $00
+	ds 480, $00
+
+VsDrawPalettes:
+	db $00, $00
 	INCBIN "data/bank_13_591e.bin"
-	ds 482, $00
+	ds 480, $00
+
+VsLuigiLosesPalettes:
+	db $00, $00
 	INCBIN "data/bank_13_5d1e.bin"
-	ds 482, $00
+	ds 480, $00
+
+VsLuigiWinsPalettes:
+	db $00, $00
 	INCBIN "data/bank_13_611e.bin"
 	ds 480, $00
 Data_13_651c:
 	db $00, $0c
-Data_13_651e:
+
+VsResultSideOffsets:
 	db $00, $08
 
 LoadVsResultScreen:
@@ -82,7 +99,7 @@ Jump_13_6546:
 	xor $01
 	ld e, a
 	ld d, $00
-	ld hl, Data_13_651e
+	ld hl, VsResultSideOffsets
 	add hl, de
 	ld e, [hl]
 	ld a, [wVsOutcome]
@@ -101,7 +118,7 @@ Jump_13_6546:
 	ld de, $9820
 	call CopyScreenTilemap
 	pop de
-	ld hl, Data_13_402c
+	ld hl, VsResultPalettePtrs
 	add hl, de
 	ld e, [hl]
 	inc hl
@@ -812,7 +829,7 @@ VsResultLoadTiles:
 	ld l, $7f
 	call StartHDMA
 	ld a, $17
-	ld bc, Data_13_4000
+	ld bc, Data_17_4000
 	ld de, $8000
 	ld h, $13
 	ld l, $7f
