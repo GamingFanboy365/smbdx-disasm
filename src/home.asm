@@ -144,7 +144,6 @@ Jump_01f3:
 	ld a, $07
 Jump_0201:
 	call Bankswitch
-Jump_0204:
 	call FlushSoundRequests
 	ld a, [wGameMode]
 	cp $02
@@ -2675,7 +2674,7 @@ VRAMStripLists:
 	dw wVRAMBuffer
 	db $00
 	dwb GameOverStrips
-	dwb Data_09_55da
+	dwb EmptyStripList
 	dwb Data_04_4ab2
 	dwb Data_11_46ea
 	dwb Data_11_470a
@@ -2685,10 +2684,10 @@ VRAMStripLists:
 	dwb FileCopyClearStrips
 	dwb ContinueQuestionStrips
 	dwb LinkErrorScreenStrips
-	dwb Data_11_50e4
+	dwb MainMenuPanelStrips0
 	dwb Data_11_5162
 	dwb Data_11_51e0
-	dwb Data_11_5123
+	dwb MainMenuPanelStrips0Lit
 	dwb Data_11_51a1
 	dwb Data_11_520f
 

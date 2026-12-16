@@ -1483,21 +1483,21 @@ Jump_04_52bc:
 	ld a, $01
 	ldh [hPalettesDirty], a
 	ret
-	INCBIN "data/bank_04_52e1.bin", $0, $1
+	db $c9
 
 CongratsTiles:
-	INCBIN "data/bank_04_52e1.bin", $1, $800
+	INCBIN "gfx/bank_04_52e2.2bpp"
 
 CongratsTextLines:
-	INCBIN "data/bank_04_52e1.bin", $801, $14
+	INCBIN "data/bank_04_5ae2.bin", $0, $14
 Data_04_5af6:
-	INCBIN "data/bank_04_52e1.bin", $815, $14
+	INCBIN "data/bank_04_5ae2.bin", $14, $14
 Data_04_5b0a:
-	INCBIN "data/bank_04_52e1.bin", $829, $14
+	INCBIN "data/bank_04_5ae2.bin", $28, $14
 Data_04_5b1e:
-	INCBIN "data/bank_04_52e1.bin", $83d, $14
+	INCBIN "data/bank_04_5ae2.bin", $3c, $14
 Data_04_5b32:
-	INCBIN "data/bank_04_52e1.bin", $851, $4b0
+	INCBIN "data/bank_04_5ae2.bin", $50, $4b0
 	ds 276, $00
 Data_04_60f6:
 	ds 20, $00
@@ -1756,7 +1756,10 @@ Jump_04_69c8:
 	ld a, $1c
 	ldh [hGameState], a
 	ret
-	db $3e, $38, $e0, $b5
+
+CongratsUnreachableTail:
+	ld a, $38
+	ldh [hGameState], a
 
 SetCongratsLineSource:
 	ld a, [wCongratsLineIndex]

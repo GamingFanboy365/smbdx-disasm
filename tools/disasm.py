@@ -59,6 +59,10 @@ CODE_ENTRIES = [
     (0x15, 0x5d92),         # unreachable tail after scf/ret in PrinterCheckPacketDone
     (0x15, 0x60b1),         # unreachable ret after jp PrinterSetupPacket
     (0x15, 0x6315),         # unreachable serial reset after ret
+    (0x09, 0x4639),         # unreferenced joypad B check after DebugEraseSaveData
+    (0x11, 0x57b9),         # unreferenced Challenge menu setup
+    (0x0b, 0x5ec9),         # unreachable tail after a ret in the Boo race dialogue
+    (0x04, 0x69d5),         # unreachable tail after CongratulationsScreen's ret
     (0x1d, 0x4009),         # MusicInitUnused (vector at 1d:4000)
     (0x1d, 0x4058),         # MusicDisableUpdates
     (0x1d, 0x4198),         # StartMusicOldIdRanges (jumped over)
@@ -149,6 +153,15 @@ OPERAND_BANKS = {
     (0x15, 0x6fa8): 0x3e,
     (0x15, 0x784a): 0x3e,
     (0x15, 0x78e4): 0x3e,
+    (0x06, 0x5a21): 0x20,    # ending pictures in bank $20 (tiles, then tilemaps)
+    (0x06, 0x5a25): 0x20,
+    (0x06, 0x5a2e): 0x20,
+    (0x06, 0x5a71): 0x20,
+    (0x11, 0x5d99): 0x0e,    # world map screens in bank $0e
+    (0x11, 0x6867): 0x1a,    # Challenge results palettes and screens in bank $1a
+    (0x11, 0x686c): 0x1a,
+    (0x11, 0x6888): 0x1a,
+    (0x11, 0x688d): 0x1a,
 }
 
 # Instructions that change a register pair (other than `ld rr, n16`), by pair.
@@ -234,6 +247,10 @@ class Disassembler:
         self.ptr_refs = {}        # insn off -> target off (ld rr,n16 pointers)
         # jump table lengths from tools/datamap.txt (start offset -> entries)
         import datamap
+        self.datamap_data = bytearray(len(rom))   # non-code regions of the map
+        for r in datamap.load():
+            if r['format'] not in ('tiles',):
+                self.datamap_data[r['start']:r['end']] = b'\x01' * (r['end'] - r['start'])
         self.datamap_jt = {r['start']: (r['end'] - r['start']) // 2 for r in datamap.load()
                            if r['format'] == 'jumptable'}
         self.copy_jobs = []       # (start, end, format, routine) read by copy routines
@@ -797,7 +814,7 @@ class Disassembler:
         while off < hi:
             if len(insns) >= 160:
                 return None
-            if self.kind[off] != UNKNOWN:
+            if self.kind[off] != UNKNOWN or self.datamap_data[off]:
                 return None
             op = rom[off]
             if op in ILLEGAL or op in (0xff, 0x10, 0x76) or \

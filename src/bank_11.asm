@@ -5,15 +5,9 @@ SECTION "ROM Bank $11", ROMX[$4000], BANK[$11]
 
 
 ContinueQuestionStrips:
-	sbc a, d
-	and [hl]
-	add hl, bc
-	nop
-	call c, $e800
-	nop
-	rst $20
-	db $00, $ed, $00, $e2, $00, $e7, $00, $ee, $00, $de, $00, $cc, $9a, $e9, $03, $00
-	db $f2, $00, $de, $00, $ec, $9b, $29, $02, $00, $e7, $00, $e8, $00
+	db $9a, $a6, $09, $00, $dc, $00, $e8, $00, $e7, $00, $ed, $00, $e2, $00, $e7, $00
+	db $ee, $00, $de, $00, $cc, $9a, $e9, $03, $00, $f2, $00, $de, $00, $ec, $9b, $29
+	db $02, $00, $e7, $00, $e8, $00
 
 LoadContinueScreen:
 	ld a, [wGameBeaten]
@@ -991,8 +985,7 @@ JumpTable_11_4773:
 	dw Jump_11_4a7f
 
 FileBitMasks:
-	dw Jump_0204
-	db $01
+	db $04, $02, $01
 Jump_11_478c:
 	ldh a, [hJoypadHeld]
 	and $04
@@ -1681,13 +1674,17 @@ LostLevelsIconParams:
 
 BooIconParams:
 	db $02, $ca, $9a, $ce
-Data_11_4ca1:
+
+MainMenuIconBlankStrips:
 	db $9a, $c3, $43, $00, $82, $9a, $e3, $43, $00, $82, $9b, $03, $43, $00, $82, $00
-Data_11_4cb1:
+
+MainMenuModeCursorY:
 	db $20, $30, $40
-Data_11_4cb4:
+
+MainMenuExtrasCursorX:
 	db $20, $50, $80
-Data_11_4cb7:
+
+MainMenuUnlockCursorX:
 	db $11, $6a
 
 MainMenu:
@@ -1845,7 +1842,7 @@ UpdateMainMenuModeCursor:
 	ld a, [wGameMode]
 	ld c, a
 	ld b, $00
-	ld hl, Data_11_4cb1
+	ld hl, MainMenuModeCursorY
 	add hl, bc
 	ld a, [hl]
 	ld hl, wShadowOAM
@@ -1907,7 +1904,7 @@ UpdateMainMenuExtrasCursor:
 	and $03
 	ld c, a
 	ld b, $00
-	ld hl, Data_11_4cb4
+	ld hl, MainMenuExtrasCursorX
 	add hl, bc
 	ld a, [hl]
 	ld hl, wShadowOAM
@@ -1996,7 +1993,7 @@ UpdateMainMenuUnlockCursor:
 	srl a
 	ld c, a
 	ld b, $00
-	ld hl, Data_11_4cb7
+	ld hl, MainMenuUnlockCursorX
 	add hl, bc
 	ld a, [hl]
 	ld hl, wShadowOAM
@@ -2076,7 +2073,7 @@ Jump_11_4f60:
 	call DrawMainMenuIcon
 	jr Jump_11_4f87
 Jump_11_4f65:
-	ld hl, Data_11_4ca1
+	ld hl, MainMenuIconBlankStrips
 	ld de, wVRAMBuffer
 	ld bc, $0010
 	call CopyBytes
@@ -2099,7 +2096,7 @@ Jump_11_4f8c:
 	srl a
 	ld c, a
 	ld b, $00
-	ld hl, Data_11_5054
+	ld hl, MainMenuSpriteFramePtrs
 	add hl, bc
 	ld e, [hl]
 	inc hl
@@ -2164,7 +2161,8 @@ Data_11_503a:
 Data_11_5043:
 	db $79, $20, $1a, $20, $79, $28, $18, $20, $89, $20, $1e, $20, $89, $28, $1c, $20
 	db $ff
-Data_11_5054:
+
+MainMenuSpriteFramePtrs:
 	dw Data_11_5043
 	dw Data_11_503a
 	dw Data_11_5029
@@ -2201,9 +2199,11 @@ CopyUntilFF:
 	ld [hli], a
 	inc de
 	jr CopyUntilFF
-Data_11_50e4:
+
+MainMenuPanelStrips0:
 	INCBIN "data/bank_11_50e4.bin", $0, $3f
-Data_11_5123:
+
+MainMenuPanelStrips0Lit:
 	INCBIN "data/bank_11_50e4.bin", $3f, $3f
 Data_11_5162:
 	INCBIN "data/bank_11_50e4.bin", $7e, $3f
@@ -2213,13 +2213,17 @@ Data_11_51e0:
 	INCBIN "data/bank_11_50e4.bin", $fc, $2f
 Data_11_520f:
 	INCBIN "data/bank_11_50e4.bin", $12b, $2f
-Data_11_523e:
+
+ChallengeCursorFrames:
 	INCBIN "data/bank_11_50e4.bin", $15a, $80
-Data_11_52be:
+
+ChallengeGridRowY:
 	INCBIN "data/bank_11_50e4.bin", $1da, $8
-Data_11_52c6:
+
+ChallengeGridColumnX:
 	INCBIN "data/bank_11_50e4.bin", $1e2, $4
-Data_11_52ca:
+
+WorldBitMasks:
 	INCBIN "data/bank_11_50e4.bin", $1e6, $8
 
 LoadChallengeMenu:
@@ -2915,9 +2919,32 @@ Jump_11_57b3:
 	ld a, $06
 	ld [wScreenStep], a
 	ret
-	db $21, $01, $df, $36, $9b, $23, $36, $f2, $23, $36, $01, $23, $36, $06, $23, $36
-	db $af, $23, $36, $00, $3e, $36, $e0, $f3, $fa, $29, $c4, $f6, $80, $ea, $29, $c4
-	db $3e, $01, $ea, $b0, $c1, $3e, $80, $ea, $26, $c3, $3e, $13, $ea, $68, $c1, $c9
+
+UnusedChallengeMenuSetup:
+	ld hl, wVRAMBuffer
+	ld [hl], $9b
+	inc hl
+	ld [hl], $f2
+	inc hl
+	ld [hl], $01
+	inc hl
+	ld [hl], $06
+	inc hl
+	ld [hl], $af
+	inc hl
+	ld [hl], $00
+	ld a, $36
+	ldh [hSFX2Request], a
+	ld a, [wAlbumUnlocked]
+	or $80
+	ld [wAlbumUnlocked], a
+	ld a, $01
+	ld [wEndingType], a
+	ld a, $80
+	ld [wMenuScreenTimer], a
+	ld a, $13
+	ld [wScreenStep], a
+	ret
 Jump_11_57e9:
 	ld a, [wMenuScreenTimer]
 	dec a
@@ -3339,7 +3366,7 @@ Jump_11_5acb:
 	srl a
 	ld e, a
 	ld d, $00
-	ld hl, Data_11_52ca
+	ld hl, WorldBitMasks
 	add hl, de
 	ld c, [hl]
 	ld a, [wArea]
@@ -3356,13 +3383,13 @@ Jump_11_5aef:
 	srl a
 	ld c, a
 	ld b, $00
-	ld hl, Data_11_52be
+	ld hl, ChallengeGridRowY
 	add hl, bc
 	ld d, [hl]
 	ld a, [wArea]
 	and $03
 	ld c, a
-	ld hl, Data_11_52c6
+	ld hl, ChallengeGridColumnX
 	add hl, bc
 	ld e, [hl]
 	ldh a, [hFrameCounter]
@@ -3371,7 +3398,7 @@ Jump_11_5aef:
 	sla a
 	sla a
 	ld c, a
-	ld hl, Data_11_523e
+	ld hl, ChallengeCursorFrames
 	add hl, bc
 	ld c, l
 	ld b, h
@@ -3409,26 +3436,32 @@ Jump_11_5b26:
 	ldh [hTemp1], a
 	jr nz, Jump_11_5b21
 	ret
-Data_11_5b48:
-	INCBIN "data/bank_11_5b48.bin", $0, $8
-Data_11_5b50:
-	INCBIN "data/bank_11_5b48.bin", $8, $23
-Data_11_5b73:
+
+WorldMapChallengePanelStrips:
+	INCBIN "data/bank_11_5b48.bin", $0, $2b
+
+WorldMapPanelStrips:
 	INCBIN "data/bank_11_5b48.bin", $2b, $41
-Data_11_5bb4:
+
+WorldMapGoalIconStrips:
 	INCBIN "data/bank_11_5b48.bin", $6c, $1f
-Data_11_5bd3:
+
+WorldMapClearedMarkStrips:
 	INCBIN "data/bank_11_5b48.bin", $8b, $2d
-Data_11_5c00:
+
+WorldMapCastleClearedStrips:
 	INCBIN "data/bank_11_5b48.bin", $b8, $10
-Data_11_5c10:
+
+WorldMapLevelMarkAddrs:
 	INCBIN "data/bank_11_5b48.bin", $c8, $30
 
 WorldMapPalettes:
 	INCBIN "data/bank_11_5b48.bin", $f8, $80
-Data_11_5cc0:
+
+LostLevelsWorld2MapPatch:
 	INCBIN "data/bank_11_5b48.bin", $178, $b
-Data_11_5ccb:
+
+LostLevelsWorld3MapPatch:
 	INCBIN "data/bank_11_5b48.bin", $183, $b
 
 LoadWorldMapScreen:
@@ -3541,7 +3574,7 @@ Jump_11_5d65:
 Jump_11_5d98:
 	inc b
 Jump_11_5d99:
-	ld hl, Data_11_5b50
+	ld hl, WorldMapTilemaps
 	ld de, $02d0
 Jump_11_5d9f:
 	ld a, b
@@ -3566,10 +3599,10 @@ Jump_11_5da8:
 	jr z, Jump_11_5dcc
 	jr Jump_11_5dd8
 Jump_11_5dc7:
-	ld hl, Data_11_5cc0
+	ld hl, LostLevelsWorld2MapPatch
 	jr Jump_11_5dcf
 Jump_11_5dcc:
-	ld hl, Data_11_5ccb
+	ld hl, LostLevelsWorld3MapPatch
 Jump_11_5dcf:
 	ld de, wVRAMBuffer
 	ld bc, $000b
@@ -3642,7 +3675,7 @@ Jump_11_5e3b:
 	cp $01
 	jr z, Jump_11_5e69
 	ld de, wVRAMBufferPlus9
-	ld hl, Data_11_5b73
+	ld hl, WorldMapPanelStrips
 	ld bc, $0041
 	call CopyBytes
 	ld hl, hGameSubState
@@ -3651,7 +3684,7 @@ Jump_11_5e3b:
 	ret
 Jump_11_5e69:
 	ld de, wVRAMBufferPlus9
-	ld hl, Data_11_5b48
+	ld hl, WorldMapChallengePanelStrips
 	ld bc, $002b
 	call CopyBytes
 	ld a, [wChallengeRedCoins]
@@ -3709,7 +3742,7 @@ Jump_11_5ec4:
 	ret
 Jump_11_5ed0:
 	ld hl, wVRAMBuffer
-	ld de, Data_11_5bb4
+	ld de, WorldMapGoalIconStrips
 	ld b, $1f
 Jump_11_5ed8:
 	ld a, [de]
@@ -3769,12 +3802,12 @@ Jump_11_5f2e:
 	cp $01
 	jp nz, Jump_11_5f45
 	ld de, wVRAMBuffer
-	ld hl, Data_11_5c00
+	ld hl, WorldMapCastleClearedStrips
 	ld bc, $0010
 	call CopyBytes
 	jp Jump_11_5fda
 Jump_11_5f45:
-	ld hl, Data_11_5bd3
+	ld hl, WorldMapClearedMarkStrips
 	ld de, wVRAMBuffer
 	ld bc, $002d
 	call CopyBytes
@@ -3880,7 +3913,7 @@ Jump_11_5fdf:
 	add a, e
 	ld e, a
 	ld d, $00
-	ld hl, Data_11_5c10
+	ld hl, WorldMapLevelMarkAddrs
 	add hl, de
 	ld e, l
 	ld d, h
@@ -4137,7 +4170,7 @@ DrawWorldMapClearMark:
 	srl a
 	srl a
 	ld c, a
-	ld hl, Data_11_52ca
+	ld hl, WorldBitMasks
 	add hl, bc
 	ld a, [hl]
 	and e
@@ -4165,7 +4198,7 @@ Jump_11_6323:
 	ld c, a
 	and $01
 	ldh [hTemp15], a
-	ld hl, Data_11_52ca
+	ld hl, WorldBitMasks
 	add hl, bc
 	ld d, [hl]
 	ldh a, [hTemp10]
@@ -4180,7 +4213,7 @@ Jump_11_6323:
 Jump_11_6354:
 	res 0, c
 	ld b, $00
-	ld hl, Data_11_52ca
+	ld hl, WorldBitMasks
 	add hl, bc
 	ld d, [hl]
 	ld e, $00
@@ -4435,13 +4468,13 @@ Jump_11_64f5:
 	ld b, $4c
 	jr Jump_11_6522
 Jump_11_6501:
-	ld bc, Data_11_6619
+	ld bc, WorldMapCastleSpriteRow1
 	ld a, [wMenuScreenTimer]
 	cp $20
 	jr nc, Jump_11_6520
 	cp $18
 	jr nc, Jump_11_6512
-	ld bc, Data_11_6621
+	ld bc, WorldMapCastleSpriteRow2
 Jump_11_6512:
 	call DrawWorldMapSpriteRow
 	ld a, [wMenuScreenTimer]
@@ -4470,10 +4503,10 @@ Jump_11_6537:
 	jr nc, Jump_11_654b
 	cp $60
 	jr c, Jump_11_655c
-	ld bc, Data_11_6631
+	ld bc, WorldMapCastleSpriteRow4
 	jr Jump_11_6559
 Jump_11_654b:
-	ld bc, Data_11_6629
+	ld bc, WorldMapCastleSpriteRow3
 	ld a, [wMenuScreenTimer]
 	and $0f
 	jr nz, Jump_11_6559
@@ -4615,13 +4648,17 @@ Jump_11_65d2:
 	inc hl
 	ld [hl], $00
 	ret
-Data_11_6619:
+
+WorldMapCastleSpriteRow1:
 	db $14, $00, $16, $00, $18, $00, $1a, $00
-Data_11_6621:
+
+WorldMapCastleSpriteRow2:
 	db $1c, $00, $1e, $00, $30, $00, $32, $00
-Data_11_6629:
+
+WorldMapCastleSpriteRow3:
 	db $1a, $20, $18, $20, $16, $20, $14, $20
-Data_11_6631:
+
+WorldMapCastleSpriteRow4:
 	db $32, $20, $30, $20, $1e, $20, $1c, $20
 
 DrawWorldMapSpriteRow:
@@ -4746,11 +4783,14 @@ ResultsNoneStrip:
 
 ResultsScoreStrips:
 	INCBIN "data/bank_11_66d5.bin", $b3, $3c
-Data_11_67c4:
+
+ResultsScoreDigitsStrip:
 	INCBIN "data/bank_11_66d5.bin", $ef, $12
-Data_11_67d6:
+
+ResultsCaptionStrips:
 	INCBIN "data/bank_11_66d5.bin", $101, $3c
-Data_11_6812:
+
+ResultsCaptionStripsCastle:
 	INCBIN "data/bank_11_66d5.bin", $13d, $3c
 
 LoadChallengeResultsScreen:
@@ -4768,10 +4808,10 @@ Jump_11_6857:
 	and $03
 	cp $03
 	jr nz, Jump_11_686c
-	ld de, Data_11_7620
+	ld de, ChallengeResultsCastlePalettes
 	jr Jump_11_686f
 Jump_11_686c:
-	ld de, Data_11_75a0
+	ld de, ChallengeResultsPalettes
 Jump_11_686f:
 	ld a, $1a
 	ld b, $11
@@ -4784,10 +4824,10 @@ Jump_11_686f:
 	and $03
 	cp $03
 	jr nz, Jump_11_688d
-	ld hl, Data_11_72d0
+	ld hl, ChallengeResultsCastleTilemap
 	jr Jump_11_6890
 Jump_11_688d:
-	ld hl, Data_11_7000
+	ld hl, ChallengeResultsTilemap
 Jump_11_6890:
 	ld a, $1a
 	ld b, $11
@@ -5050,7 +5090,7 @@ Jump_11_6a7b:
 	inc [hl]
 	ret
 Jump_11_6a89:
-	ld hl, Data_11_67c4
+	ld hl, ResultsScoreDigitsStrip
 	ld de, wVRAMBuffer
 	ld bc, $0012
 	call CopyBytes
@@ -5357,10 +5397,10 @@ Jump_11_6cb0:
 	and $03
 	cp $03
 	jr nz, Jump_11_6cbe
-	ld hl, Data_11_6812
+	ld hl, ResultsCaptionStripsCastle
 	jr Jump_11_6cc1
 Jump_11_6cbe:
-	ld hl, Data_11_67d6
+	ld hl, ResultsCaptionStrips
 Jump_11_6cc1:
 	ld de, wVRAMBuffer
 	ld bc, $003c
@@ -5750,12 +5790,4 @@ ChallengeScoreTargets:
 	db $0b, $00, $34, $08, $00, $b0, $04, $00, $80, $0c, $00, $60, $09, $00, $f0, $0a
 	db $00, $40, $06, $00, $a0, $0f, $00, $f0, $0a, $00, $f0, $0a, $00, $08, $07, $00
 	db $c9
-	ds 27, $00
-Data_11_7000:
-	ds 720, $00
-Data_11_72d0:
-	ds 720, $00
-Data_11_75a0:
-	ds 128, $00
-Data_11_7620:
-	ds 2528, $00
+	ds 4123, $00

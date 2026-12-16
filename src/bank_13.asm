@@ -3,11 +3,14 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $13", ROMX[$4000], BANK[$13]
 
-Data_13_4000:
+
+VsResultMusic:
 	INCBIN "data/bank_13_4000.bin", $0, $4
-Data_13_4004:
+
+VsResultTilePtrs:
 	INCBIN "data/bank_13_4000.bin", $4, $18
-Data_13_401c:
+
+VsResultTilemapPtrs:
 	INCBIN "data/bank_13_4000.bin", $1c, $10
 
 VsResultPalettePtrs:
@@ -50,7 +53,8 @@ VsLuigiWinsPalettes:
 	db $00, $00
 	INCBIN "data/bank_13_611e.bin"
 	ds 480, $00
-Data_13_651c:
+
+VsResultTileSideBases:
 	db $00, $0c
 
 VsResultSideOffsets:
@@ -74,7 +78,7 @@ LoadVsResultScreen:
 	xor $01
 	ld [wVsResultSide], a
 Jump_13_6546:
-	ld hl, Data_13_651c
+	ld hl, VsResultTileSideBases
 	ld a, [wVsResultSide]
 	xor $01
 	ld e, a
@@ -87,7 +91,7 @@ Jump_13_6546:
 	add a, c
 	add a, e
 	ld e, a
-	ld hl, Data_13_4004
+	ld hl, VsResultTilePtrs
 	add hl, de
 	ld a, [hli]
 	ld c, a
@@ -107,7 +111,7 @@ Jump_13_6546:
 	add a, e
 	ld e, a
 	push de
-	ld hl, Data_13_401c
+	ld hl, VsResultTilemapPtrs
 	add hl, de
 	ld a, [hli]
 	ld e, [hl]
@@ -145,7 +149,7 @@ Jump_13_65bb:
 	ld d, $00
 	cp $02
 	jr z, Jump_13_65cc
-	ld hl, Data_13_4000
+	ld hl, VsResultMusic
 	add hl, de
 	ld a, [hl]
 	ld [wMusicRequest], a
@@ -173,7 +177,7 @@ Jump_13_65e4:
 	push af
 	ld e, a
 	ld d, $00
-	ld hl, Data_13_66d5
+	ld hl, VsRecordCoinOffsets
 	add hl, de
 	ld e, [hl]
 	ld hl, wVsRecordCoins
@@ -185,7 +189,7 @@ Jump_13_65e4:
 	inc a
 	ld e, a
 	ld d, $00
-	ld hl, Data_13_66d5
+	ld hl, VsRecordCoinOffsets
 	add hl, de
 	ld e, [hl]
 	ld hl, wVsRecordCoins
@@ -271,11 +275,14 @@ Jump_13_66b5:
 	ld hl, hGameState
 	inc [hl]
 	ret
-Data_13_66c5:
+
+VsWinCountLeftStrip:
 	db $9a, $26, $02, $00, $00, $00, $00, $00
-Data_13_66cd:
+
+VsWinCountRightStrip:
 	db $9a, $32, $02, $00, $00, $00, $00, $00
-Data_13_66d5:
+
+VsRecordCoinOffsets:
 	db $00, $80, $80, $00
 
 VsResultCountUpWins:
@@ -301,7 +308,7 @@ Jump_13_66ee:
 	sla a
 	ld e, a
 	ld d, $00
-	ld hl, Data_13_66d5
+	ld hl, VsRecordCoinOffsets
 	add hl, de
 	ld e, [hl]
 	ld hl, wVsRecordCoins
@@ -348,7 +355,7 @@ Jump_13_6739:
 	inc a
 	ld e, a
 	ld d, $00
-	ld hl, Data_13_66d5
+	ld hl, VsRecordCoinOffsets
 	add hl, de
 	ld e, [hl]
 	ld hl, wVsRecordCoins
@@ -434,7 +441,7 @@ VsDrawWinCountLeft:
 	ld e, $00
 Jump_13_67de:
 	push hl
-	ld hl, Data_13_66c5
+	ld hl, VsWinCountLeftStrip
 	add hl, de
 	ld a, [hl]
 	pop hl
@@ -456,7 +463,7 @@ VsDrawWinCountRight:
 	ld e, $00
 Jump_13_67fc:
 	push hl
-	ld hl, Data_13_66cd
+	ld hl, VsWinCountRightStrip
 	add hl, de
 	ld a, [hl]
 	pop hl
@@ -497,7 +504,8 @@ Jump_13_682b:
 Jump_13_6834:
 	ld e, a
 	ret
-Data_13_6836:
+
+VsTallyPointers:
 	db $90, $c3, $8f, $c3, $91, $c3, $91, $c3
 
 VsAddResultTally:
@@ -505,7 +513,7 @@ VsAddResultTally:
 	sla a
 	ld e, a
 	ld d, $00
-	ld hl, Data_13_6836
+	ld hl, VsTallyPointers
 	add hl, de
 	ld a, [hli]
 	ld c, a
@@ -564,7 +572,8 @@ Jump_13_6891:
 	ld [wScreenStep], a
 Jump_13_68ab:
 	ret
-Data_13_68ac:
+
+BooRankTimeLimits1:
 	db $1f, $0b, $50, $0a, $22, $0a, $66, $0b, $c2, $0b, $cf, $0c, $e2, $0a, $bf, $0b
 Data_13_68bc:
 	db $a3, $09, $d2, $08, $9c, $08, $39, $09, $5a, $0a, $1e, $0c, $c3, $08, $6d, $09
@@ -585,7 +594,7 @@ UpdateBooRaceRank:
 	sla a
 	ld e, a
 	ld d, $00
-	ld hl, Data_13_68ac
+	ld hl, BooRankTimeLimits1
 	add hl, de
 	ld a, [hli]
 	ldh [hTemp0], a
@@ -791,7 +800,8 @@ Jump_13_6a18:
 	ld [wObjectSubState], a
 Jump_13_6a3f:
 	ret
-Data_13_6a40:
+
+VsTimeOutBannerStrips:
 	db $98, $46, $08, $00, $50, $00, $51, $00, $52, $00, $53, $00, $54, $00, $55, $00
 	db $56, $00, $57, $98, $66, $08, $00, $58, $00, $59, $00, $5a, $00, $5b, $00, $5c
 	db $00, $5d, $00, $5e, $00, $5f, $00
@@ -799,7 +809,7 @@ Data_13_6a40:
 VsDrawTimeOutBanner:
 	ld de, $0000
 Jump_13_6a6a:
-	ld hl, Data_13_6a40
+	ld hl, VsTimeOutBannerStrips
 	add hl, de
 	ld a, [hl]
 	ld hl, wVRAMBuffer

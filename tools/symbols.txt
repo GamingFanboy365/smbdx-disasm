@@ -3027,3 +3027,75 @@
 15:5d92 PrinterCheckPacketDoneDeadTail ; unreachable: follows scf / ret, falls into the next block
 15:60b1 PrinterSetupPacketDeadRet     ; unreachable ret after jp PrinterSetupPacket
 15:6315 PrinterSerialResetUnused       ; unreachable: clears rSC/rSB after a ret
+
+; title, ending, menus, world map, VS results and demo data
+09:422e TitleLogoSpriteEntries         ; 41 OAM entries copied by the title logo reveal
+09:4342 TitleAnimSpriteFrames          ; 4 x 8-byte 2-sprite frames indexed by wTitleAnimFrame
+09:4362 TitleLogoRevealPointers        ; 16 pointers to run lists, indexed by wScreenAnimTempB
+09:4382 TitleAnimScript                ; (frame, duration) pairs read by Jump_09_4479
+09:44c8 DrawTitleLogoSprites           ; copies the run list's OAM entries to wShadowOAM2
+09:43ed TitleShimmerStep               ; copies a TitlePaletteSets palette (or all 64 bytes) to wBGPalettes
+09:507f RankingPlaceTiles              ; place number pairs for each ranking row
+09:535e NameEntryCharSlotX             ; X of the underline sprite per name character
+09:55da EmptyStripList                 ; VRAMStripLists entry 2 is just $00
+09:5629 SuperPlayersTitleTilemap       ; 32x18 BG map at $9800
+09:5869 SuperPlayersTitleAttrmap       ; 32x18 attributes at $9800 VRAM1
+09:5c87 SuperPlayersNextWorld          ; code: wSuperPlayersLevel += 4 (jp hl target)
+09:5c91 SuperPlayersPrevWorld          ; code: -= 4
+09:5c9b SuperPlayersNextLevel          ; code: += 1
+09:5ca4 SuperPlayersPrevLevel          ; code: -= 1, then falls to 09:5cad SetSuperPlayersLevel (store, hTemp4 = 8, sound $47)
+18:7000 TitleScreenTilemap             ; 32x18
+18:7240 TitleScreenAttrmap             ; 32x18
+18:7480 OpeningLogoTilemap             ; 20x18+attrs
+06:59cf EndingTilePtrs                 ; 5 far pointers by wEndingType
+06:5bf4 EndingMarioSprites             ; OAM list
+06:5c15 EndingLuigiSprites             ; OAM list
+06:5cb0 AfterCastleTiles               ; $300 bytes to $8800
+06:5fb0 AfterCastleTilemap             ; 20x18+attrs
+06:5859 RankingTradeDoneSprites        ; OAM list for success
+06:58ae RankingTradeFailSprites        ; OAM list for failure
+06:476a PeachSpriteTopRows             ; DrawPeach
+06:478a PeachSpriteBottomRows          ; DrawPeach
+06:47aa PeachFrameXOffsets             ; DrawPeach
+06:47b2 PeachFrameYOffsets             ; DrawPeach
+11:4ca1 MainMenuIconBlankStrips        ; blank 3x3 icon
+11:4cb1 MainMenuModeCursorY
+11:4cb4 MainMenuExtrasCursorX
+11:4cb7 MainMenuUnlockCursorX
+11:5054 MainMenuSpriteFramePtrs
+11:50e4 MainMenuPanelStrips0           ; VRAMStripLists entry 12
+11:5123 MainMenuPanelStrips0Lit        ; entry 15
+11:523e ChallengeCursorFrames
+11:52be ChallengeGridRowY
+11:52c6 ChallengeGridColumnX
+11:52ca WorldBitMasks                  ; 1<<world
+11:5b48 WorldMapChallengePanelStrips
+11:5b73 WorldMapPanelStrips
+11:5bb4 WorldMapGoalIconStrips
+11:5bd3 WorldMapClearedMarkStrips
+11:5c00 WorldMapCastleClearedStrips
+11:5c10 WorldMapLevelMarkAddrs
+11:5cc0 LostLevelsWorld2MapPatch
+11:5ccb LostLevelsWorld3MapPatch
+11:6619 WorldMapCastleSpriteRow1
+11:6621 WorldMapCastleSpriteRow2
+11:6629 WorldMapCastleSpriteRow3
+11:6631 WorldMapCastleSpriteRow4
+11:67c4 ResultsScoreDigitsStrip
+11:67d6 ResultsCaptionStrips
+11:6812 ResultsCaptionStripsCastle
+13:4000 VsResultMusic
+13:4004 VsResultTilePtrs
+13:401c VsResultTilemapPtrs
+13:651c VsResultTileSideBases
+13:66c5 VsWinCountLeftStrip
+13:66cd VsWinCountRightStrip
+13:66d5 VsRecordCoinOffsets
+13:6836 VsTallyPointers
+13:68ac BooRankTimeLimits1
+13:6a40 VsTimeOutBannerStrips
+0b:48a9 AdvanceDemoInputIndex          ; shared tail of both demo readers: index++, at $04b0 return to the title
+09:4639 UnusedJoypadBFlagCheck        ; unreferenced: c = B held, stored to wC282
+11:57b9 UnusedChallengeMenuSetup      ; unreferenced: sets up a Challenge menu state (nothing jumps here)
+0b:5ec9 BooDialogUnreachableTail     ; unreachable code after a ret
+04:69d5 CongratsUnreachableTail      ; unreachable code after CongratulationsScreen's ret

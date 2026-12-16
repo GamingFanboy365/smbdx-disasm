@@ -1141,15 +1141,19 @@ Jump_06_4760:
 	jp Jump_06_468c
 Jump_06_4769:
 	ret
-Data_06_476a:
+
+PeachSpriteTopRows:
 	db $64, $0e, $66, $0e, $54, $0e, $6a, $0e, $54, $0e, $6a, $0e, $54, $0e, $6a, $0e
 	db $54, $0e, $6a, $0e, $54, $0e, $6a, $0e, $64, $0e, $66, $0e, $64, $0e, $66, $0e
-Data_06_478a:
+
+PeachSpriteBottomRows:
 	db $68, $0e, $68, $2e, $68, $0e, $68, $2e, $cc, $0e, $ce, $0e, $cc, $0e, $ce, $0e
 	db $c8, $0e, $ca, $0e, $c8, $0e, $ca, $0e, $bc, $0e, $be, $0e, $be, $2e, $bc, $2e
-Data_06_47aa:
+
+PeachFrameXOffsets:
 	db $00, $00, $00, $01, $00, $01, $00, $00
-Data_06_47b2:
+
+PeachFrameYOffsets:
 	db $08, $08, $01, $01, $0a, $0a, $08, $08
 
 DrawPeach:
@@ -1159,7 +1163,7 @@ DrawPeach:
 	ld e, a
 	ld d, $00
 	push de
-	ld hl, Data_06_47b2
+	ld hl, PeachFrameYOffsets
 	add hl, de
 	ld e, [hl]
 	ld hl, wObjectYLo
@@ -1171,7 +1175,7 @@ DrawPeach:
 	xor a
 	ldh [hTemp4], a
 	pop de
-	ld hl, Data_06_47aa
+	ld hl, PeachFrameXOffsets
 	add hl, de
 	ld e, [hl]
 	ld hl, wObjectXLo
@@ -1196,7 +1200,7 @@ DrawPeach:
 	ld e, a
 	ld d, $00
 	push de
-	ld hl, Data_06_476a
+	ld hl, PeachSpriteTopRows
 	add hl, de
 	call DrawSpritePairAt
 	ld a, [wObjectTemp4]
@@ -1213,7 +1217,7 @@ DrawPeach:
 	ld a, [hl]
 	ldh [hTemp2], a
 	pop de
-	ld hl, Data_06_478a
+	ld hl, PeachSpriteBottomRows
 	add hl, de
 	call DrawSpritePairAt
 	ret
@@ -3323,7 +3327,8 @@ Jump_06_5853:
 	ldh [rSVBK], a
 	ei
 	ret
-Data_06_5859:
+
+RankingTradeDoneSprites:
 	db $40, $48, $b2, $69, $40, $50, $b0, $69, $40, $58, $b0, $49, $40, $60, $b2, $49
 	db $50, $48, $b2, $29, $50, $50, $b0, $29, $50, $58, $b0, $09, $50, $60, $b2, $09
 Jump_06_5879:
@@ -3339,7 +3344,7 @@ Jump_06_5879:
 	and a
 	jp z, Jump_06_589f
 	ld hl, wShadowOAM
-	ld de, Data_06_5859
+	ld de, RankingTradeDoneSprites
 	ld b, $20
 Jump_06_5896:
 	ld a, [de]
@@ -3357,7 +3362,8 @@ Jump_06_589f:
 	ldh [hGameSubState], a
 Jump_06_58ad:
 	ret
-Data_06_58ae:
+
+RankingTradeFailSprites:
 	db $40, $48, $b6, $69, $40, $50, $b4, $69, $40, $58, $b4, $49, $40, $60, $b6, $49
 	db $50, $48, $b6, $29, $50, $50, $b4, $29, $50, $58, $b4, $09, $50, $60, $b6, $09
 Jump_06_58ce:
@@ -3373,7 +3379,7 @@ Jump_06_58ce:
 	and a
 	jp z, Jump_06_58f3
 	ld hl, wShadowOAM
-	ld de, Data_06_58ae
+	ld de, RankingTradeFailSprites
 	ld b, $20
 Jump_06_58eb:
 	ld a, [de]
@@ -3503,7 +3509,8 @@ Jump_06_59ca:
 	ld hl, wScreenStep
 	inc [hl]
 	ret
-Data_06_59cf:
+
+EndingTilePtrs:
 	dwb Data_29_4000
 	dwb Data_29_4420
 	dwb Data_29_4920
@@ -3529,7 +3536,7 @@ Jump_06_59ed:
 	add a, c
 	ld c, a
 	ld b, $00
-	ld hl, Data_06_59cf
+	ld hl, EndingTilePtrs
 	add hl, bc
 	ld e, [hl]
 	inc hl
@@ -3546,14 +3553,14 @@ Jump_06_59ed:
 	ld a, [wPlayerCharacter]
 	and a
 	jr nz, Jump_06_5a2a
-	ld hl, InitCheepCheepSpawner
+	ld hl, Data_20_4000
 	push hl
-	ld hl, Data_06_7000
+	ld hl, Data_20_7000
 	jr Jump_06_5a31
 Jump_06_5a2a:
 	ld hl, $5800
 	push hl
-	ld hl, Data_06_75a0
+	ld hl, Data_20_75a0
 Jump_06_5a31:
 	push hl
 	ld a, $20
@@ -3585,7 +3592,7 @@ Jump_06_5a31:
 	swap a
 	ld e, a
 	ld d, $00
-	ld hl, Data_06_7b40
+	ld hl, EndingTargetPalettes
 	add hl, de
 	ld e, l
 	ld d, h
@@ -3811,11 +3818,13 @@ Jump_06_5be9:
 	ld a, $01
 	ld [wSoftResetRequest], a
 	ret
-Data_06_5bf4:
+
+EndingMarioSprites:
 	db $98, $50, $14, $28, $98, $58, $12, $28, $98, $60, $10, $28, $ab, $50, $1a, $28
 	db $ab, $58, $18, $28, $ab, $60, $16, $28, $c8, $58, $1e, $28, $c8, $65, $1c, $29
 	db $ff
-Data_06_5c15:
+
+EndingLuigiSprites:
 	db $8b, $60, $12, $28, $8b, $68, $10, $28, $9b, $60, $18, $28, $9b, $68, $16, $28
 	db $9b, $70, $14, $28, $b0, $60, $1e, $2a, $b8, $68, $1c, $29, $b8, $70, $1a, $29
 	db $a0, $20, $2c, $29, $a0, $28, $28, $29, $a0, $30, $24, $29, $b0, $28, $2a, $29
@@ -3825,10 +3834,10 @@ DrawEndingSprites:
 	ld a, [wPlayerCharacter]
 	and a
 	jr nz, Jump_06_5c5d
-	ld de, Data_06_5bf4
+	ld de, EndingMarioSprites
 	jr Jump_06_5c60
 Jump_06_5c5d:
-	ld de, Data_06_5c15
+	ld de, EndingLuigiSprites
 Jump_06_5c60:
 	ld hl, wShadowOAM
 	ld b, $00
@@ -3884,17 +3893,18 @@ Jump_06_5ca8:
 	ld a, $39
 	ldh [hGameState], a
 	ret
-Data_06_5cb0:
-	INCBIN "data/bank_06_5cb0.bin"
-	ds 278, $00
-Data_06_5fb0:
+
+AfterCastleTiles:
+	INCBIN "gfx/bank_06_5cb0.2bpp"
+
+AfterCastleTilemap:
 	INCBIN "data/bank_06_5fb0.bin"
 	ds 360, $00
 Jump_06_6280:
 	call DisableLCD
 	ld a, $00
 	ldh [rIE], a
-	ld hl, Data_06_5cb0
+	ld hl, AfterCastleTiles
 	ld de, $8800
 	ld bc, $0300
 	call CopyBytes
@@ -3927,7 +3937,7 @@ Jump_06_62b2:
 	ld a, $06
 	ld b, a
 	ld de, $99c0
-	ld hl, Data_06_5fb0
+	ld hl, AfterCastleTilemap
 	call CopyScreenTilemap
 	ld a, $00
 	ld [wHUDSplitScroll], a
@@ -6869,7 +6879,6 @@ UpdateUnusedObject40:
 	nop
 	nop
 	nop
-Data_06_7000:
 	nop
 	nop
 	nop
@@ -8310,7 +8319,6 @@ Data_06_7000:
 	nop
 	nop
 	nop
-Data_06_75a0:
 	nop
 	nop
 	nop
@@ -9751,7 +9759,6 @@ Data_06_75a0:
 	nop
 	nop
 	nop
-Data_06_7b40:
 	nop
 	nop
 	nop

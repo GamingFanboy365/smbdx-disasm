@@ -31,7 +31,7 @@ Jump_09_401d:
 	ld a, $18
 	ld b, $09
 	ld de, $99c0
-	ld hl, Data_18_7480
+	ld hl, OpeningLogoTilemap
 	call CopyScreenTilemap
 	ld a, $00
 	ldh [hGameSubState], a
@@ -179,7 +179,7 @@ Jump_09_413d:
 	call ClearBGMaps
 	ld a, $01
 	ldh [rVBK], a
-	ld hl, Data_18_7240
+	ld hl, TitleScreenAttrmap
 	ld de, $99c0
 	ld bc, $0240
 	ld a, $18
@@ -188,7 +188,7 @@ Jump_09_413d:
 	call CopyBytesFromBank
 	xor a
 	ldh [rVBK], a
-	ld hl, Data_18_7000
+	ld hl, TitleScreenTilemap
 	ld de, $99c0
 	ld bc, $0240
 	ld a, $18
@@ -268,7 +268,8 @@ Jump_09_413d:
 	ld a, $44
 	ldh [rSTAT], a
 	ret
-Data_09_422e:
+
+TitleLogoSpriteEntries:
 	db $4f, $58, $10, $00, $4f, $60, $12, $00, $4f, $68, $14, $00, $4f, $70, $16, $00
 	db $4f, $79, $18, $00, $4f, $81, $1a, $00, $4f, $93, $1c, $00, $5f, $58, $1e, $00
 	db $5f, $60, $20, $00, $5f, $68, $22, $00, $5f, $70, $24, $00, $5f, $78, $26, $00
@@ -312,10 +313,12 @@ Data_09_433a:
 	db $00, $34, $0e, $10, $ff
 Data_09_433f:
 	db $00, $48, $ff
-Data_09_4342:
+
+TitleAnimSpriteFrames:
 	db $4a, $69, $70, $00, $4a, $71, $70, $20, $4a, $69, $72, $00, $4a, $70, $72, $20
 	db $4a, $69, $74, $00, $4a, $70, $74, $20, $4a, $69, $76, $00, $4a, $70, $76, $20
-Data_09_4362:
+
+TitleLogoRevealPointers:
 	dw Data_09_433f
 	dw Data_09_433a
 	dw Data_09_4333
@@ -332,7 +335,8 @@ Data_09_4362:
 	dw Data_09_42da
 	dw Data_09_42d5
 	dw Data_09_42d2
-Data_09_4382:
+
+TitleAnimScript:
 	db $03, $02, $02, $04, $01, $06, $00, $04, $01, $04, $00, $04, $01, $04, $00, $04
 	db $01, $04, $00, $04
 
@@ -383,11 +387,12 @@ Jump_09_43d3:
 Jump_09_43e0:
 	ld a, [wScreenTimer]
 	and a
-	jr z, Jump_09_43ed
+	jr z, TitleShimmerStep
 	dec a
 	ld [wScreenTimer], a
 	jp Jump_09_443f
-Jump_09_43ed:
+
+TitleShimmerStep:
 	ld a, [wTitlePaletteSet]
 	ld h, $00
 	ld l, a
@@ -469,7 +474,7 @@ Jump_09_4479:
 	sla a
 	ld b, $00
 	ld c, a
-	ld hl, Data_09_4382
+	ld hl, TitleAnimScript
 	add hl, bc
 	ld a, [hli]
 	ld [wTitleAnimFrame], a
@@ -483,7 +488,7 @@ Jump_09_4497:
 	ld c, $08
 	ld h, $00
 	ld l, a
-	ld de, Data_09_4342
+	ld de, TitleAnimSpriteFrames
 	add hl, de
 	ld d, h
 	ld e, l
@@ -494,19 +499,20 @@ Jump_09_4497:
 Jump_09_44b5:
 	ld a, [wScreenAnimTempB]
 	and a
-	jr z, Jump_09_44c8
+	jr z, DrawTitleLogoSprites
 	ld b, a
 	ld a, [wScreenAnimTempA]
 	and $01
 	ld a, b
-	jr nz, Jump_09_44c8
+	jr nz, DrawTitleLogoSprites
 	dec a
 	ld [wScreenAnimTempB], a
-Jump_09_44c8:
+
+DrawTitleLogoSprites:
 	sla a
 	ld h, $00
 	ld l, a
-	ld de, Data_09_4362
+	ld de, TitleLogoRevealPointers
 	add hl, de
 	ld e, [hl]
 	inc hl
@@ -522,7 +528,7 @@ Jump_09_44d7:
 	ld b, $00
 	ld c, a
 	push hl
-	ld hl, Data_09_422e
+	ld hl, TitleLogoSpriteEntries
 	add hl, bc
 	push hl
 	pop bc
@@ -733,7 +739,17 @@ DebugEraseSaveData:
 	rst $10
 	dwb ResetSRAMDefaultTable
 	ret
-	db $0e, $00, $f0, $8b, $cb, $4f, $28, $01, $0c, $79, $ea, $82, $c2, $c9
+
+UnusedJoypadBFlagCheck:
+	ld c, $00
+	ldh a, [hJoypadHeld]
+	bit 1, a
+	jr z, Jump_09_4642
+	inc c
+Jump_09_4642:
+	ld a, c
+	ld [wCameraYAltFollow], a
+	ret
 
 GameOverStrips:
 	db $9a, $a6, $09, $00, $e0, $00, $da, $00, $e6, $00, $de, $00, $f4, $00, $e8, $00
@@ -1211,7 +1227,7 @@ BuildRankingRow:
 	push hl
 	pop de
 	call FormatNumber
-	ld hl, Data_09_507f
+	ld hl, RankingPlaceTiles
 	ldh a, [hTemp9]
 	sla a
 	sla a
@@ -1424,7 +1440,8 @@ NameEntryTilemap:
 	INCBIN "data/bank_09_4daf.bin"
 	ds 200, $00
 	INCBIN "data/bank_09_5057.bin", $0, $28
-Data_09_507f:
+
+RankingPlaceTiles:
 	INCBIN "data/bank_09_5057.bin", $28, $28
 
 RankingScreenPalettes:
@@ -1636,7 +1653,8 @@ NameEntryCursorX:
 
 NameEntryKeyChars:
 	INCBIN "data/bank_09_523e.bin", $c0, $60
-Data_09_535e:
+
+NameEntryCharSlotX:
 	INCBIN "data/bank_09_523e.bin", $120, $6
 
 NameEntryLetterColours:
@@ -1678,7 +1696,7 @@ Jump_09_539b:
 	ld a, [wNameEntryCharPos]
 	ld c, a
 	ld b, $00
-	ld hl, Data_09_535e
+	ld hl, NameEntryCharSlotX
 	add hl, bc
 	ld c, [hl]
 	ld hl, wShadowOAM
@@ -2006,7 +2024,8 @@ Jump_09_55d3:
 	dec b
 	jr nz, Jump_09_55d3
 	ret
-Data_09_55da:
+
+EmptyStripList:
 	db $00
 
 CGBOnlyScreen:
@@ -2048,11 +2067,13 @@ Jump_09_55e2:
 	ret
 Jump_09_5628:
 	ret
-Data_09_5629:
+
+SuperPlayersTitleTilemap:
 	INCBIN "data/bank_09_5629.bin"
 	ds 84, $ff
 	INCBIN "data/bank_09_57b0.bin", $0, $b9
-Data_09_5869:
+
+SuperPlayersTitleAttrmap:
 	INCBIN "data/bank_09_57b0.bin", $b9, $2b
 	ds 119, $00
 	ds 16, $04
@@ -2225,25 +2246,25 @@ SuperPlayersPickLevel:
 	bit 6, a
 	jr z, Jump_09_5c11
 	bit 6, b
-	ld hl, Data_09_5c9b
+	ld hl, SuperPlayersNextLevel
 	jp Jump_09_5c66
 Jump_09_5c11:
 	bit 7, a
 	jr z, Jump_09_5c1d
 	bit 7, b
-	ld hl, Data_09_5ca4
+	ld hl, SuperPlayersPrevLevel
 	jp Jump_09_5c66
 Jump_09_5c1d:
 	bit 4, a
 	jr z, Jump_09_5c29
 	bit 4, b
-	ld hl, Data_09_5c87
+	ld hl, SuperPlayersNextWorld
 	jp Jump_09_5c66
 Jump_09_5c29:
 	bit 5, a
 	jr z, Jump_09_5c35
 	bit 5, b
-	ld hl, Data_09_5c91
+	ld hl, SuperPlayersPrevWorld
 	jp Jump_09_5c66
 Jump_09_5c35:
 	ld a, b
@@ -2297,13 +2318,17 @@ Jump_09_5c85:
 	jp hl
 Jump_09_5c86:
 	ret
-Data_09_5c87:
+
+SuperPlayersNextWorld:
 	db $fa, $f1, $c3, $c6, $04, $e6, $1f, $c3, $ad, $5c
-Data_09_5c91:
+
+SuperPlayersPrevWorld:
 	db $fa, $f1, $c3, $d6, $04, $e6, $1f, $c3, $ad, $5c
-Data_09_5c9b:
+
+SuperPlayersNextLevel:
 	db $fa, $f1, $c3, $3c, $e6, $1f, $c3, $ad, $5c
-Data_09_5ca4:
+
+SuperPlayersPrevLevel:
 	db $fa, $f1, $c3, $3d, $e6, $1f, $c3, $ad, $5c, $ea, $f1, $c3, $3e, $08, $e0, $9b
 	db $3e, $47, $e0, $f2, $c9
 
@@ -2317,13 +2342,13 @@ LoadSuperPlayersTitleGfx:
 	call CopyBytesFromBank
 	ld a, $01
 	ldh [rVBK], a
-	ld hl, Data_09_5869
+	ld hl, SuperPlayersTitleAttrmap
 	ld de, $9800
 	ld bc, $0240
 	call CopyBytes
 	xor a
 	ldh [rVBK], a
-	ld hl, Data_09_5629
+	ld hl, SuperPlayersTitleTilemap
 	ld de, $9800
 	ld bc, $0240
 	call CopyBytes

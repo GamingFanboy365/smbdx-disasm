@@ -467,7 +467,8 @@ ReadLevelDemoJoypad:
 	xor c
 	and c
 	ldh [hJoypadPressed], a
-Jump_0b_48a9:
+
+AdvanceDemoInputIndex:
 	ld hl, wDemoInputIndex
 	ld e, [hl]
 	inc hl
@@ -529,7 +530,7 @@ Jump_0b_52cd:
 	xor c
 	and c
 	ld [wVsJoypadPressed2], a
-	jp Jump_0b_48a9
+	jp AdvanceDemoInputIndex
 
 RecordDemoJoypad:
 	ld hl, wDemoRecordIndex
@@ -1520,8 +1521,18 @@ Jump_0b_5eb4:
 	ld hl, wBooResetDialogStep
 	inc [hl]
 	ret
-	db $fa, $78, $c1, $d6, $02, $fe, $79, $30, $06, $21, $60, $c3, $34, $3e, $78, $ea
-	db $78, $c1, $c9
+
+BooDialogUnreachableTail:
+	ld a, [wWindowY]
+	sub $02
+	cp $79
+	jr nc, Jump_0b_5ed8
+	ld hl, wBooResetDialogStep
+	inc [hl]
+	ld a, $78
+Jump_0b_5ed8:
+	ld [wWindowY], a
+	ret
 Jump_0b_5edc:
 	ldh a, [hJoypadPressed]
 	and $30

@@ -4,12 +4,15 @@
 SECTION "ROM Bank $18", ROMX[$4000], BANK[$18]
 
 	INCBIN "gfx/bank_18_4000.2bpp"
-Data_18_7000:
+
+TitleScreenTilemap:
 	INCBIN "data/bank_18_7000.bin"
-Data_18_7240:
+
+TitleScreenAttrmap:
 	ds 65, $00
 	INCBIN "data/bank_18_7281.bin", $0, $1ff
-Data_18_7480:
+
+OpeningLogoTilemap:
 	INCBIN "data/bank_18_7281.bin", $1ff, $2d0
 
 TitlePaletteSets:

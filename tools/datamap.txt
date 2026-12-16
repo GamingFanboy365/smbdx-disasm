@@ -1,3 +1,77 @@
+04:52e1 04:52e2 table         StrayRet ; single unreachable $c9 (ret) byte after the previous routine's ret, before CongratsTiles -- none [medium confidence]
+04:52e2 04:5ae2 tiles         CongratsTiles ; Staff-roll / congratulations font and logo tiles: 128 tiles to $8800 -- LoadCongratsGraphics 04:6a1a (hl=CongratsTiles de=$8800 bc=$0800 CopyBytes)
+04:5ae2 04:60e2 text          CongratsTextLines ; Staff roll lines: 64 lines x 20 tile bytes (5ae2-5fe1), then $100 zero bytes; line 0 blank, lines 1-2 big title, 60-63 logo -- SetCongratsLineSource 04:69d9 (CongratsTextLines + 20*n; CongratsVBlankScrollRow copies 32 bytes/line); Jump_04_68d5 uses lines 3-4 (Data_04_5b1e, 5b32) at $9a40/$9ae0; LoadCongratsGraphics lines 1-2 at $9900/$9920
+04:60e2 04:66e2 table         CongratsLineAttrs ; BG attributes for the staff-roll lines: 20 bytes per line at CongratsTextLines + $600 (lines 0-2 are zero) Entry: 20 attribute bytes -- CongratsVBlankScrollRow (home: add $0600 to the line source, copy to VRAM1); LoadCongratsGraphics (Data_04_60f6, Data_04_610a); Jump_04_68d5 (Data_04_611e, Data_04_6132)
+04:6722 04:681b table         CongratsLineOrder ; Staff-roll scroll script: one byte per 8-px step, 0 = blank line else a CongratsTextLines line number (249 entries; the loop reads 256, so the last 7 reads take code bytes 681b-6821) -- SetCongratsLineSource (ld hl,CongratsLineOrder; add wCongratsLineIndex)
+04:681e 04:682e jumptable     CongratulationsJumpTable ; CongratulationsScreen sub-state jump table (8 entries) -- CongratulationsScreen rst $00
+04:687a 04:687d ptrs          FarCallArg ; inline far-call target after rst $10 -> FarFadeBGPalettesToTarget -- CongratulationsScreen
+04:68c3 04:68c6 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarBrightenBGPalettes -- CongratulationsScreen
+04:6956 04:6959 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarFadeBGPalettesToTarget -- CongratulationsScreen
+06:476a 06:478a table         PeachSpriteTopRows ; Peach (final castle captive) top sprite pair per animation frame: 8 frames x (tile, attr, tile, attr) Entry: tile,attr,tile,attr -- DrawPeach 06:47ba (wObjectAnimFrame*4 -> DrawSpritePairAt)
+06:478a 06:47aa table         PeachSpriteBottomRows ; Peach bottom sprite pair per frame (drawn 16 px lower) Entry: tile,attr,tile,attr -- DrawPeach (same index, Data_06_478a)
+06:47aa 06:47ba table         PeachFrameOffsets ; Per-frame X offset (47aa-47b1, subtracted) and Y offset (47b2-47b9, added) for Peach's top row -- DrawPeach (Data_06_47aa / Data_06_47b2 indexed by wObjectAnimFrame)
+06:5560 06:5566 jumptable     LoadRankingTradeJumpTable ; LoadRankingTrade sub-state table -- LoadRankingTrade rst $00
+06:55aa 06:55ad ptrs          FarCallArg ; inline far-call target after rst $10 -> LoadRankingTable -- ranking trade
+06:5619 06:5623 jumptable     RankingTradeJumpTable ; RankingTrade sub-state table: prompt, connect, exchange, success, failure -- RankingTrade rst $00
+06:5697 06:56e6 text          RankingTradeBlankStrips ; Same two strips as RankingTradePromptStrips filled with blank tile $a4 (erases the prompt) -- Jump_06_5713 / Jump_06_572e (CopyBytes bc=$004f to wVRAMBuffer)
+06:581a 06:581d ptrs          FarCallArg ; inline far-call target after rst $10 -> LoadGlobalSaveData -- ranking trade
+06:5828 06:582b ptrs          FarCallArg ; inline far-call target after rst $10 -> SaveGlobalSaveData -- ranking trade
+06:5859 06:5879 table         RankingTradeDoneSprites ; 8 OAM entries (2x4 icon, tiles $b0/$b2) shown after a successful exchange Entry: Y, X, tile, attr -- RankingTrade Jump_06_5879 (copy $20 bytes to wShadowOAM while wRankingTradeTimer runs)
+06:58ae 06:58ce table         RankingTradeFailSprites ; 8 OAM entries (tiles $b4/$b6) shown after a failed exchange Entry: Y, X, tile, attr -- RankingTrade Jump_06_58ce
+06:5912 06:5916 jumptable     ChallengeMissJumpTable ; ChallengeMissScreen step table -- ChallengeMissScreen rst $00
+06:596e 06:5972 jumptable     ChallengeMissSubJumpTable ; ChallengeMissScreen sub-state table -- Jump_06_596b rst $00
+06:59b2 06:59ba jumptable     EndingSceneJumpTable ; EndingScene step jump table (wScreenStep) -- EndingScene rst $00
+06:59bd 06:59c0 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarBrightenBGPalettes -- EndingScene
+06:59cf 06:59de farptrs       EndingTilePtrs ; 5 far pointers (lo,hi,bank) by wEndingType-1 to the ending picture tiles ($800 bytes to $8800): 29:4000, 29:4420, 29:4920, 29:4e80, 29:5410 -- EndingScene Jump_06_59ed (x3 index, CopyBytesFromBank bc=$0800 de=$8800)
+06:59de 06:59ed farptrs       EndingPalettePtrs ; 5 far pointers to the ending picture palettes (AlbumPicturePalettes 0-4 in bank $0a) -- EndingScene Jump_06_5b62 (LoadPalettes when hCameraY = $70)
+06:5abf 06:5ac2 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarFadeBGPalettesToTarget -- EndingScene
+06:5ac5 06:5ac8 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarFadeObjColoursToTarget -- EndingScene
+06:5ae2 06:5aec jumptable     EndingSceneSubJumpTable ; EndingScene step 3 sub-state jump table -- Jump_06_5adf rst $00
+06:5bf4 06:5c15 table         EndingMarioSprites ; Ending scene sprites when playing Mario: 8 OAM entries then $ff (Y shifted by hCameraY) Entry: Y, X, tile, attr; $ff ends -- DrawEndingSprites 06:5c52 (wPlayerCharacter = 0)
+06:5c15 06:5c52 table         EndingLuigiSprites ; Ending scene sprites when playing Luigi: 15 OAM entries then $ff Entry: Y, X, tile, attr; $ff ends -- DrawEndingSprites (wPlayerCharacter != 0)
+06:5c87 06:5c8f jumptable     AfterCastleJumpTable ; AfterCastleScreen sub-state jump table -- AfterCastleScreen rst $00
+06:5c92 06:5c95 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarBrightenBGPalettes -- AfterCastleScreen
+06:5cb0 06:5fb0 tiles         AfterCastleTiles ; Tiles for the after-castle text screen: 48 tiles to $8800 (5e9a-5faf is zero) -- AfterCastleScreen Jump_06_6280 (hl=Data_06_5cb0 de=$8800 bc=$0300 CopyBytes)
+06:5fb0 06:6280 screen        AfterCastleTilemap ; After-castle text screen 20x18 tiles + attributes (attr half all zero) -- AfterCastleScreen Jump_06_6280 (CopyScreenTilemap a=$06 hl=Data_06_5fb0 de=$99c0)
+06:62ee 06:62f1 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarFadeBGPalettesToTarget -- AfterCastleScreen
+09:400d 09:4010 farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> LoadGlobalSaveData -- LoadOpeningLogo
+09:4074 09:4077 farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> LoadMysteryRoomMessage -- LoadOpeningLogo custom opening
+09:407a 09:407d farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> LoadCustomOpeningScreen -- LoadOpeningLogo custom opening
+09:40ab 09:40b1 jumptable     OpeningLogoJumpTable ; OpeningLogo sub-state jump table (3 entries) -- OpeningLogo rst $00
+09:40ce 09:40d1 farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> FarBrightenBGPalettes -- OpeningLogo
+09:41d1 09:41d4 farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> LoadGlobalSaveData -- LoadTitleScreen
+09:422e 09:42d2 table         TitleLogoSpriteEntries ; Title screen logo sprite pieces: 41 OAM entries Entry: 4 bytes: Y, X, tile, attr -- Jump_09_44d7/Jump_09_44f0 in TitleScreen: entry index*4 from a run list, copies 'count' bytes to wShadowOAM2
+09:42d2 09:4342 table         TitleLogoSpriteRuns ; 16 run lists for the logo reveal: pairs (first entry index into TitleLogoSpriteEntries, byte count to copy), $ff-terminated Entry: (index, nbytes)* + $ff -- Jump_09_44d7 via TitleLogoRevealPointers
+09:4342 09:4362 sprites       TitleAnimSpriteFrames ; 4 frames of a 2-sprite (16x16, X-mirrored) title animation, tiles $70-$76 Entry: 2 OAM entries (Y,X,tile,attr) = 8 bytes -- Jump_09_4497: wTitleAnimFrame*8 -> TitleCopyOAMEntries c=8 to wShadowOAM
+09:4362 09:4382 ptrs          TitleLogoRevealPointers ; 16 word pointers to TitleLogoSpriteRuns, indexed by wScreenAnimTempB (counts $10 down to 0) -- Jump_09_44c8 (sla a; ld de,Data_09_4362; add; ld e,[hl]...)
+09:4382 09:4396 table         TitleAnimScript ; 10 steps of (wTitleAnimFrame, duration) for TitleAnimSpriteFrames, read backwards Entry: frame (0-3), frames to show -- Jump_09_4479: (wScreenAnimTempC-1)*2, TempC starts at $0a
+09:4399 09:439d jumptable     TitleScreenJumpTable ; TitleScreen sub-state jump table (2 entries) -- TitleScreen rst $00
+09:43a9 09:43ac farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> FarFadeBGPalettesToTarget -- TitleScreen
+09:4635 09:4638 farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> ResetSRAMDefaultTable -- DebugEraseSaveData
+09:46e6 09:46e9 farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> SaveGlobalSaveData -- LoadGameOverScreen
+09:4732 09:4735 farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> SaveFileHighScore -- SaveSuperPlayersTopScore
+09:476e 09:4772 jumptable     GameOverScreenJumpTable ; GameOverScreen sub-state jump table -- GameOverScreen rst $00
+09:4822 09:4826 jumptable     TimeUpScreenJumpTable ; TimeUpScreen sub-state jump table -- TimeUpScreen rst $00
+09:488e 09:4b5e screen        RankingScreenTilemap ; Ranking screen (and attract ranking demo) 20x18 tiles + attributes, tileset $1b -- LoadRankingScreen / LoadRankingDemo 09:4b5e (CopyScreenTilemap a=$09 hl=RankingScreenTilemap de=$99c0)
+09:4bb8 09:4bbb farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> LoadRankingTable -- LoadRankingScreen
+09:4bcb 09:4bd1 jumptable     RankingScreenJumpTable ; RankingScreen sub-state jump table -- RankingScreen rst $00
+09:4d66 09:4d6a jumptable     RankingDemoJumpTable ; RankingDemo (attract) sub-state jump table -- RankingDemo rst $00
+09:4daf 09:507f screen        NameEntryTilemap ; Name entry screen 20x18 tiles + attributes (letter grid, COLOR, END) -- LoadNameEntryScreen 09:50f1 (CopyScreenTilemap a=$09 hl=NameEntryTilemap de=$99c0)
+09:507f 09:50a7 table         RankingPlaceTiles ; Place-number tiles at the start of each ranking row: 10 places x 2 (attr, tile) pairs Entry: attr, tile, attr, tile -- BuildRankingRow 09:4c60 (hTemp9*4 -> 4 bytes copied to wRankingRowBuffer)
+09:50ea 09:50ed farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> LoadRankingTable -- LoadRankingFindPlace
+09:523e 09:529e table         NameEntryCursorY ; Name entry cursor sprite Y per key position (6 rows x 16, index wNameEntryCursor = row<<4|col) -- NameEntryScreen Jump_09_539b
+09:529e 09:52fe table         NameEntryCursorX ; Name entry cursor sprite X per key position (6 x 16) -- NameEntryScreen Jump_09_539b
+09:535e 09:5364 table         NameEntryCharSlotX ; X of the second (underline) sprite for each of the 6 name characters (wNameEntryCharPos) -- NameEntryScreen Jump_09_539b (ld hl,Data_09_535e; add wNameEntryCharPos; OAM X of tile $b6 sprite at Y $30)
+09:536c 09:5370 table         NameEntryLetterColoursPad ; 4 unreferenced bytes after NameEntryLetterColours (00 00 ff 03 = 2 more RGB555 colours, black and yellow) -- none (NameEntryLetterColours only indexes 4 colours) [medium confidence]
+09:5373 09:5377 jumptable     NameEntryScreenJumpTable ; NameEntryScreen sub-state jump table -- NameEntryScreen rst $00
+09:54ed 09:54f0 farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> (07:5a04) -- NameEntryScreen
+09:55da 09:55db table         EmptyStripList ; VRAM strip list with no strips (just the $00 terminator); VRAMStripLists entry 2 -- DrawVRAMStrips via VRAMStripLists entry 2 (home)
+09:55de 09:55e2 jumptable     CGBOnlyScreenJumpTable ; CGBOnlyScreen sub-state jump table -- CGBOnlyScreen rst $00
+09:5629 09:5869 map:32x18     SuperPlayersTitleTilemap ; For Super Players title BG tile numbers, 18 rows of 32 (VRAM0 $9800); bytes 575c-57af are $ff (ds 84) -- LoadSuperPlayersTitleGfx 09:5cb9 (hl=Data_09_5629 de=$9800 bc=$0240 CopyBytes)
+09:5869 09:5aa9 attrmap:32x18 SuperPlayersTitleAttrmap ; For Super Players title BG attributes, 18 rows of 32 (VRAM1 $9800) -- LoadSuperPlayersTitleGfx (rVBK=1, hl=Data_09_5869 de=$9800 bc=$0240)
+09:5aec 09:5af4 jumptable     SuperPlayersTitleJumpTable ; SuperPlayersTitle sub-state jump table -- SuperPlayersTitle rst $00
+09:5b08 09:5b0b farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> LoadSaveFile -- SuperPlayersTitle
+09:5c87 09:5cb9 table         SuperPlayersLevelStepCode ; CODE shown as db: four 'jp hl' targets that change wSuperPlayersLevel (world*4+level) and one common tail -- SuperPlayersPickLevel 09:5c00 -> Jump_09_5c66 'jp hl' with hl = Data_09_5c87/5c91/5c9b/5ca4
 0a:4080 0a:4350 screen        AlbumPageTilemap0 ; Album page 0 background: 20x18 tile ids then 20x18 attributes (picture thumbnail slots use tile ids < $aa, frame/decor tiles >= $aa). -- AlbumBuildPageTilemap (ExpandScreenTilemap, hl = AlbumPageTilemapPtrs[wAlbumPage], wCopyBank $0a); AlbumSlidePageLeftStep/RightStep read single columns (+$168 = attribute of same cell) during page turns
 0a:4350 0a:4620 screen        AlbumPageTilemap1 ; Album page 1 background: 20x18 tile ids then 20x18 attributes (picture thumbnail slots use tile ids < $aa, frame/decor tiles >= $aa). -- AlbumBuildPageTilemap (ExpandScreenTilemap, hl = AlbumPageTilemapPtrs[wAlbumPage], wCopyBank $0a); AlbumSlidePageLeftStep/RightStep read single columns (+$168 = attribute of same cell) during page turns
 0a:4620 0a:48f0 screen        AlbumPageTilemap2 ; Album page 2 background: 20x18 tile ids then 20x18 attributes (picture thumbnail slots use tile ids < $aa, frame/decor tiles >= $aa). -- AlbumBuildPageTilemap (ExpandScreenTilemap, hl = AlbumPageTilemapPtrs[wAlbumPage], wCopyBank $0a); AlbumSlidePageLeftStep/RightStep read single columns (+$168 = attribute of same cell) during page turns
@@ -64,13 +138,151 @@
 0a:6fec 0a:702c table         AlbumPopupSprites1 ; 16 OAM entries of the popup with choice 1 highlighted. Entry: db dy, x, tile, attr -- Jump_0a_703a (hl = Data_0a_6fec when wPopupChoice != 0)
 0a:7262 0a:7268 ptrs          AlbumOverlayMapPtrs ; Pointers (bank $24) to the 3 message-frame overlay maps. -- AlbumLoadOverlayMap (wAlbumOverlayIndex 0-2; wCopyBank $24)
 0a:73a1 0a:73a4 farcall       FarCallArgs_0a_73a1 ; Inline rst $10 far-call operand (dwb) -> LoadAlbumMessage (07:5d90). -- FarCall (rst $10) reads the 3 bytes after the rst
+0b:438f 0b:488f inputs        LevelDemoInputs ; Recorded joypad for the attract level demo (state $3b, World 1-1): one hJoypadHeld byte per frame; $500-byte buffer, the first $4b0 (1200) frames are played (438f-483e), 483f-488e is unplayed recording tail (43 non-zero bytes) -- ReadLevelDemoJoypad 0b:488f (LevelDemoInputs + wDemoInputIndex; stops at index $04b0 -> state 2), called from LevelDemo 03:4006
+0b:48c5 0b:4dc5 inputs        VsDemoInputs1 ; Recorded player-1 joypad for the attract VS demo (state $3d, course area $3a): one held byte per frame, $500 bytes, first $4b0 played -- ReadVsDemoJoypads 0b:52c5 (from VsDemo 03:4013) once wRaceStarted: -> wVsJoypadHeld1/Pressed1; shares wDemoInputIndex and the $4b0 limit at Jump_0b_48a9
+0b:4dc5 0b:52c5 inputs        VsDemoInputs2 ; Recorded player-2 joypad for the attract VS demo, parallel to VsDemoInputs1 (same frame index) -- ReadVsDemoJoypads 0b:52c5 -> wVsJoypadHeld2/Pressed2
+0b:53a2 0b:5672 screen        VsCourseSelectTilemap ; VS / You vs Boo course select 20x18 tiles + attributes -- LoadVsCourseSelect 0b:575e (CopyScreenTilemap)
+0b:56f2 0b:572e text          VsTallyStripTemplates ; VsTallyStripTemplate (56f2, 3 two-digit counters, 32 bytes) and BooTallyStripTemplate (5712, 2 counters, 28 bytes) -- DrawVsTallies 0b:5834 / DrawBooTallies 0b:58ad [medium confidence]
+0b:57ab 0b:57ae ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadMarioLuigiPalettes -- VS course select
+0b:57ed 0b:57f0 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadPlayerPalette -- VS course select
+0b:5913 0b:5a19 table         CourseCursorTables ; CourseCursorY (2), CourseCursorX (4), CourseCursorFrames: 8 frames x 8 OAM entries (y off, x off, tile, attr) Entry: 8 x (dy, dx, tile, attr) -- VsCourseSelect / DrawCourseSelectSprites
+0b:5a19 0b:5a4d table         CourseSelectPlayerSpriteTables ; player-figure placement for course select by wLinkMaster: 5a19 X (2), 5a1b Y by size (2), 5a1d facing (2), 5a1f 3 OAM entries, 5a2b X offsets (2), 5a2d 4 OAM entries, 5a3d X offsets (2), 5a3f 3 OAM entries, 5a4b X offsets (2) -- DrawCourseSelectPlayers 0b:5d0a and Jump_0b_5c5a/5c9c/5cd7 [medium confidence]
+0b:5a50 0b:5a54 jumptable     VsCourseSelectJumpTable ; VsCourseSelect sub-state table -- VsCourseSelect rst $00
+0b:5b13 0b:5b16 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadPlayerPalette -- VS course select
+0b:5b22 0b:5b25 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadMarioObjPalette -- VS course select
+0b:5b2a 0b:5b2d ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadLuigiObjPalette -- VS course select
+0b:5b5e 0b:5b61 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadMarioObjPalette -- VS course select
+0b:5b66 0b:5b69 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadLuigiObjPalette -- VS course select
+0b:5bd5 0b:5bd8 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadMarioLuigiPalettes -- VS course select
+0b:5bdd 0b:5be0 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadPlayerPalette -- VS course select
+0b:5d4f 0b:5d52 ptrs          FarCallArg ; inline far-call target after rst $10 -> (03:7370) -- VS course select
+0b:5d91 0b:5d94 ptrs          FarCallArg ; inline far-call target after rst $10 -> (03:7370) -- VS course select
+0b:5d95 0b:5dcd table         MenuBooSpriteFrames ; Boo sprite pairs: 7 frames x (tile, attr, tile, attr) at 5d95 and X-flipped copies at 5db1 Entry: tile,attr,tile,attr -- UpdateMenuBoo 0b:5dd1 (ld hl,Data_0b_5d95 + frame*4, DrawSpritePairAt) [medium confidence]
+0b:5eae 0b:5eb4 jumptable     BooResetDialogJumpTable ; Boo reset dialog step table -- Jump_0b_5ea7 rst $00
+0b:5f34 0b:5f37 ptrs          FarCallArg ; inline far-call target after rst $10 -> (07:5cce) -- VS course select
+0b:5f68 0b:5f7f text          BooResetDoneStrips ; strip list (23 bytes) drawn after the Boo record reset -- Jump_0b_5f51 area (ld hl,Data_0b_5f68) [medium confidence]
+0b:5ff2 0b:6002 table         VsCourseAreaOffsets ; VsCourseAreaOffsets (8: course -> wArea-$3a) and VsCourseDefaultPowerUps (8: 0 small 1 big 2 fire) -- SetVsCourseArea 0b:602d, SelectVsCourse 0b:600c
 0e:5800 0e:5ad0 screen        RecordsPageTilemap ; course records map page (ranking substate 3): 20x18 tiles then attributes. NOTE: layout.txt currently counts this inside gfx bank_0e_4000 (4000-5acf), but it is a tilemap -- Jump_14_724f: wCopyBank $0e, ld hl,$5800 (shown as Data_14_5800), ExpandScreenTilemap; tiles from 0e:4800/0e:5000 by HDMA [medium confidence]
+0e:5b50 0e:71d0 screen        WorldMapTilemaps ; 8 world maps, 20x18 tiles + attrs each, picked by world (Lost Levels swaps 2-3, 4-5, 6-7) -- LoadWorldMapScreen Jump_11_5d99 (hl = Data_11_5b50 + world*$2d0, CopyScreenTilemap a=$0e)
 0e:71d0 0e:74a0 screen        MysteryRoomItem1Design0Preview ; Item 1 design 0 preview screen. -- 15:741f
 0e:74a0 0e:7770 screen        MysteryRoomItem1Design1Preview ; Item 1 design 1 preview screen. -- 15:741f
 0e:7770 0e:7a40 screen        MysteryRoomItem1Design2Preview ; Item 1 design 2 preview screen. -- 15:741f
 0e:7a40 0e:7d10 screen        MysteryRoomItem1Design3Preview ; Item 1 design 3 preview screen. -- 15:741f
 0e:7d10 0e:7fe0 screen        MysteryRoomItem1Design4Preview ; Item 1 design 4 preview screen. -- 15:741f
-0f:6da0 0f:7bb0 screen        MysteryRoomItem1Design2Pages ; Item 1 design 2: 5 consecutive print pages (720 bytes each). -- 15:7178 via Jump_15_7191 / Jump_15_571e
+0f:4600 0f:4800 tiles         AnimTilesPlaceholder1 ; 32 copies of one placeholder 'X' tile (00 00 00 00 66 22 3c 14 18 08 3c 14 66 22 00 00) in the animated-tile bank -- none read; neighbouring 0f:4000-45ff is read by DMAAnimTilesTo8800 [medium confidence]
+0f:4c80 0f:5000 tiles         AnimTilesPlaceholder2 ; 56 tiles, mostly the same 'X' placeholder tile, after the animated tiles at 0f:4c00-4c7f -- none read [medium confidence]
+0f:5600 0f:5800 tiles         AnimTilesPlaceholder3 ; 32 copies of the 'X' placeholder tile before PauseWindowTilemap -- none read [medium confidence]
+0f:5800 0f:5ad0 screen        PauseWindowTilemap ; pause window 20x18 tiles + attributes, copied to the window map $9c00 -- PrepareLevelScreen 0b:61ac (CopyScreenTilemap a=$0f hl=PauseWindowTilemap de=$9c00)
+0f:5ad0 0f:5da0 screen        ChallengePauseWindowTilemap ; second pause window 20x18 tiles + attributes at $9c00 (loaded by the VS / You vs Boo race setup despite its current name) -- PrepareVsRaceScreen 0b:6204 (CopyScreenTilemap a=$0f hl=ChallengePauseWindowTilemap de=$9c00)
+0f:5da0 0f:6da0 tiles         SuperPlayersTitleTiles ; For Super Players title tiles, 256 tiles to $8800 (already extracted as gfx/bank_0f_5da0) -- LoadSuperPlayersTitleGfx (hl=Data_0f_5da0 de=$8800 bc=$1000 bank $0f)
+0f:6da0 0f:7bb0 screen        MysteryRoomPrintDesign2 ; Five consecutive 20x18 pages (tiles+attrs each, 6da0/7070/7340/7610/78e0) of a printable Mystery Room design drawn with the 0f:5da0 tiles; the print loop expands one page per ExpandScreenTilemap call and continues from hl -- Jump_15_7191 via Data_15_7178 entry 2 (a0 6d 0f) with Data_15_7187 entry 2 = $85,$03 (wPrintPageCount, wPrintLastPageBands); later pages via wPrintTilemapPtr [medium confidence]
+11:4000 11:4026 text          ContinueQuestionStrips ; Continue screen strip list (CONTINUE? / YES / NO); currently DISASSEMBLED AS CODE (sbc a,d / and [hl] ...) and should be db -- LoadContinueScreen 11:4026 via wVRAMStripList=$0a -> VRAMStripLists entry 10
+11:4078 11:407e table         YesNoCursorTiles ; Cursor/blank tiles for YES/NO: 2 choices x 3 tiles Entry: 3 tile numbers ($ca = cursor, $f4 = blank) -- ContinueScreen Jump_11_4089 (wContinueChoice*3 -> vertical strip $9ae8 mode 2, 3 tiles)
+11:4081 11:4089 jumptable     ContinueScreenJumpTable ; ContinueScreen sub-state jump table -- ContinueScreen rst $00
+11:41ed 11:41f0 ptrs          FarCallArg ; inline far-call target 07:5584 after rst $10 -- ContinueScreen Jump_11_41cd
+11:4283 11:4286 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadPlayerPalette -- LoadFileSelect
+11:42af 11:42b2 ptrs          FarCallArg ; inline far-call target after rst $10 -> LoadGlobalSaveData -- LoadFileSelect
+11:42bf 11:42c2 table         FileCursorX ; Cursor X per save file -- FileSelect (ld hl,FileCursorX + wSaveFile)
+11:42e3 11:42ed jumptable     FileSelectJumpTable ; FileSelect sub-state table -- FileSelect rst $00
+11:431f 11:4322 ptrs          FarCallArg ; inline far-call target after rst $10 -> LoadSaveFile -- FileSelect
+11:4542 11:4545 ptrs          FarCallArg ; inline far-call target after rst $10 -> (03:79cc) -- FileSelect
+11:456e 11:4571 ptrs          FarCallArg ; inline far-call target after rst $10 -> LoadSaveFile -- FileSelect
+11:45af 11:45b5 table         FileLabelAddrs ; BG address of each file's level label (big-endian words $9a62, $9a68, $9a6e) -- BuildFileLevelStrip 11:45b5 (wSaveFile*2)
+11:45e5 11:45f7 text          FileLabelBlankStrips ; 3 one-strip lists that fill a file label with 4 blank tiles (ctl $44 = fill 4) -- AppendFileLabelBlank via FileLabelBlankPtrs
+11:45f7 11:45fd ptrs          FileLabelBlankPtrs ; pointers to the 3 FileLabelBlankStrips by wSaveFile -- AppendFileLabelBlank 11:45fd (ld hl,Data_11_45f7)
+11:4773 11:4789 jumptable     FileSelectMenuJumpTable ; file select sub-state table (11 entries) -- Jump_11_4770 rst $00
+11:4789 11:478c table         FileBitMasks ; bit per file in wValidSaveFiles (asm shows it as 'dw Jump_0204; db $01') -- FileSelect (ld hl,FileBitMasks)
+11:4870 11:4873 ptrs          FarCallArg ; inline far-call target after rst $10 -> LoadSaveFile -- FileSelect
+11:4991 11:4994 ptrs          FarCallArg ; inline far-call target after rst $10 -> (07:5584) -- FileSelect
+11:4a3e 11:4a41 ptrs          FarCallArg ; inline far-call target after rst $10 -> (07:539c) -- FileSelect
+11:4a44 11:4a47 ptrs          FarCallArg ; inline far-call target after rst $10 -> ResetSRAMDefaultTable -- FileSelect
+11:4c99 11:4ca1 table         MainMenuIconParams ; LostLevelsIconParams (4c99) and BooIconParams (4c9d) for DrawMainMenuIcon Entry: attr, first tile, VRAM hi, VRAM lo -- LoadMainMenu / Jump_11_4f4c (ld hl,LostLevelsIconParams / BooIconParams; call DrawMainMenuIcon)
+11:4ca1 11:4cb1 text          MainMenuIconBlankStrips ; Strip list that blanks a 3x3 icon: 3 strips of 3 fill tiles ($82) at $9ac3/$9ae3/$9b03 -- Jump_11_4f65 (CopyBytes bc=$0010 to wVRAMBuffer, then patches the address lows to $ce/$ee for the Boo slot)
+11:4cb1 11:4cb4 table         MainMenuModeCursorY ; Cursor sprite Y for main-menu modes 0-2 -- UpdateMainMenuModeCursor 11:4dcc (Data_11_4cb1 + wGameMode -> OAM Y, X $11)
+11:4cb4 11:4cb7 table         MainMenuExtrasCursorX ; Cursor sprite X for modes 4-6 (Ranking/Album/Toy Box), Y $6a -- UpdateMainMenuExtrasCursor (wGameMode & 3)
+11:4cb7 11:4cb9 table         MainMenuUnlockCursorX ; Cursor X for the two unlockable slots (modes 3 and 7), Y $55 -- UpdateMainMenuUnlockCursor 11:4ecf
+11:4ccf 11:4cd3 jumptable     MainMenuJumpTable ; MainMenu step table -- MainMenu rst $00
+11:4d03 11:4d06 ptrs          FarCallArg ; inline far-call target after rst $10 -> RequestLinkConnection -- MainMenu
+11:4d47 11:4d4a ptrs          FarCallArg ; inline far-call target after rst $10 -> ClearLinkSessionFlags -- MainMenu
+11:4d51 11:4d54 ptrs          FarCallArg ; inline far-call target after rst $10 -> LoadGlobalSaveData -- MainMenu
+11:5010 11:5054 sprites       MainMenuSpriteGroupA ; 4 OAM lists ($ff-terminated) for the first main-menu sprite group (5010 6 sprites, 5029 4, 503a 2, 5043 4): animation frames Entry: (Y,X,tile,attr)* $ff -- SetMainMenuSprites 11:50c0 (5010), Jump_11_4fb9/4fd6 (5010), Jump_11_4f8c via MainMenuSpriteFramePtrs (all four)
+11:5054 11:505c ptrs          MainMenuSpriteFramePtrs ; 4 pointers to the group-A frames: 5043, 503a, 5029, 5010 -- Jump_11_4f8c (index (wMenuScreenTimer & $18) >> 2, CopyUntilFF to wShadowOAM4)
+11:505c 11:50c0 sprites       MainMenuSpriteGroupsBC ; Two more pairs of $ff-terminated OAM lists (505c/5075 and 508e/50a7), 6 sprites each: two-frame animations of two main-menu figures Entry: (Y,X,tile,attr)x6, $ff -- SetMainMenuSprites (505c -> wShadowOAM10, 508e -> wShadowOAM16); Jump_11_4fb9 uses 5075, Jump_11_4fd6 picks 508e or 50a7 by wMenuScreenTimer
+11:50e4 11:523e text          MainMenuHighlightStrips ; 6 strip lists (VRAMStripLists entries 12-17): attribute/tile repaint of the three mode panels, normal (50e4, 5162, 51e0) and highlighted (5123, 51a1, 520f) -- UpdateMainMenuModeCursor sets wVRAMStripList = $0f + wGameMode; others restore; drawn by DrawVRAMStrips (Jump_14e0 mode 0)
+11:523e 11:52be table         ChallengeCursorFrames ; Challenge menu level cursor: 8 animation frames x 8 sprites (2 rows of 4) as (tile, attr) Entry: 8 x (tile, attr) -- MoveChallengeLevelCursor 11:5a4d / Jump_11_5aef ((hFrameCounter & $0e)*8 -> 16 bytes; 2x4 loop, X += 8, Y += $10)
+11:52be 11:52c6 table         ChallengeGridRowY ; cursor Y per world row (wArea >> 2) -- Jump_11_5aef (ld hl,Data_11_52be)
+11:52c6 11:52ca table         ChallengeGridColumnX ; cursor X per level column (wArea & 3) -- Jump_11_5aef (ld hl,Data_11_52c6)
+11:52ca 11:52d2 table         WorldBitMasks ; 1 << world, tested against wChallengeOpenLevels / wClearedLevels -- Jump_11_5acb, DrawWorldMapClearMark 11:62ef, Jump_11_6323
+11:53b7 11:53ba ptrs          FarCallArg ; inline far-call target after rst $10 -> (07:5b10) -- Challenge menu
+11:54c9 11:54cd jumptable     ChallengeMenuJumpTable ; ChallengeMenu sub-state table -- ChallengeMenu rst $00
+11:54d1 11:54f9 jumptable     ChallengeMenuStepTable ; ChallengeMenu step table (20 entries, odd steps wait at Jump_11_6cf1) -- Jump_11_54cd rst $00 on wScreenStep
+11:5652 11:5655 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarBrightenBGColour -- Challenge menu
+11:5659 11:565c ptrs          FarCallArg ; inline far-call target after rst $10 -> FarFadeBGColourToTarget -- Challenge menu
+11:57f4 11:57f7 ptrs          FarCallArg ; inline far-call target after rst $10 -> SaveGlobalSaveData -- Challenge menu
+11:5962 11:5965 ptrs          FarCallArg ; inline far-call target after rst $10 -> (07:5b10) -- Challenge menu
+11:5b48 11:5b73 text          WorldMapChallengePanelStrips ; Challenge-mode strip list appended after the level label (red-coin row at $9b69, score row at $9ba7) -- LoadWorldMapScreen Jump_11_5e69 (CopyBytes bc=$002b to wVRAMBufferPlus9), digits/coins patched in after
+11:5b73 11:5bb4 text          WorldMapPanelStrips ; Normal-mode strip list appended after the level label (fills at $99cb-$9a2b, rows at $9b61/$9ba1) -- LoadWorldMapScreen Jump_11_5e3b (CopyBytes bc=$0041)
+11:5bb4 11:5bd3 text          WorldMapGoalIconStrips ; Challenge goal icon strips (2 rows of 6 pairs at $99ec/$9a0c); tiles patched for earned red coins/score/egg -- Jump_11_5ed0 (copy $1f bytes)
+11:5bd3 11:5c00 text          WorldMapClearedMarkStrips ; 4 strips of 4 (attr,tile) at $9b8f..$9bef for the cleared-level marks; tiles patched from wClearedLevels -- Jump_11_5f45 (CopyBytes bc=$002d)
+11:5c00 11:5c10 text          WorldMapCastleClearedStrips ; 3 fill strips blanking map spots when wWorldMapCastleCleared = 1 -- Jump_11_5f2e (CopyBytes bc=$0010)
+11:5c10 11:5c40 table         WorldMapLevelMarkAddrs ; per world: BG addresses (big-endian) of the marks for levels 1-3 Entry: 3 x (hi, lo) -- Jump_11_5fdf ((world)*6, copies wLevel&3 addresses into wVRAMBuffer)
+11:5cc0 11:5cd6 text          LostLevelsMapPatchStrips ; two 11-byte strip lists patching the shared map for Lost Levels worlds 2 (5cc0) and 3 (5ccb) -- LoadWorldMapScreen Jump_11_5dc7/5dcc (CopyBytes bc=$000b)
+11:5cd9 11:5ce3 jumptable     LoadWorldMapJumpTable ; LoadWorldMapScreen sub-state table -- LoadWorldMapScreen rst $00
+11:5e05 11:5e08 ptrs          FarCallArg ; inline far-call target after rst $10 -> LoadLevelChallengeRecord -- world map
+11:5e15 11:5e18 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadPlayerPalette -- world map
+11:6018 11:6038 table         WorldMapLevelY ; marker Y per level (32) -- GetWorldMapLevel users: Jump_11_5cf2, WalkWorldMapMarker, DrawWorldMapSpriteRow
+11:6038 11:6058 table         WorldMapLevelX ; marker X per level (32) -- same
+11:6058 11:612a table         WorldMapPaths ; Walk paths: per level a Y list (6058-60c0) and an X list (60c1-6129) of the same length, waypoints from the previous level to this one; the walk ends when the marker reaches WorldMapLevelY/X Entry: n bytes (Y or X coordinates) -- WalkWorldMapMarker 11:6252 (wWorldMapPathIndex into both lists), LoadWorldMapScreen Jump_11_5d17 (first 2 points)
+11:612a 11:616a ptrs          WorldMapPathYPointers ; 32 words -> Y waypoint lists -- LoadWorldMapScreen, WalkWorldMapMarker
+11:616a 11:61aa ptrs          WorldMapPathXPointers ; 32 words -> X waypoint lists -- LoadWorldMapScreen, WalkWorldMapMarker
+11:61aa 11:61ad table         WorldMapMarkerTiles ; 3 animation frames (first tile) of the map marker -- DrawWorldMapMarker 11:6207
+11:61b3 11:61b7 jumptable     UpdateWorldMapJumpTable ; UpdateWorldMapScreen sub-state table -- UpdateWorldMapScreen rst $00
+11:61cc 11:61cf ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadPlayerPalette -- world map
+11:63cf 11:63d7 jumptable     WorldMapCastleClearJumpTable ; castle-cleared sequence step table -- Jump_11_63cb rst $00 on wScreenStep
+11:6619 11:6639 table         WorldMapSpriteRows ; 4 rows of 4 sprites (tile, attr) for DrawWorldMapSpriteRow: 6619/6621 castle-clear frames, 6629/6631 mirrored ($20) frames Entry: 4 x (tile, attr) -- Jump_11_6501 (6619/6621), Jump_11_6537 (6629/6631)
+11:6663 11:6673 table         WorldMapCastleTileAddrs ; BG address (big-endian) of the castle per world -- DrawWorldMapClearedCastle 11:6673
+11:66d5 11:6702 text          ResultsGoalBannerStrips ; 3 strip lists (15 bytes each) drawing a 2x2 goal banner: red coins (66d5), score (66e4), Yoshi egg (66f3); ResultsGoalBanners points here -- Jump_11_6a34 (copy $0f) and BlinkResultsGoalBanner via ResultsGoalBanners 11:6deb
+11:67c4 11:67d6 text          ResultsScoreDigitsStrip ; strip template at $9a8b, 7 pairs, digits filled from FormatNumber(wScore) -- Jump_11_6a89 (copy $12 bytes, then writes digits at wVRAMBufferPlus3+)
+11:67d6 11:6812 text          ResultsCaptionStrips ; 3-strip list redrawn on steps 3/13/23 for normal levels ($9a67 12 pairs, $9a87 12 pairs, $9aaf 1 pair) -- Jump_11_6cb0 (copy $3c) [medium confidence]
+11:6812 11:684e text          ResultsCaptionStripsCastle ; castle-level version of ResultsCaptionStrips -- Jump_11_6cb0 (wLevel & 3 = 3) [medium confidence]
+11:6851 11:6857 jumptable     LoadChallengeResultsJumpTable ; LoadChallengeResultsScreen sub-state table -- LoadChallengeResultsScreen rst $00
+11:6879 11:687c ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadPlayerPalette -- Challenge results / level select
+11:68e2 11:68e5 ptrs          FarCallArg ; inline far-call target after rst $10 -> PlaceResultsScreenPlayer -- Challenge results / level select
+11:68e8 11:68eb ptrs          FarCallArg ; inline far-call target after rst $10 -> UpdateResultsScreenPlayer -- Challenge results / level select
+11:68f8 11:68fb ptrs          FarCallArg ; inline far-call target after rst $10 -> UpdateResultsScreenPlayer -- Challenge results / level select
+11:6915 11:6951 ptrs          ChallengeResultsStepTable ; ChallengeResults step table (30 entries) -- ChallengeResults rst $00 on wScreenStep
+11:6c9f 11:6ca2 ptrs          FarCallArg ; inline far-call target after rst $10 -> (07:5bb7) -- Challenge results / level select
+11:6ca8 11:6cab ptrs          FarCallArg ; inline far-call target after rst $10 -> SaveGlobalSaveData -- Challenge results / level select
+11:6dbe 11:6deb text          ResultsGoalBannerStripsAlt ; second frame of the three goal banners (15 bytes each); ResultsGoalBannersAlt points here -- BlinkResultsGoalBanner 11:6df7 via ResultsGoalBannersAlt 11:6df1
+11:6deb 11:6df7 ptrs          ResultsGoalBannerPtrs ; ResultsGoalBanners (66d5,66e4,66f3) and ResultsGoalBannersAlt (6dbe,6dcd,6ddc) -- BlinkResultsGoalBanner
+11:6e32 11:6e36 jumptable     YoshiHatchJumpTable ; YoshiHatchScreen sub-state table -- YoshiHatchScreen rst $00
+11:6edf 11:6ee2 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadPlayerPalette -- Challenge results / level select
+11:6f84 11:6fe4 table         ChallengeScoreTargets ; Challenge score goal per level, 24-bit binary little-endian (e.g. $000c80) Entry: lo, mid, hi -- LoadWorldMapScreen Jump_11_5e87 (wLevel*3 -> wChallengeScoreTarget, FormatNumber)
+11:6fe4 11:6fe5 table         StrayRet ; single $c9 after ChallengeScoreTargets, then zero fill -- none [medium confidence]
+13:4000 13:4004 table         VsResultMusic ; music id per wVsOutcome (0,1,3; outcome 2 silences) -- LoadVsResultScreen 13:6520 (Data_13_4000 + outcome -> wMusicRequest)
+13:4004 13:401c farptrs       VsResultTilePtrs ; far pointers (lo,hi,bank) to $1000 bytes of result-screen tiles, index Data_13_651c[side^1] (0 or $0c) + outcome*3: 16:6000,16:4000,17:5000,17:5000 / 16:7000,16:5000,17:5000,17:5000 -- LoadVsResultScreen -> VsResultLoadTiles 13:6a7b (HDMA $800 to $8800 and $800 to $9000)
+13:401c 13:402c ptrs          VsResultTilemapPtrs ; 8 words (bank $13) to result tilemaps, index VsResultSideOffsets[side^1] (0/8) + outcome*2: 403c,430c,45dc,4e4c / 48ac,4b7c,45dc,4e4c -- LoadVsResultScreen (CopyScreenTilemap a=$13 de=$9820)
+13:402c 13:403c ptrs          VsResultPalettePtrs ; 8 words (bank $13) to the result palettes: 511c,551c,591c,591c / 5d1c,611c,591c,591c -- LoadVsResultScreen (LoadPalettes a=$13, 128 bytes)
+13:403c 13:511c screen        VsResultTilemaps ; 6 VS result screens, 20x18 tiles + attributes each (403c, 430c, 45dc, 48ac, 4b7c, 4e4c), drawn at $9820 -- LoadVsResultScreen via VsResultTilemapPtrs
+13:519c 13:533c palette       VsMarioLosesPaletteFileTail ; unread rest of an S-CG-CAD palette file: 48 more palettes (519c-531b, mostly $7fff) and the 32-byte footer 'NAK1989 S-CG-CADVer1.23 901226' -- none (LoadPalettes reads only the first $80 bytes)
+13:541c 13:541f table         PaletteGapBytes ; 3 stray non-zero bytes (77 76 70) in the zero gap between two palette files -- none [low confidence]
+13:559c 13:573c palette       VsMarioWinsPaletteFileTail ; unread rest of an S-CG-CAD palette file (palettes $80-$1ff + 32-byte footer) -- none (LoadPalettes reads $80)
+13:599c 13:5b3c palette       VsDrawPaletteFileTail ; unread rest of an S-CG-CAD palette file (palettes $80-$1ff + 32-byte footer) -- none (LoadPalettes reads $80)
+13:5d9c 13:5f3c palette       VsLuigiLosesPaletteFileTail ; unread rest of an S-CG-CAD palette file (palettes $80-$1ff + 32-byte footer) -- none (LoadPalettes reads $80)
+13:619c 13:633c palette       VsLuigiWinsPaletteFileTail ; unread rest of an S-CG-CAD palette file (palettes $80-$1ff + 32-byte footer) -- none (LoadPalettes reads $80)
+13:651c 13:6520 table         VsResultSideBases ; Data_13_651c: 2 tile-pointer bases (0, $0c) by side; VsResultSideOffsets 651e: 2 tilemap/palette bases (0, 8) -- LoadVsResultScreen
+13:6660 13:6663 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadBooPalette -- VS result screen
+13:66c5 13:66d5 text          VsWinCountStrips ; 2 strip templates (2 tiles at $9a26 and $9a32) filled with the win-count digits -- VsDrawWinCountLeft / VsDrawWinCountRight (ld hl,Data_13_66c5 / 66cd)
+13:66d5 13:66d9 table         VsRecordCoinOffsets ; offset of each side's player record (0 or $80) into wVsRecordCoins -- LoadVsResultScreen Jump_13_65e4
+13:66dd 13:66e5 jumptable     VsResultCountJumpTable ; VsResultCountUpWins step table -- VsResultCountUpWins rst $00
+13:6836 13:683e ptrs          VsTallyPointers ; WRAM address of the tally to increment per outcome ($c390 wVsWinsP2, $c38f wVsWinsP1, $c391 wVsDraws x2) -- VsAddResultTally 13:683e
+13:68ac 13:68dc table         BooRankTimeLimits ; You vs Boo rank thresholds: 3 tables (68ac, 68bc, 68cc) of 8 course times (16-bit LE), index course row*4+col Entry: 16-bit time -- UpdateBooRaceRank 13:68dc
+13:694f 13:6952 ptrs          FarCallArg ; inline far-call target after rst $10 -> (07:5d06) -- VS result screen
+13:6960 13:6963 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarUpdateMenuBoo -- VS result screen
+13:6968 13:6974 jumptable     BooResultSpriteJumpTable ; BooResultSpriteStep table (5 entries) + 2-byte table Data_13_6972 (01 02) -- BooResultSpriteStep rst $00; ld hl,Data_13_6972
+13:69be 13:69c0 table         BooResultAnimFrames ; 2 animation frames for the Boo result sprite -- Jump_13_69a5 area (ld hl,Data_13_69be + wObjectStep -> wObjectAnimFrame)
+13:69f4 13:69f7 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarLoadBooPalette -- VS result screen
+13:6a40 13:6a67 text          VsTimeOutBannerStrips ; 2 strips of 8 tiles ($50-$5f) at $9846/$9866: time-out banner -- VsDrawTimeOutBanner 13:6a67 (copies $27 bytes)
 14:4003 14:4037 jumptable     ToyBoxSubStateJumpTable ; rst $00 jump table of the 26 Toy Box (game state $2d) substates: menu, fortune, calendar, calendar memo, course roulette -- ToyBoxScreen (14:4000) ldh a,[hGameSubState]; rst $00
 14:40cb 14:40ce farcall       FarCallOperand_LoadGlobalSaveData ; inline far-call operand (dwb LoadGlobalSaveData) following `ld a,$14 / rst $10` -- rst $10 FarCall reads the 3 bytes after the rst and returns past them
 14:40db 14:40de farcall       FarCallOperand_LoadLevelChallengeRecord ; inline far-call operand (dwb LoadLevelChallengeRecord) following `ld a,$14 / rst $10` -- rst $10 FarCall reads the 3 bytes after the rst and returns past them
@@ -264,6 +476,8 @@
 15:7a19 15:7a1f table         MelodyLengthChars ; 3 chars that set note length, then their lengths ($0c,$18,$06). -- PlayMessageAsMelody: compare 7a19..7a1b; length = [$7a1c+i]
 15:7a1f 15:7a2f table         MelodyNoteChars ; 8 note chars, then the 8 SFX ids played ($81 = rest). -- PlayMessageAsMelody: cp loop over 8 at 7a1f; sfx = [$7a27+i]
 15:7a2f 15:7a3b table         MelodyAccidentalChars ; 6 accidental/octave chars after a note, then the SFX id offset added for each. -- PlayMessageAsMelody Jump_15_7ae8: 6 chars at 7a2f; delta = [$7a35+i]
+16:4000 16:5000 tiles         VsResultTilesA ; VS result screen tiles ($1000: $800 to $8800 + $800 to $9000) for side 0 outcome 1 -- VsResultLoadTiles via VsResultTilePtrs entry 1 (00 40 16)
+16:5000 16:6000 tiles         VsResultTilesB ; VS result screen tiles for side 1 outcome 1 -- VsResultTilePtrs entry 5 (00 50 16)
 17:7000 17:7180 tiles         AlbumLockedThumbTiles0 ; Placeholder thumbnail (24 tiles, 4x6) for a page-0 picture not yet obtained (already extracted as gfx). -- AlbumLoadPagePictureTiles Jump_0a_51c3 (hl=$7000 bank $17, bc=$180); AlbumQueuePictureDMA HDMA src $70/$71 xx
 17:7200 17:7380 tiles         AlbumNewThumbTiles0 ; Placeholder thumbnail (24 tiles, 4x6) for a page-0 picture obtained but not yet viewed. -- AlbumLoadPagePictureTiles (ld hl,$7200; wCopyBank $17; bc=$0180 to $9000+i*$180); AlbumQueuePictureDMA Jump_0a_5e3e (HDMA src $72/$73 xx, bank $17, $100+$80)
 17:7380 17:7400 tiles         Bank17FillerTiles7380 ; 8 unused filler tiles (repeated 'x' pattern) after AlbumNewThumbTiles0. -- none (no copy reaches past $737f) [medium confidence]
@@ -275,12 +489,25 @@
 17:78a0 17:7900 tiles         Bank17FillerTiles78a0 ; 6 unused filler tiles ('x' pattern). -- none [medium confidence]
 17:7900 17:7ba0 tiles         AlbumNewQuarterTiles ; Placeholder quarter thumbnail (42 tiles, 7x6) for a quarter obtained but not yet viewed. -- Jump_0a_5301 (ld hl,Data_0a_7900 = 17:7900; wCopyBank $17; bc=$2a0); AlbumQueuePictureDMA Jump_0a_604c (HDMA src $79+chunk, $100/$100/$a0)
 17:7ba0 17:8000 tiles         Bank17FillerTiles7ba0 ; 70 unused filler tiles ('x' pattern) to the end of bank $17. -- none [medium confidence]
-18:7890 18:7b60 screen        MysteryRoomItem0Design0Preview ; Item 0 design 0 preview screen. -- 15:73c6
-18:7b60 18:7e30 screen        MysteryRoomItem0Design1Preview ; Item 0 design 1 preview screen. -- 15:73c6
-19:7660 19:7930 screen        MysteryRoomItem0Design2Preview ; Item 0 design 2 preview screen. -- 15:73c6
-19:7930 19:7c00 screen        MysteryRoomItem0Design3Preview ; Item 0 design 3 preview screen. -- 15:73c6
-19:7c00 19:7ed0 screen        MysteryRoomItem0Design4Preview ; Item 0 design 4 preview screen. -- 15:73c6
+18:7000 18:7240 map:32x18     TitleScreenTilemap ; Title screen BG tile numbers, 18 rows of 32 (copied linearly to $99c0-$9bff, VRAM bank 0) -- LoadTitleScreen 09:4105 (CopyBytesFromBank hl=Data_18_7000 de=$99c0 bc=$0240, wCopyBank=$18)
+18:7240 18:7480 attrmap:32x18 TitleScreenAttrmap ; Title screen BG attributes, 18 rows of 32 (VRAM bank 1 $99c0); first 65 bytes are zero (asm shows them as ds 65) -- LoadTitleScreen 09:4105 (rVBK=1, hl=Data_18_7240 de=$99c0 bc=$0240)
+18:7480 18:7750 screen        OpeningLogoTilemap ; Opening (Nintendo) logo screen, 20x18 tiles + 20x18 attributes -- LoadOpeningLogo 09:4000 (CopyScreenTilemap a=$18 hl=Data_18_7480 de=$99c0)
+18:7850 18:7890 palette       OpeningLogoPalettes ; Opening logo: 8 BG palettes; LoadPalettes reads 128 bytes, so its OBJ half comes from 18:7890-78cf, the start of MysteryRoomDesignMap0 -- LoadOpeningLogo (LoadPalettes a=$18 de=OpeningLogoPalettes, c=$80) [medium confidence]
+18:7890 18:7b60 screen        MysteryRoomDesignMap0 ; 20x18 tilemap + attrs drawn with the title tileset (bank $18 tiles at $8800+); preview picture 0 of Mystery Room item 0 -- MysteryRoomLoadPreviewMap 15:73b6 -> Jump_15_73d5 via Data_15_73c6 entry 0 (lo,hi,bank = 90 78 18), ExpandScreenTilemapToBuffer2
+18:7b60 18:7e30 screen        MysteryRoomDesignMap1 ; Second Mystery Room item-0 preview tilemap (same style as 18:7890) -- Jump_15_73d5 via Data_15_73c6 entry 1 (60 7b 18)
+19:7000 19:72d0 screen        MainMenuTilemap ; Main menu 20x18 tiles + attributes, tileset $19 -- LoadMainMenu 11:4b60 (CopyScreenTilemap a=$19 hl=Data_19_7000 de=$99c0)
+19:72d0 19:75a0 screen        FileSelectTilemap ; File select 20x18 tiles + attributes -- LoadFileSelect 11:4200 (ld hl,FileSelectTilemap, CopyScreenTilemap)
+19:7660 19:7930 screen        MysteryRoomDesignMap2 ; Mystery Room item-0 preview tilemap 2 (first 64 bytes double as the 'OBJ palettes' that LoadFileSelect reads past FileSelectPalettes) -- Jump_15_73d5 via Data_15_73c6 entry 2 (60 76 19)
+19:7930 19:7c00 screen        MysteryRoomDesignMap3 ; Mystery Room item-0 preview tilemap 3 -- Data_15_73c6 entry 3 (30 79 19)
+19:7c00 19:7ed0 screen        MysteryRoomDesignMap4 ; Mystery Room item-0 preview tilemap 4 -- Data_15_73c6 entry 4 (00 7c 19)
+1a:7000 1a:72d0 screen        ChallengeResultsTilemap ; Challenge results screen for levels x-1..x-3 -- LoadChallengeResultsScreen 11:684e (hl=Data_11_7000 with a=$1a -> 1a:7000)
+1a:72d0 1a:75a0 screen        ChallengeResultsCastleTilemap ; Challenge results screen for castle levels (x-4) -- LoadChallengeResultsScreen (hl=Data_11_72d0 -> 1a:72d0 when wLevel&3 = 3)
+1b:7000 1b:72d0 screen        RankingTradeTilemap ; Infrared ranking-trade screen 20x18 tiles + attributes, tileset $1b -- LoadRankingTrade 06:555a (CopyScreenTilemap a=$1b hl=Data_1b_7000 de=$99c0)
 1b:7350 1b:7750 tiles         AlbumMemoryTiles ; 64 tiles of the Album memory page (already gfx). -- Jump_0a_7396 (wCopyBank $1b; ld hl,Data_0a_7350 = 1b:7350; bc=$400 -> $8800)
+1b:7750 1b:7d50 tiles         CGBOnlyTiles ; CGB-only warning font/logo tiles, 96 tiles to $8800 (DMG palette $e4) -- CGBOnlyScreen Jump_09_55e2 (CopyBytesFromBank hl=CGBOnlyTiles de=$8800 bc=$0600 bank $1b)
+1b:7d50 1b:7f90 map:32x18     CGBOnlyTilemap ; CGB-only warning screen, 18 rows of 32 tile numbers, no attributes (DMG) -- CGBOnlyScreen Jump_09_55e2 (CopyBytesFromBank hl=CGBOnlyTilemap de=$9800 bc=$0240)
+1c:7000 1c:72d0 screen        ChallengeMissTilemap ; Challenge 'Miss' screen 20x18 tiles + attributes, tileset $1c -- ChallengeMissScreen Jump_06_5916 (CopyScreenTilemap a=$1c hl=Data_1c_7000 de=$99c0)
+1c:72d0 1c:75a0 screen        YoshiHatchTilemap ; Yoshi hatch screen 20x18 tiles + attributes, tileset $1c -- YoshiHatchScreen 11:6e2f Jump_11_6e36 (CopyScreenTilemap a=$1c hl=Data_1c_72d0)
 1c:7620 1c:7e00 tiles         MysteryRoomItem0PreviewTiles ; Item 0 (banner) preview tiles. -- Jump_15_6e0a: bank $1c hl=$7620 (mislabelled Data_15_7620) bc=$07e0
 1e:4000 1e:40e0 tiles         MysteryRoomItem3Design0Tiles ; Item 3 design 0 tiles (ids $80+), consecutive sets in bank $1e. -- 15:6c3d via Jump_15_6c5b (copies $1000 from the start)
 1e:40e0 1e:46e0 tiles         MysteryRoomItem3Design1Tiles ; Item 3 design 1 tiles (ids $80+), consecutive sets in bank $1e. -- 15:6c3d via Jump_15_6c5b (copies $1000 from the start)
@@ -293,6 +520,13 @@
 1e:6cb0 1e:7040 tiles         MysteryRoomItem3Design8Tiles ; Item 3 design 8 tiles (ids $80+), consecutive sets in bank $1e. -- 15:6c3d via Jump_15_6c5b (copies $1000 from the start)
 1e:7040 1e:7540 tiles         MysteryRoomItem3Design9Tiles ; Item 3 design 9 tiles (ids $80+), consecutive sets in bank $1e. -- 15:6c3d via Jump_15_6c5b (copies $1000 from the start) [medium confidence]
 1e:7540 1e:7ba0 tiles         AlbumPrint17Tiles ; Printer tile set (2bpp, VRAM-$8800 order: first $800 bytes = tiles $80-$ff, then tiles $00-$7f) of Album picture 17. -- AlbumPrintTilesPtrs entry 17 (AlbumSetupPrint: CopyBytesFromBank $800 -> WRAM2 $d800, $800 -> $d000; PrintGetBufferTileAddress = $d000 + id*16)
+20:4000 20:5800 tiles         EndingMarioTilesVRAM1 ; Ending background tiles for Mario, 384 tiles to VRAM bank 1 $8000-$97ff -- EndingScene Jump_06_59ed (wPlayerCharacter=0: push $4000; rVBK=1; CopyBytesFromBank wCopyBank=$20 de=$8000 bc=$1800)
+20:5800 20:7000 tiles         EndingLuigiTilesVRAM1 ; Ending background tiles for Luigi, 384 tiles to VRAM bank 1 -- EndingScene Jump_06_5a2a (ld hl,$5800; bc=$1800, bank $20)
+20:7000 20:72d0 screen        EndingMarioTilemapTop ; Ending scene (Mario) upper 20x18 tiles+attrs at $9800 (rows 14-17 are then overwritten by the lower map) -- EndingScene Jump_06_59ed (CopyScreenTilemap a=$20 hl=$7000 de=$9800)
+20:72d0 20:75a0 screen        EndingMarioTilemapBottom ; Ending scene (Mario) lower 20x18 map at $99c0; the camera pans down through both -- EndingScene (hl += $02d0, CopyScreenTilemap de=$99c0)
+20:75a0 20:7870 screen        EndingLuigiTilemapTop ; Ending scene (Luigi) upper map at $9800 -- EndingScene Jump_06_5a2a (hl=Data_06_75a0 = $20:75a0)
+20:7870 20:7b40 screen        EndingLuigiTilemapBottom ; Ending scene (Luigi) lower map at $99c0 -- EndingScene (+$02d0)
+20:7b40 20:7c40 palette       EndingTargetPalettes ; 2 x (8 BG + 8 OBJ) palettes by wPlayerCharacter; fade target in WRAM bank 7 -- EndingScene (Data_06_7b40 + char*$80, LoadPalettes a=$20 with rSVBK=7)
 20:7c40 20:7f10 screen        AlbumMemoryTilemap ; Background of the Album memory/message page (wAlbumPage 5, substate 11). -- Jump_0a_7396 (wCopyBank $20; ld hl,Data_0a_7c40 = 20:7c40; ExpandScreenTilemap)
 21:4000 21:4b00 tiles         AlbumPage0Tiles ; Album page 0 tile block (already gfx): thumbnails of its pictures from offset 0 ($180/$c0/$2a0 per slot), then page tiles; $800 -> $9000 and $300 -> $8800. -- Jump_0a_4f20 via AlbumPageThumbTilesPtrs; AlbumLoadPagePictureTiles/AlbumQueuePictureDMA (real thumbnails)
 21:4b00 21:5000 tiles         AlbumFrameTiles ; Shared Album page frame tiles $b0-$ff (already gfx). -- Jump_0a_4f20 (ld hl,Data_0a_4b00 = 21:4b00; bc=$500 -> $8b00)
