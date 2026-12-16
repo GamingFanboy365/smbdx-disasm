@@ -14,7 +14,7 @@ Data_0a_4e90:
 Data_0a_4e9a:
 	INCBIN "data/bank_0a_4000.bin", $e9a, $a
 
-Call_0a_4ea4:
+AlbumScreen:
 	ldh a, [hFFB6]
 	rst $00
 JumpTable_0a_4ea7:
@@ -37,7 +37,7 @@ Call_0a_4ec1:
 	inc [hl]
 	ret
 Jump_0a_4ec6:
-	call Call_1258
+	call SilenceAndDisableLCD
 	xor a
 	ldh [rIE], a
 	ldh [hFF93], a
@@ -87,12 +87,12 @@ Jump_0a_4f20:
 	ld hl, wD000
 	ld de, $9800
 	ld bc, $0240
-	call Call_1441
+	call CopyBytes
 	ld a, $01
 	ldh [rVBK], a
 	ld de, $9800
 	ld bc, $0240
-	call Call_1441
+	call CopyBytes
 	xor a
 	ldh [rVBK], a
 	ld a, [wD900]
@@ -106,43 +106,43 @@ Jump_0a_4f20:
 	ld h, [hl]
 	ld l, a
 	ld a, $21
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld de, $9000
 	ld bc, $0800
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	ld de, $8800
 	ld bc, $0300
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	ld hl, Data_0a_4b00
 	ld bc, $0500
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	call Call_0a_51b0
 	ld a, $02
 	ldh [rSVBK], a
 	ld hl, $9000
 	ld de, wD000
 	ld bc, $0800
-	call Call_1441
+	call CopyBytes
 	ld hl, $8800
 	ld bc, $0800
-	call Call_1441
+	call CopyBytes
 	ld a, $00
 	ldh [rSVBK], a
 	ld a, $21
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld hl, Data_0a_7c00
 	ld de, $8000
 	ld bc, $0200
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	ld a, $0a
 	ld b, $0a
 	ld de, Data_0a_4000
-	call Call_0f28
-	call Call_0e29
+	call LoadPalettes
+	call UpdatePalettes
 	ld a, $90
 	ld [wC178], a
 	xor a
@@ -156,7 +156,7 @@ Jump_0a_4f20:
 	ld a, $02
 	ld [wC0C1], a
 	ld a, $6d
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $01
 	ldh [rIE], a
 	ldh [hFF93], a
@@ -175,7 +175,7 @@ Call_0a_4fe2:
 	ld h, [hl]
 	ld l, a
 	ld a, $0a
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld a, $0a
 	call Call_1570
 	ld a, [wD900]
@@ -455,7 +455,7 @@ Jump_0a_51a1:
 
 Call_0a_51b0:
 	ld a, $17
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld a, [wD900]
 	rst $00
 JumpTable_0a_51b9:
@@ -499,7 +499,7 @@ Jump_0a_51c6:
 	jr nz, Jump_0a_5200
 	ld hl, Data_0a_7000
 	ld a, $17
-	ld [wC415], a
+	ld [wCopyBank], a
 	jr Jump_0a_5210
 Jump_0a_5200:
 	ld hl, wC42D
@@ -509,7 +509,7 @@ Jump_0a_5200:
 	jr nz, Jump_0a_521e
 	ld hl, $7200
 	ld a, $17
-	ld [wC415], a
+	ld [wCopyBank], a
 Jump_0a_5210:
 	ldh a, [hFF99]
 	ld e, a
@@ -517,7 +517,7 @@ Jump_0a_5210:
 	ld d, a
 	ld bc, $0180
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 Jump_0a_521e:
 	ldh a, [hFF97]
 	inc a
@@ -574,7 +574,7 @@ Jump_0a_523d:
 	jr nz, Jump_0a_527d
 	ld hl, $7400
 	ld a, $17
-	ld [wC415], a
+	ld [wCopyBank], a
 	jr Jump_0a_528d
 Jump_0a_527d:
 	ld hl, wC42D
@@ -584,7 +584,7 @@ Jump_0a_527d:
 	jr nz, Jump_0a_529b
 	ld hl, Data_0a_7500
 	ld a, $17
-	ld [wC415], a
+	ld [wCopyBank], a
 Jump_0a_528d:
 	ldh a, [hFF99]
 	ld e, a
@@ -592,7 +592,7 @@ Jump_0a_528d:
 	ld d, a
 	ld bc, $00c0
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 Jump_0a_529b:
 	ldh a, [hFF97]
 	inc a
@@ -651,7 +651,7 @@ Jump_0a_52c7:
 	jr nz, Jump_0a_5301
 	ld hl, Data_0a_7600
 	ld a, $17
-	ld [wC415], a
+	ld [wCopyBank], a
 	jr Jump_0a_5344
 Jump_0a_5301:
 	ld hl, wC42D
@@ -661,7 +661,7 @@ Jump_0a_5301:
 	jr nz, Jump_0a_5313
 	ld hl, Data_0a_7900
 	ld a, $17
-	ld [wC415], a
+	ld [wCopyBank], a
 	jr Jump_0a_5344
 Jump_0a_5313:
 	ldh a, [hFF98]
@@ -687,7 +687,7 @@ Jump_0a_5313:
 	ld hl, Data_0a_4e9a
 	add hl, bc
 	ld a, $21
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
@@ -699,7 +699,7 @@ Jump_0a_5344:
 	ld d, a
 	ld bc, $02a0
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	ldh a, [hFF97]
 	inc a
 	ldh [hFF97], a
@@ -726,7 +726,7 @@ Jump_0a_53f8:
 	bit 1, a
 	jr z, Jump_0a_540b
 	ld a, $63
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $18
 	ldh [hGameState], a
 	xor a
@@ -757,9 +757,9 @@ Jump_0a_540b:
 	and [hl]
 	jr nz, Jump_0a_5479
 	xor a
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $30
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	jp Jump_0a_5c31
 Jump_0a_5442:
 	ld a, [wD90D]
@@ -863,7 +863,7 @@ Jump_0a_54c0:
 Jump_0a_54e3:
 	ld [wD90E], a
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $08
 	ld [wD90C], a
 	jp Jump_0a_5c31
@@ -920,9 +920,9 @@ Jump_0a_550c:
 	ret
 Jump_0a_5552:
 	xor a
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $30
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	jp Jump_0a_5c31
 Jump_0a_555c:
 	ld hl, Data_0a_5362
@@ -952,12 +952,12 @@ Jump_0a_557b:
 	ld a, [hl]
 	ld [wD90D], a
 	ld a, $46
-	ldh [hFFF4], a
+	ldh [hSFX3Request], a
 	jp Jump_0a_5599
 Jump_0a_558f:
 	ld [wD90D], a
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_0a_5596:
 	jp Jump_0a_5c31
 Jump_0a_5599:
@@ -1187,11 +1187,11 @@ Jump_0a_5cc4:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ld de, wDFC0
+	ld de, wObjPalettes
 	ld bc, $0008
-	call Call_1441
+	call CopyBytes
 	ld a, $01
-	ldh [hFFC0], a
+	ldh [hPalettesDirty], a
 	ret
 
 Call_0a_5ce2:
@@ -2335,7 +2335,7 @@ Jump_0a_6c67:
 	ld d, [hl]
 	inc hl
 	ld a, [hl]
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld l, e
 	ld h, d
 	ld de, $8800
@@ -2344,7 +2344,7 @@ Jump_0a_6c67:
 	ldh a, [hFF9A]
 	ld b, a
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	pop bc
 	ld hl, Data_0a_6c0a
 	add hl, bc
@@ -2357,17 +2357,17 @@ Jump_0a_6c67:
 	ld h, d
 	ld b, $0a
 	ld de, $9800
-	call Call_0f56
+	call CopyScreenTilemap
 	call Call_0a_6e12
 	ld hl, $9800
 	ld de, wD480
 	ld bc, $0240
-	call Call_1441
+	call CopyBytes
 	ld a, $01
 	ldh [rVBK], a
 	ld hl, $9800
 	ld bc, $0240
-	call Call_1441
+	call CopyBytes
 	ld a, [wD90F]
 	ld c, $00
 	srl a
@@ -2377,18 +2377,18 @@ Jump_0a_6c67:
 	ld b, a
 	ld hl, Data_0a_63af
 	add hl, bc
-	ld de, wDF80
+	ld de, wBGPalettes
 	ld bc, $0038
-	call Call_1441
+	call CopyBytes
 	ld hl, Data_0a_63e7
 	ld bc, $0008
-	call Call_1441
+	call CopyBytes
 	ld hl, Data_0a_636f
 	ld bc, $0040
-	call Call_1441
+	call CopyBytes
 	ld a, $01
-	ldh [hFFC0], a
-	call Call_0e29
+	ldh [hPalettesDirty], a
+	call UpdatePalettes
 	xor a
 	ld [wC4EC], a
 	ld a, $0a
@@ -2403,7 +2403,7 @@ Jump_0a_6c67:
 	ld a, $0f
 	ld [wD90C], a
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $09
 	ldh [rIE], a
 	ldh [hFF93], a
@@ -2501,7 +2501,7 @@ Jump_0a_6e7f:
 	inc hl
 	ld a, [hl]
 	inc hl
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld [wC438], a
 	ld a, [hli]
 	ld [wC436], a
@@ -2514,11 +2514,11 @@ Jump_0a_6e7f:
 	ld de, wD800
 	ld bc, $0800
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	ld de, wD000
 	ld bc, $0800
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	ld a, $00
 	ldh [rSVBK], a
 	ldh a, [hFF97]
@@ -2534,7 +2534,7 @@ Jump_0a_6e7f:
 	ld d, [hl]
 	inc hl
 	ld a, [hl]
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld [wC435], a
 	ld l, e
 	ld h, d
@@ -2651,7 +2651,7 @@ Jump_0a_6f7e:
 	bit 1, a
 	jr z, Jump_0a_6f92
 	ld a, $63
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $01
 	ldh [hFFB6], a
 	ret
@@ -2659,7 +2659,7 @@ Jump_0a_6f92:
 	bit 0, a
 	jr z, Jump_0a_6fab
 	ld a, $31
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ldh a, [hGameState]
 	ld [wC416], a
 	ldh a, [hFFB6]
@@ -2723,7 +2723,7 @@ Jump_0a_7060:
 	bit 1, a
 	jr z, Jump_0a_7071
 	ld a, $31
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld hl, hFFB6
 	inc [hl]
 	jp Jump_0a_703a
@@ -2758,13 +2758,13 @@ Jump_0a_7099:
 	cp c
 	jr nz, Jump_0a_70af
 	ld a, $30
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	jp Jump_0a_703a
 Jump_0a_70af:
 	ld a, c
 	ld [wC418], a
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_0a_70b7:
 	jp Jump_0a_703a
 Jump_0a_70ba:
@@ -2793,14 +2793,14 @@ Jump_0a_714b:
 	ldh [rIE], a
 	ldh [hFF93], a
 	ld a, $26
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld hl, Data_0a_7de0
 	ld de, $9000
 	ld bc, $0100
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	ld a, $25
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld hl, wC471
 	ld de, $8800
 	ld a, $6c
@@ -2823,7 +2823,7 @@ Jump_0a_7175:
 	add hl, bc
 	ld bc, $0010
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	pop hl
 	ldh a, [hFF97]
 	dec a
@@ -2834,10 +2834,10 @@ Jump_0a_7175:
 	ld hl, $9000
 	ld de, wD000
 	ld bc, $0800
-	call Call_1441
+	call CopyBytes
 	ld hl, $8800
 	ld bc, $0800
-	call Call_1441
+	call CopyBytes
 	ld a, $00
 	ldh [rSVBK], a
 	ld hl, wD000
@@ -2854,26 +2854,26 @@ Jump_0a_71c6:
 	or c
 	jr nz, Jump_0a_71c6
 	ld a, $24
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld hl, Data_0a_5800
 	ld de, wD0A0
 	ld bc, $0100
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	ld de, wD2E0
 	ld bc, $0100
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	call Call_0a_7268
 	ld hl, wD000
 	ld de, $9800
 	ld bc, $0240
-	call Call_1441
+	call CopyBytes
 	ld a, $01
 	ldh [rVBK], a
 	ld de, $9800
 	ld bc, $0240
-	call Call_1441
+	call CopyBytes
 	xor a
 	ldh [rVBK], a
 	ld a, $03
@@ -2883,8 +2883,8 @@ Jump_0a_71c6:
 	ld a, $0a
 	ld b, $0a
 	ld de, Data_0a_70cb
-	call Call_0f28
-	call Call_0e29
+	call LoadPalettes
+	call UpdatePalettes
 	xor a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
@@ -2917,7 +2917,7 @@ Data_0a_7262:
 
 Call_0a_7268:
 	ld a, $24
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld a, [wC4FD]
 	cp $03
 	jr z, Jump_0a_7296
@@ -2932,11 +2932,11 @@ Call_0a_7268:
 	ld de, wD0A0
 	ld bc, $0100
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	ld de, wD2E0
 	ld bc, $0100
 	ld a, $0a
-	jp Call_1432
+	jp CopyBytesFromBank
 Jump_0a_7296:
 	ld hl, wD0A0
 	ld de, wD2E0
@@ -2966,7 +2966,7 @@ Jump_0a_72b4:
 	bit 1, a
 	jr z, Jump_0a_72c9
 	ld a, $63
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $04
 	ldh [hFFB6], a
 	jr Jump_0a_7315
@@ -2974,7 +2974,7 @@ Jump_0a_72c9:
 	bit 0, a
 	jr z, Jump_0a_72e8
 	ld a, $31
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ldh a, [hGameState]
 	ld [wC416], a
 	ldh a, [hFFB6]
@@ -3004,7 +3004,7 @@ Jump_0a_72e8:
 	ld a, $d2
 	ld [wC428], a
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_0a_7315:
 	ret
 Data_0a_7316:
@@ -3019,7 +3019,7 @@ Data_0a_7350:
 	db $ff, $7f, $a6, $02, $20, $01, $e0, $7d, $ff, $7f, $bc, $02, $19, $00, $ff, $7f
 	db $ff, $22, $d3, $04, $00, $00
 Jump_0a_7396:
-	call Call_1258
+	call SilenceAndDisableLCD
 	xor a
 	ldh [rIE], a
 	ldh [hFF93], a
@@ -3027,52 +3027,52 @@ Jump_0a_7396:
 	rst $10
 	dwb Call_07_5d90
 	ld a, $21
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld hl, Data_0a_7c00
 	ld de, $8000
 	ld bc, $0200
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	ld a, $1b
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld hl, Data_0a_7350
 	ld de, $8800
 	ld bc, $0400
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	call Call_0a_7464
 	ld a, $02
 	ldh [rSVBK], a
 	ld hl, $9000
 	ld de, wD000
 	ld bc, $0800
-	call Call_1441
+	call CopyBytes
 	ld hl, $8800
 	ld bc, $0800
-	call Call_1441
+	call CopyBytes
 	xor a
 	ldh [rSVBK], a
 	ld a, $20
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld hl, Data_0a_7c40
 	ld a, $0a
 	call Call_1570
 	ld hl, wD000
 	ld de, $9800
 	ld bc, $0240
-	call Call_1441
+	call CopyBytes
 	ld a, $01
 	ldh [rVBK], a
 	ld de, $9800
 	ld bc, $0240
-	call Call_1441
+	call CopyBytes
 	xor a
 	ldh [rVBK], a
 	ld a, $0a
 	ld de, Data_0a_7316
 	ld b, $0a
-	call Call_0f28
-	call Call_0e29
+	call LoadPalettes
+	call UpdatePalettes
 	ld a, $03
 	ld [wC4EC], a
 	ld a, $0a
@@ -3094,9 +3094,9 @@ Jump_0a_7396:
 	ld a, $09
 	ld [wCDF4], a
 	ld a, $6d
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $46
-	ldh [hFFF4], a
+	ldh [hSFX3Request], a
 	ld a, $09
 	ldh [rIE], a
 	ldh [hFF93], a
@@ -3110,7 +3110,7 @@ Call_0a_7464:
 	ld a, $6c
 	ldh [hFF97], a
 	ld a, $25
-	ld [wC415], a
+	ld [wCopyBank], a
 Jump_0a_7473:
 	ld b, $00
 	ld a, [hli]
@@ -3129,7 +3129,7 @@ Jump_0a_7473:
 	add hl, bc
 	ld bc, $0010
 	ld a, $0a
-	call Call_1432
+	call CopyBytesFromBank
 	pop hl
 	ldh a, [hFF97]
 	dec a
@@ -3141,7 +3141,7 @@ Jump_0a_749f:
 	bit 1, a
 	jr z, Jump_0a_74b2
 	ld a, $63
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $18
 	ldh [hGameState], a
 	xor a
@@ -3151,7 +3151,7 @@ Jump_0a_74b2:
 	bit 0, a
 	jr z, Jump_0a_74d1
 	ld a, $31
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ldh a, [hGameState]
 	ld [wC416], a
 	ldh a, [hFFB6]
@@ -3168,7 +3168,7 @@ Jump_0a_74d1:
 	and $10
 	jr nz, Jump_0a_74dd
 	ld a, $30
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ret
 Jump_0a_74dd:
 	xor a
@@ -3176,7 +3176,7 @@ Jump_0a_74dd:
 	ld a, $01
 	ldh [hFFB6], a
 	ld a, $46
-	ldh [hFFF4], a
+	ldh [hSFX3Request], a
 	ret
 	ds 22, $00
 Data_0a_7500:

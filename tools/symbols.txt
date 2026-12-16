@@ -176,3 +176,166 @@
 02:70d1 UpdateLift            
 02:7c9a InitBalanceLift        ; types $60-$63
 02:7cf6 UpdateBalanceLift     
+
+; --- home-bank helpers ---------------------------------------------------
+00:1441 CopyBytes             ; copy bc bytes from hl to de
+00:1432 CopyBytesFromBank     ; CopyBytes with ROMX bank wC415 mapped
+00:0f28 LoadPalettes          ; a = bank, de = 128 bytes of BG then OBJ colours; b = bank to restore
+00:0f3f LoadObjPalettes       ; a = bank, de = 64 bytes of OBJ colours; b = bank to restore
+00:0e29 UpdatePalettes        ; copy wBGPalettes/wObjPalettes to the hardware when hPalettesDirty
+00:0f56 CopyScreenTilemap     ; a = bank: copy a 20x18 tile block into a 32-wide BG map
+00:0fa6 StartHDMA             ; a = bank, bc = source, de = VRAM destination, l = length/mode
+00:128d ClearBGMaps           ; clear both BG maps and their attributes
+00:39f5 LoadTilesetBothBanks  ; a = bank: $4000-$57ff -> VRAM bank 0, $5800-$6fff -> VRAM bank 1
+00:10e4 Random                ; a = pseudo-random byte (frame counter + LY)
+00:25cb CheckObjectsFrozen    ; carry set while objects must not move (player dying, growing, ...)
+00:29ef DeleteObject          ; bc = slot
+00:29da DeleteObjectIfFallen  ; bc = slot: delete it once it is below the bottom of the area
+00:2920 DeleteObjectIfBehind  ; bc = slot: delete it once it is well left of the camera; carry if deleted
+00:1a3d ApplyObjectXSpeed     ; bc = slot: add the X speed (4.4 fixed point) to the X position
+00:1a79 ApplyObjectYSpeed     ; bc = slot: add the Y speed (4.4 fixed point) to the Y position
+00:1d21 CheckPlayerCollision  ; bc = slot: carry if the object touches the player
+00:2d4e GiveOneUp             ; lives + 1 (capped at 127), 1-up sound
+00:2d66 CollectCoin           ; coins + 1, 1-up at 100
+00:2e30 AddScore              ; add hFF97/hFF98 to the score
+00:2e90 AwardPoints           ; a = index into the points table at $2f4b ($0a = 1-up)
+00:2ed7 ScorePopupAtObject    ; bc = slot, hFF9B = points index
+02:76b3 SpawnScorePopup       ; object type $1e at hFF97/hFF98, hFF99
+02:772c UpdateScorePopup
+00:c17a wScore                ; 3 bytes
+00:c17f wLives
+00:c1f2 wCoins
+00:c415 wCopyBank             ; ROMX bank used by CopyBytesFromBank
+00:df80 wBGPalettes           ; 64 bytes
+00:dfc0 wObjPalettes          ; 64 bytes
+00:ffc0 hPalettesDirty
+00:d05a wObjectXSpeed         ; 15 slots
+00:d069 wObjectYSpeed         ; 15 slots
+
+; --- sound engine helpers (bank $1f) --------------------------------------
+1f:6838 SoundTablePointer     ; hl = table, a = 1-based index: hl = table[a - 1]
+1f:6845 SoundDecrementDE
+1f:6849 SoundIncrementBC
+1f:684d SetSquare1Regs        ; hl = 5 register bytes for NR10-NR14 (+1 stored to wDE90)
+1f:6856 SetSquare2Regs        ; hl = 4 register bytes for NR21-NR24
+1f:685f SetWaveRegs           ; hl = 5 register bytes for NR30-NR34
+1f:6868 SetNoiseRegs          ; hl = 4 register bytes for NR41-NR44
+00:de60 wSFXQueue1
+00:de61 wSFXPlaying1
+00:de70 wSFXQueue2
+00:de71 wSFXPlaying2
+00:de78 wSFXQueue3
+00:de79 wSFXPlaying3
+00:fff2 hSFX1Request          ; sound effect for queue 1, passed on by FlushSoundRequests
+00:fff3 hSFX2Request
+00:fff4 hSFX3Request
+07:4000 FlushSoundRequests    ; hSFXnRequest -> wSFXQueuen
+
+; --- game states (hGameState, see GameStateJumptable) -----------------------
+00:02ea GameState_LoadLevel            ; state $06, $09, $0a
+00:0418 GameState_PlayLevel            ; state $0b
+00:0473 GameState_EnterSubArea        ; state $0d
+00:06f4 GameState_VsCourseMenu         ; state $33
+00:07fe GameState_LoadLevelDemo        ; state $3b
+00:0879 GameState_LevelDemo            ; state $3c
+00:08b1 GameState_LoadVsDemo           ; state $3d
+00:0974 GameState_VsDemo               ; state $3e
+00:099e GameState_LoadRankingDemo      ; state $3f
+00:09b3 GameState_RankingDemo          ; state $40
+00:09bc GameState_PauseScreen          ; state $0c
+00:09c5 GameState_LoadOpeningLogo      ; state $00
+00:09d6 GameState_OpeningLogo          ; state $01
+00:09e7 GameState_LoadTitleScreen      ; state $02
+00:09f8 GameState_TitleScreen          ; state $03
+00:0a2d GameState_LoadRankingScreen    ; state $12
+00:0a36 GameState_RankingScreen        ; state $13
+00:0a69 GameState_LoadErrorScreen      ; state $29
+00:0a7a GameState_ErrorScreen          ; state $2a
+00:0a83 GameState_RankingTable         ; state $2b
+00:0a8c GameState_AlbumScreen          ; state $2c
+00:0a95 GameState_ToyBoxScreen         ; state $2d
+00:0aa7 GameState_LoadFileSelect       ; state $16
+00:0ab0 GameState_FileSelect           ; state $17
+00:0ae8 GameState_LoadMainMenu         ; state $18
+00:0b05 GameState_MainMenu             ; state $19
+00:0b16 GameState_LoadContinueScreen   ; state $1a
+00:0b1f GameState_ContinueScreen       ; state $1b
+00:0b28 GameState_LoadChallengeMenu    ; state $1d
+00:0b44 GameState_ChallengeMenu        ; state $1e
+00:0b56 GameState_LoadChallengeResults ; state $20
+00:0b87 GameState_ChallengeResults     ; state $21
+00:0b90 GameState_YoshiHatchScreen     ; state $1f
+00:0b99 GameState_ChallengeMissScreen  ; state $22
+00:0ba2 GameState_LuigiLosesScreen     ; state $25
+00:0bf2 GameState_LoadRankingTrade     ; state $2f
+00:0bfb GameState_RankingTrade         ; state $30
+00:0c0d GameState_CGBOnlyScreen        ; state $37
+00:0c15 GameState_SuperPlayersTitle    ; state $38
+00:0c1d GameState_CongratulationsScreen ; state $39
+00:0c25 GameState_MysteryRoom          ; state $41
+00:38bd GameState_LoadWorldMap         ; state $04, $07
+00:38f8 GameState_WorldMap             ; state $05, $08
+00:39c2 GameState_LoadLevelSelect      ; state $31
+00:39cb GameState_LevelSelect          ; state $32
+07:5c36 VsCourseMenu           ; game state handler body
+06:4cf8 LoadDemo               ; shared by the level and VS demos
+03:4011 VsDemo                 ; game state handler body
+09:4d63 RankingDemo            ; game state handler body
+04:4bf7 PauseScreen            ; game state handler body
+09:4b7b LoadRankingScreen      ; game state handler body
+09:4bc8 RankingScreen          ; game state handler body
+06:4b28 ErrorScreen            ; game state handler body
+14:6abf RankingTable           ; game state handler body
+0a:4ea4 AlbumScreen            ; game state handler body
+14:4000 ToyBoxScreen           ; game state handler body
+11:4200 LoadFileSelect         ; game state handler body
+11:42c2 FileSelect             ; game state handler body
+11:4026 LoadContinueScreen     ; game state handler body
+11:407e ContinueScreen         ; game state handler body
+11:52d2 LoadChallengeMenu      ; game state handler body
+11:54c6 ChallengeMenu          ; game state handler body
+04:48e8 LoadChallengeResults   ; game state handler body
+11:68f5 ChallengeResults       ; game state handler body
+11:6e2f YoshiHatchScreen       ; game state handler body
+06:590e ChallengeMissScreen    ; game state handler body
+06:555a LoadRankingTrade       ; game state handler body
+06:5616 RankingTrade           ; game state handler body
+09:55db CGBOnlyScreen          ; game state handler body
+09:5ae9 SuperPlayersTitle      ; game state handler body
+04:681b CongratulationsScreen  ; game state handler body
+15:635d MysteryRoom            ; game state handler body
+04:5096 WorldMap               ; game state handler body
+11:6ebb LoadLevelSelect        ; game state handler body
+06:4d0c PollLinkCable         ; menus call this every frame: link-cable handshake over rSB/rSC
+09:4000 LoadOpeningLogo
+09:40a8 OpeningLogo
+09:4105 LoadTitleScreen
+09:4396 TitleScreen
+11:4b60 LoadMainMenu
+11:4cb9 MainMenu
+
+; --- level loop (GameState_PlayLevel) -----------------------------------------
+03:41c2 UpdatePlayer          ; starts with disabled debug code: Select + B cycles small/big/fire
+03:5a3c UpdateCamera          ; not run during the demos
+03:7376 DrawPlayer
+00:1831 RunObjects            ; RunObject for every slot
+00:2c88 SpawnEnemiesAhead     ; SpawnEnemyColumn for the column entering at the right edge
+00:3ab0 UpdateTimer           ; one tick every 24 frames while wTimerRunning
+00:3aff UpdateHUD
+0b:62bf CyclePaletteColour    ; BG palette 1 colour 1 steps through four values
+03:59e4 ApplyPlayerYSpeed
+00:c167 wDebugPowerUp          ; only used by the disabled debug code in UpdatePlayer
+00:c1c5 wPlayerBig
+00:c1ce wPlayerFire           ; nonzero: can throw fireballs
+00:c17d wTime                 ; 2 bytes
+00:c180 wTimerFrames
+00:c181 wTimerRunning
+00:ffab hPlayerXSpeed
+00:ffac hPlayerYSpeed
+00:1258 SilenceAndDisableLCD  ; stop the music (wMusicRequest = $ff), then DisableLCD
+00:1124 GetMetatilePointer    ; de = metatile number: pointer into Metatiles (bank $12)
+00:1027 SumBytes              ; c = count, hl = data: 16-bit sum in hFF97/hFF98
+00:1025 SumSaveFileBytes      ; SumBytes over the $19 bytes of a save file
+00:0ff6 CheckSaveFile         ; a = file: compare its sum with the stored checksum at +$19
+1d:4006 SoundEngineFrame      ; start new music/sound requests, then update the channels
+00:de68 wMusicRequest         ; music id to start; checked with the sound-effect queues

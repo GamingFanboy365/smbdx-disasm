@@ -5,20 +5,20 @@ SECTION "ROM Bank $1d", ROMX[$4000], BANK[$1d]
 
 	db $c3, $09, $40, $c3, $a2, $4d
 
-Call_1d_4006:
+SoundEngineFrame:
 	jp Jump_1d_401e
 	db $21, $00, $de, $36, $00, $2c, $20, $fb, $3e, $80, $e0, $26, $3e, $77, $e0, $24
 	db $3e, $ff, $e0, $25, $c9
 Jump_1d_401e:
-	ld a, [wDE60]
-	ld hl, wDE68
+	ld a, [wSFXQueue1]
+	ld hl, wMusicRequest
 	or [hl]
-	ld hl, wDE70
+	ld hl, wSFXQueue2
 	or [hl]
-	ld hl, wDE78
+	ld hl, wSFXQueue3
 	or [hl]
 	call nz, Call_1d_4fff
-	ld a, [wDE60]
+	ld a, [wSFXQueue1]
 	cp $6e
 	jr nz, Jump_1d_404a
 	ld a, [wDE69]
@@ -29,9 +29,9 @@ Jump_1d_401e:
 	jr z, Jump_1d_4047
 	ld a, $ff
 Jump_1d_4047:
-	ld [wDE68], a
+	ld [wMusicRequest], a
 Jump_1d_404a:
-	ld hl, wDE68
+	ld hl, wMusicRequest
 	ld a, [hl]
 	and a
 	jr nz, Jump_1d_405d
@@ -47,7 +47,7 @@ Jump_1d_405d:
 
 Call_1d_4062:
 	ld de, wDE93
-	ld hl, wDE78
+	ld hl, wSFXQueue3
 	ld a, [hli]
 	cp $01
 	jr z, Jump_1d_4073
@@ -57,7 +57,7 @@ Call_1d_4062:
 	ret
 Jump_1d_4073:
 	ld a, $01
-	ld [wDE79], a
+	ld [wSFXPlaying3], a
 	ld hl, Data_1d_408b
 	jp Jump_1d_4095
 Jump_1d_407e:
@@ -66,7 +66,7 @@ Jump_1d_407e:
 	ld [de], a
 	ret nz
 	xor a
-	ld [wDE79], a
+	ld [wSFXPlaying3], a
 	ld hl, Data_1d_4090
 	jr Jump_1d_4095
 Data_1d_408b:
@@ -125,7 +125,7 @@ Jump_1d_4132:
 
 Call_1d_413c:
 	xor a
-	ld [wDE79], a
+	ld [wSFXPlaying3], a
 	ld [wDE4F], a
 	ld [wDE98], a
 	ld [wDE93], a
@@ -180,7 +180,7 @@ Jump_1d_41b7:
 	jp c, Jump_1d_41c6
 Jump_1d_41c1:
 	xor a
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ret
 Jump_1d_41c6:
 	ld b, a
@@ -395,7 +395,7 @@ Call_1d_4467:
 	ret
 
 Call_1d_446d:
-	ld a, [wDE79]
+	ld a, [wSFXPlaying3]
 	cp $05
 	jr z, Jump_1d_448f
 	cp $0c
@@ -634,7 +634,7 @@ Jump_1d_45ea:
 	ld a, [wDED5]
 	cp $62
 	jr c, Jump_1d_4603
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	xor a
 	ld [wDECE], a
 	jp Jump_1d_401e
@@ -1044,7 +1044,7 @@ Jump_1d_48af:
 	bit 7, a
 	jp nz, Jump_1d_4993
 	ld a, $01
-	ld [wDE78], a
+	ld [wSFXQueue3], a
 	call Call_1d_4062
 	jp Jump_1d_4993
 Jump_1d_48c2:
@@ -1575,7 +1575,7 @@ Data_1d_4d80:
 	INCBIN "data/bank_1d_4c2f.bin", $151, $22
 Jump_1d_4da2:
 	xor a
-	ld [wDE79], a
+	ld [wSFXPlaying3], a
 	ld [wDE4F], a
 	ld [wDE98], a
 	ld [wDE93], a
@@ -1591,13 +1591,13 @@ Jump_1d_4da2:
 	ld a, $01
 	ld [wDE55], a
 	xor a
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld [wDE69], a
 
 Call_1d_4dd0:
 	xor a
-	ld [wDE61], a
-	ld [wDE71], a
+	ld [wSFXPlaying1], a
+	ld [wSFXPlaying2], a
 	ld [wDE1F], a
 	ld [wDE2F], a
 	ld [wDE3F], a

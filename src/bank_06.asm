@@ -163,7 +163,7 @@ Data_06_4100:
 	ldh a, [hFF97]
 	ld [hl], a
 	push de
-	call Call_10e4
+	call Random
 	ldh a, [hFFBC]
 	ld e, a
 Jump_06_410e:
@@ -201,7 +201,7 @@ Jump_06_412b:
 	push bc
 	ld c, $00
 	ld b, $00
-	call Call_10e4
+	call Random
 	ldh a, [hFFBC]
 	cp $aa
 	jr nc, Jump_06_414e
@@ -228,10 +228,10 @@ Jump_06_415c:
 	add hl, bc
 	ld a, [hl]
 	pop bc
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $00
 	ld a, e
@@ -257,10 +257,10 @@ Data_06_4197:
 	db $f8, $fc
 
 Func_06_4199:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_06_41a8
-	call Call_1a3d
-	call Call_1a79
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
 	call Call_06_41ac
 Jump_06_41a8:
 	call Call_06_41b4
@@ -282,9 +282,9 @@ Call_06_41b4:
 JumpTable_06_41ba:
 	dw Jump_06_422a
 Jump_06_41bc:
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_06_4219
-	call Call_1d21
+	call CheckPlayerCollision
 	jr nc, Jump_06_41d3
 	ldh a, [hFrameCounter]
 	srl a
@@ -323,7 +323,7 @@ Jump_06_41e9:
 	ld hl, wD12C
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	add a, [hl]
 	ld [hl], a
@@ -370,7 +370,7 @@ Jump_06_422a:
 	db $c9
 
 InitPodoboo:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], $c2
 	ld hl, wObjectYLo
@@ -388,10 +388,10 @@ InitPodoboo:
 	ret
 
 UpdatePodoboo:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_06_4282
-	call Call_1a3d
-	call Call_1a79
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
 	call Call_06_429b
 Jump_06_4282:
 	ld hl, wD096
@@ -429,9 +429,9 @@ JumpTable_06_42ab:
 	dw Jump_06_4324
 	dw Jump_06_434b
 Jump_06_42af:
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_06_42e3
-	call Call_1d21
+	call CheckPlayerCollision
 	jr nc, Jump_06_42c6
 	ldh a, [hFrameCounter]
 	srl a
@@ -440,7 +440,7 @@ Jump_06_42af:
 	rst $10
 	dwb Call_0b_4074
 Jump_06_42c6:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	inc [hl]
 	ld hl, wObjectYHi
@@ -451,7 +451,7 @@ Jump_06_42c6:
 	ld hl, wD186
 	add hl, bc
 	inc [hl]
-	call Call_10e4
+	call Random
 	ldh a, [hFFBC]
 	ld hl, wD0A5
 	add hl, bc
@@ -466,11 +466,11 @@ Jump_06_42e4:
 	ld hl, wD186
 	add hl, bc
 	ld [hl], $00
-	call Call_10e4
+	call Random
 	ldh a, [hFFBC]
 	and $0f
 	add a, $c0
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], a
 	ld hl, wD1D1
@@ -494,7 +494,7 @@ Jump_06_4324:
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF97], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	ld hl, $0000
@@ -545,17 +545,17 @@ InitUpsideDownPiranhaPlant:
 	ret
 
 UpdateUpsideDownPiranhaPlant:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_06_43d3
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_06_43d3
-	call Call_1a79
+	call ApplyObjectYSpeed
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
 	and a
 	jr z, Jump_06_43bc
-	call Call_1d21
+	call CheckPlayerCollision
 	jr nc, Jump_06_43bc
 	ld a, [wC1DA]
 	ld hl, wC1DB
@@ -570,7 +570,7 @@ UpdateUpsideDownPiranhaPlant:
 	jr Jump_06_43bc
 Jump_06_43aa:
 	ld a, $45
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	call Call_192c
 	xor a
 	ld hl, wD000
@@ -616,7 +616,7 @@ Jump_06_43e7:
 	dec [hl]
 	and a
 	jr nz, Jump_06_43fc
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, $10
 	ld [hl], a
@@ -637,7 +637,7 @@ Jump_06_43fd:
 	ld hl, wObjectYLo
 	add hl, bc
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], $00
 	ld hl, wD186
@@ -656,7 +656,7 @@ Jump_06_4422:
 	dec [hl]
 	and a
 	jr nz, Jump_06_4437
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, $f0
 	ld [hl], a
@@ -678,7 +678,7 @@ Jump_06_4438:
 	add hl, bc
 	ld [hl], a
 	ld a, $00
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], a
 	ld hl, wD186
@@ -690,7 +690,7 @@ Jump_06_4438:
 Jump_06_445c:
 	ret
 Jump_06_445d:
-	call Call_29ef
+	call DeleteObject
 	ret
 Data_06_4461:
 	db $7e, $c6, $7e, $e6, $7c, $c6, $7c, $e6, $7e, $46, $7e, $66, $7c, $46, $7c, $66
@@ -933,7 +933,7 @@ Jump_06_4622:
 	add hl, bc
 	dec [hl]
 	ret nz
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], $d0
 	ld hl, wD186
@@ -941,7 +941,7 @@ Jump_06_4622:
 	inc [hl]
 	ret
 Jump_06_4634:
-	call Call_1a79
+	call ApplyObjectYSpeed
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -954,7 +954,7 @@ Jump_06_4634:
 	ld [hl], $00
 	ret
 Jump_06_464c:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	add a, $03
@@ -962,7 +962,7 @@ Jump_06_464c:
 	ret
 
 Call_06_4655:
-	call Call_10e4
+	call Random
 	and $1f
 	ld hl, wD096
 	add hl, bc
@@ -970,7 +970,7 @@ Call_06_4655:
 	ld [hl], a
 	ret
 Jump_06_4662:
-	call Call_1a3d
+	call ApplyObjectXSpeed
 	call Call_06_466c
 	call Call_06_47ba
 	ret
@@ -1031,7 +1031,7 @@ Jump_06_46b6:
 	dec [hl]
 	ret nz
 	ld [hl], $0a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], $f6
 	jr Jump_06_468c
@@ -1055,14 +1055,14 @@ Jump_06_46ca:
 	cp e
 	jr nc, Jump_06_4709
 	xor a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], a
 	ld hl, wD0D2
 	add hl, bc
 	ld [hl], a
 	ld hl, Data_06_4728
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr z, Jump_06_46fb
 	ld hl, Data_06_472b
@@ -1121,7 +1121,7 @@ Jump_06_4744:
 	ld e, a
 	ld d, $00
 	ld hl, Data_06_4728
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr z, Jump_06_4758
 	ld hl, Data_06_472b
@@ -1223,7 +1223,7 @@ Call_06_482c:
 	call SpawnObject
 	ret c
 	ld hl, Data_06_482a
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr z, Jump_06_483c
 	inc hl
@@ -1254,7 +1254,7 @@ Jump_06_483c:
 	ld hl, wD1C2
 	add hl, bc
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $fe
 	ld hl, wD11D
@@ -1266,8 +1266,8 @@ Jump_06_483c:
 	ret
 
 Func_06_487b:
-	call Call_1a3d
-	call Call_1a79
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
 	call Call_06_4888
 	call Call_06_48d8
 	ret
@@ -1277,7 +1277,7 @@ Call_06_4888:
 	add hl, bc
 	dec [hl]
 	jr nz, Jump_06_4897
-	call Call_29ef
+	call DeleteObject
 	ld hl, wC1D3
 	inc [hl]
 	ret
@@ -1320,7 +1320,7 @@ Jump_06_48cb:
 	ld hl, wD11D
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], a
 	ret
@@ -1454,7 +1454,7 @@ Jump_06_4963:
 Jump_06_499a:
 	pop de
 Jump_06_499b:
-	call Call_29ef
+	call DeleteObject
 	ret
 
 Call_06_499f:
@@ -1486,7 +1486,7 @@ Call_06_499f:
 	ld hl, wD1D1
 	add hl, de
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld a, $f8
 	ld [hl], a
@@ -1510,7 +1510,7 @@ JumpTable_06_49f0:
 	dw Jump_06_49f4
 	dw InitCheepCheepSpawner
 Jump_06_49f4:
-	call Call_1a79
+	call ApplyObjectYSpeed
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -1551,7 +1551,7 @@ Call_06_4a0f:
 	add hl, de
 	ld [hl], $04
 	ld a, $4b
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_06_4a36:
 	pop bc
 	rst $18
@@ -1603,8 +1603,8 @@ Call_06_4aa0:
 	ldh [hFF93], a
 	ld a, $01
 	ld b, $06
-	call Call_39f5
-	call Call_128d
+	call LoadTilesetBothBanks
+	call ClearBGMaps
 	ld a, $00
 	ldh [hCameraX], a
 	ldh [hFFB9], a
@@ -1623,15 +1623,15 @@ Call_06_4aa0:
 
 Call_06_4ad1:
 	ld a, $00
-	ld hl, wDF80
+	ld hl, wBGPalettes
 	ld [hli], a
 	ld [hl], a
 	inc a
-	ldh [hFFC0], a
+	ldh [hPalettesDirty], a
 	ld de, wDF01
 	ld hl, Data_06_4a79
 	ld bc, $0027
-	call Call_1441
+	call CopyBytes
 	ld a, [wDA70]
 	cp $01
 	jp nz, Jump_06_4af8
@@ -1668,7 +1668,7 @@ Jump_06_4af8:
 	call Call_1480
 	ret
 
-Call_06_4b28:
+ErrorScreen:
 	ldh a, [hJoypadPressed]
 	and $08
 	jr z, Jump_06_4b32
@@ -1916,7 +1916,7 @@ Call_06_4ceb:
 	ldh [rIE], a
 	rst $18
 
-Call_06_4cf8:
+LoadDemo:
 	ldh a, [rIE]
 	and $f3
 	ldh [rIE], a
@@ -1928,7 +1928,7 @@ Call_06_4cf8:
 	ld [wDA6E], a
 	ret
 
-Call_06_4d0c:
+PollLinkCable:
 	ld a, [wDA6E]
 	and a
 	jp z, Jump_06_4d49
@@ -1957,7 +1957,7 @@ Jump_06_4d3f:
 	ld a, $00
 	ld [wDA73], a
 	ld a, $30
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ret
 Jump_06_4d49:
 	ld a, $01
@@ -1994,7 +1994,7 @@ Jump_06_4d64:
 	jr nz, Jump_06_4d9d
 Jump_06_4d8b:
 	ld b, $20
-	ld hl, wDF80
+	ld hl, wBGPalettes
 Jump_06_4d90:
 	ld a, $ff
 	ld [hli], a
@@ -2003,7 +2003,7 @@ Jump_06_4d90:
 	dec b
 	jr nz, Jump_06_4d90
 	ld a, $01
-	ldh [hFFC0], a
+	ldh [hPalettesDirty], a
 Jump_06_4d9d:
 	ld a, $27
 	ldh [hGameState], a
@@ -2123,7 +2123,7 @@ Jump_06_4e54:
 	ret
 Jump_06_4e78:
 	ld a, $30
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld a, $00
 	ld [wC168], a
 	ld a, $18
@@ -3000,7 +3000,7 @@ Jump_06_5557:
 Jump_06_5559:
 	ret
 
-Call_06_555a:
+LoadRankingTrade:
 	ld a, [wC168]
 	ldh a, [hFFB6]
 	rst $00
@@ -3024,16 +3024,16 @@ Jump_06_5566:
 	call DisableLCD
 	ld a, $1b
 	ld b, $06
-	call Call_39f5
+	call LoadTilesetBothBanks
 	ld a, $1b
 	ld b, $06
 	ld de, Data_06_72d0
-	call Call_0f28
+	call LoadPalettes
 	ld a, $1b
 	ld b, $06
 	ld de, $99c0
 	ld hl, Data_06_7000
-	call Call_0f56
+	call CopyScreenTilemap
 	ld a, $00
 	ldh [hCameraX], a
 	ldh [hFFB9], a
@@ -3104,7 +3104,7 @@ Jump_06_55f9:
 Jump_06_5615:
 	ret
 
-Call_06_5616:
+RankingTrade:
 	ldh a, [hFFB6]
 	rst $00
 JumpTable_06_5619:
@@ -3123,9 +3123,9 @@ Jump_06_5672:
 	ld de, wDF01
 	ld hl, Data_06_5623
 	ld bc, $004f
-	call Call_1441
+	call CopyBytes
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $07
 	ldh [rSVBK], a
 	xor a
@@ -3156,7 +3156,7 @@ Jump_06_56e6:
 Jump_06_56fc:
 	call Call_06_5382
 	ld a, $7d
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $02
 	ld [wC0C1], a
 	ld a, $2b
@@ -3171,7 +3171,7 @@ Jump_06_5713:
 	ld de, wDF01
 	ld hl, Data_06_5697
 	ld bc, $004f
-	call Call_1441
+	call CopyBytes
 	ldh a, [hFFB6]
 	inc a
 	ldh [hFFB6], a
@@ -3185,9 +3185,9 @@ Jump_06_572e:
 	ld de, wDF01
 	ld hl, Data_06_5697
 	ld bc, $004f
-	call Call_1441
+	call CopyBytes
 	ld a, $30
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ldh a, [hFFB6]
 	inc a
 	inc a
@@ -3223,7 +3223,7 @@ Jump_06_5772:
 	jp Jump_06_583f
 Jump_06_5783:
 	ld a, $7d
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $2b
 	ldh [hGameState], a
 	xor a
@@ -3295,9 +3295,9 @@ Jump_06_580b:
 	ld a, $07
 	ldh [rSVBK], a
 	ld a, $7d
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $31
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ldh a, [hFFB6]
 	inc a
 	ldh [hFFB6], a
@@ -3307,7 +3307,7 @@ Jump_06_583f:
 	ld a, $20
 	ld [wDA0C], a
 	ld a, $30
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ldh a, [hFFB6]
 	inc a
 	inc a
@@ -3379,7 +3379,7 @@ Jump_06_58eb:
 	jr Jump_06_58fb
 Jump_06_58f3:
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	xor a
 	ldh [hFFB6], a
 Jump_06_58fb:
@@ -3387,7 +3387,7 @@ Jump_06_58fb:
 	db $9a, $a7, $07, $00, $e6, $00, $e2, $00, $ec, $00, $ec, $00, $ce, $00, $ce, $00
 	db $ce, $00
 
-Call_06_590e:
+ChallengeMissScreen:
 	ld a, [wC168]
 	rst $00
 JumpTable_06_5912:
@@ -3399,17 +3399,17 @@ Jump_06_5916:
 	ldh [rIE], a
 	ld a, $1c
 	ld b, $06
-	call Call_39f5
+	call LoadTilesetBothBanks
 	ld a, $1c
 	ld b, $06
 	ld de, Data_06_75a0
-	call Call_0f28
-	call Call_128d
+	call LoadPalettes
+	call ClearBGMaps
 	ld a, $1c
 	ld b, $06
 	ld de, $99c0
 	ld hl, Data_06_7000
-	call Call_0f56
+	call CopyScreenTilemap
 	ld a, $00
 	ld [wC0C4], a
 	ldh [hFFB6], a
@@ -3423,7 +3423,7 @@ Jump_06_5916:
 	ld a, $00
 	ld [wC286], a
 	ld a, $70
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $01
 	ldh [rIE], a
 	ld a, $87
@@ -3520,13 +3520,13 @@ Jump_06_59ed:
 	ld d, [hl]
 	inc hl
 	ld a, [hl]
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld l, e
 	ld h, d
 	ld de, $8800
 	ld bc, $0800
 	ld a, $06
-	call Call_1432
+	call CopyBytesFromBank
 	ld a, [wC383]
 	and a
 	jr nz, Jump_06_5a2a
@@ -3543,23 +3543,23 @@ Jump_06_5a31:
 	ld a, $20
 	ld b, $06
 	ld de, $9800
-	call Call_0f56
+	call CopyScreenTilemap
 	pop hl
 	ld de, $02d0
 	add hl, de
 	ld a, $20
 	ld b, $06
 	ld de, $99c0
-	call Call_0f56
+	call CopyScreenTilemap
 	ld a, $01
 	ldh [rVBK], a
 	ld a, $20
-	ld [wC415], a
+	ld [wCopyBank], a
 	pop hl
 	ld de, $8000
 	ld bc, $1800
 	ld a, $06
-	call Call_1432
+	call CopyBytesFromBank
 	xor a
 	ldh [rVBK], a
 	ld a, [wC383]
@@ -3577,10 +3577,10 @@ Jump_06_5a31:
 	ldh [rSVBK], a
 	ld a, $20
 	ld b, $06
-	call Call_0f28
+	call LoadPalettes
 	xor a
 	ldh [rSVBK], a
-	ld hl, wDF80
+	ld hl, wBGPalettes
 	ld b, $2c
 Jump_06_5a8a:
 	ld [hl], $ff
@@ -3642,7 +3642,7 @@ Jump_06_5aec:
 	cp $6d
 	jr nz, Jump_06_5afb
 	ld a, $6f
-	ld [wDE68], a
+	ld [wMusicRequest], a
 Jump_06_5afb:
 	ld a, [wC326]
 	dec a
@@ -3729,7 +3729,7 @@ Jump_06_5b62:
 	inc hl
 	ld a, [hl]
 	ld b, $06
-	call Call_0f28
+	call LoadPalettes
 Jump_06_5b8e:
 	ldh a, [hFFC5]
 	ld b, a
@@ -3791,7 +3791,7 @@ Jump_06_5be0:
 	ret
 Jump_06_5be9:
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $01
 	ld [wC1B1], a
 	ret
@@ -3881,11 +3881,11 @@ Jump_06_6280:
 	ld hl, Data_06_5cb0
 	ld de, $8800
 	ld bc, $0300
-	call Call_1441
+	call CopyBytes
 	ld a, $07
 	ldh [rSVBK], a
 	ld a, $00
-	ld hl, wDF80
+	ld hl, wBGPalettes
 	ld b, $06
 Jump_06_629e:
 	ld [hli], a
@@ -3895,10 +3895,10 @@ Jump_06_629e:
 	inc hl
 	ld [hl], $ff
 	inc a
-	ldh [hFFC0], a
+	ldh [hPalettesDirty], a
 	xor a
 	ldh [rSVBK], a
-	ld hl, wDF80
+	ld hl, wBGPalettes
 	ld b, $20
 Jump_06_62b2:
 	ld [hl], $ff
@@ -3907,12 +3907,12 @@ Jump_06_62b2:
 	inc hl
 	dec b
 	jr nz, Jump_06_62b2
-	call Call_128d
+	call ClearBGMaps
 	ld a, $06
 	ld b, a
 	ld de, $99c0
 	ld hl, Data_06_5fb0
-	call Call_0f56
+	call CopyScreenTilemap
 	ld a, $00
 	ld [wC0C4], a
 	ldh [hCameraX], a
@@ -3965,7 +3965,7 @@ Jump_06_6320:
 	ld [wC1B0], a
 Jump_06_6323:
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	xor a
 	ld [wC168], a
 	ld a, $20
@@ -4106,7 +4106,7 @@ ObjectUpdatePointers:
 	dwb Func_02_6d6a
 	dwb UpdateCaptive
 	dwb Func_02_75e4
-	dwb Func_02_772c
+	dwb UpdateScorePopup
 	dwb UpdatePodoboo
 	dwb Func_02_7835
 	dwb Func_06_4a44

@@ -110,7 +110,7 @@ Jump_04_44d0:
 	ld hl, Data_04_4000
 	add hl, de
 	ld a, [hl]
-	ld hl, wDF80
+	ld hl, wBGPalettes
 	add hl, bc
 	ld [hl], a
 	inc e
@@ -119,8 +119,8 @@ Jump_04_44d0:
 	cp $40
 	jr nz, Jump_04_44d0
 	ld a, $01
-	ldh [hFFC0], a
-	jp Call_04_48e8
+	ldh [hPalettesDirty], a
+	jp LoadChallengeResults
 Data_04_44e8:
 	db $2b, $7f, $ff, $7f, $00, $0a, $00, $00, $2b, $7f, $1f, $4f, $33, $01, $00, $00
 	db $2b, $7f, $bf, $72, $7c, $3c, $00, $0a, $2b, $7f, $df, $0a, $ae, $01, $c0, $02
@@ -187,7 +187,7 @@ Data_04_44e8:
 	db $00, $00, $df, $0a, $ae, $01, $1b, $00, $00, $00, $5f, $7b, $1f, $00, $0a, $0c
 	db $00, $00, $ff, $7f, $df, $0a, $1b, $00, $00, $00, $7f, $5b, $33, $01, $20, $46
 
-Call_04_48e8:
+LoadChallengeResults:
 	ld hl, Data_04_4400
 	ld a, [wLostLevels]
 	and a
@@ -214,7 +214,7 @@ Jump_04_4912:
 	ld hl, Data_04_44e8
 	add hl, de
 	ld a, [hl]
-	ld hl, wDFC0
+	ld hl, wObjPalettes
 	add hl, bc
 	ld [hl], a
 	inc e
@@ -288,12 +288,12 @@ Jump_04_4a27:
 	ld hl, Data_04_4939
 	add hl, de
 	ld a, [hl]
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld [wC36F], a
 	ret
 Jump_04_4a3a:
 	ld a, $65
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld [wC36F], a
 	ret
 	db $3e, $68, $ea, $68, $de, $ea, $6f, $c3, $c9
@@ -301,7 +301,7 @@ Jump_04_4a4c:
 	ld a, [wLevel]
 	call Call_04_4a64
 	ld a, $72
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld [wC36F], a
 	ret
 	db $3e, $7e, $ea, $68, $de, $ea, $6f, $c3, $c9
@@ -318,7 +318,7 @@ Call_04_4a64:
 Jump_04_4a75:
 	add hl, de
 	ld a, [hli]
-	ld [wC17D], a
+	ld [wTime], a
 	ld a, [hl]
 	ld [wC17E], a
 	ld a, $00
@@ -337,7 +337,7 @@ Call_04_4a94:
 	ld hl, Data_04_4a84
 	add hl, de
 	ld a, [hli]
-	ld [wC17D], a
+	ld [wTime], a
 	ld a, [hl]
 	ld [wC17E], a
 	ld a, $00
@@ -367,7 +367,7 @@ Jump_04_4ad6:
 	ld a, $e7
 	ldh [rLCDC], a
 	ld a, $31
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -394,7 +394,7 @@ Jump_04_4b00:
 	cp $01
 	jr z, Jump_04_4b21
 	ld a, $24
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld a, $10
 	ld [wC326], a
 	ld a, $05
@@ -402,7 +402,7 @@ Jump_04_4b00:
 	ret
 Jump_04_4b21:
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	xor a
 	ld [wC168], a
 	ld a, [wGameMode]
@@ -417,7 +417,7 @@ Jump_04_4b35:
 	ret
 Jump_04_4b3a:
 	ld a, $31
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -442,7 +442,7 @@ Jump_04_4b5a:
 Jump_04_4b64:
 	ld [wC322], a
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld de, $0000
 	ld bc, $0000
 Jump_04_4b71:
@@ -498,7 +498,7 @@ Jump_04_4bb5:
 	ld a, $0f
 	ldh [rIE], a
 	ld a, $4e
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $90
 Jump_04_4bd1:
 	ld [wC178], a
@@ -523,7 +523,7 @@ Jump_04_4bee:
 	ld [wC168], a
 	ret
 
-Call_04_4bf7:
+PauseScreen:
 	call Call_04_4c10
 	ld a, [wC168]
 	and a
@@ -597,7 +597,7 @@ Jump_04_4c6a:
 	ld a, $e7
 	ldh [rLCDC], a
 	ld a, $31
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld hl, wC168
 	inc [hl]
 	ld a, [wChallengeMode]
@@ -605,10 +605,10 @@ Jump_04_4c6a:
 	jr z, Jump_04_4c9c
 	inc [hl]
 Jump_04_4c9c:
-	ld a, [wC1CE]
+	ld a, [wPlayerFire]
 	ld [wC1AF], a
 	xor a
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld a, $04
 	rst $10
 	dwb Call_0b_421e
@@ -645,7 +645,7 @@ Jump_04_4cd9:
 	and $30
 	jr z, Jump_04_4ce9
 	ld a, $7f
-	ld [wC17F], a
+	ld [wLives], a
 Jump_04_4ce9:
 	ldh a, [hJoypadPressed]
 	and $09
@@ -661,16 +661,16 @@ Jump_04_4ce9:
 	ld [wC174], a
 	ld [wC322], a
 	ld a, $31
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ret
 Jump_04_4d0c:
 	ld a, [wC1AF]
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld a, $04
 	rst $10
 	dwb Call_07_5584
 	xor a
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld a, $04
 	rst $10
 	dwb Call_07_57ef
@@ -679,7 +679,7 @@ Jump_04_4d0c:
 	ld a, $20
 	ld [wC326], a
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld hl, wDF01
 	ld [hl], $9d
 	inc hl
@@ -695,7 +695,7 @@ Jump_04_4d0c:
 	ret
 Jump_04_4d45:
 	ld a, $24
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld a, $04
 	rst $10
 	dwb Call_07_57ef
@@ -732,7 +732,7 @@ Jump_04_4d7c:
 	jr z, Jump_04_4d5a
 Jump_04_4d8a:
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld de, $0000
 	ld bc, $0000
 Jump_04_4d94:
@@ -800,7 +800,7 @@ Jump_04_4df3:
 	ld [wC323], a
 	ld [wC322], a
 	ld a, $24
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld a, $04
 	ld [wC168], a
 	ret
@@ -856,7 +856,7 @@ Jump_04_4e91:
 	and $c0
 	jr z, Jump_04_4ecb
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, [wC322]
 	inc a
 	and $01
@@ -893,13 +893,13 @@ Jump_04_4ecb:
 	ld [wC174], a
 	ld [wC322], a
 	ld a, $31
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld a, $05
 	ld [wC168], a
 	ret
 Jump_04_4ee9:
 	ld a, $24
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld a, $09
 	ld [wC168], a
 	ld a, $10
@@ -915,7 +915,7 @@ Jump_04_4ef8:
 	cp $06
 	jr z, Jump_04_4f0e
 	ld a, [wC1AF]
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 Jump_04_4f0e:
 	ld a, $04
 	rst $10
@@ -929,7 +929,7 @@ Jump_04_4f0e:
 	ld a, $0b
 	ldh [hGameState], a
 	ld a, $4e
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $90
 Jump_04_4f2b:
 	ld [wC178], a
@@ -963,7 +963,7 @@ Call_04_4f7f:
 	cp $90
 	jr nc, Jump_04_4fb4
 	push af
-	call Call_04_5096
+	call WorldMap
 	pop af
 	ld hl, wC040
 	ld [hl], a
@@ -1037,7 +1037,7 @@ Jump_04_503e:
 	and $40
 	jr z, Jump_04_5050
 	ld a, $7f
-	ld [wC17F], a
+	ld [wLives], a
 	jr Jump_04_5068
 Jump_04_5050:
 	ldh a, [hJoypadPressed]
@@ -1050,10 +1050,10 @@ Jump_04_5050:
 	ld a, $0b
 	ldh [hGameState], a
 	ld a, $4e
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ret
 Jump_04_5068:
-	jr Call_04_5096
+	jr WorldMap
 Data_04_506a:
 	db $38, $01, $3a, $01, $3c, $01, $3e, $01, $50, $01, $52, $01, $54, $01, $56, $01
 	db $58, $01, $5a, $01
@@ -1063,7 +1063,7 @@ Data_04_507e:
 Data_04_5092:
 	db $00, $7c, $00, $70
 
-Call_04_5096:
+WorldMap:
 	ld hl, Data_04_4ffe
 	ldh a, [hGameState]
 	cp $0c
@@ -1085,7 +1085,7 @@ Jump_04_50a8:
 	cp c
 	jr nz, Jump_04_50a8
 	ld d, $00
-	ld a, [wC17F]
+	ld a, [wLives]
 Jump_04_50bc:
 	cp $0a
 	jr c, Jump_04_50c5
@@ -1240,14 +1240,14 @@ Call_04_51a8:
 	ld a, [wC1AE]
 	ld c, a
 	ld b, $00
-	ld hl, wDF80
+	ld hl, wBGPalettes
 	add hl, bc
 	ld d, $01
 	call Call_04_51bd
 	rst $18
 
 Call_04_51b8:
-	ld hl, wDF80
+	ld hl, wBGPalettes
 	ld d, $20
 
 Call_04_51bd:
@@ -1316,7 +1316,7 @@ Jump_04_5200:
 	and a
 	jr nz, Jump_04_51c9
 	ld a, $01
-	ldh [hFFC0], a
+	ldh [hPalettesDirty], a
 	ret
 
 Call_04_5221:
@@ -1327,7 +1327,7 @@ Call_04_5225:
 	ld a, [wC1AE]
 	ld c, a
 	ld b, $00
-	ld hl, wDF80
+	ld hl, wBGPalettes
 	add hl, bc
 	ld a, $01
 	ldh [hFF9A], a
@@ -1335,14 +1335,14 @@ Call_04_5225:
 	rst $18
 
 Call_04_5237:
-	ld hl, wDFC0
+	ld hl, wObjPalettes
 	ld a, $0c
 	ldh [hFF9A], a
 	call Call_04_5249
 	rst $18
 
 Call_04_5242:
-	ld hl, wDF80
+	ld hl, wBGPalettes
 	ld a, $20
 	ldh [hFF9A], a
 
@@ -1453,7 +1453,7 @@ Jump_04_52bc:
 	and a
 	jp nz, Jump_04_5255
 	ld a, $01
-	ldh [hFFC0], a
+	ldh [hPalettesDirty], a
 	ret
 	INCBIN "data/bank_04_52e1.bin", $0, $1
 Data_04_52e2:
@@ -1481,7 +1481,8 @@ Data_04_66e2:
 	INCBIN "data/bank_04_611e.bin", $5c4, $40
 Data_04_6722:
 	INCBIN "data/bank_04_611e.bin", $604, $f9
-Jump_04_681b:
+
+CongratulationsScreen:
 	ldh a, [hFFB6]
 	rst $00
 JumpTable_04_681e:
@@ -1501,12 +1502,12 @@ Jump_04_682e:
 	ld [wC3F2], a
 	ld [wC3F3], a
 	dec a
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	call Call_04_6a1a
 	call Call_04_6a79
 	call Call_04_6a8a
 	ld a, $01
-	ldh [hFFC0], a
+	ldh [hPalettesDirty], a
 	ld a, $19
 	ld [wC3F5], a
 	ld a, $08
@@ -1533,7 +1534,7 @@ Jump_04_686e:
 	ret
 Jump_04_687e:
 	ld a, $6e
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $80
 	ld [wC3FB], a
 	ld a, $01
@@ -1616,21 +1617,21 @@ Jump_04_68f9:
 	ld hl, Data_04_611e
 	ld de, $9a40
 	ld bc, $0014
-	call Call_1441
+	call CopyBytes
 	ld hl, Data_04_6132
 	ld de, $9ae0
 	ld bc, $0014
-	call Call_1441
+	call CopyBytes
 	xor a
 	ldh [rVBK], a
 	ld hl, Data_04_5b1e
 	ld de, $9a40
 	ld bc, $0014
-	call Call_1441
+	call CopyBytes
 	ld hl, Data_04_5b32
 	ld de, $9ae0
 	ld bc, $0014
-	call Call_1441
+	call CopyBytes
 	ld a, $01
 	ldh [rIE], a
 	ld a, $81
@@ -1770,7 +1771,7 @@ Call_04_6a1a:
 	ld hl, Data_04_52e2
 	ld de, $8800
 	ld bc, $0800
-	call Call_1441
+	call CopyBytes
 	ld a, $01
 	ldh [rVBK], a
 	ld hl, $9800
@@ -1785,11 +1786,11 @@ Jump_04_6a30:
 	ld hl, Data_04_60f6
 	ld de, $9900
 	ld bc, $0014
-	call Call_1441
+	call CopyBytes
 	ld hl, Data_04_610a
 	ld de, $9920
 	ld bc, $0014
-	call Call_1441
+	call CopyBytes
 	xor a
 	ldh [rVBK], a
 	ld hl, $9800
@@ -1804,26 +1805,26 @@ Jump_04_6a58:
 	ld hl, Data_04_5af6
 	ld de, $9900
 	ld bc, $0014
-	call Call_1441
+	call CopyBytes
 	ld hl, Data_04_5b0a
 	ld de, $9920
 	ld bc, $0014
-	call Call_1441
+	call CopyBytes
 	ret
 
 Call_04_6a79:
 	ld a, $07
 	ldh [rSVBK], a
 	ld hl, Data_04_66e2
-	ld de, wDF80
+	ld de, wBGPalettes
 	ld bc, $0040
-	call Call_1441
+	call CopyBytes
 	ret
 
 Call_04_6a8a:
 	xor a
 	ldh [rSVBK], a
-	ld hl, wDF80
+	ld hl, wBGPalettes
 	ld c, $20
 Jump_04_6a92:
 	ld [hl], $ff

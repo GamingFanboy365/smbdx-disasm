@@ -92,10 +92,10 @@ Call_02_4030:
 	ld hl, Data_02_4005
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $40
 	ld hl, wD0FF
@@ -103,16 +103,16 @@ Call_02_4030:
 	ld a, [wC366]
 	ld [hl], a
 	ld a, $48
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_02_40a5:
 	rst $18
 
 Func_02_40a6:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_40c5
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_02_40c5
-	call Call_29da
+	call DeleteObjectIfFallen
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -234,9 +234,9 @@ Jump_02_416f:
 	ret
 
 Call_02_4183:
-	call Call_1a3d
-	call Call_1a79
-	ld hl, wD069
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, $05
 	add a, [hl]
@@ -327,7 +327,7 @@ Jump_02_4225:
 Jump_02_4228:
 	ld a, $12
 	ldh [hFF97], a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -336,7 +336,7 @@ Jump_02_4228:
 Jump_02_4237:
 	ldh [hFF97], a
 Jump_02_4239:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	ldh a, [hFF97]
 	ld [hl], a
@@ -348,7 +348,7 @@ Jump_02_4239:
 	ld a, [hl]
 	cp $17
 	jr nz, Jump_02_427f
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $ce
 	jr Jump_02_427f
@@ -377,7 +377,7 @@ Jump_02_4274:
 Jump_02_4278:
 	ld a, $d4
 Jump_02_427a:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], a
 Jump_02_427f:
@@ -411,12 +411,12 @@ Jump_02_427f:
 	ldh [hFF97], a
 	ld a, [hl]
 	ldh [hFF98], a
-	call Call_2e30
+	call AddScore
 	ld c, e
 	ld b, d
-	call Call_2ed7
+	call ScorePopupAtObject
 	ld a, $45
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	call Call_02_7c62
 Jump_02_42c1:
 	pop bc
@@ -457,7 +457,7 @@ Jump_02_42f0:
 	ld hl, wD096
 	add hl, bc
 	ld [hl], $02
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -478,11 +478,11 @@ Jump_02_431c:
 	ldh a, [hFF97]
 	and a
 	ret z
-	ldh a, [hFFF2]
+	ldh a, [hSFX1Request]
 	cp $45
 	ret z
 	ld a, $43
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ret
 Jump_02_432a:
 	call Call_1bcf
@@ -494,10 +494,10 @@ Jump_02_432a:
 	ld a, [hl]
 	and $f8
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], $d8
-	call Call_10e4
+	call Random
 	and $01
 	jr z, Jump_02_434a
 	ld [hl], $e0
@@ -677,7 +677,7 @@ Jump_02_444e:
 	add hl, de
 	ldh a, [hFF9F]
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $e0
 	ld hl, wD195
@@ -711,7 +711,7 @@ Jump_02_44ac:
 	cp $02
 	jr nz, Jump_02_44c7
 	ld a, $43
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	jr Jump_02_44e6
 Jump_02_44c7:
 	ld a, [hl]
@@ -730,7 +730,7 @@ Jump_02_44db:
 	ldh [hFF9B], a
 	push de
 	call Call_02_4797
-	call Call_2d66
+	call CollectCoin
 	pop de
 Jump_02_44e6:
 	rst $18
@@ -740,7 +740,7 @@ Data_02_44f3:
 	db $f0, $10
 
 Func_02_44f5:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_45bd
 	call Call_02_45df
 	call Call_02_4775
@@ -844,7 +844,7 @@ Jump_02_45b2:
 	call Call_02_46d7
 	jr c, Jump_02_45bc
 	ld a, $02
-	call Call_1124
+	call GetMetatilePointer
 Jump_02_45bc:
 	ret
 Jump_02_45bd:
@@ -894,7 +894,7 @@ Jump_02_45fc:
 	bit 2, a
 	ret z
 	push af
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $cc
 	push bc
@@ -935,7 +935,7 @@ Jump_02_4643:
 	ld hl, Data_02_44f3
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	ld [hl], a
 	pop bc
@@ -965,7 +965,7 @@ Jump_02_4663:
 	jr z, Jump_02_467e
 Jump_02_467a:
 	ld a, $45
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_02_467e:
 	push bc
 	ld c, e
@@ -980,7 +980,7 @@ Call_02_4686:
 	ld a, [hl]
 	cp $30
 	jr nz, Jump_02_469a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld a, [hl]
 	bit 7, a
@@ -1132,7 +1132,7 @@ Call_02_4775:
 	add hl, bc
 	cp [hl]
 	push af
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, $04
 	add a, [hl]
@@ -1143,7 +1143,7 @@ Call_02_4775:
 	ld a, $10
 Jump_02_4791:
 	ld [hl], a
-	call Call_1a79
+	call ApplyObjectYSpeed
 	pop af
 	ret
 
@@ -1171,7 +1171,7 @@ Call_02_4797:
 	ld hl, wD1D1
 	add hl, de
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $b8
 	ld hl, wD096
@@ -1195,7 +1195,7 @@ Call_02_4797:
 	ldh [hFF97], a
 	xor a
 	ldh [hFF98], a
-	call Call_2e30
+	call AddScore
 Jump_02_47f2:
 	ret
 
@@ -1207,7 +1207,7 @@ Data_02_47f7:
 	db $54, $05, $5a, $05, $58, $05, $56, $05
 
 Func_02_480f:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	add a, $05
@@ -1218,7 +1218,7 @@ Func_02_480f:
 	ld a, $30
 Jump_02_4820:
 	ld [hl], a
-	call Call_1a79
+	call ApplyObjectYSpeed
 	ld hl, wD0A5
 	add hl, bc
 	ld a, [hl]
@@ -1327,7 +1327,7 @@ Call_02_48b5:
 	call SpawnObject
 	jp c, Jump_02_4982
 	ld a, $26
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld hl, wObjectXLo
 	add hl, de
 	ldh a, [hFF97]
@@ -1345,7 +1345,7 @@ Call_02_48b5:
 	ld hl, wD1D1
 	add hl, de
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $fc
 	ld hl, wD12C
@@ -1381,7 +1381,7 @@ Call_02_48b5:
 	pop de
 	jr Jump_02_4951
 Jump_02_494e:
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 Jump_02_4951:
 	ld hl, wD11D
 	add hl, de
@@ -1481,11 +1481,11 @@ Data_02_49e5:
 	db $80, $8d, $82, $8d, $80, $0d, $82, $0d
 
 Func_02_4a1d:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_4a3d
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_02_4a68
-	call Call_29da
+	call DeleteObjectIfFallen
 	ld hl, wObjectType
 	add hl, bc
 	ld a, [hl]
@@ -1569,7 +1569,7 @@ Jump_02_4acd:
 Data_02_4adb:
 	db $f0, $10, $00, $00, $ef, $11, $f0, $10, $f0, $10, $f0, $10, $00, $00
 Jump_02_4ae9:
-	call Call_1a79
+	call ApplyObjectYSpeed
 	call Call_02_4c87
 	ld hl, wD1D1
 	add hl, bc
@@ -1595,11 +1595,11 @@ Jump_02_4ae9:
 	ld hl, Data_02_4adb
 	add hl, de
 	ld a, [hl]
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], a
 	xor a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], a
 	ld hl, wD087
@@ -1639,7 +1639,7 @@ Jump_02_4b49:
 	jr z, Jump_02_4b55
 	ld e, $04
 Jump_02_4b55:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, e
 	add a, [hl]
@@ -1650,8 +1650,8 @@ Jump_02_4b55:
 	ld a, $38
 Jump_02_4b65:
 	ld [hl], a
-	call Call_1a3d
-	call Call_1a79
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
 	call Call_02_4c87
 	jr nc, Jump_02_4b72
 	ret
@@ -1665,7 +1665,7 @@ Jump_02_4b72:
 	jr z, Jump_02_4bd6
 	cp $01
 	jr nz, Jump_02_4bde
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -1711,19 +1711,19 @@ Jump_02_4bc8:
 	ld hl, Data_02_4adb
 	add hl, de
 	ld a, [hl]
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], a
 	jr Jump_02_4bde
 Jump_02_4bd6:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	cpl
 	inc a
 	ld [hl], a
 Jump_02_4bde:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -1736,7 +1736,7 @@ Jump_02_4bde:
 	add hl, bc
 	ld [hl], $00
 Jump_02_4bf6:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [wLevel]
 	cp $01
@@ -1760,7 +1760,7 @@ Jump_02_4c15:
 	ldh [hFFA4], a
 	call Call_1c71
 	jr nc, Jump_02_4c2a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	xor $ff
@@ -1778,7 +1778,7 @@ Jump_02_4c2f:
 	add a, $6b
 	ld [hl], a
 	push af
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	pop af
@@ -1789,14 +1789,14 @@ Jump_02_4c2f:
 	ld a, $10
 Jump_02_4c48:
 	ld [hl], a
-	call Call_1a3d
-	call Call_1a79
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
 	call Call_02_4c87
 	jr nc, Jump_02_4c55
 	ret
 Jump_02_4c55:
 	ld e, $00
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -1809,7 +1809,7 @@ Jump_02_4c62:
 	ldh [hFFA4], a
 	call Call_1c71
 	jr nc, Jump_02_4c77
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	xor $ff
@@ -1820,7 +1820,7 @@ Jump_02_4c77:
 	ldh a, [hFFA5]
 	and $03
 	jr z, Jump_02_4c86
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], $d4
 Jump_02_4c86:
@@ -1841,7 +1841,7 @@ Call_02_4c87:
 	cp [hl]
 	jr c, Jump_02_4cb8
 Jump_02_4c9d:
-	call Call_1d21
+	call CheckPlayerCollision
 	jr nc, Jump_02_4cb8
 	call Call_02_4cbb
 	jr c, Jump_02_4cb8
@@ -1920,10 +1920,10 @@ Jump_02_4d0f:
 	ldh [hFF97], a
 	xor a
 	ldh [hFF98], a
-	call Call_2e30
+	call AddScore
 	ld a, $05
 	ldh [hFF9B], a
-	call Call_2ed7
+	call ScorePopupAtObject
 Jump_02_4d2b:
 	ret
 Jump_02_4d2c:
@@ -2001,7 +2001,7 @@ Jump_02_4da4:
 	ld a, $03
 	ld [wC1DB], a
 	ld a, $65
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld de, $0008
 	ld a, $01
 	call Call_10b2
@@ -2012,8 +2012,8 @@ Jump_02_4da4:
 	ld a, $05
 	ldh [hFF9B], a
 	push bc
-	call Call_2e30
-	call Call_2ed7
+	call AddScore
+	call ScorePopupAtObject
 	pop bc
 	ret
 Jump_02_4dd5:
@@ -2031,7 +2031,7 @@ Jump_02_4dd5:
 	add hl, de
 	ld [hl], $03
 	ld a, $65
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, e
 	and a
 	jr nz, Jump_02_4e00
@@ -2044,10 +2044,10 @@ Jump_02_4e01:
 	ld a, [wChallengeMode]
 	and a
 	jr nz, Jump_02_4e13
-	call Call_2d4e
+	call GiveOneUp
 	ld a, $0a
 	ldh [hFF9B], a
-	call Call_2ed7
+	call ScorePopupAtObject
 	jr Jump_02_4e2a
 Jump_02_4e13:
 	ld a, $c8
@@ -2057,11 +2057,11 @@ Jump_02_4e13:
 	ld a, $06
 	ldh [hFF9B], a
 	push bc
-	call Call_2e30
-	call Call_2ed7
+	call AddScore
+	call ScorePopupAtObject
 	pop bc
 	ld a, $28
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 Jump_02_4e2a:
 	ld de, $0008
 	ld a, $01
@@ -2071,7 +2071,7 @@ Jump_02_4e33:
 	ld a, $01
 	ld [wC193], a
 	ld a, $62
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld de, $0008
 	ld a, $01
 	call Call_10b2
@@ -2082,8 +2082,8 @@ Jump_02_4e33:
 	ld a, $06
 	ldh [hFF9B], a
 	push bc
-	call Call_2e30
-	call Call_2ed7
+	call AddScore
+	call ScorePopupAtObject
 	pop bc
 	ret
 Jump_02_4e58:
@@ -2111,7 +2111,7 @@ Jump_02_4e68:
 	ldh [hFF97], a
 	xor a
 	ldh [hFF98], a
-	call Call_2e30
+	call AddScore
 	ret
 
 Call_02_4e89:
@@ -2141,7 +2141,7 @@ Jump_02_4ea3:
 	ld hl, Data_02_4ed7
 	add hl, de
 	ld a, [hl]
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], a
 	ld hl, wD168
@@ -2171,7 +2171,7 @@ Data_02_4edb:
 	db $40, $40, $40, $40
 
 UpdateKoopaTroopa:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_4f26
 	ld a, [wC1D8]
 	and a
@@ -2193,12 +2193,12 @@ Jump_02_4ef1:
 	ld a, [hl]
 	cp $02
 	jr nz, Jump_02_4f0c
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, e
 	jr Jump_02_4f1c
 Jump_02_4f0c:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, $04
 	add a, [hl]
@@ -2209,8 +2209,8 @@ Jump_02_4f0c:
 	ld a, e
 Jump_02_4f1c:
 	ld [hl], a
-	call Call_1a3d
-	call Call_1a79
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
 	call Call_02_4f2a
 Jump_02_4f26:
 	call Call_02_4f38
@@ -2238,10 +2238,10 @@ JumpTable_02_4f3e:
 	dw Jump_02_56cd
 	dw Jump_02_56cd
 Jump_02_4f46:
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_02_50e6
-	call Call_29da
-	call Call_1d21
+	call DeleteObjectIfFallen
+	call CheckPlayerCollision
 	jp nc, Jump_02_4ff4
 	ld e, a
 	ld a, [wC1DA]
@@ -2272,7 +2272,7 @@ Jump_02_4f46:
 	ld hl, wD177
 	add hl, bc
 	ld [hl], a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], a
 	ld hl, wD159
@@ -2381,7 +2381,7 @@ Jump_02_503a:
 Jump_02_5047:
 	ld [hl], $00
 Jump_02_5049:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	cpl
@@ -2389,7 +2389,7 @@ Jump_02_5049:
 	ld [hl], a
 Jump_02_5051:
 	ld e, $00
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -2402,7 +2402,7 @@ Jump_02_505e:
 	ldh [hFFA4], a
 	call Call_1c71
 	jr nc, Jump_02_5073
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	xor $ff
@@ -2435,7 +2435,7 @@ Jump_02_5073:
 	cpl
 	inc a
 Jump_02_509e:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], a
 	jr Jump_02_50d0
@@ -2453,7 +2453,7 @@ Jump_02_50a5:
 	ld hl, wD12C
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	cp [hl]
 	jr z, Jump_02_50d0
@@ -2490,7 +2490,7 @@ Data_02_50e7:
 Data_02_50e9:
 	db $02, $02, $02, $03, $03, $05, $09, $09
 Jump_02_50f1:
-	call Call_29da
+	call DeleteObjectIfFallen
 	ld hl, wD0C3
 	add hl, bc
 	ld a, [hl]
@@ -2549,14 +2549,14 @@ Jump_02_5146:
 	ld hl, Data_02_4ed7
 	add hl, de
 	ld a, [hl]
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], a
 	jr Jump_02_515b
 Jump_02_515b:
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_02_524d
-	call Call_1d21
+	call CheckPlayerCollision
 	jp nc, Jump_02_521a
 	ld e, a
 	ld a, [wC1DA]
@@ -2632,12 +2632,12 @@ Jump_02_51e3:
 	ld [hl], a
 	and $3f
 	push af
-	call Call_2e90
+	call AwardPoints
 	pop af
 	cp $09
 	jr c, Jump_02_521a
 	ld e, $04
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -2653,7 +2653,7 @@ Jump_02_5205:
 	add hl, bc
 	ld a, [hl]
 Jump_02_520a:
-	call Call_2e90
+	call AwardPoints
 	ld hl, wD0FF
 	add hl, bc
 	ld a, [hl]
@@ -2697,9 +2697,9 @@ Jump_02_521a:
 Jump_02_524d:
 	ret
 Jump_02_524e:
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_02_524d
-	call Call_29da
+	call DeleteObjectIfFallen
 	ld hl, wD14A
 	add hl, bc
 	ld a, [hl]
@@ -2721,7 +2721,7 @@ Jump_02_526a:
 	jr z, Jump_02_5273
 	dec [hl]
 Jump_02_5273:
-	call Call_1d21
+	call CheckPlayerCollision
 	jr c, Jump_02_5281
 	ld hl, wD21C
 	add hl, bc
@@ -2784,7 +2784,7 @@ Jump_02_52d7:
 	cp $10
 	jr c, Jump_02_52e4
 	xor a
-	call Call_2e90
+	call AwardPoints
 Jump_02_52e4:
 	ld hl, wD186
 	add hl, bc
@@ -2801,7 +2801,7 @@ Jump_02_52e4:
 	ld hl, wD177
 	add hl, bc
 	ld [hl], $00
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], $00
 	ld hl, wD249
@@ -2812,9 +2812,9 @@ Jump_02_52e4:
 	xor a
 	ld [wC1C7], a
 	ld a, $98
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, [wC1DE]
 	inc a
 	cp $0a
@@ -2871,10 +2871,10 @@ Jump_02_536a:
 	ld hl, wD1A4
 	add hl, bc
 	ld [hl], $01
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], $e8
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -2894,7 +2894,7 @@ Jump_02_5398:
 	ld a, $0a
 Jump_02_53a7:
 	push de
-	call Call_2e90
+	call AwardPoints
 	pop de
 	pop bc
 	ld hl, wD13B
@@ -2907,7 +2907,7 @@ Jump_02_53b5:
 	ld a, [hl]
 	bit 0, a
 	jr z, Jump_02_53c8
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	cpl
@@ -2947,7 +2947,7 @@ Jump_02_53f6:
 Jump_02_53f8:
 	ld [hl], a
 	push de
-	call Call_2e90
+	call AwardPoints
 	pop de
 	ld hl, wD1A4
 	add hl, de
@@ -2961,22 +2961,22 @@ Jump_02_53f8:
 	jr nz, Jump_02_5420
 Jump_02_5411:
 	ld a, $dc
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], a
 	xor a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	ld [hl], a
 	jr Jump_02_543f
 Jump_02_5420:
 	ld a, $cc
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], a
 	ld a, $45
-	ldh [hFFF2], a
-	ld hl, wD05A
+	ldh [hSFX1Request], a
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -2986,7 +2986,7 @@ Jump_02_5420:
 Jump_02_5438:
 	ld a, $ee
 Jump_02_543a:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	ld [hl], a
 Jump_02_543f:
@@ -2997,7 +2997,7 @@ Jump_02_543f:
 	pop bc
 Jump_02_5446:
 	ld e, $00
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -3011,8 +3011,8 @@ Jump_02_5453:
 	call Call_1c71
 	jr nc, Jump_02_546b
 	ld a, $43
-	ldh [hFFF2], a
-	ld hl, wD05A
+	ldh [hSFX1Request], a
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	cpl
@@ -3022,7 +3022,7 @@ Jump_02_546b:
 	call Call_1bcf
 	ret
 Jump_02_546f:
-	call Call_1d21
+	call CheckPlayerCollision
 	jr nc, Jump_02_54c0
 	ld e, a
 	ld a, [wC1DA]
@@ -3047,8 +3047,8 @@ Jump_02_5492:
 	ld a, $03
 	ldh [hFF98], a
 	push bc
-	call Call_2e30
-	call Call_2ed7
+	call AddScore
+	call ScorePopupAtObject
 	pop bc
 	jr Jump_02_54c0
 Jump_02_54a8:
@@ -3056,7 +3056,7 @@ Jump_02_54a8:
 	add hl, bc
 	push hl
 	ld a, [hl]
-	call Call_2e90
+	call AwardPoints
 	pop hl
 	ld a, [hl]
 	inc a
@@ -3070,7 +3070,7 @@ Jump_02_54bd:
 	call Call_1965
 Jump_02_54c0:
 	ld e, $00
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -3083,7 +3083,7 @@ Jump_02_54cd:
 	ldh [hFFA4], a
 	call Call_1c71
 	jr nc, Jump_02_54e2
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	xor $ff
@@ -3095,7 +3095,7 @@ Jump_02_54e2:
 	and $03
 	jr z, Jump_02_550c
 	xor a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], a
 	ld hl, wD177
@@ -3155,7 +3155,7 @@ Jump_02_554d:
 	ld hl, Data_02_50e7
 	add hl, de
 	ld a, [hl]
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], a
 	xor a
@@ -3172,7 +3172,7 @@ Jump_02_554d:
 	add hl, bc
 	ld [hl], $08
 	ld a, $45
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ret
 Data_02_5573:
 	db $3a, $26, $38, $26, $40, $26, $3e, $26, $38, $06, $3a, $06, $3e, $06, $40, $06
@@ -3190,7 +3190,7 @@ Jump_02_55b3:
 	ld a, [hl]
 	swap a
 	ldh [hFF98], a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	ld hl, $0000
@@ -3417,7 +3417,7 @@ Call_02_5754:
 	rst $18
 
 InitGoomba:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], $f8
 	xor a
@@ -3438,10 +3438,10 @@ InitGoomba:
 	ret
 
 UpdateGoomba:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_5798
-	call Call_29da
-	ld hl, wD069
+	call DeleteObjectIfFallen
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, $01
 	add a, [hl]
@@ -3450,8 +3450,8 @@ UpdateGoomba:
 	ld a, $20
 Jump_02_578e:
 	ld [hl], a
-	call Call_1a3d
-	call Call_1a79
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
 	call Call_02_579c
 Jump_02_5798:
 	call Call_02_57a6
@@ -3475,9 +3475,9 @@ JumpTable_02_57ac:
 	dw Jump_02_5875
 	dw Jump_02_588d
 Jump_02_57b0:
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_02_585b
-	call Call_1d21
+	call CheckPlayerCollision
 	jr nc, Jump_02_5812
 	ld e, a
 	ld a, [wC1DA]
@@ -3497,7 +3497,7 @@ Jump_02_57b0:
 	ld hl, wD1A4
 	add hl, bc
 	ld [hl], $02
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], $00
 	ld hl, wD0A5
@@ -3528,7 +3528,7 @@ Jump_02_580c:
 Jump_02_5812:
 	call Call_218b
 	jr nc, Jump_02_5820
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	xor $ff
@@ -3536,7 +3536,7 @@ Jump_02_5812:
 	ld [hl], a
 Jump_02_5820:
 	ld e, $00
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -3549,7 +3549,7 @@ Jump_02_582d:
 	ldh [hFFA4], a
 	call Call_1c71
 	jr nc, Jump_02_5842
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	xor $ff
@@ -3583,7 +3583,7 @@ Jump_02_585c:
 	call Call_1bcf
 	ret
 Jump_02_5869:
-	call Call_29ef
+	call DeleteObject
 	ret
 Data_02_586d:
 	db $34, $01, $36, $01, $36, $21, $34, $21
@@ -3653,10 +3653,10 @@ Jump_02_58b6:
 	ld hl, wD1D1
 	add hl, de
 	ld [hl], a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	ld [hl], $f6
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $d0
 	ld hl, wD11D
@@ -3671,9 +3671,9 @@ Data_02_58fd:
 	db $60, $01, $62, $01, $62, $21, $60, $21
 
 Func_02_5905:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_59dd
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, $02
 	add a, [hl]
@@ -3709,10 +3709,10 @@ Jump_02_5926:
 	pop hl
 	ld [hl], a
 Jump_02_5940:
-	call Call_1a3d
-	call Call_1a79
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
 	call Call_29fc
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
@@ -3752,8 +3752,8 @@ Jump_02_5940:
 	ld a, [hl]
 	pop hl
 	ld [hl], a
-	call Call_1a79
-	ld hl, wD069
+	call ApplyObjectYSpeed
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	push hl
@@ -3988,7 +3988,7 @@ Data_02_5afc:
 	db $02, $03, $02
 
 UpdateHammerBro:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_5b2b
 	ld hl, wD186
 	add hl, bc
@@ -3997,7 +3997,7 @@ UpdateHammerBro:
 	ld hl, Data_02_5afc
 	add hl, de
 	ld a, [hl]
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	add a, [hl]
 	bit 7, a
@@ -4007,8 +4007,8 @@ UpdateHammerBro:
 	ld a, $40
 Jump_02_5b21:
 	ld [hl], a
-	call Call_1a3d
-	call Call_1a79
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
 	call Call_02_5b2f
 Jump_02_5b2b:
 	call Call_02_5d9f
@@ -4028,9 +4028,9 @@ Data_02_5b3b:
 Data_02_5b3d:
 	dw Jump_3720
 Jump_02_5b3f:
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_02_5d43
-	call Call_29da
+	call DeleteObjectIfFallen
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -4058,7 +4058,7 @@ Jump_02_5b6d:
 	jr nz, Jump_02_5b77
 	ld e, $04
 Jump_02_5b77:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], e
 	ld e, $01
@@ -4070,14 +4070,14 @@ Jump_02_5b77:
 	ld a, [hl]
 	cp $02
 	jr nz, Jump_02_5b93
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], $f8
 Jump_02_5b93:
 	ld hl, wD195
 	add hl, bc
 	ld [hl], e
-	call Call_1d21
+	call CheckPlayerCollision
 	jr nc, Jump_02_5c01
 	ld e, a
 	ld a, [wC1DA]
@@ -4095,10 +4095,10 @@ Jump_02_5b93:
 	ld hl, wD0E1
 	add hl, bc
 	ld [hl], a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], a
 	ld hl, wD186
@@ -4111,7 +4111,7 @@ Jump_02_5b93:
 	ld [hl], a
 	call Call_25f8
 	ld a, $05
-	call Call_2e90
+	call AwardPoints
 	ld hl, wC42B
 	set 5, [hl]
 	ret
@@ -4137,7 +4137,7 @@ Jump_02_5be8:
 	set 5, [hl]
 	ret
 Jump_02_5c01:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	cp $f8
@@ -4232,7 +4232,7 @@ Jump_02_5c88:
 	ld [hl], a
 	jp Jump_02_5d2e
 Jump_02_5c9b:
-	call Call_10e4
+	call Random
 	bit 3, a
 	jr nz, Jump_02_5ca6
 	and $07
@@ -4261,7 +4261,7 @@ Jump_02_5cc2:
 	ld a, [hl]
 	and a
 	jr z, Jump_02_5d2e
-	call Call_10e4
+	call Random
 	xor a
 	ldh [hFF97], a
 	ld e, $bc
@@ -4284,7 +4284,7 @@ Jump_02_5cc2:
 	jr nz, Jump_02_5cf2
 	ld e, $bc
 Jump_02_5cf2:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], e
 	ldh a, [hFFBC]
@@ -4300,7 +4300,7 @@ Jump_02_5d07:
 	ld a, e
 	and a
 	jr z, Jump_02_5d10
-	call Call_10e4
+	call Random
 	and $01
 Jump_02_5d10:
 	ld e, a
@@ -4343,8 +4343,8 @@ Jump_02_5d44:
 	ld hl, wD0E1
 	add hl, bc
 	ld [hl], $00
-	call Call_29da
-	call Call_2920
+	call DeleteObjectIfFallen
+	call DeleteObjectIfBehind
 	ret
 Data_02_5d57:
 	db $92, $27, $90, $27
@@ -4413,7 +4413,7 @@ Jump_02_5dab:
 	add hl, de
 	call Call_2861
 Jump_02_5df3:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -4588,7 +4588,7 @@ Call_02_5ef4:
 	add hl, de
 	ld a, [hl]
 	pop de
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	ld [hl], a
 	push de
@@ -4602,7 +4602,7 @@ Jump_02_5f21:
 	add hl, de
 	ld a, [hl]
 	pop de
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], a
 	ld hl, wObjectYLo
@@ -4645,7 +4645,7 @@ Jump_02_5f64:
 	ret
 
 Func_02_5f66:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_5f97
 	ld hl, wD0C3
 	add hl, bc
@@ -4657,7 +4657,7 @@ Func_02_5f66:
 	jr Jump_02_5f97
 Jump_02_5f7a:
 	ld [hl], $00
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, $01
 	add a, [hl]
@@ -4668,24 +4668,24 @@ Jump_02_5f7a:
 	ld a, $30
 Jump_02_5f8d:
 	ld [hl], a
-	call Call_1a3d
-	call Call_1a79
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
 	call Call_02_5f9b
 Jump_02_5f97:
 	call Call_02_5ffd
 	ret
 
 Call_02_5f9b:
-	call Call_2920
+	call DeleteObjectIfBehind
 	jr c, Jump_02_5fdc
 	call Call_29fc
-	call Call_1d21
+	call CheckPlayerCollision
 	jr nc, Jump_02_5fc8
 	ld a, [wC1DA]
 	ld hl, wC1DB
 	or [hl]
 	jr z, Jump_02_5fbb
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	cpl
@@ -4936,11 +4936,11 @@ Data_02_614e:
 	db $d0, $09, $10, $0a, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 
 UpdatePiranhaPlant:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_61dc
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_02_61dc
-	call Call_1a79
+	call ApplyObjectYSpeed
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -4949,7 +4949,7 @@ UpdatePiranhaPlant:
 	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_02_619d
-	call Call_1d21
+	call CheckPlayerCollision
 	jr nc, Jump_02_61c5
 	ld a, [wC1DA]
 	ld hl, wC1DB
@@ -4971,7 +4971,7 @@ Jump_02_61a4:
 	jr Jump_02_61c5
 Jump_02_61b2:
 	ld a, $45
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	call Call_192c
 	ld hl, wD000
 	add hl, bc
@@ -5127,7 +5127,7 @@ Jump_02_62b4:
 	add hl, bc
 	inc [hl]
 	ld e, $f8
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [wD2F7]
 	and a
@@ -5217,7 +5217,7 @@ Jump_02_6336:
 	ld hl, wObjectYLo
 	add hl, bc
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], $00
 	ld hl, wD186
@@ -5237,7 +5237,7 @@ Jump_02_635b:
 	and a
 	jr nz, Jump_02_6378
 	ld e, $08
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [wD2F7]
 	and a
@@ -5263,7 +5263,7 @@ Jump_02_6379:
 	add hl, bc
 	ld [hl], a
 	xor a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], a
 	ld hl, wD186
@@ -5275,7 +5275,7 @@ Jump_02_6379:
 Jump_02_639c:
 	ret
 Jump_02_639d:
-	call Call_29ef
+	call DeleteObject
 	ret
 Data_02_63a1:
 	db $7e, $87, $7e, $a7, $7c, $87, $7c, $a7, $7e, $86, $7e, $a6, $7c, $86, $7c, $a6
@@ -5348,7 +5348,7 @@ Jump_02_6416:
 	add hl, bc
 	ld [hl], e
 Jump_02_6430:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], $fc
 	ld hl, wD13B
@@ -5393,7 +5393,7 @@ Jump_02_6430:
 	ld hl, wD0F0
 	add hl, bc
 	ld [hl], a
-	call Call_10e4
+	call Random
 	and $03
 	ld e, a
 	ld d, $00
@@ -5419,7 +5419,7 @@ Jump_02_6430:
 	ret
 
 UpdateBowser:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_64f0
 	ld a, [wC268]
 	and a
@@ -5427,10 +5427,10 @@ UpdateBowser:
 	call Call_02_64f7
 	jr Jump_02_64f0
 Jump_02_64bd:
-	call Call_29da
-	call Call_2920
+	call DeleteObjectIfFallen
+	call DeleteObjectIfBehind
 	jp c, Jump_02_64f0
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	inc a
@@ -5452,9 +5452,9 @@ Jump_02_64d6:
 	and a
 	jr z, Jump_02_64ea
 Jump_02_64e7:
-	call Call_1a3d
+	call ApplyObjectXSpeed
 Jump_02_64ea:
-	call Call_1a79
+	call ApplyObjectYSpeed
 	call Call_02_6500
 Jump_02_64f0:
 	call Call_02_650e
@@ -5514,7 +5514,7 @@ Jump_02_6528:
 	ld a, [hl]
 	ld e, a
 	ld d, $00
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -5558,7 +5558,7 @@ Jump_02_656f:
 	bit 7, a
 	jr nz, Jump_02_65a3
 Jump_02_6589:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -5569,7 +5569,7 @@ Jump_02_6596:
 	ld a, $04
 Jump_02_6598:
 	ld [hl], a
-	call Call_10e4
+	call Random
 	and $30
 	ld hl, wD168
 	add hl, bc
@@ -5656,7 +5656,7 @@ Jump_02_6626:
 	ld a, [hl]
 	and a
 	jp nz, Jump_02_663b
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -5669,7 +5669,7 @@ Jump_02_663b:
 	ld a, [hl]
 	cp $b0
 	jr c, Jump_02_664a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], $00
 Jump_02_664a:
@@ -5696,7 +5696,7 @@ Jump_02_6657:
 	ld a, [hl]
 	and a
 	jr nz, Jump_02_669b
-	call Call_1d21
+	call CheckPlayerCollision
 	rl e
 	bit 0, e
 	jr nz, Jump_02_66cb
@@ -5717,7 +5717,7 @@ Jump_02_6657:
 	ld a, [hl]
 	add a, $08
 	ld [hl], a
-	call Call_1d21
+	call CheckPlayerCollision
 	rl e
 	jr Jump_02_66cb
 Jump_02_669b:
@@ -5726,7 +5726,7 @@ Jump_02_669b:
 	ld a, [hl]
 	sub $08
 	ld [hl], a
-	call Call_1d21
+	call CheckPlayerCollision
 	rl e
 	bit 0, e
 	jr nz, Jump_02_66cb
@@ -5747,7 +5747,7 @@ Jump_02_669b:
 	ld a, [hl]
 	add a, $10
 	ld [hl], a
-	call Call_1d21
+	call CheckPlayerCollision
 	rl e
 Jump_02_66cb:
 	ld hl, wObjectYLo
@@ -5771,7 +5771,7 @@ Jump_02_66cb:
 	rst $10
 	dwb Call_0b_4074
 Jump_02_66ed:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -5828,7 +5828,7 @@ Jump_02_6734:
 	add a, $20
 	jr Jump_02_6764
 Jump_02_6755:
-	call Call_10e4
+	call Random
 	and $03
 	ld e, a
 	ld d, $00
@@ -5839,7 +5839,7 @@ Jump_02_6755:
 	pop hl
 Jump_02_6764:
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], $de
 	ld hl, wD14A
@@ -6035,11 +6035,11 @@ Jump_02_6867:
 Jump_02_688d:
 	and a
 	jr z, Jump_02_68a1
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, $08
 	ld [hl], a
-	call Call_10e4
+	call Random
 	and $30
 	ld hl, wD168
 	add hl, bc
@@ -6110,7 +6110,7 @@ Jump_02_68fa:
 	ret
 
 Call_02_68fd:
-	call Call_10e4
+	call Random
 	bit 3, a
 	jr nz, Jump_02_6908
 	and $07
@@ -6133,10 +6133,10 @@ Jump_02_690f:
 	call Call_26ba
 	ld hl, Data_02_5ef0
 	ld a, [hl]
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $e0
 	ld hl, wObjectXLo
@@ -6265,19 +6265,19 @@ Jump_02_6a08:
 	ld hl, wD186
 	add hl, bc
 	inc [hl]
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], $00
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], e
 	ld hl, wD1A4
 	add hl, bc
 	ld [hl], $01
 	ld a, $4a
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $08
-	call Call_2e90
+	call AwardPoints
 	ret
 Jump_02_6a28:
 	ld hl, wD186
@@ -6656,23 +6656,23 @@ Call_02_6cba:
 Jump_02_6d26:
 	ld a, $f0
 Jump_02_6d28:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	ld [hl], $ec
 	ld a, $42
-	ldh [hFFF4], a
+	ldh [hSFX3Request], a
 Jump_02_6d37:
 	ret
 
 Func_02_6d38:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], $f0
 	ld a, $42
-	ldh [hFFF4], a
+	ldh [hSFX3Request], a
 	ld de, $0008
 	ld a, $01
 	call Call_10b2
@@ -6702,14 +6702,14 @@ Jump_02_6d66:
 	ret
 
 Func_02_6d6a:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_6d83
-	call Call_2920
+	call DeleteObjectIfBehind
 	jr c, Jump_02_6d97
 	call Call_02_6df9
 	jr c, Jump_02_6d97
-	call Call_1a3d
-	call Call_1a79
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
 	call Call_02_6d9b
 Jump_02_6d83:
 	ld hl, wD096
@@ -6733,7 +6733,7 @@ Call_02_6d9b:
 	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_02_6dbe
-	call Call_1d21
+	call CheckPlayerCollision
 	jr nc, Jump_02_6dc1
 	ld a, [wC1DA]
 	ld hl, wC1DB
@@ -6757,7 +6757,7 @@ Jump_02_6dc1:
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -6780,7 +6780,7 @@ Jump_02_6deb:
 	add hl, bc
 	ldh a, [hFF97]
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], $00
 	ret
@@ -6982,9 +6982,9 @@ Data_02_6f5c:
 	db $f0, $10
 
 UpdateLiftGenerator:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_6fe7
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_02_6fe7
 	ld hl, wD096
 	add hl, bc
@@ -7083,7 +7083,7 @@ Call_02_6fe8:
 	add hl, de
 	ldh a, [hFF99]
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ldh a, [hFF9A]
 	ld [hl], a
@@ -7184,7 +7184,7 @@ Jump_02_708e:
 	ret
 
 UpdateLift:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_713d
 	ld hl, wD13B
 	add hl, bc
@@ -7197,11 +7197,11 @@ UpdateLift:
 	jr z, Jump_02_70f4
 	cp $03
 	jr z, Jump_02_70fa
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_02_713d
 	jr Jump_02_70fa
 Jump_02_70f4:
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_02_713d
 Jump_02_70fa:
 	xor a
@@ -7214,17 +7214,17 @@ Jump_02_70fa:
 	add hl, bc
 	ld a, [hl]
 	ld [wD2E2], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
 	jr z, Jump_02_711a
 	call Call_02_745c
 Jump_02_711a:
-	call Call_1a3d
-	call Call_1a79
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
 	call Call_02_7141
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jr nz, Jump_02_713d
 	ld a, [wD2E4]
@@ -7234,7 +7234,7 @@ Jump_02_711a:
 	and a
 	jr z, Jump_02_713d
 	xor a
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ldh [hFFAE], a
 	ld [wC200], a
 Jump_02_713d:
@@ -7395,7 +7395,7 @@ Jump_02_7256:
 	ld hl, wObjectYHi
 	add hl, bc
 	push hl
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	pop hl
@@ -7456,7 +7456,7 @@ Jump_02_72ba:
 	ld hl, wD195
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	and a
 	jr nz, Jump_02_72ec
@@ -7515,7 +7515,7 @@ Jump_02_7311:
 	ld a, [hl]
 	bit 7, a
 	jr nz, Jump_02_7355
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	add a, [hl]
 	bit 7, a
@@ -7550,7 +7550,7 @@ Jump_02_7311:
 Jump_02_7353:
 	jr Jump_02_7399
 Jump_02_7355:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	add a, [hl]
 	bit 7, a
@@ -7596,7 +7596,7 @@ Jump_02_7399:
 	ldh a, [hFrameCounter]
 	and $03
 	jr nz, Jump_02_73a5
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], e
 Jump_02_73a5:
@@ -7607,7 +7607,7 @@ Jump_02_73a8:
 	ld a, [wAreaLastScreen]
 	cp [hl]
 	jr nz, Jump_02_73b7
-	call Call_29ef
+	call DeleteObject
 Jump_02_73b7:
 	ld hl, wD12C
 	add hl, bc
@@ -7619,7 +7619,7 @@ Jump_02_73b7:
 	jr z, Jump_02_73d5
 	ld [hl], $01
 Jump_02_73c7:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	add a, $01
@@ -7631,16 +7631,16 @@ Jump_02_73d4:
 Jump_02_73d5:
 	ret
 Jump_02_73d6:
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	push af
 	call Call_02_7290
 	pop af
 	ld l, a
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	cp $20
 	jr z, Jump_02_73e7
 	ld a, l
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 Jump_02_73e7:
 	ld hl, wD13B
 	add hl, bc
@@ -7658,7 +7658,7 @@ Jump_02_73e7:
 	jr Jump_02_7411
 Jump_02_73ff:
 	ld [hl], $00
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], $00
 	ld hl, wD087
@@ -7668,7 +7668,7 @@ Jump_02_73ff:
 Jump_02_740f:
 	ld [hl], $04
 Jump_02_7411:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	cp $20
@@ -7688,10 +7688,10 @@ Call_02_741e:
 	cp $5f
 	jr nz, Jump_02_7440
 Jump_02_742d:
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr z, Jump_02_7440
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jr z, Jump_02_743b
 	cpl
@@ -7748,11 +7748,11 @@ Jump_02_74a4:
 	ld a, e
 	and a
 	jp nz, Jump_02_755f
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jp z, Jump_02_755f
 	ld a, $20
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ld a, [wC27D]
 	ldh [hCameraY], a
 	ld a, [wC27E]
@@ -7766,10 +7766,10 @@ Jump_02_74a4:
 	cp $02
 	jp nz, Jump_02_755f
 	ld a, $10
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	jp Jump_02_755f
 Jump_02_74d8:
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jp nz, Jump_02_755f
 	xor a
@@ -7799,7 +7799,7 @@ Jump_02_7500:
 	sla a
 	ld e, a
 	ld d, $00
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -7885,7 +7885,7 @@ Call_02_7560:
 	add hl, de
 	ldh a, [hFF9E]
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $e0
 	ld hl, wD177
@@ -7917,7 +7917,7 @@ Data_02_75e2:
 	db $24, $7a
 
 Func_02_75e4:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_7696
 	call Call_02_45df
 	call Call_02_4775
@@ -8021,7 +8021,7 @@ Jump_02_768b:
 	call Call_02_46d7
 	jr c, Jump_02_7695
 	ld a, $02
-	call Call_1124
+	call GetMetatilePointer
 Jump_02_7695:
 	ret
 Jump_02_7696:
@@ -8041,10 +8041,10 @@ Jump_02_76a7:
 	ret
 
 Call_02_76af:
-	call Call_02_76b3
+	call SpawnScorePopup
 	rst $18
 
-Call_02_76b3:
+SpawnScorePopup:
 	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_02_76f9
@@ -8076,7 +8076,7 @@ Call_02_76b3:
 	add hl, de
 	ldh a, [hFF9B]
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $f0
 	ld hl, wD096
@@ -8091,8 +8091,8 @@ Data_02_76fa:
 Data_02_772a:
 	db $ba, $00
 
-Func_02_772c:
-	call Call_1a79
+UpdateScorePopup:
+	call ApplyObjectYSpeed
 	ld hl, wD096
 	add hl, bc
 	ld a, [hl]
@@ -8172,7 +8172,7 @@ Call_02_779f:
 	call SpawnObject
 	jr c, Jump_02_7804
 	ld a, $27
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld hl, wObjectXLo
 	add hl, de
 	ldh a, [hFF97]
@@ -8192,7 +8192,7 @@ Jump_02_77c4:
 	ld hl, wD1D1
 	add hl, de
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $f8
 	ld hl, wC429
@@ -8255,7 +8255,7 @@ Data_02_7831:
 	db $32, $8f, $34, $8f
 
 Func_02_7835:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_783e
 	call Call_02_78ac
 Jump_02_783e:
@@ -8326,7 +8326,7 @@ JumpTable_02_78b2:
 	dw Jump_02_78ba
 	dw Jump_02_79da
 Jump_02_78ba:
-	call Call_1a79
+	call ApplyObjectYSpeed
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -8429,10 +8429,10 @@ Jump_02_7953:
 	ld [wPlayerState], a
 	ld a, $07
 	ld [wC1C2], a
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	ld e, a
 	xor a
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	inc a
 	ld [wC1E4], a
 	ld a, e
@@ -8514,7 +8514,7 @@ Data_02_79ea:
 	db $a0, $80, $a0, $90
 
 UpdateBowserFlameSpawner:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_7a73
 	ld de, $0000
 Jump_02_79f7:
@@ -8558,7 +8558,7 @@ Jump_02_7a19:
 	ld a, $01
 	call Call_10b2
 	pop de
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	ld [hl], $f0
 	ld hl, wObjectXHi
@@ -8574,7 +8574,7 @@ Jump_02_7a19:
 	adc a, $00
 	ld [hl], a
 	push de
-	call Call_10e4
+	call Random
 	and $03
 	ld e, a
 	ld d, $00
@@ -8589,7 +8589,7 @@ Jump_02_7a19:
 	add hl, de
 	ld [hl], $00
 	ld a, $42
-	ldh [hFFF4], a
+	ldh [hSFX3Request], a
 Jump_02_7a73:
 	ret
 	db $df
@@ -8627,7 +8627,7 @@ Call_02_7aae:
 	ld hl, wD12C
 	add hl, de
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $ea
 	ld hl, wD13B
@@ -8648,7 +8648,7 @@ Data_02_7af9:
 	db $84, $01, $86, $01
 
 Func_02_7afd:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_7b69
 	call Call_02_45df
 	call Call_02_4775
@@ -8705,7 +8705,7 @@ Jump_02_7b30:
 	jr nz, Jump_02_7b68
 	ld de, $0081
 	ld a, $02
-	call Call_1124
+	call GetMetatilePointer
 Jump_02_7b68:
 	ret
 Jump_02_7b69:
@@ -8752,7 +8752,7 @@ Func_02_7b9e:
 	call SpawnObject
 	jp c, Jump_02_7bd3
 	ld a, $26
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld hl, wObjectXLo
 	add hl, de
 	ldh a, [hFF97]
@@ -8769,7 +8769,7 @@ Func_02_7b9e:
 	ld hl, wD1D1
 	add hl, de
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $fc
 	ld hl, wD11D
@@ -8780,9 +8780,9 @@ Jump_02_7bd3:
 	ret
 
 Func_02_7bd4:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_7be3
-	call Call_2920
+	call DeleteObjectIfBehind
 	jp c, Jump_02_7c06
 	call Call_02_7c07
 Jump_02_7be3:
@@ -8819,7 +8819,7 @@ JumpTable_02_7c0d:
 	dw Jump_02_7c11
 	dw Jump_02_7c2a
 Jump_02_7c11:
-	call Call_1a79
+	call ApplyObjectYSpeed
 	call Call_02_4c87
 	ld hl, wD1D1
 	add hl, bc
@@ -8947,11 +8947,11 @@ Data_02_7cf2:
 	db $18, $10, $10, $08
 
 UpdateBalanceLift:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_02_7de0
 	call Call_02_7fc0
 	jp c, Jump_02_7de0
-	call Call_29da
+	call DeleteObjectIfFallen
 	xor a
 	ld [wD2E4], a
 	ld hl, wObjectXLo
@@ -8962,14 +8962,14 @@ UpdateBalanceLift:
 	add hl, bc
 	ld a, [hl]
 	ld [wD2E2], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
 	jr z, Jump_02_7d25
 	call Call_02_745c
 Jump_02_7d25:
-	call Call_1a79
+	call ApplyObjectYSpeed
 	call Call_02_7e03
 	ld hl, wD195
 	add hl, bc
@@ -8994,7 +8994,7 @@ Jump_02_7d25:
 	ld a, $00
 	adc a, [hl]
 	ldh [hFF9B], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	cp $00
@@ -9128,7 +9128,7 @@ Jump_02_7e0d:
 	ld a, [hl]
 	and a
 	jr nz, Jump_02_7e43
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -9154,7 +9154,7 @@ Jump_02_7e50:
 	ldh a, [hFrameCounter]
 	and $03
 	jr nz, Jump_02_7e79
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	add a, $01
@@ -9167,7 +9167,7 @@ Jump_02_7e71:
 	ld [hl], a
 	cpl
 	inc a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], a
 Jump_02_7e79:
@@ -9179,10 +9179,10 @@ Jump_02_7e79:
 	jr nc, Jump_02_7ebb
 Jump_02_7e84:
 	ld [hl], $49
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], $00
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $00
 	ld hl, wD087
@@ -9205,12 +9205,12 @@ Jump_02_7e84:
 	add hl, de
 	ld [hl], $01
 	ld a, $05
-	call Call_2e90
+	call AwardPoints
 Jump_02_7ebb:
 	ret
 Jump_02_7ebc:
 	call Call_02_7290
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	add a, $01
@@ -9258,10 +9258,10 @@ Jump_02_7f01:
 	ld hl, wD2E6
 	cp [hl]
 	jr nz, Jump_02_7f22
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	xor $ff
 	inc a
@@ -9410,7 +9410,7 @@ Call_02_7fc0:
 	cp $f0
 	jr c, Jump_02_7ffc
 Jump_02_7ff7:
-	call Call_29ef
+	call DeleteObject
 	scf
 	ret
 Jump_02_7ffc:

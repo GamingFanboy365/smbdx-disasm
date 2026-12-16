@@ -279,7 +279,7 @@ wC165:: ; c165
 	ds 1
 wSecondQuest:: ; c166
 	ds 1
-wC167:: ; c167
+wDebugPowerUp:: ; c167
 	ds 1
 wC168:: ; c168
 	ds 1
@@ -315,21 +315,21 @@ wC178:: ; c178
 	ds 1
 wC179:: ; c179
 	ds 1
-wC17A:: ; c17a
+wScore:: ; c17a
 	ds 1
 wC17B:: ; c17b
 	ds 1
 wC17C:: ; c17c
 	ds 1
-wC17D:: ; c17d
+wTime:: ; c17d
 	ds 1
 wC17E:: ; c17e
 	ds 1
-wC17F:: ; c17f
+wLives:: ; c17f
 	ds 1
-wC180:: ; c180
+wTimerFrames:: ; c180
 	ds 1
-wC181:: ; c181
+wTimerRunning:: ; c181
 	ds 1
 wC182:: ; c182
 	ds 1
@@ -457,7 +457,7 @@ wC1C3:: ; c1c3
 	ds 1
 wC1C4:: ; c1c4
 	ds 1
-wC1C5:: ; c1c5
+wPlayerBig:: ; c1c5
 	ds 1
 wC1C6:: ; c1c6
 	ds 1
@@ -475,7 +475,7 @@ wPlayerY:: ; c1cc
 	ds 1
 wC1CD:: ; c1cd
 	ds 1
-wC1CE:: ; c1ce
+wPlayerFire:: ; c1ce
 	ds 1
 wC1CF:: ; c1cf
 	ds 1
@@ -541,7 +541,7 @@ wC1EF:: ; c1ef
 	ds 1
 wC1F0:: ; c1f0
 	ds 2
-wC1F2:: ; c1f2
+wCoins:: ; c1f2
 	ds 1
 wC1F3:: ; c1f3
 	ds 1
@@ -1025,7 +1025,7 @@ wC413:: ; c413
 	ds 1
 wC414:: ; c414
 	ds 1
-wC415:: ; c415
+wCopyBank:: ; c415
 	ds 1
 wC416:: ; c416
 	ds 1
@@ -1489,11 +1489,11 @@ wObjectYHi:: ; d04b
 	ds 2
 wD04D:: ; d04d
 	ds 13
-wD05A:: ; d05a
+wObjectXSpeed:: ; d05a
 	ds 8
 wD062:: ; d062
 	ds 7
-wD069:: ; d069
+wObjectYSpeed:: ; d069
 	ds 15
 wD078:: ; d078
 	ds 8
@@ -2077,21 +2077,21 @@ wDE51:: ; de51
 	ds 4
 wDE55:: ; de55
 	ds 11
-wDE60:: ; de60
+wSFXQueue1:: ; de60
 	ds 1
-wDE61:: ; de61
+wSFXPlaying1:: ; de61
 	ds 7
-wDE68:: ; de68
+wMusicRequest:: ; de68
 	ds 1
 wDE69:: ; de69
 	ds 7
-wDE70:: ; de70
+wSFXQueue2:: ; de70
 	ds 1
-wDE71:: ; de71
+wSFXPlaying2:: ; de71
 	ds 7
-wDE78:: ; de78
+wSFXQueue3:: ; de78
 	ds 1
-wDE79:: ; de79
+wSFXPlaying3:: ; de79
 	ds 7
 wDE80:: ; de80
 	ds 1
@@ -2275,7 +2275,7 @@ wDF60:: ; df60
 	ds 16
 wDF70:: ; df70
 	ds 16
-wDF80:: ; df80
+wBGPalettes:: ; df80
 	ds 2
 wDF82:: ; df82
 	ds 8
@@ -2301,7 +2301,7 @@ wDFAC:: ; dfac
 	ds 8
 wDFB4:: ; dfb4
 	ds 12
-wDFC0:: ; dfc0
+wObjPalettes:: ; dfc0
 	ds 2
 wDFC2:: ; dfc2
 	ds 22
@@ -2386,9 +2386,9 @@ hPlayerY:: ; ffa9
 	ds 1
 hFFAA:: ; ffaa
 	ds 1
-hFFAB:: ; ffab
+hPlayerXSpeed:: ; ffab
 	ds 1
-hFFAC:: ; ffac
+hPlayerYSpeed:: ; ffac
 	ds 1
 hFFAD:: ; ffad
 	ds 1
@@ -2420,7 +2420,7 @@ hROMBank:: ; ffbe
 	ds 1
 hFarCallReturnBank:: ; ffbf
 	ds 1
-hFFC0:: ; ffc0
+hPalettesDirty:: ; ffc0
 	ds 1
 hFFC1:: ; ffc1
 	ds 1
@@ -2452,11 +2452,11 @@ hFFF0:: ; fff0
 	ds 1
 hFFF1:: ; fff1
 	ds 1
-hFFF2:: ; fff2
+hSFX1Request:: ; fff2
 	ds 1
-hFFF3:: ; fff3
+hSFX2Request:: ; fff3
 	ds 1
-hFFF4:: ; fff4
+hSFX3Request:: ; fff4
 	ds 2
 hFFF6:: ; fff6
 

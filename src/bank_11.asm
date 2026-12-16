@@ -15,7 +15,7 @@ Call_11_4000:
 	db $00, $ed, $00, $e2, $00, $e7, $00, $ee, $00, $de, $00, $cc, $9a, $e9, $03, $00
 	db $f2, $00, $de, $00, $ec, $9b, $29, $02, $00, $e7, $00, $e8, $00
 
-Call_11_4026:
+LoadContinueScreen:
 	ld a, [wC362]
 	and a
 	jr z, Jump_11_4032
@@ -28,8 +28,8 @@ Jump_11_4032:
 	ldh [rIE], a
 	ld a, $01
 	ld b, $11
-	call Call_39f5
-	call Call_128d
+	call LoadTilesetBothBanks
+	call ClearBGMaps
 	ld a, $00
 	ldh [hFFB6], a
 	ld [wC168], a
@@ -40,11 +40,11 @@ Jump_11_4032:
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $00
-	ld hl, wDF80
+	ld hl, wBGPalettes
 	ld [hli], a
 	ld [hl], a
 	inc a
-	ldh [hFFC0], a
+	ldh [hPalettesDirty], a
 	ld a, $0a
 	ld [wC171], a
 	ld a, $11
@@ -59,7 +59,7 @@ Jump_11_4032:
 Data_11_4078:
 	db $ca, $f4, $f4, $f4, $f4, $ca
 
-Call_11_407e:
+ContinueScreen:
 	ldh a, [hFFB6]
 	rst $00
 JumpTable_11_4081:
@@ -72,7 +72,7 @@ Jump_11_4089:
 	and $c0
 	jr z, Jump_11_409c
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, [wC35B]
 	inc a
 	and $01
@@ -109,7 +109,7 @@ Jump_11_40ba:
 	and $09
 	jr z, Jump_11_40d3
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld hl, hFFB6
 	inc [hl]
 Jump_11_40d3:
@@ -126,13 +126,13 @@ Jump_11_40d4:
 Jump_11_40e4:
 	ld a, $0a
 Jump_11_40e6:
-	ld [wC17F], a
-	ld hl, wC17A
+	ld [wLives], a
+	ld hl, wScore
 	ld a, $00
 	ld [hli], a
 	ld [hli], a
 	ld [hl], a
-	ld [wC1F2], a
+	ld [wCoins], a
 	ld [wC1EF], a
 	ld [wC182], a
 	ld [wC1B3], a
@@ -168,7 +168,7 @@ Jump_11_414e:
 	and $c0
 	jr z, Jump_11_4161
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, [wC35B]
 	inc a
 	and $01
@@ -205,7 +205,7 @@ Jump_11_417f:
 	and $02
 	jr z, Jump_11_41a9
 	ld a, $63
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $01
 	ld [wC35B], a
 	ld a, $00
@@ -213,13 +213,13 @@ Jump_11_417f:
 	ld de, wDF01
 	ld hl, Call_11_4000
 	ld bc, $0026
-	call Call_1441
+	call CopyBytes
 Jump_11_41a9:
 	ldh a, [hJoypadPressed]
 	and $09
 	jr z, Jump_11_41b7
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld hl, hFFB6
 	inc [hl]
 Jump_11_41b7:
@@ -237,15 +237,15 @@ Jump_11_41b8:
 	ldh [hGameState], a
 	ret
 Jump_11_41cd:
-	ld hl, wC17A
+	ld hl, wScore
 	ld a, $00
 	ld [hli], a
 	ld [hli], a
 	ld [hl], a
 	ld a, $05
-	ld [wC17F], a
+	ld [wLives], a
 	ld a, $00
-	ld [wC1F2], a
+	ld [wCoins], a
 	ld [wC1EF], a
 	ld [wC182], a
 	ld [wC1B3], a
@@ -264,29 +264,29 @@ Jump_11_41fb:
 	ldh [hGameState], a
 	ret
 
-Call_11_4200:
+LoadFileSelect:
 	call DisableLCD
 	ld a, $00
 	ldh [rIE], a
 	ld a, $19
 	ld b, $11
-	call Call_39f5
+	call LoadTilesetBothBanks
 	ld a, $19
 	ld b, $11
 	ld de, Data_11_7620
-	call Call_0f28
-	call Call_128d
+	call LoadPalettes
+	call ClearBGMaps
 	ld a, $19
 	ld b, $11
 	ld de, $99c0
 	ld hl, Data_11_72d0
-	call Call_0f56
+	call CopyScreenTilemap
 	ld a, $00
 	ld [wC174], a
 	ld [wC168], a
 	ldh [hFFB6], a
 	ld [wC1C2], a
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld [wC1D5], a
 	ld [wC16B], a
 	ld [wC358], a
@@ -305,7 +305,7 @@ Call_11_4200:
 	ld a, $10
 	ld [wC164], a
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $00
 	ldh [hFFAA], a
 	ldh [hFFA8], a
@@ -316,7 +316,7 @@ Call_11_4200:
 	ld a, $02
 	ld [wC1C3], a
 	ld a, $01
-	ld [wC1C5], a
+	ld [wPlayerBig], a
 	ld a, $11
 	rst $10
 	dwb Call_0b_421e
@@ -350,7 +350,7 @@ Jump_11_428b:
 Data_11_42bf:
 	db $18, $48, $78
 
-Call_11_42c2:
+FileSelect:
 	ld a, [wC164]
 	cp $00
 	jr z, Jump_11_42df
@@ -363,7 +363,7 @@ Call_11_42c2:
 	cp $03
 	jr z, Jump_11_42df
 	ld a, $75
-	ld [wDE68], a
+	ld [wMusicRequest], a
 Jump_11_42df:
 	ld a, [wC168]
 	rst $00
@@ -378,7 +378,7 @@ Jump_11_42ed:
 	and $08
 	jr z, Jump_11_4304
 	ld a, $31
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld a, $20
 	ldh [hPlayerY], a
 	xor a
@@ -416,7 +416,7 @@ Jump_11_4333:
 	ld a, [wArea]
 	ld [wC359], a
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $a0
 	ldh [hPlayerY], a
 	ld a, $04
@@ -436,7 +436,7 @@ Jump_11_4350:
 	ld a, $00
 	ld [wC168], a
 	ld a, $63
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ret
 Jump_11_4364:
 	ldh a, [hJoypadPressed]
@@ -460,7 +460,7 @@ Jump_11_437e:
 Jump_11_4384:
 	ld [wC16B], a
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, [wC16B]
 	ld e, a
 	ld d, $00
@@ -480,9 +480,9 @@ Jump_11_439f:
 	ld a, $00
 	ldh [hFFAE], a
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $25
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld hl, wC168
 	ld [hl], $02
 	ret
@@ -565,7 +565,7 @@ Jump_11_4439:
 Jump_11_4444:
 	ld [wC359], a
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $00
 	and a
 	jp nz, Call_11_4507
@@ -624,7 +624,7 @@ Jump_11_44b1:
 	ld e, $ff
 Jump_11_44b3:
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, [wC359]
 	add a, e
 	push af
@@ -699,7 +699,7 @@ Jump_11_4531:
 	ld a, $01
 	ld [wC1E3], a
 	ld a, $18
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ld a, $11
 	rst $10
 	dwb Call_03_79cc
@@ -741,8 +741,8 @@ Jump_11_4559:
 	ld [wC1EF], a
 	ld [wC182], a
 	ld [wC1B3], a
-	ld [wC1C5], a
-	ld [wC1CE], a
+	ld [wPlayerBig], a
+	ld [wPlayerFire], a
 Jump_11_4594:
 	ldh a, [hFF97]
 	ld [wSecondQuest], a
@@ -832,7 +832,7 @@ Call_11_462f:
 	ld hl, $0000
 	ld [hl], $0a
 	ld a, [wC16B]
-	call Call_0ff6
+	call CheckSaveFile
 	jr nc, Jump_11_4641
 	call Call_11_4682
 	jr Jump_11_4644
@@ -980,7 +980,7 @@ Jump_11_478c:
 	and $01
 	jr z, Jump_11_47aa
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $08
 	ld [wC171], a
 	xor a
@@ -1002,7 +1002,7 @@ Jump_11_47aa:
 	ld [wC35A], a
 Jump_11_47c4:
 	ld a, [wC16B]
-	call Call_0ff6
+	call CheckSaveFile
 	ld a, [wC35A]
 	rl a
 	ld [wC35A], a
@@ -1019,11 +1019,11 @@ Jump_11_47c4:
 	and $07
 	jr nz, Jump_11_47f2
 	ld a, $30
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ret
 Jump_11_47f2:
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $b0
 	ldh [hPlayerY], a
 	ld a, [wC16B]
@@ -1078,7 +1078,7 @@ Jump_11_484b:
 	and $0a
 	jr z, Jump_11_485d
 	ld a, $31
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld a, $b0
 	ldh [hPlayerY], a
 	ld a, $09
@@ -1112,7 +1112,7 @@ Jump_11_4887:
 	ld [wC1B6], a
 Jump_11_4890:
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $a0
 	ldh [hPlayerY], a
 	ld a, $04
@@ -1125,11 +1125,11 @@ Jump_11_48a2:
 	and $02
 	ret z
 	ld a, $63
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld de, wDF01
 	ld hl, Data_11_46ea
 	ld bc, $0020
-	call Call_1441
+	call CopyBytes
 	ld a, [wC1B5]
 	and a
 	jr z, Jump_11_48c7
@@ -1172,7 +1172,7 @@ Jump_11_48fc:
 	and $30
 	jr z, Jump_11_492b
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, [wC359]
 	ld b, a
 	ld a, [wC16B]
@@ -1204,7 +1204,7 @@ Jump_11_492b:
 	and $01
 	jr z, Jump_11_4951
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $07
 	ld [wC171], a
 	ld a, $a0
@@ -1233,7 +1233,7 @@ Jump_11_4951:
 	ld a, [hl]
 	ldh [hPlayerX], a
 	ld a, $63
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $02
 	ldh [hFFB6], a
 	ret
@@ -1265,13 +1265,13 @@ Jump_11_497a:
 	pop af
 	ld [wC16B], a
 	ld a, $24
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld a, $09
 	ldh [hFFB6], a
 	jr Jump_11_49c9
 Jump_11_49bc:
 	ld a, $63
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $04
 	ldh [hFFB6], a
 	ld a, $05
@@ -1308,13 +1308,13 @@ Jump_11_49d3:
 	ld [hl], $ff
 	call Call_11_462f
 	ld a, $24
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld a, $09
 	ldh [hFFB6], a
 	jr Jump_11_4a1d
 Jump_11_4a10:
 	ld a, $63
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $06
 	ldh [hFFB6], a
 	ld a, $06
@@ -1343,9 +1343,9 @@ Jump_11_4a27:
 	rst $10
 	dwb Call_0b_75a6
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $24
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld a, $20
 	ld [wC326], a
 	ld a, $0a
@@ -1353,11 +1353,11 @@ Jump_11_4a27:
 	ret
 Jump_11_4a5a:
 	ld a, $63
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld de, wDF01
 	ld hl, Data_11_46e5
 	ld bc, $0025
-	call Call_1441
+	call CopyBytes
 	ld a, [wC1B5]
 	and a
 	jr z, Jump_11_4a7a
@@ -1375,7 +1375,7 @@ Jump_11_4a7f:
 	ld [wC326], a
 	ret nz
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $01
 	ld [wC1B1], a
 	ret
@@ -1385,11 +1385,11 @@ Call_11_4a92:
 	and $c0
 	jr z, Jump_11_4abc
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld de, wDF01
 	ld hl, Data_11_4702
 	ld bc, $0008
-	call Call_1441
+	call CopyBytes
 	ld a, [wC1B5]
 	xor $01
 	ld [wC1B5], a
@@ -1406,11 +1406,11 @@ Call_11_4abd:
 	and $c0
 	jr z, Jump_11_4ae7
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld de, wDF01
 	ld hl, Data_11_4702
 	ld bc, $0008
-	call Call_1441
+	call CopyBytes
 	ld a, [wC1B6]
 	xor $01
 	ld [wC1B6], a
@@ -1427,7 +1427,7 @@ Call_11_4ae8:
 	and $30
 	ret z
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_11_4af1:
 	ldh a, [hJoypadPressed]
 	and $20
@@ -1483,7 +1483,7 @@ Jump_11_4b3f:
 	ld de, wDF01
 	ld hl, Data_11_46ea
 	ld bc, $0020
-	call Call_1441
+	call CopyBytes
 	xor a
 	ld [wC1B5], a
 	ld [wC1B6], a
@@ -1491,7 +1491,7 @@ Jump_11_4b3f:
 Jump_11_4b5f:
 	ret
 
-Call_11_4b60:
+LoadMainMenu:
 	ld a, $01
 	ldh [rSB], a
 	call DisableLCD
@@ -1499,17 +1499,17 @@ Call_11_4b60:
 	ldh [rIE], a
 	ld a, $19
 	ld b, $11
-	call Call_39f5
+	call LoadTilesetBothBanks
 	ld a, $19
 	ld b, $11
 	ld de, Data_11_75a0
-	call Call_0f28
-	call Call_128d
+	call LoadPalettes
+	call ClearBGMaps
 	ld a, $19
 	ld b, $11
 	ld de, $99c0
 	ld hl, Data_11_7000
-	call Call_0f56
+	call CopyScreenTilemap
 	ld a, $00
 	and a
 	jr z, Jump_11_4b96
@@ -1571,7 +1571,7 @@ Jump_11_4bbb:
 	ld a, $10
 	ld [wC164], a
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $00
 	ld [wC0C1], a
 	ld a, $09
@@ -1667,7 +1667,7 @@ Data_11_4cb4:
 Data_11_4cb7:
 	db $11, $6a
 
-Call_11_4cb9:
+MainMenu:
 	ld a, [wC164]
 	cp $00
 	jr z, Jump_11_4ccb
@@ -1675,7 +1675,7 @@ Call_11_4cb9:
 	ld [wC164], a
 	jr nz, Jump_11_4ccb
 	ld a, $7d
-	ld [wDE68], a
+	ld [wMusicRequest], a
 Jump_11_4ccb:
 	ld a, [wC168]
 	rst $00
@@ -1723,7 +1723,7 @@ Jump_11_4d07:
 	and $01
 	jr nz, Jump_11_4d28
 	ld a, $63
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $02
 	ldh [hGameState], a
 	ret
@@ -1765,11 +1765,11 @@ Jump_11_4d4e:
 Jump_11_4d74:
 	ldh [hGameState], a
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ret
 Jump_11_4d7b:
 	ld a, $25
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	xor a
 	ld [wSecondQuest], a
 	ld [wChallengeMode], a
@@ -1783,13 +1783,13 @@ Jump_11_4d7b:
 	jr Jump_11_4dc2
 Jump_11_4d98:
 	ld a, $73
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $33
 	ldh [hFFB6], a
 	jr Jump_11_4dc2
 Jump_11_4da2:
 	ld a, $6e
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $2b
 	ldh [hFFB6], a
 	jr Jump_11_4dc2
@@ -1797,13 +1797,13 @@ Jump_11_4dac:
 	xor a
 	ld [wC413], a
 	ld a, $46
-	ldh [hFFF4], a
+	ldh [hSFX3Request], a
 	ld a, $2c
 	ldh [hFFB6], a
 	jr Jump_11_4dc2
 Jump_11_4dba:
 	ld a, $6f
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $2d
 	ldh [hFFB6], a
 Jump_11_4dc2:
@@ -1848,7 +1848,7 @@ Call_11_4dcc:
 	add a, b
 	ld [wC171], a
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ldh a, [hJoypadPressed]
 	and $80
 	jr nz, Jump_11_4e1e
@@ -1913,7 +1913,7 @@ Jump_11_4e68:
 	ret
 Jump_11_4e70:
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, b
 	cp $04
 	jr z, Jump_11_4e99
@@ -2026,7 +2026,7 @@ Jump_11_4f29:
 Jump_11_4f2a:
 	ld [wGameMode], a
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ret
 Jump_11_4f32:
 	ld a, [wGameMode]
@@ -2056,7 +2056,7 @@ Jump_11_4f65:
 	ld hl, Data_11_4ca1
 	ld de, wDF01
 	ld bc, $0010
-	call Call_1441
+	call CopyBytes
 	ld a, [wGameMode]
 	cp $03
 	jr z, Jump_11_4f87
@@ -2180,17 +2180,17 @@ Data_11_52c6:
 Data_11_52ca:
 	INCBIN "data/bank_11_50e4.bin", $1e6, $8
 
-Call_11_52d2:
-	call Call_128d
+LoadChallengeMenu:
+	call ClearBGMaps
 	ld a, $0e
 	ld b, $11
-	call Call_39f5
+	call LoadTilesetBothBanks
 	ld a, $00
 	ld [wC0C4], a
 	ld [wArea], a
 	ld [wLevel], a
-	ld [wC1CE], a
-	ld [wC1C5], a
+	ld [wPlayerFire], a
+	ld [wPlayerBig], a
 	ld [wC28E], a
 	ldh [hFFB6], a
 	ld [wC168], a
@@ -2209,7 +2209,7 @@ Call_11_52d2:
 	ld a, $10
 	ld [wC164], a
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, [wC197]
 	and $e0
 	jr nz, Jump_11_532b
@@ -2222,7 +2222,7 @@ Jump_11_532b:
 	ld a, $0e
 	ld b, $11
 	ld de, Data_11_5ad0
-	call Call_0f28
+	call LoadPalettes
 	call Call_11_58c8
 	ld hl, wD30C
 	ld b, $20
@@ -2465,10 +2465,10 @@ Jump_11_54bb:
 	dec b
 	jr nz, Jump_11_54bb
 	ld a, $01
-	ldh [hFFC0], a
+	ldh [hPalettesDirty], a
 	ret
 
-Call_11_54c6:
+ChallengeMenu:
 	ldh a, [hFFB6]
 	rst $00
 JumpTable_11_54c9:
@@ -2673,7 +2673,7 @@ Call_11_55fd:
 	inc hl
 	ld [hl], $00
 	ld a, $36
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld a, $40
 	ld [wC326], a
 	ret
@@ -2769,7 +2769,7 @@ Jump_11_56d9:
 	ld [wC1A6], a
 Jump_11_56eb:
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	call Call_11_5412
 	ld hl, wC1A3
 	ld a, [wC1A6]
@@ -2819,7 +2819,7 @@ Jump_11_5745:
 	and $03
 	ret nz
 	ld a, $72
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, [wC35D]
 	inc a
 	ld [wC35D], a
@@ -2845,7 +2845,7 @@ Jump_11_577a:
 Jump_11_577d:
 	call Call_11_54b6
 	ld a, $67
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_11_5784:
 	ld a, [wC35D]
 	ld b, a
@@ -2906,7 +2906,7 @@ Jump_11_5811:
 	ld [wC164], a
 	jr nz, Jump_11_5823
 	ld a, $75
-	ld [wDE68], a
+	ld [wMusicRequest], a
 Jump_11_5823:
 	ld a, $00
 	and a
@@ -2941,7 +2941,7 @@ Jump_11_584c:
 	ld a, $00
 	ldh [hFFB6], a
 	ld a, $63
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $18
 	ldh [hGameState], a
 	ret
@@ -2950,7 +2950,7 @@ Jump_11_5866:
 	and $01
 	jr nz, Jump_11_5872
 	ld a, $30
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ret
 Jump_11_5872:
 	ld a, [wArea]
@@ -2962,10 +2962,10 @@ Jump_11_5872:
 	ld [wC182], a
 	ld [wC1B3], a
 	ld [wSecondQuest], a
-	ld [wC17A], a
+	ld [wScore], a
 	ld [wC17B], a
 	ld [wC17C], a
-	ld [wC1F2], a
+	ld [wCoins], a
 	ld [wC188], a
 	ld [wD30A], a
 	ld [wD30B], a
@@ -2975,7 +2975,7 @@ Jump_11_5872:
 	ld [wC19C], a
 	ld [wC19D], a
 	ld a, $01
-	ld [wC17F], a
+	ld [wLives], a
 	ld [wC287], a
 	ld [wC288], a
 	ld [wC289], a
@@ -2990,12 +2990,12 @@ Call_11_58c8:
 	ld a, $07
 	ldh [rSVBK], a
 	ld a, $0e
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld hl, Data_11_5800
 	ld de, wDC00
 	ld bc, $02d0
 	ld a, $11
-	call Call_1432
+	call CopyBytesFromBank
 	ld de, wC18E
 	ld a, $00
 	ldh [hFFA6], a
@@ -3247,7 +3247,7 @@ Jump_11_5a75:
 	and $07
 	jr nz, Jump_11_5aef
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_11_5a84:
 	ld a, b
 	cp $04
@@ -3471,12 +3471,12 @@ Jump_11_5d60:
 Jump_11_5d65:
 	ld a, $0e
 	ld b, $11
-	call Call_39f5
+	call LoadTilesetBothBanks
 	ld a, $11
 	ld b, a
 	ld de, Data_11_5c40
-	call Call_0f28
-	call Call_128d
+	call LoadPalettes
+	call ClearBGMaps
 	ld a, [wLevel]
 	srl a
 	srl a
@@ -3510,7 +3510,7 @@ Jump_11_5da8:
 	ld a, $0e
 	ld b, $11
 	ld de, $99c0
-	call Call_0f56
+	call CopyScreenTilemap
 	ld a, [wLostLevels]
 	and a
 	jr z, Jump_11_5dd8
@@ -3529,7 +3529,7 @@ Jump_11_5dcc:
 Jump_11_5dcf:
 	ld de, wDF01
 	ld bc, $000b
-	call Call_1441
+	call CopyBytes
 Jump_11_5dd8:
 	ld a, $00
 	ld [wC0C4], a
@@ -3551,10 +3551,10 @@ Jump_11_5dd8:
 	ld a, $11
 	rst $10
 	dwb Call_07_5b10
-	ld a, [wC1CE]
+	ld a, [wPlayerFire]
 	ld [wC1AF], a
 	xor a
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld a, $11
 	rst $10
 	dwb Call_0b_421e
@@ -3600,7 +3600,7 @@ Jump_11_5e3b:
 	ld de, wDF0A
 	ld hl, Data_11_5b73
 	ld bc, $0041
-	call Call_1441
+	call CopyBytes
 	ld hl, hFFB6
 	inc [hl]
 	inc [hl]
@@ -3609,7 +3609,7 @@ Jump_11_5e69:
 	ld de, wDF0A
 	ld hl, Data_11_5b48
 	ld bc, $002b
-	call Call_1441
+	call CopyBytes
 	ld a, [wC189]
 	cp $00
 	jr z, Jump_11_5e87
@@ -3727,13 +3727,13 @@ Jump_11_5f2e:
 	ld de, wDF01
 	ld hl, Data_11_5c00
 	ld bc, $0010
-	call Call_1441
+	call CopyBytes
 	jp Jump_11_5fda
 Jump_11_5f45:
 	ld hl, Data_11_5bd3
 	ld de, wDF01
 	ld bc, $002d
-	call Call_1441
+	call CopyBytes
 	ld de, wC1A9
 	ld a, $05
 	ldh [hObjectScreen], a
@@ -3890,7 +3890,7 @@ Jump_11_61b7:
 	and $04
 	jr z, Jump_11_61cf
 	ld a, $45
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, [wC383]
 	xor $01
 	ld [wC383], a
@@ -4098,7 +4098,7 @@ Call_11_62ef:
 	cp $1f
 	jr nz, Jump_11_6322
 	ld a, $6d
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_11_6322:
 	ret
 Jump_11_6323:
@@ -4127,7 +4127,7 @@ Jump_11_6323:
 	cp $1f
 	jr nz, Jump_11_6354
 	ld a, $6d
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_11_6354:
 	res 0, c
 	ld b, $00
@@ -4256,7 +4256,7 @@ Jump_11_6418:
 	and a
 	ret nz
 	ld a, $43
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $fe
 	ld [wC1BB], a
 	ld a, $28
@@ -4276,7 +4276,7 @@ Jump_11_6430:
 	jr nz, Jump_11_6447
 Jump_11_6443:
 	ld a, $43
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_11_6447:
 	ld a, [wC326]
 	ld b, a
@@ -4335,7 +4335,7 @@ Jump_11_649e:
 	cp $4f
 	jr nz, Jump_11_64ad
 	ld a, $43
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_11_64ad:
 	ld a, [wC326]
 	cp $38
@@ -4399,7 +4399,7 @@ Jump_11_6512:
 	and $0f
 	jr nz, Jump_11_6520
 	ld a, $41
-	ldh [hFFF4], a
+	ldh [hSFX3Request], a
 Jump_11_6520:
 	ld b, $10
 Jump_11_6522:
@@ -4429,7 +4429,7 @@ Jump_11_654b:
 	and $0f
 	jr nz, Jump_11_6559
 	ld a, $41
-	ldh [hFFF4], a
+	ldh [hSFX3Request], a
 Jump_11_6559:
 	call Call_11_6639
 Jump_11_655c:
@@ -4455,7 +4455,7 @@ Jump_11_6580:
 	and a
 	ret nz
 	ld a, [wC1AF]
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld hl, wLevel
 	inc [hl]
 	xor a
@@ -4709,7 +4709,7 @@ JumpTable_11_6851:
 Jump_11_6857:
 	ld a, $1a
 	ld b, $11
-	call Call_39f5
+	call LoadTilesetBothBanks
 	ld a, [wLevel]
 	and $03
 	cp $03
@@ -4721,11 +4721,11 @@ Jump_11_686c:
 Jump_11_686f:
 	ld a, $1a
 	ld b, $11
-	call Call_0f28
+	call LoadPalettes
 	ld a, $11
 	rst $10
 	dwb Call_0b_421e
-	call Call_128d
+	call ClearBGMaps
 	ld a, [wLevel]
 	and $03
 	cp $03
@@ -4738,7 +4738,7 @@ Jump_11_6890:
 	ld a, $1a
 	ld b, $11
 	ld de, $99c0
-	call Call_0f56
+	call CopyScreenTilemap
 	ld a, [wLevel]
 	ld [wArea], a
 	ld a, $60
@@ -4779,12 +4779,12 @@ Jump_11_68d8:
 	rst $10
 	dwb Call_03_4157
 	ld a, $78
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld hl, hFFB6
 	inc [hl]
 	ret
 
-Call_11_68f5:
+ChallengeResults:
 	ld a, $11
 	rst $10
 	dwb Call_03_4157
@@ -4835,7 +4835,7 @@ Jump_11_6951:
 	ld hl, Data_11_6702
 	ld de, wDF01
 	ld bc, $003c
-	call Call_1441
+	call CopyBytes
 	ld a, [wLevel]
 	and $03
 	cp $03
@@ -4843,7 +4843,7 @@ Jump_11_6951:
 	call Call_11_6cd4
 Jump_11_6969:
 	ld a, $5f
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $80
 	ld [wC326], a
 	ld hl, wC168
@@ -4853,7 +4853,7 @@ Jump_11_6977:
 	ld hl, Data_11_673e
 	ld de, wDF01
 	ld bc, $003c
-	call Call_1441
+	call CopyBytes
 	ld a, [wLevel]
 	and $03
 	cp $03
@@ -4861,7 +4861,7 @@ Jump_11_6977:
 	call Call_11_6cd4
 Jump_11_698f:
 	ld a, $5f
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $30
 	ld [wC326], a
 	ld hl, wC168
@@ -4871,7 +4871,7 @@ Jump_11_699d:
 	ld hl, Data_11_677a
 	ld de, wDF01
 	ld bc, $000e
-	call Call_1441
+	call CopyBytes
 	ld a, [wC188]
 	cp $00
 	jr z, Jump_11_69d4
@@ -4901,7 +4901,7 @@ Jump_11_69cc:
 	jr nz, Jump_11_69c3
 Jump_11_69d4:
 	ld a, $5f
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $40
 	ld [wC326], a
 	ld hl, wC168
@@ -4948,7 +4948,7 @@ Jump_11_6a1b:
 	jr nz, Jump_11_6a14
 	ld [hl], $00
 	ld a, $67
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_11_6a2a:
 	ld a, $40
 	ld [wC326], a
@@ -4962,9 +4962,9 @@ Jump_11_6a34:
 	ld de, wDF01
 	ld hl, Data_11_66d5
 	ld bc, $000f
-	call Call_1441
+	call CopyBytes
 	ld a, $66
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $00
 	ld [wC325], a
 	ld a, $70
@@ -4981,7 +4981,7 @@ Jump_11_6a63:
 	ld hl, Data_11_6788
 	ld de, wDF01
 	ld bc, $003c
-	call Call_1441
+	call CopyBytes
 	ld a, [wLevel]
 	and $03
 	cp $03
@@ -4989,7 +4989,7 @@ Jump_11_6a63:
 	call Call_11_6cd4
 Jump_11_6a7b:
 	ld a, $5f
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $30
 	ld [wC326], a
 	ld hl, wC168
@@ -4999,8 +4999,8 @@ Jump_11_6a89:
 	ld hl, Data_11_67c4
 	ld de, wDF01
 	ld bc, $0012
-	call Call_1441
-	ld de, wC17A
+	call CopyBytes
+	ld de, wScore
 	call Call_3dfb
 	ld hl, wDF04
 	ld de, wC34F
@@ -5014,7 +5014,7 @@ Jump_11_6aa3:
 	dec b
 	jr nz, Jump_11_6aa3
 	ld a, $5f
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $60
 	ld [wC326], a
 	ld hl, wC168
@@ -5036,7 +5036,7 @@ Jump_11_6ac2:
 	dec c
 	jr nz, Jump_11_6ac2
 Jump_11_6ad0:
-	ld a, [wC17A]
+	ld a, [wScore]
 	ld [wC18A], a
 	ld a, [wC17B]
 	ld [wC18B], a
@@ -5061,7 +5061,7 @@ Jump_11_6af3:
 	jr nz, Jump_11_6af3
 	ld [hl], $00
 	ld a, $67
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, [wC1A4]
 	cp $3f
 	jr nz, Jump_11_6b19
@@ -5119,9 +5119,9 @@ Jump_11_6b63:
 	ld de, wDF01
 	ld hl, Data_11_66e4
 	ld bc, $000f
-	call Call_1441
+	call CopyBytes
 	ld a, $66
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $01
 	ld [wC325], a
 	ld a, $70
@@ -5171,7 +5171,7 @@ Jump_11_6bca:
 	cp $03
 	jr nz, Jump_11_6bd4
 	ld a, $47
-	ldh [hFFF4], a
+	ldh [hSFX3Request], a
 Jump_11_6bd4:
 	ld a, [wC326]
 	bit 2, a
@@ -5184,7 +5184,7 @@ Jump_11_6bdf:
 	cp $0f
 	jr nz, Jump_11_6be9
 	ld a, $47
-	ldh [hFFF4], a
+	ldh [hSFX3Request], a
 Jump_11_6be9:
 	ld a, [wC326]
 	bit 4, a
@@ -5196,7 +5196,7 @@ Jump_11_6bf3:
 	cp $ff
 	jr nz, Jump_11_6bfe
 	ld a, $4f
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_11_6bfe:
 	ld a, [wC326]
 	and $0e
@@ -5249,9 +5249,9 @@ Jump_11_6c47:
 	ld de, wDF01
 	ld hl, Data_11_66f3
 	ld bc, $000f
-	call Call_1441
+	call CopyBytes
 	ld a, $66
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, [wC194]
 	and a
 	jr nz, Jump_11_6c6c
@@ -5277,7 +5277,7 @@ Jump_11_6c80:
 	and $01
 	ret z
 	ld a, $74
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $c0
 	ld [wC326], a
 	ld hl, wC168
@@ -5310,7 +5310,7 @@ Jump_11_6cbe:
 Jump_11_6cc1:
 	ld de, wDF01
 	ld bc, $003c
-	call Call_1441
+	call CopyBytes
 	ld a, $30
 	ld [wC326], a
 	ld hl, wC168
@@ -5507,7 +5507,7 @@ Jump_11_6e11:
 	ld l, c
 	ld de, wDF01
 	ld bc, $000f
-	call Call_1441
+	call CopyBytes
 Jump_11_6e27:
 	ld a, [wC290]
 	dec a
@@ -5515,7 +5515,7 @@ Jump_11_6e27:
 Jump_11_6e2e:
 	ret
 
-Call_11_6e2f:
+YoshiHatchScreen:
 	ldh a, [hFFB6]
 	rst $00
 JumpTable_11_6e32:
@@ -5527,16 +5527,16 @@ Jump_11_6e36:
 	ldh [rIE], a
 	ld a, $1c
 	ld b, $11
-	call Call_39f5
+	call LoadTilesetBothBanks
 	ld a, $1c
 	ld b, $11
 	ld de, Data_11_75e0
-	call Call_0f28
+	call LoadPalettes
 	ld a, $1c
 	ld b, $11
 	ld de, $99c0
 	ld hl, Data_11_72d0
-	call Call_0f56
+	call CopyScreenTilemap
 	ld a, $00
 	ldh [hCameraX], a
 	ldh [hFFB9], a
@@ -5546,7 +5546,7 @@ Jump_11_6e36:
 	ld a, $80
 	ld [wC326], a
 	ld a, $61
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $01
 	ldh [rIE], a
 	ld a, $87
@@ -5579,7 +5579,7 @@ Data_11_6ea0:
 Data_11_6eb1:
 	db $9a, $e8, $03, $00, $d1, $00, $f8, $00, $d1, $00
 
-Call_11_6ebb:
+LoadLevelSelect:
 	ldh a, [hCameraX]
 	ld [wC175], a
 	ldh a, [hCameraY]
@@ -5589,15 +5589,15 @@ Call_11_6ebb:
 	ldh [rIE], a
 	ld a, $0e
 	ld b, $11
-	call Call_39f5
+	call LoadTilesetBothBanks
 	ld a, $11
 	ld b, a
 	ld de, Data_11_5c40
-	call Call_0f28
+	call LoadPalettes
 	ld a, $11
 	rst $10
 	dwb Call_0b_421e
-	call Call_128d
+	call ClearBGMaps
 	ld a, $00
 	ldh [hCameraX], a
 	ldh [hFFB9], a
@@ -5613,7 +5613,7 @@ Call_11_6ebb:
 	ld de, wDF01
 	ld hl, Data_11_6ea0
 	ld bc, $001b
-	call Call_1441
+	call CopyBytes
 	ld a, $11
 	call Call_1480
 	ld a, $03
@@ -5621,7 +5621,7 @@ Call_11_6ebb:
 	ld a, $87
 	ldh [rLCDC], a
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld hl, hGameState
 	inc [hl]
 	ret
@@ -5662,7 +5662,7 @@ Jump_11_6f5f:
 	ld de, wDF01
 	ld hl, Data_11_6eb1
 	ld bc, $000a
-	call Call_1441
+	call CopyBytes
 	ld a, [wArea]
 	srl a
 	srl a

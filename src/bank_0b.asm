@@ -38,12 +38,12 @@ Call_0b_4027:
 	ld a, $03
 	ld [wPlayerState], a
 	ld a, $e0
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ld a, $18
 	ld [wC1CF], a
 	xor a
-	ldh [hFFAB], a
-	ld [wC1C5], a
+	ldh [hPlayerXSpeed], a
+	ld [wPlayerBig], a
 	inc a
 	ld [wC1F3], a
 	ret
@@ -92,7 +92,7 @@ Call_0b_407c:
 	jr z, Jump_0b_40fe
 	cp $08
 	jr z, Jump_0b_40fe
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr z, Jump_0b_40d8
 	xor a
@@ -103,15 +103,15 @@ Call_0b_407c:
 	ld [wC1C4], a
 	ld a, $a0
 	ld [wC1D5], a
-	ld a, [wC1CE]
+	ld a, [wPlayerFire]
 	push af
 	xor a
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	call Call_0b_4222
 	pop af
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld a, $25
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld de, $0030
 	ld a, $01
 	call Call_10b2
@@ -120,20 +120,20 @@ Jump_0b_40d8:
 	ld a, $03
 	ld [wPlayerState], a
 	ld a, $c8
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	xor a
 	ldh [hFFAE], a
 	ld [wC200], a
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	ldh [hFFAD], a
 	ld [wC1FD], a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	inc a
 	ld [wC1F3], a
 	ld a, $30
 	ld [wC1CF], a
 	ld a, $49
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_0b_40fe:
 	rst $18
 Jump_0b_40ff:
@@ -186,15 +186,15 @@ Jump_0b_40ff:
 	ld [hl], $a0
 	ld a, [wD2F5]
 	ld [wC366], a
-	ld a, [wC1CE]
+	ld a, [wPlayerFire]
 	push af
 	xor a
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	call Call_0b_4222
 	pop af
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld a, $25
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld a, e
 	and a
 	jr nz, Jump_0b_4199
@@ -216,7 +216,7 @@ Jump_0b_417d:
 	add hl, de
 	ld [hl], $30
 	ld a, $49
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_0b_4199:
 	rst $18
 Data_0b_419a:
@@ -236,7 +236,7 @@ Call_0b_4222:
 	sla a
 	ld e, a
 Jump_0b_422f:
-	ld a, [wC1CE]
+	ld a, [wPlayerFire]
 	add a, e
 	ld e, a
 	ld d, $00
@@ -276,7 +276,7 @@ Call_0b_426b:
 
 Call_0b_426f:
 	ld e, $02
-	ld a, [wC1CE]
+	ld a, [wPlayerFire]
 	add a, e
 	ld e, a
 	ld d, $00
@@ -327,18 +327,18 @@ Call_0b_42b8:
 	and a
 	jr z, Jump_0b_42d1
 	ld a, [wC516]
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	call Call_0b_426b
 	ld a, [wC596]
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	call Call_0b_426f
 	ret
 Jump_0b_42d1:
 	ld a, [wC516]
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	call Call_0b_426f
 	ld a, [wC596]
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	call Call_0b_426b
 	ret
 Data_0b_42e4:
@@ -398,7 +398,7 @@ Call_0b_433f:
 Call_0b_4343:
 	ld a, [wC1DC]
 	ld e, a
-	ld a, [wC1CE]
+	ld a, [wPlayerFire]
 	sla a
 	sla a
 	sla a
@@ -612,7 +612,7 @@ Jump_0b_538a:
 	ld hl, Data_0b_5365
 	add hl, bc
 	ld a, [hl]
-	ld hl, wDFC0
+	ld hl, wObjPalettes
 	add hl, de
 	ld [hl], a
 	inc bc
@@ -685,18 +685,18 @@ Call_0b_575e:
 	ldh [hCameraX], a
 	ld a, $ff
 	ldh [hFFB9], a
-	call Call_128d
+	call ClearBGMaps
 	ld b, $0b
 	ld a, $17
-	call Call_39f5
+	call LoadTilesetBothBanks
 	ld a, $0b
 	ld b, a
 	ld de, Data_0b_5672
-	call Call_0f28
+	call LoadPalettes
 	ld a, $0b
 	ld b, a
 	ld de, Data_0b_56b2
-	call Call_0f3f
+	call LoadObjPalettes
 	call Call_0b_600c
 	ld a, [wC36C]
 	ld [wC36D], a
@@ -707,9 +707,9 @@ Call_0b_575e:
 	ld b, a
 	ld de, $9820
 	ld hl, Data_0b_53a2
-	call Call_0f56
+	call CopyScreenTilemap
 	ld a, $7c
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_0b_57ea
@@ -747,7 +747,7 @@ Jump_0b_57ea:
 	inc a
 	ld [wD11D], a
 	ld a, $07
-	ld [wD069], a
+	ld [wObjectYSpeed], a
 	ld a, $18
 	ld [wObjectYLo], a
 	ld [wD12C], a
@@ -958,7 +958,7 @@ Jump_0b_5a54:
 	ld a, $e7
 	ldh [rLCDC], a
 	ld a, $31
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	xor a
 	ld [wC360], a
 	inc a
@@ -971,7 +971,7 @@ Jump_0b_5a98:
 	bit 1, a
 	jr z, Jump_0b_5ab2
 	ld a, $63
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $18
 	ldh [hGameState], a
 	xor a
@@ -987,7 +987,7 @@ Jump_0b_5ab2:
 	cp $07
 	jr z, Jump_0b_5ad7
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, [wC168]
 	inc a
 	ld [wC168], a
@@ -1005,11 +1005,11 @@ Jump_0b_5ae1:
 	and $04
 	jr z, Jump_0b_5b2e
 	ld a, $45
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	inc e
 	push de
 	xor a
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld a, [wC36C]
 	inc a
 	cp $03
@@ -1020,7 +1020,7 @@ Jump_0b_5afd:
 	cp $02
 	jr nz, Jump_0b_5b09
 	ld a, $01
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 Jump_0b_5b09:
 	ld a, [wGameMode]
 	cp $07
@@ -1048,11 +1048,11 @@ Jump_0b_5b2e:
 	and $04
 	jr z, Jump_0b_5b6a
 	ld a, $45
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	inc e
 	push de
 	xor a
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld a, [wC36D]
 	inc a
 	cp $03
@@ -1063,7 +1063,7 @@ Jump_0b_5b48:
 	cp $02
 	jr nz, Jump_0b_5b54
 	ld a, $01
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 Jump_0b_5b54:
 	ld a, [wDA6A]
 	cp $00
@@ -1102,7 +1102,7 @@ Jump_0b_5b81:
 	or e
 	ld [wC36B], a
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	jr Jump_0b_5bc2
 Jump_0b_5b96:
 	ld hl, wDA76
@@ -1128,7 +1128,7 @@ Jump_0b_5ba9:
 	or e
 	ld [wC36B], a
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_0b_5bc2:
 	call Call_0b_600c
 	ld a, [wC36C]
@@ -1349,7 +1349,7 @@ Call_0b_5d0a:
 	jr nz, Jump_0b_5d29
 	dec a
 Jump_0b_5d29:
-	ld [wC1C5], a
+	ld [wPlayerBig], a
 	ld e, a
 	ld hl, Data_0b_5a1b
 	add hl, de
@@ -1376,7 +1376,7 @@ Jump_0b_5d29:
 	jr nz, Jump_0b_5d61
 	dec a
 Jump_0b_5d61:
-	ld [wC1C5], a
+	ld [wPlayerBig], a
 	ld e, a
 	ld d, $00
 	ld hl, Data_0b_5a1b
@@ -1421,7 +1421,7 @@ Call_0b_5dd1:
 	and a
 	jr nz, Jump_0b_5dff
 Jump_0b_5ddd:
-	ld a, [wD069]
+	ld a, [wObjectYSpeed]
 	add a, $01
 	bit 7, a
 	jr nz, Jump_0b_5dfa
@@ -1434,10 +1434,10 @@ Jump_0b_5ddd:
 	ld [wObjectYLo], a
 	jr Jump_0b_5dff
 Jump_0b_5dfa:
-	ld [wD069], a
+	ld [wObjectYSpeed], a
 	jr Jump_0b_5e19
 Jump_0b_5dff:
-	ld a, [wD069]
+	ld a, [wObjectYSpeed]
 	add a, $ff
 	bit 7, a
 	jr z, Jump_0b_5e16
@@ -1448,10 +1448,10 @@ Jump_0b_5dff:
 	ld [wD11D], a
 	jr Jump_0b_5ddd
 Jump_0b_5e16:
-	ld [wD069], a
+	ld [wObjectYSpeed], a
 Jump_0b_5e19:
 	ld bc, $0000
-	call Call_1a79
+	call ApplyObjectYSpeed
 	ld a, [wObjectXLo]
 	ldh [hFF98], a
 	ld a, [wObjectXHi]
@@ -1496,7 +1496,7 @@ Jump_0b_5eb4:
 	ld hl, Data_0b_5e52
 	ld de, wDF01
 	ld bc, $0055
-	call Call_1441
+	call CopyBytes
 	xor a
 	ld [wC361], a
 	ld hl, wC360
@@ -1509,11 +1509,11 @@ Jump_0b_5edc:
 	and $30
 	jr z, Jump_0b_5f09
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld hl, Data_0b_5e9c
 	ld de, wDF01
 	ld bc, $000b
-	call Call_1441
+	call CopyBytes
 	ld a, [wC361]
 	inc a
 	and $01
@@ -1552,7 +1552,7 @@ Jump_0b_5f09:
 	dwb Call_07_5cce
 	call Call_0b_5fa3
 	ld a, $24
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld hl, wC360
 	inc [hl]
 	ret
@@ -1562,7 +1562,7 @@ Jump_0b_5f43:
 	ret z
 Jump_0b_5f48:
 	ld a, $31
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld hl, wC360
 	inc [hl]
 	ret
@@ -1571,7 +1571,7 @@ Jump_0b_5f51:
 	ld hl, Data_0b_5f68
 	ld de, wDF1C
 	ld bc, $0017
-	call Call_1441
+	call CopyBytes
 	xor a
 	ldh [hFFB6], a
 	ld a, $87
@@ -1660,9 +1660,9 @@ Call_0b_601c:
 	inc e
 	ld a, $01
 Jump_0b_6025:
-	ld [wC1C5], a
+	ld [wPlayerBig], a
 	ld a, e
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ret
 
 Call_0b_602d:
@@ -1710,7 +1710,7 @@ Jump_0b_606c:
 Call_0b_6074:
 	call Call_0b_6176
 	call Call_11f9
-	call Call_128d
+	call ClearBGMaps
 	ld b, $a0
 	ld a, $00
 	ld hl, wC000
@@ -1729,15 +1729,15 @@ Jump_0b_6084:
 	ld [wLevel], a
 	ld [wSecondQuest], a
 	ld [wC169], a
-	ldh [hFFF2], a
-	ldh [hFFF3], a
-	ldh [hFFF4], a
-	ld [wC17A], a
+	ldh [hSFX1Request], a
+	ldh [hSFX2Request], a
+	ldh [hSFX3Request], a
+	ld [wScore], a
 	ld [wC17B], a
 	ld [wC17C], a
-	ld [wC1F2], a
-	ld [wC17F], a
-	ld [wC180], a
+	ld [wCoins], a
+	ld [wLives], a
+	ld [wTimerFrames], a
 	ld [wC287], a
 	ld [wC288], a
 	ld [wC289], a
@@ -1762,7 +1762,7 @@ Jump_0b_6084:
 	ld [$4100], a
 	ld [wC170], a
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld a, $e4
 	ldh [rBGP], a
 	ld a, $d8
@@ -1852,8 +1852,8 @@ Call_0b_61ac:
 	ldh [hFF93], a
 	ld a, $01
 	ld b, $0b
-	call Call_39f5
-	call Call_128d
+	call LoadTilesetBothBanks
+	call ClearBGMaps
 	xor a
 	ld [wC37C], a
 	ld [wC380], a
@@ -1880,7 +1880,7 @@ Call_0b_61ac:
 	ld b, $0b
 	ld de, $9c00
 	ld hl, $5800
-	call Call_0f56
+	call CopyScreenTilemap
 	ret
 
 Call_0b_6204:
@@ -1890,7 +1890,7 @@ Call_0b_6204:
 	ldh [hFF93], a
 	ld a, $01
 	ld b, $0b
-	call Call_39f5
+	call LoadTilesetBothBanks
 	xor a
 	ld [wSecondQuest], a
 	ld [wC170], a
@@ -1901,8 +1901,8 @@ Call_0b_6204:
 	ld [wC3A7], a
 	ld [wC1F8], a
 	ld [wC1F9], a
-	ld [wC1CE], a
-	ld [wC1C5], a
+	ld [wPlayerFire], a
+	ld [wPlayerBig], a
 	ld [wC174], a
 	ld [wC375], a
 	ld [wC384], a
@@ -1934,7 +1934,7 @@ Call_0b_6204:
 	ld b, $0b
 	ld de, $9c00
 	ld hl, $5ad0
-	call Call_0f56
+	call CopyScreenTilemap
 	ld a, $0b
 	rst $10
 	dwb Call_0b_6002
@@ -1960,7 +1960,7 @@ Data_0b_62b3:
 Data_0b_62bb:
 	db $10, $08, $08, $08
 
-Call_0b_62bf:
+CyclePaletteColour:
 	ld hl, wC3A9
 	ld a, [hl]
 	and a

@@ -147,7 +147,7 @@ Jump_01ff:
 Jump_0201:
 	call Bankswitch
 Jump_0204:
-	call Call_07_4000
+	call FlushSoundRequests
 	ld a, [wGameMode]
 	cp $02
 	jr nz, Jump_0256
@@ -203,73 +203,74 @@ RunGameState:
 	rst $00
 
 GameStateJumptable:
-	dw Jump_09c5
-	dw Jump_09d6
-	dw Jump_09e7
-	dw Jump_09f8
-	dw Jump_38bd
-	dw Jump_38f8
-	dw Jump_02ea
-	dw Jump_38bd
-	dw Jump_38f8
-	dw Jump_02ea
-	dw Jump_02ea
-	dw Jump_0418
-	dw Jump_09bc
-	dw Jump_0473
+	dw GameState_LoadOpeningLogo
+	dw GameState_OpeningLogo
+	dw GameState_LoadTitleScreen
+	dw GameState_TitleScreen
+	dw GameState_LoadWorldMap
+	dw GameState_WorldMap
+	dw GameState_LoadLevel
+	dw GameState_LoadWorldMap
+	dw GameState_WorldMap
+	dw GameState_LoadLevel
+	dw GameState_LoadLevel
+	dw GameState_PlayLevel
+	dw GameState_PauseScreen
+	dw GameState_EnterSubArea
 	dw Jump_0a09
 	dw Jump_0a12
 	dw Jump_0a1b
 	dw Jump_0a24
-	dw Jump_0a2d
-	dw Jump_0a36
+	dw GameState_LoadRankingScreen
+	dw GameState_RankingScreen
 	dw Jump_0a3f
 	dw Jump_0a60
-	dw Jump_0aa7
-	dw Jump_0ab0
-	dw Jump_0ae8
-	dw Jump_0b05
-	dw Jump_0b16
-	dw Jump_0b1f
+	dw GameState_LoadFileSelect
+	dw GameState_FileSelect
+	dw GameState_LoadMainMenu
+	dw GameState_MainMenu
+	dw GameState_LoadContinueScreen
+	dw GameState_ContinueScreen
 	dw Jump_0b4d
-	dw Jump_0b28
-	dw Jump_0b44
-	dw Jump_0b90
-	dw Jump_0b56
-	dw Jump_0b87
-	dw Jump_0b99
+	dw GameState_LoadChallengeMenu
+	dw GameState_ChallengeMenu
+	dw GameState_YoshiHatchScreen
+	dw GameState_LoadChallengeResults
+	dw GameState_ChallengeResults
+	dw GameState_ChallengeMissScreen
 	dw Jump_04e5
 	dw Jump_05fb
-	dw Jump_0ba2
+	dw GameState_LuigiLosesScreen
 	dw Jump_0bd4
 	dw Jump_069b
 	dw Jump_06c0
-	dw Jump_0a69
-	dw Jump_0a7a
-	dw Jump_0a83
-	dw Jump_0a8c
-	dw Jump_0a95
+	dw GameState_LoadErrorScreen
+	dw GameState_ErrorScreen
+	dw GameState_RankingTable
+	dw GameState_AlbumScreen
+	dw GameState_ToyBoxScreen
 	dw Jump_0a9e
-	dw Jump_0bf2
-	dw Jump_0bfb
-	dw Jump_39c2
-	dw Jump_39cb
-	dw Jump_06f4
+	dw GameState_LoadRankingTrade
+	dw GameState_RankingTrade
+	dw GameState_LoadLevelSelect
+	dw GameState_LevelSelect
+	dw GameState_VsCourseMenu
 	dw Jump_0705
 	dw Jump_070e
 	dw Jump_0784
-	dw Jump_0c0d
-	dw Jump_0c15
-	dw Jump_0c1d
+	dw GameState_CGBOnlyScreen
+	dw GameState_SuperPlayersTitle
+	dw GameState_CongratulationsScreen
 	dw Jump_0c04
-	dw Jump_07fe
-	dw Jump_0879
-	dw Jump_08b1
-	dw Jump_0974
-	dw Jump_099e
-	dw Jump_09b3
-	dw Jump_0c25
-Jump_02ea:
+	dw GameState_LoadLevelDemo
+	dw GameState_LevelDemo
+	dw GameState_LoadVsDemo
+	dw GameState_VsDemo
+	dw GameState_LoadRankingDemo
+	dw GameState_RankingDemo
+	dw GameState_MysteryRoom
+
+GameState_LoadLevel:
 	ld a, [$0003]
 	and a
 	jr z, Jump_02f5
@@ -317,7 +318,7 @@ Jump_0330:
 	ldh [rLYC], a
 	ld a, $03
 	call Bankswitch
-	call Call_03_7376
+	call DrawPlayer
 	ld a, $04
 	call Bankswitch
 	call Call_04_44a6
@@ -348,7 +349,7 @@ Jump_0377:
 	ld hl, Data_01_4830
 	ld de, $8800
 	ld bc, $0030
-	call Call_1441
+	call CopyBytes
 	jr Jump_03a3
 Jump_038e:
 	ld a, $01
@@ -358,7 +359,7 @@ Jump_038e:
 	ld hl, Data_01_4800
 	ld de, $8800
 	ld bc, $0030
-	call Call_1441
+	call CopyBytes
 Jump_03a3:
 	ret
 
@@ -418,7 +419,8 @@ Jump_0409:
 Jump_0414:
 	call Call_03_7178
 	ret
-Jump_0418:
+
+GameState_PlayLevel:
 	ldh a, [hJoypadPressed]
 	and $08
 	jr z, Jump_0434
@@ -431,7 +433,7 @@ Jump_0418:
 	ld a, $0c
 	ldh [hGameState], a
 	ld a, $4d
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ret
 Jump_0434:
 	ldh a, [hGameState]
@@ -444,22 +446,23 @@ Jump_0434:
 Jump_0445:
 	ld a, $03
 	call Bankswitch
-	call Call_03_41c2
-	call Call_03_5a3c
-	call Call_1831
+	call UpdatePlayer
+	call UpdateCamera
+	call RunObjects
 	ld a, $03
 	call Bankswitch
-	call Call_03_7376
+	call DrawPlayer
 	call Call_03_7863
-	call Call_2c88
+	call SpawnEnemiesAhead
 	call Call_3643
-	call Call_3ab0
-	call Call_3aff
+	call UpdateTimer
+	call UpdateHUD
 	ld a, $0b
 	call Bankswitch
-	call Call_0b_62bf
+	call CyclePaletteColour
 	ret
-Jump_0473:
+
+GameState_EnterSubArea:
 	ldh a, [hCameraX]
 	ld [wC175], a
 	ldh a, [hCameraY]
@@ -475,11 +478,11 @@ Jump_0473:
 	ld a, $0b
 	ldh [hGameState], a
 	call TakeWarp
-	ld a, [wC181]
+	ld a, [wTimerRunning]
 	push af
 	call LoadArea
 	pop af
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ld a, [wChallengeMode]
 	and a
 	jr z, Jump_04ac
@@ -493,7 +496,7 @@ Jump_04ac:
 	call Call_036b
 	ld a, $03
 	call Bankswitch
-	call Call_03_7376
+	call DrawPlayer
 	ldh a, [hCameraX]
 	ld [wC175], a
 	ldh a, [hCameraY]
@@ -560,7 +563,7 @@ Jump_0536:
 	call Call_03b1
 	call Call_036b
 	xor a
-	ld [wC1F2], a
+	ld [wCoins], a
 	ld a, $03
 	call Bankswitch
 	call Call_03_71c5
@@ -609,7 +612,7 @@ Jump_0593:
 	ld a, $82
 	ldh [rSC], a
 	xor a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -634,7 +637,7 @@ Jump_05d3:
 	and a
 	jr nz, Jump_05f1
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld [wC36F], a
 Jump_05f1:
 	ret
@@ -682,7 +685,7 @@ Jump_062f:
 	and a
 	jr nz, Jump_064e
 	ld a, $4d
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld hl, wC168
 	inc [hl]
 	jr Jump_0625
@@ -694,18 +697,18 @@ Jump_064e:
 	ld a, $03
 	call Bankswitch
 	call Call_03_4033
-	call Call_1831
+	call RunObjects
 	ld a, $03
 	call Bankswitch
 	call Call_03_7863
 	pop af
 	ldh [hFrameCounter], a
 	call Call_3643
-	call Call_3ab0
+	call UpdateTimer
 	call Call_3bbb
 	ld a, $0b
 	call Bankswitch
-	call Call_0b_62bf
+	call CyclePaletteColour
 Jump_067d:
 	ret
 
@@ -782,10 +785,11 @@ Jump_06dd:
 	call Call_0b_5a4d
 Jump_06f3:
 	ret
-Jump_06f4:
+
+GameState_VsCourseMenu:
 	ld a, $07
 	call Bankswitch
-	call Call_07_5c36
+	call VsCourseMenu
 Jump_06fc:
 	ld a, $0b
 	call Bankswitch
@@ -805,11 +809,11 @@ Jump_070e:
 	call Call_0b_401f
 	ld a, $07
 	call Bankswitch
-	call Call_07_5c36
+	call VsCourseMenu
 	call Call_03b1
 	call Call_036b
 	xor a
-	ld [wC1F2], a
+	ld [wCoins], a
 	ld a, $04
 	call Bankswitch
 	call Call_04_44a6
@@ -823,9 +827,9 @@ Jump_070e:
 	call Call_0b_5fa3
 	ld a, $03
 	call Bankswitch
-	call Call_03_41c2
+	call UpdatePlayer
 	call Call_03_7981
-	call Call_0e29
+	call UpdatePalettes
 	ld a, $01
 	ld [wC0C4], a
 	ld a, $87
@@ -835,13 +839,13 @@ Jump_070e:
 	ldh [rIE], a
 	call Call_3a80
 	xor a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ld [wC3ED], a
 	ld [wC3EE], a
 	ld hl, hGameState
 	inc [hl]
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld [wC36F], a
 	ret
 Jump_0784:
@@ -872,14 +876,14 @@ Jump_07aa:
 	and a
 	jr nz, Jump_07c0
 	ld a, $4d
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld hl, wC168
 	inc [hl]
 	jr Jump_07a0
 Jump_07c0:
 	ld a, $03
 	call Bankswitch
-	call Call_03_41c2
+	call UpdatePlayer
 	call Call_03_79ad
 	ld a, $0b
 	call Bankswitch
@@ -887,25 +891,26 @@ Jump_07c0:
 Jump_07d3:
 	ld a, $03
 	call Bankswitch
-	call Call_03_5a3c
-	call Call_1831
+	call UpdateCamera
+	call RunObjects
 	ld a, $03
 	call Bankswitch
-	call Call_03_7376
+	call DrawPlayer
 	call Call_03_7863
-	call Call_2c88
+	call SpawnEnemiesAhead
 	call Call_3643
-	call Call_3ab0
+	call UpdateTimer
 	call Call_3bbb
 	ld a, $0b
 	call Bankswitch
-	call Call_0b_62bf
+	call CyclePaletteColour
 Jump_07fd:
 	ret
-Jump_07fe:
+
+GameState_LoadLevelDemo:
 	ld a, $06
 	call Bankswitch
-	call Call_06_4cf8
+	call LoadDemo
 	xor a
 	ld [wArea], a
 	ld [wLevel], a
@@ -917,8 +922,8 @@ Jump_07fe:
 	ld [wC185], a
 	ld [wC186], a
 	ld [wC410], a
-	ld [wC1CE], a
-	ld [wC1C5], a
+	ld [wPlayerFire], a
+	ld [wPlayerBig], a
 	ld [wSecondQuest], a
 	ld a, $0b
 	call Bankswitch
@@ -927,7 +932,7 @@ Jump_07fe:
 	call Call_036b
 	ld a, $03
 	call Bankswitch
-	call Call_03_7376
+	call DrawPlayer
 	ld a, $04
 	call Bankswitch
 	call Call_04_44a6
@@ -945,12 +950,13 @@ Jump_07fe:
 	call Bankswitch
 	call Call_0b_4383
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld [wC36F], a
 	ld hl, hGameState
 	inc [hl]
 	ret
-Jump_0879:
+
+GameState_LevelDemo:
 	ldh a, [hCameraX]
 	ld [wC175], a
 	ldh a, [hCameraY]
@@ -958,24 +964,25 @@ Jump_0879:
 	ld a, $03
 	call Bankswitch
 	call Call_03_4000
-	call Call_03_5a3c
-	call Call_1831
+	call UpdateCamera
+	call RunObjects
 	ld a, $03
 	call Bankswitch
-	call Call_03_7376
+	call DrawPlayer
 	call Call_03_7863
-	call Call_2c88
+	call SpawnEnemiesAhead
 	call Call_3643
-	call Call_3ab0
-	call Call_3aff
+	call UpdateTimer
+	call UpdateHUD
 	ld a, $0b
 	call Bankswitch
-	call Call_0b_62bf
+	call CyclePaletteColour
 	ret
-Jump_08b1:
+
+GameState_LoadVsDemo:
 	ld a, $06
 	call Bankswitch
-	call Call_06_4cf8
+	call LoadDemo
 	ld a, $3a
 	ld [wArea], a
 	ld [wLevel], a
@@ -1004,9 +1011,9 @@ Jump_08b1:
 	call Call_03b1
 	call Call_036b
 	xor a
-	ld [wC1F2], a
-	ld [wC1CE], a
-	ld [wC1C5], a
+	ld [wCoins], a
+	ld [wPlayerFire], a
+	ld [wPlayerBig], a
 	ld a, $03
 	call Bankswitch
 	call Call_03_71c5
@@ -1024,7 +1031,7 @@ Jump_08b1:
 	call Call_07_40f4
 	ld a, $03
 	call Bankswitch
-	call Call_03_4011
+	call VsDemo
 	call Call_03_7981
 	ld a, $01
 	ld [wC170], a
@@ -1039,84 +1046,92 @@ Jump_08b1:
 	call Call_04_4a94
 	call Call_3a80
 	xor a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ld [wC1EF], a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ld hl, hGameState
 	inc [hl]
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld [wC36F], a
 	ret
-Jump_0974:
+
+GameState_VsDemo:
 	ldh a, [hCameraX]
 	ld [wC175], a
 	ldh a, [hCameraY]
 	ld [wC176], a
 	ld a, $03
 	call Bankswitch
-	call Call_03_4011
-	call Call_1831
-	call Call_2c88
+	call VsDemo
+	call RunObjects
+	call SpawnEnemiesAhead
 	call Call_3643
-	call Call_3ab0
+	call UpdateTimer
 	call Call_3bbb
 	ld a, $0b
 	call Bankswitch
-	call Call_0b_62bf
+	call CyclePaletteColour
 	ret
-Jump_099e:
+
+GameState_LoadRankingDemo:
 	ld a, $06
 	call Bankswitch
-	call Call_06_4cf8
+	call LoadDemo
 	xor a
 	ld [wC410], a
 	ld a, $09
 	call Bankswitch
 	call Call_09_4b5e
 	ret
-Jump_09b3:
+
+GameState_RankingDemo:
 	ld a, $09
 	call Bankswitch
-	call Call_09_4d63
+	call RankingDemo
 	ret
-Jump_09bc:
+
+GameState_PauseScreen:
 	ld a, $04
 	call Bankswitch
-	call Call_04_4bf7
+	call PauseScreen
 	ret
-Jump_09c5:
+
+GameState_LoadOpeningLogo:
 	ld a, $09
 	call Bankswitch
-	call Call_09_4000
+	call LoadOpeningLogo
 	ld a, $06
 	call Bankswitch
-	call Call_06_4d0c
+	call PollLinkCable
 	ret
-Jump_09d6:
+
+GameState_OpeningLogo:
 	ld a, $09
 	call Bankswitch
-	call Call_09_40a8
+	call OpeningLogo
 	ld a, $06
 	call Bankswitch
-	call Call_06_4d0c
+	call PollLinkCable
 	ret
-Jump_09e7:
+
+GameState_LoadTitleScreen:
 	ld a, $09
 	call Bankswitch
-	call Call_09_4105
+	call LoadTitleScreen
 	ld a, $06
 	call Bankswitch
-	call Call_06_4d0c
+	call PollLinkCable
 	ret
-Jump_09f8:
+
+GameState_TitleScreen:
 	ld a, $09
 	call Bankswitch
-	call Call_09_4396
+	call TitleScreen
 	ld a, $06
 	call Bankswitch
-	call Call_06_4d0c
+	call PollLinkCable
 	ret
 Jump_0a09:
 	ld a, $09
@@ -1138,15 +1153,17 @@ Jump_0a24:
 	call Bankswitch
 	call Call_09_481f
 	ret
-Jump_0a2d:
+
+GameState_LoadRankingScreen:
 	ld a, $09
 	call Bankswitch
-	call Call_09_4b7b
+	call LoadRankingScreen
 	ret
-Jump_0a36:
+
+GameState_RankingScreen:
 	ld a, $09
 	call Bankswitch
-	call Call_09_4bc8
+	call RankingScreen
 	ret
 Jump_0a3f:
 	ld a, $09
@@ -1170,7 +1187,8 @@ Jump_0a60:
 	call Bankswitch
 	call Call_09_5370
 	ret
-Jump_0a69:
+
+GameState_LoadErrorScreen:
 	ld a, [wC168]
 	rst $00
 JumpTable_0a6d:
@@ -1181,40 +1199,46 @@ Jump_0a71:
 	call Bankswitch
 	call Call_06_4aa0
 	ret
-Jump_0a7a:
+
+GameState_ErrorScreen:
 	ld a, $06
 	call Bankswitch
-	call Call_06_4b28
+	call ErrorScreen
 	ret
-Jump_0a83:
+
+GameState_RankingTable:
 	ld a, $14
 	call Bankswitch
-	call Call_14_6abf
+	call RankingTable
 	ret
-Jump_0a8c:
+
+GameState_AlbumScreen:
 	ld a, $0a
 	call Bankswitch
-	call Call_0a_4ea4
+	call AlbumScreen
 	ret
-Jump_0a95:
+
+GameState_ToyBoxScreen:
 	ld a, $14
 	call Bankswitch
-	call Call_14_4000
+	call ToyBoxScreen
 	ret
 Jump_0a9e:
 	ld a, $15
 	call Bankswitch
 	call Call_15_4000
 	ret
-Jump_0aa7:
+
+GameState_LoadFileSelect:
 	ld a, $11
 	call Bankswitch
-	call Call_11_4200
+	call LoadFileSelect
 	ret
-Jump_0ab0:
+
+GameState_FileSelect:
 	ld a, $11
 	call Bankswitch
-	call Call_11_42c2
+	call FileSelect
 	ldh a, [hFFB6]
 	cp $01
 	jr z, Jump_0ae7
@@ -1222,24 +1246,25 @@ Jump_0ab0:
 	jr z, Jump_0ae7
 	cp $0a
 	jr z, Jump_0ae7
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	push af
-	ld a, [wC1CE]
+	ld a, [wPlayerFire]
 	push af
 	ld a, $00
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	inc a
-	ld [wC1C5], a
+	ld [wPlayerBig], a
 	ld a, $03
 	call Bankswitch
-	call Call_03_7376
+	call DrawPlayer
 	pop af
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	pop af
-	ld [wC1C5], a
+	ld [wPlayerBig], a
 Jump_0ae7:
 	ret
-Jump_0ae8:
+
+GameState_LoadMainMenu:
 	ld a, $00
 	ldh [rSVBK], a
 	ld a, $06
@@ -1247,36 +1272,40 @@ Jump_0ae8:
 	call Call_06_4b33
 	ld a, $11
 	call Bankswitch
-	call Call_11_4b60
+	call LoadMainMenu
 	ld a, $06
 	call Bankswitch
-	call Call_06_4d0c
+	call PollLinkCable
 	ret
-Jump_0b05:
+
+GameState_MainMenu:
 	ld a, $11
 	call Bankswitch
-	call Call_11_4cb9
+	call MainMenu
 	ld a, $06
 	call Bankswitch
-	call Call_06_4d0c
+	call PollLinkCable
 	ret
-Jump_0b16:
+
+GameState_LoadContinueScreen:
 	ld a, $11
 	call Bankswitch
-	call Call_11_4026
+	call LoadContinueScreen
 	ret
-Jump_0b1f:
+
+GameState_ContinueScreen:
 	ld a, $11
 	call Bankswitch
-	call Call_11_407e
+	call ContinueScreen
 	ret
-Jump_0b28:
+
+GameState_LoadChallengeMenu:
 	call DisableLCD
 	ld a, $00
 	ldh [rIE], a
 	ld a, $11
 	call Bankswitch
-	call Call_11_52d2
+	call LoadChallengeMenu
 	ld a, $01
 	ldh [rIE], a
 	ld a, $87
@@ -1284,23 +1313,25 @@ Jump_0b28:
 	ld hl, hGameState
 	inc [hl]
 	ret
-Jump_0b44:
+
+GameState_ChallengeMenu:
 	ld a, $11
 	call Bankswitch
-	call Call_11_54c6
+	call ChallengeMenu
 	ret
 Jump_0b4d:
 	ld a, $06
 	call Bankswitch
 	call Call_06_59ae
 	ret
-Jump_0b56:
+
+GameState_LoadChallengeResults:
 	call DisableLCD
 	ld a, $00
 	ldh [rIE], a
 	ld a, $04
 	call Bankswitch
-	call Call_04_48e8
+	call LoadChallengeResults
 	ld a, $00
 	ldh [hFFB6], a
 Jump_0b69:
@@ -1318,22 +1349,26 @@ Jump_0b69:
 	ld hl, hGameState
 	inc [hl]
 	ret
-Jump_0b87:
+
+GameState_ChallengeResults:
 	ld a, $11
 	call Bankswitch
-	call Call_11_68f5
+	call ChallengeResults
 	ret
-Jump_0b90:
+
+GameState_YoshiHatchScreen:
 	ld a, $11
 	call Bankswitch
-	call Call_11_6e2f
+	call YoshiHatchScreen
 	ret
-Jump_0b99:
+
+GameState_ChallengeMissScreen:
 	ld a, $06
 	call Bankswitch
-	call Call_06_590e
+	call ChallengeMissScreen
 	ret
-Jump_0ba2:
+
+GameState_LuigiLosesScreen:
 	call Call_0ba6
 	ret
 
@@ -1379,37 +1414,43 @@ Jump_0be9:
 	call Call_13_685a
 Jump_0bf1:
 	ret
-Jump_0bf2:
+
+GameState_LoadRankingTrade:
 	ld a, $06
 	call Bankswitch
-	call Call_06_555a
+	call LoadRankingTrade
 	ret
-Jump_0bfb:
+
+GameState_RankingTrade:
 	ld a, $06
 	call Bankswitch
-	call Call_06_5616
+	call RankingTrade
 	ret
 Jump_0c04:
 	ld a, $06
 	call Bankswitch
 	call Call_06_5c84
 	ret
-Jump_0c0d:
+
+GameState_CGBOnlyScreen:
 	ld a, $09
 	call Bankswitch
-	jp Jump_09_55db
-Jump_0c15:
+	jp CGBOnlyScreen
+
+GameState_SuperPlayersTitle:
 	ld a, $09
 	call Bankswitch
-	jp Jump_09_5ae9
-Jump_0c1d:
+	jp SuperPlayersTitle
+
+GameState_CongratulationsScreen:
 	ld a, $04
 	call Bankswitch
-	jp Jump_04_681b
-Jump_0c25:
+	jp CongratulationsScreen
+
+GameState_MysteryRoom:
 	ld a, $15
 	call Bankswitch
-	jp Jump_15_635d
+	jp MysteryRoom
 
 VBlankInterrupt:
 	push af
@@ -1472,7 +1513,7 @@ Jump_0c8d:
 	call Call_13cb
 Jump_0ca1:
 	call Call_3d1b
-	call Call_0e29
+	call UpdatePalettes
 	call Call_0e4f
 	call Call_0ebe
 	call Call_14aa
@@ -1492,7 +1533,7 @@ Jump_0cc0:
 	reti
 Jump_0cc6:
 	call Call_1677
-	call Call_0e29
+	call UpdatePalettes
 	call Call_14aa
 	jp Jump_0cbc
 Jump_0cd2:
@@ -1527,7 +1568,7 @@ Jump_0d03:
 	ldh [rWX], a
 	call Call_13cb
 	call Call_3d1b
-	call Call_0e29
+	call UpdatePalettes
 	call Call_0e4f
 	call Call_0ebe
 	call Call_14aa
@@ -1649,16 +1690,16 @@ Jump_0ddd:
 	jp Jump_0cbc
 
 Call_0e02:
-	ldh a, [hFFC0]
+	ldh a, [hPalettesDirty]
 	and a
 	ret z
 	xor a
-	ldh [hFFC0], a
+	ldh [hPalettesDirty], a
 	ld a, $80
 	ldh [rBCPS], a
 	ldh [rOCPS], a
 	ld e, $20
-	ld hl, wDF80
+	ld hl, wBGPalettes
 Jump_0e14:
 	ld a, [hli]
 	ldh [rBCPD], a
@@ -1677,8 +1718,8 @@ Jump_0e1f:
 	jr nz, Jump_0e1f
 	ret
 
-Call_0e29:
-	ld hl, hFFC0
+UpdatePalettes:
+	ld hl, hPalettesDirty
 	ld a, [hl]
 	and a
 	ret z
@@ -1688,11 +1729,11 @@ Call_0e29:
 	ldh [rOCPS], a
 	ld de, $0000
 Jump_0e3a:
-	ld hl, wDF80
+	ld hl, wBGPalettes
 	add hl, de
 	ld a, [hl]
 	ldh [rBCPD], a
-	ld hl, wDFC0
+	ld hl, wObjPalettes
 	add hl, de
 	ld a, [hl]
 	ldh [rOCPD], a
@@ -1726,7 +1767,7 @@ Jump_0e73:
 	ld a, b
 	ldh [rOCPS], a
 Jump_0e76:
-	ld hl, wDFC0
+	ld hl, wObjPalettes
 	add hl, de
 	ld a, [hl]
 	ldh [rOCPD], a
@@ -1744,7 +1785,7 @@ Jump_0e82:
 	ld a, $b8
 	ldh [rOCPS], a
 Jump_0e93:
-	ld hl, wDFC0
+	ld hl, wObjPalettes
 	add hl, de
 	ld a, [hl]
 	ldh [rOCPD], a
@@ -1763,7 +1804,7 @@ Jump_0ea0:
 	ld de, $000a
 	ld c, $0c
 Jump_0eb1:
-	ld hl, wDF80
+	ld hl, wBGPalettes
 	add hl, de
 	ld a, [hl]
 	ldh [rBCPD], a
@@ -1787,7 +1828,7 @@ Call_0ece:
 	dec a
 	rst $00
 JumpTable_0ed0:
-	dw Call_128d
+	dw ClearBGMaps
 	dw Jump_3729
 	dw Jump_3e2f
 
@@ -1834,16 +1875,16 @@ UpdateSound:
 	ld a, $1d
 	ldh [hROMBank], a
 	ld [rROMB], a
-	call Call_1d_4006
+	call SoundEngineFrame
 	ld a, $1f
 	ldh [hROMBank], a
 	ld [rROMB], a
 	call Call_1f_4006
 	ret
 
-Call_0f28:
+LoadPalettes:
 	ld [rROMB], a
-	ld hl, wDF80
+	ld hl, wBGPalettes
 	ld c, $80
 Jump_0f30:
 	ld a, [de]
@@ -1852,14 +1893,14 @@ Jump_0f30:
 	dec c
 	jr nz, Jump_0f30
 	ld a, $01
-	ldh [hFFC0], a
+	ldh [hPalettesDirty], a
 	ld a, b
 	ld [rROMB], a
 	ret
 
-Call_0f3f:
+LoadObjPalettes:
 	ld [rROMB], a
-	ld hl, wDFC0
+	ld hl, wObjPalettes
 	ld c, $40
 Jump_0f47:
 	ld a, [de]
@@ -1868,12 +1909,12 @@ Jump_0f47:
 	dec c
 	jr nz, Jump_0f47
 	ld a, $01
-	ldh [hFFC0], a
+	ldh [hPalettesDirty], a
 	ld a, b
 	ld [rROMB], a
 	ret
 
-Call_0f56:
+CopyScreenTilemap:
 	ld [rROMB], a
 	push bc
 	ld b, $00
@@ -1884,7 +1925,7 @@ Jump_0f5f:
 	push hl
 	push de
 	ld bc, $0014
-	call Call_1441
+	call CopyBytes
 	pop hl
 	ld bc, $0020
 	add hl, bc
@@ -1908,7 +1949,7 @@ Jump_0f83:
 	push hl
 	push de
 	ld bc, $0014
-	call Call_1441
+	call CopyBytes
 	pop hl
 	ld bc, $0020
 	add hl, bc
@@ -1928,7 +1969,7 @@ Jump_0f83:
 	ld [rROMB], a
 	ret
 
-Call_0fa6:
+StartHDMA:
 	ld [rROMB], a
 	ld a, b
 	ldh [rHDMA1], a
@@ -1949,7 +1990,7 @@ Func_0fbd:
 	push bc
 	ld bc, $02d0
 	ld de, wD000
-	call Call_1441
+	call CopyBytes
 	pop af
 	ld [rROMB], a
 	ret
@@ -1978,7 +2019,7 @@ Call_0fe5:
 	ld a, [hl]
 	ret
 
-Call_0ff6:
+CheckSaveFile:
 	swap a
 	sla a
 	sla a
@@ -1986,7 +2027,7 @@ Call_0ff6:
 	ld d, $00
 	ld hl, sA100
 	add hl, de
-	call Call_1025
+	call SumSaveFileBytes
 	ldh a, [hFF97]
 	ld hl, sA119
 	add hl, de
@@ -2009,10 +2050,10 @@ Jump_1022:
 	ccf
 	ret
 
-Call_1025:
+SumSaveFileBytes:
 	ld a, $19
 
-Call_1027:
+SumBytes:
 	ld c, a
 	xor a
 	ldh [hFF97], a
@@ -2046,7 +2087,7 @@ Jump_1097:
 
 Call_10a9:
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 
 Call_10ad:
 	ld a, $03
@@ -2063,7 +2104,7 @@ Bankswitch:
 	ld [rROMB], a
 	ret
 
-Call_10e4:
+Random:
 	push hl
 	ld a, [wGameMode]
 	cp $02
@@ -2090,10 +2131,10 @@ Call_1101:
 	ld a, $00
 	ld [wC28B], a
 	ld a, $00
-	ldh [hFFF2], a
-	ldh [hFFF3], a
-	ldh [hFFF4], a
-	ld [wDE68], a
+	ldh [hSFX1Request], a
+	ldh [hSFX2Request], a
+	ldh [hSFX3Request], a
+	ld [wMusicRequest], a
 	ld a, $1f
 	ld [rROMB], a
 	call Call_1f_4000
@@ -2102,7 +2143,7 @@ Call_1101:
 Jump_1123:
 	ret
 
-Call_1124:
+GetMetatilePointer:
 	push af
 	sla e
 	rl d
@@ -2321,11 +2362,11 @@ FarRet:
 	ldh [hROMBank], a
 	jp hl
 
-Call_1258:
+SilenceAndDisableLCD:
 	ldh a, [hROMBank]
 	push af
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	call UpdateSound
 	call DisableLCD
 	pop af
@@ -2357,7 +2398,7 @@ ClearMemory:
 	jr nz, ClearMemory
 	ret
 
-Call_128d:
+ClearBGMaps:
 	ld hl, $9bff
 	ld bc, $0400
 	ld a, $01
@@ -2595,23 +2636,23 @@ Jump_13fe:
 Jump_1431:
 	ret
 
-Call_1432:
+CopyBytesFromBank:
 	push af
-	ld a, [wC415]
+	ld a, [wCopyBank]
 	ld [rROMB], a
-	call Call_1441
+	call CopyBytes
 	pop af
 	ld [rROMB], a
 	ret
 
-Call_1441:
+CopyBytes:
 	ld a, [hli]
 	ld [de], a
 	inc de
 	dec bc
 	ld a, b
 	or c
-	jr nz, Call_1441
+	jr nz, CopyBytes
 	ret
 	db $01, $df, $00, $47, $46, $09, $da, $55, $09, $b2, $4a, $04, $ea, $46, $11, $0a
 	db $47, $11, $1d, $47, $11, $53, $47, $11, $32, $47, $11, $e5, $46, $11, $00, $40
@@ -2798,7 +2839,7 @@ Call_1570:
 	ld bc, wD000
 Jump_1573:
 	push af
-	ld a, [wC415]
+	ld a, [wCopyBank]
 	ld [rROMB], a
 	ld d, $24
 Jump_157c:
@@ -2824,7 +2865,7 @@ Jump_1586:
 
 Call_1596:
 	push af
-	ld a, [wC415]
+	ld a, [wCopyBank]
 	ld [rROMB], a
 	ld c, $04
 Jump_159f:
@@ -2955,20 +2996,20 @@ Call_1677:
 	ld d, a
 	ld bc, $0020
 	ld a, [wC3F8]
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld a, $00
 	push bc
 	push de
-	call Call_1432
+	call CopyBytesFromBank
 	pop de
 	pop bc
 	pop hl
 	xor a
 	ldh [rVBK], a
 	ld a, [wC3F8]
-	ld [wC415], a
+	ld [wCopyBank], a
 	ld a, $00
-	call Call_1432
+	call CopyBytesFromBank
 	ld a, $08
 	ld [wC3F4], a
 	ret
@@ -3219,7 +3260,7 @@ Call_1813:
 	ret
 	db $28, $70, $60, $80, $30, $50, $40, $90, $60, $70, $38, $80, $60, $50, $40, $90
 
-Call_1831:
+RunObjects:
 	xor a
 	ld [wC26B], a
 	ld [wC1F5], a
@@ -3397,8 +3438,8 @@ Call_192c:
 	ld a, [hl]
 	ldh [hFF98], a
 	push bc
-	call Call_2e30
-	call Call_2ed7
+	call AddScore
+	call ScorePopupAtObject
 	pop bc
 Jump_1963:
 	pop de
@@ -3407,7 +3448,7 @@ Jump_1964:
 
 Call_1965:
 	ld a, $45
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	push de
 	ld de, $0008
 	ld a, $03
@@ -3439,8 +3480,8 @@ Call_1965:
 	ld a, [hl]
 	ldh [hFF98], a
 	push bc
-	call Call_2e30
-	call Call_2ed7
+	call AddScore
+	call ScorePopupAtObject
 	pop bc
 Jump_19a4:
 	pop de
@@ -3464,10 +3505,10 @@ Jump_19a5:
 
 Call_19c1:
 	ldh a, [hFF97]
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld [hl], a
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], $cc
 	ld hl, wD000
@@ -3500,7 +3541,7 @@ Jump_19fa:
 	ld hl, $19db
 	add hl, de
 	ld a, [hl]
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	add a, [hl]
 	bit 7, a
@@ -3510,10 +3551,10 @@ Jump_19fa:
 	ld a, $40
 Jump_1a0f:
 	ld [hl], a
-	call Call_1a3d
-	call Call_1a79
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
 	ld a, $e0
-	call Call_29da
+	call DeleteObjectIfFallen
 	ld a, $05
 	call Bankswitch
 	ld hl, wObjectType
@@ -3535,8 +3576,8 @@ Jump_1a0f:
 	call Bankswitch
 	ret
 
-Call_1a3d:
-	ld hl, wD05A
+ApplyObjectXSpeed:
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -3578,8 +3619,8 @@ Jump_1a64:
 Jump_1a78:
 	ret
 
-Call_1a79:
-	ld hl, wD069
+ApplyObjectYSpeed:
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -3725,7 +3766,7 @@ Jump_1c4d:
 	cp $03
 	jr z, Jump_1c70
 	ld a, $00
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], a
 	ld hl, wD087
@@ -3845,7 +3886,7 @@ Jump_1d12:
 	ret
 	db $1a, $14, $06, $0c, $14, $08, $00, $80
 
-Call_1d21:
+CheckPlayerCollision:
 	ld a, [wGameMode]
 	cp $02
 	jr nz, Call_1d55
@@ -3894,7 +3935,7 @@ Jump_1d61:
 	jr z, Jump_1d83
 	cp $3f
 	jr z, Jump_1d83
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	sla a
 	jp c, Jump_1f72
 Jump_1d83:
@@ -3923,7 +3964,7 @@ Call_1d9f:
 	ld de, $0000
 	jr Jump_1db1
 Jump_1dab:
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	ld e, a
 	ld d, $00
 Jump_1db1:
@@ -4046,7 +4087,7 @@ Jump_1e46:
 	jr z, Jump_1e9a
 	cp $2c
 	jr z, Jump_1ea0
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jp nz, Jump_1f6d
 Jump_1e9a:
@@ -4101,7 +4142,7 @@ Jump_1ee7:
 	ld a, [hl]
 	cp $04
 	jr nz, Jump_1f0b
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jr z, Jump_1f6f
 Jump_1f0b:
@@ -4118,7 +4159,7 @@ Jump_1f0b:
 	ld de, $0000
 	jr Jump_1f2e
 Jump_1f28:
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	ld e, a
 	ld d, $00
 Jump_1f2e:
@@ -4144,7 +4185,7 @@ Jump_1f2e:
 	inc a
 	ldh [hFF97], a
 Jump_1f59:
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jr z, Jump_1f68
 	ld de, $0002
@@ -4189,7 +4230,7 @@ Call_1f75:
 	ld hl, wC50D
 	add hl, de
 	ld a, [hl]
-	ld [wC1C5], a
+	ld [wPlayerBig], a
 	ld hl, wC525
 	add hl, de
 	ld a, [hl]
@@ -4201,7 +4242,7 @@ Call_1f75:
 	ld hl, wC506
 	add hl, de
 	ld a, [hl]
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ld hl, wC51D
 	add hl, de
 	ld a, [hl]
@@ -4247,7 +4288,7 @@ Jump_1fd5:
 	ld de, $0000
 	jr Jump_200a
 Jump_2004:
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	ld e, a
 	ld d, $00
 Jump_200a:
@@ -4389,7 +4430,7 @@ Jump_20fa:
 	ld de, $0000
 	jr Jump_2127
 Jump_2121:
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	ld e, a
 	ld d, $00
 Jump_2127:
@@ -4415,7 +4456,7 @@ Jump_2127:
 	inc a
 	ldh [hFF97], a
 Jump_2152:
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jr z, Jump_2161
 	ld de, $0002
@@ -4467,7 +4508,7 @@ Jump_219f:
 	cp $0e
 	jp nz, Jump_23b4
 Jump_21b7:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	ldh [hFFA6], a
@@ -4565,7 +4606,7 @@ Jump_223d:
 	ld a, [hl]
 	and a
 	jr nz, Jump_227d
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -4698,7 +4739,7 @@ Jump_22f2:
 	cp [hl]
 	jr z, Jump_23ad
 Jump_2362:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -4800,14 +4841,14 @@ Func_240a:
 	add hl, bc
 	cp [hl]
 	jr c, Jump_2422
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	ld a, [hl]
 	bit 7, a
 	jr z, Jump_23ad
 	jp Jump_237b
 Jump_2422:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	ld a, [hl]
 	bit 7, a
@@ -4845,7 +4886,7 @@ Jump_244d:
 	bit 0, a
 	jr z, Jump_2456
 Jump_2456:
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	ldh [hFFA6], a
@@ -5046,7 +5087,7 @@ Jump_25ab:
 	ld a, [hl]
 	and a
 	jr nz, Jump_25ca
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	xor $ff
@@ -5059,7 +5100,7 @@ Jump_25c4:
 Jump_25ca:
 	ret
 
-Call_25cb:
+CheckObjectsFrozen:
 	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_25f3
@@ -5115,7 +5156,7 @@ Call_25fd:
 	ld [wC200], a
 	ldh [hFFAE], a
 	ld a, $b6
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ld a, $00
 	ld [wC203], a
 	ld a, $0a
@@ -5125,7 +5166,7 @@ Call_25fd:
 	ld a, $0a
 	ld [wC206], a
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	jr Jump_269f
 Jump_2646:
 	ld a, [wD2F5]
@@ -5172,7 +5213,7 @@ Jump_2646:
 	add hl, de
 	ld [hl], $0a
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, e
 	and a
 	jr nz, Jump_26a7
@@ -5228,7 +5269,7 @@ Jump_26d5:
 	add hl, de
 	pop af
 	ld [hl], a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	push de
 	ld de, $000f
@@ -5590,7 +5631,7 @@ Jump_2916:
 	add hl, de
 	ret
 
-Call_2920:
+DeleteObjectIfBehind:
 	ld hl, wObjectXHi
 	add hl, bc
 	ld d, [hl]
@@ -5628,7 +5669,7 @@ Call_2920:
 	cp $80
 	jr c, Jump_2967
 Jump_2962:
-	call Call_29ef
+	call DeleteObject
 	scf
 	ret
 Jump_2967:
@@ -5701,7 +5742,7 @@ Jump_29bc:
 	jr z, Jump_2967
 	jr Jump_2962
 
-Call_29da:
+DeleteObjectIfFallen:
 	ld hl, wObjectYHi
 	add hl, bc
 	ld a, [hl]
@@ -5716,7 +5757,7 @@ Call_29da:
 	cp $01
 	jr nz, Jump_29fb
 
-Call_29ef:
+DeleteObject:
 	ld hl, wD000
 	add hl, bc
 	ld [hl], $00
@@ -5740,7 +5781,7 @@ Call_29fc:
 	cp $fc
 	jr c, Jump_2a13
 Jump_2a11:
-	jr Call_29ef
+	jr DeleteObject
 Jump_2a13:
 	ret
 	db $2e, $36, $22, $38
@@ -6113,7 +6154,7 @@ Jump_2c73:
 	ldh [rSVBK], a
 	ret
 
-Call_2c88:
+SpawnEnemiesAhead:
 	ldh a, [hFFB9]
 	ld d, a
 	ldh a, [hCameraX]
@@ -6236,41 +6277,41 @@ Jump_2d3c:
 	ldh [rSVBK], a
 	ret
 
-Call_2d4e:
+GiveOneUp:
 	ld a, [wChallengeMode]
 	and a
 	jr nz, Jump_2d61
-	ld a, [wC17F]
+	ld a, [wLives]
 	inc a
 	cp $80
 	jr nz, Jump_2d5e
 	ld a, $7f
 Jump_2d5e:
-	ld [wC17F], a
+	ld [wLives], a
 Jump_2d61:
 	ld a, $29
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ret
 
-Call_2d66:
+CollectCoin:
 	ld a, $24
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_2d86
 	cp $07
 	jr z, Jump_2d86
-	ld a, [wC1F2]
+	ld a, [wCoins]
 	inc a
 	cp $64
 	jr nz, Jump_2d82
-	call Call_2d4e
+	call GiveOneUp
 	ld a, $00
 Jump_2d82:
-	ld [wC1F2], a
+	ld [wCoins], a
 	ret
 Jump_2d86:
-	ld hl, wC1F2
+	ld hl, wCoins
 	inc [hl]
 	ld a, [hl]
 	cp $63
@@ -6306,7 +6347,7 @@ Jump_2db3:
 	ld hl, $2d92
 	add hl, de
 	ld a, [hl]
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld hl, $2d97
 	add hl, de
 	ld a, [hl]
@@ -6372,8 +6413,8 @@ Jump_2e2d:
 	pop bc
 	ret
 
-Call_2e30:
-	ld hl, wC17A
+AddScore:
+	ld hl, wScore
 	ldh a, [hFF97]
 	add a, [hl]
 	ld [hli], a
@@ -6399,7 +6440,7 @@ Jump_2e52:
 	cp $3f
 	jr c, Jump_2e63
 Jump_2e57:
-	ld hl, wC17A
+	ld hl, wScore
 	ld a, $3f
 	ld [hli], a
 	ld a, $42
@@ -6416,7 +6457,7 @@ Call_2e64:
 	call Call_2ec0
 Jump_2e6e:
 	call Call_2ec0
-	jr nc, Call_2e90
+	jr nc, AwardPoints
 
 Call_2e73:
 	ld hl, wD2B2
@@ -6438,7 +6479,7 @@ Call_2e73:
 	ret z
 	dec a
 
-Call_2e90:
+AwardPoints:
 	ldh [hFF9B], a
 	cp $0a
 	jr z, Jump_2eb9
@@ -6451,8 +6492,8 @@ Call_2e90:
 	ldh [hFF97], a
 	ld a, [hl]
 	ldh [hFF98], a
-	call Call_2e30
-	call Call_2ed7
+	call AddScore
+	call ScorePopupAtObject
 	ld a, [wD2F4]
 	cp $02
 	ret nz
@@ -6463,8 +6504,8 @@ Call_2e90:
 	dec [hl]
 	ret
 Jump_2eb9:
-	call Call_2ed7
-	call Call_2d4e
+	call ScorePopupAtObject
+	call GiveOneUp
 	ret
 
 Call_2ec0:
@@ -6485,7 +6526,7 @@ Jump_2ed5:
 	scf
 	ret
 
-Call_2ed7:
+ScorePopupAtObject:
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
@@ -6502,7 +6543,7 @@ Call_2ed7:
 	push af
 	ld a, $02
 	call Bankswitch
-	call Call_02_76b3
+	call SpawnScorePopup
 	pop af
 	call Bankswitch
 	ret
@@ -6562,7 +6603,7 @@ Call_2fef:
 	ret
 
 Call_3000:
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr nz, Jump_300b
 	ld a, [wC1D5]
@@ -6574,7 +6615,7 @@ Jump_300b:
 	ld hl, wD195
 	add hl, bc
 	ld [hl], $01
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -6585,7 +6626,7 @@ Jump_3020:
 	ld hl, wD195
 	add hl, bc
 	ld [hl], a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -7847,7 +7888,7 @@ Jump_3784:
 	ld a, $0d
 	ldh [hFFC7], a
 	ld a, $01
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ret
 
 LoadChallengeOverlay:
@@ -8024,7 +8065,8 @@ Jump_38b1:
 	ld a, $00
 	ldh [rSVBK], a
 	ret
-Jump_38bd:
+
+GameState_LoadWorldMap:
 	call DisableLCD
 	ld a, $00
 	ldh [rIE], a
@@ -8049,11 +8091,12 @@ Jump_38d2:
 	ld a, $87
 	ldh [rLCDC], a
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld hl, hGameState
 	inc [hl]
 	ret
-Jump_38f8:
+
+GameState_WorldMap:
 	ld a, [wChallengeMode]
 	cp $01
 	jr z, Jump_390e
@@ -8062,7 +8105,7 @@ Jump_38f8:
 	jr nz, Jump_390e
 	ld a, $04
 	call Bankswitch
-	call Call_04_5096
+	call WorldMap
 Jump_390e:
 	ld a, $11
 	call Bankswitch
@@ -8085,7 +8128,7 @@ Jump_392f:
 	and $01
 	jr z, Jump_3949
 	ld a, [wC1AF]
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld hl, wLevel
 	inc [hl]
 	xor a
@@ -8104,7 +8147,7 @@ Jump_3949:
 	ld de, $0008
 	call Call_10b2
 	ld a, [wC1AF]
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld hl, hGameState
 	inc [hl]
 	ret
@@ -8157,18 +8200,20 @@ Jump_399b:
 	ld a, $0a
 	ldh [hGameState], a
 	ret
-Jump_39c2:
+
+GameState_LoadLevelSelect:
 	ld a, $11
 	call Bankswitch
-	call Call_11_6ebb
+	call LoadLevelSelect
 	ret
-Jump_39cb:
+
+GameState_LevelSelect:
 	ld a, $11
 	call Bankswitch
 	call Call_11_6f24
 	ld a, $04
 	call Bankswitch
-	call Call_04_5096
+	call WorldMap
 	ldh a, [hJoypadPressed]
 	and $01
 	jr nz, Jump_39e2
@@ -8183,19 +8228,19 @@ Jump_39e2:
 	ldh [hGameState], a
 	ret
 
-Call_39f5:
+LoadTilesetBothBanks:
 	call Bankswitch
 	push bc
 	ld hl, $4000
 	ld de, $8000
 	ld bc, $1800
-	call Call_1441
+	call CopyBytes
 	ld a, $01
 	ldh [rVBK], a
 	ld hl, $5800
 	ld de, $8000
 	ld bc, $1800
-	call Call_1441
+	call CopyBytes
 	ld a, $00
 	ldh [rVBK], a
 	pop bc
@@ -8236,45 +8281,45 @@ Jump_3aa4:
 	dec b
 	jr nz, Jump_3aa4
 	ld a, $00
-	ld [wC180], a
+	ld [wTimerFrames], a
 	ret
 
-Call_3ab0:
-	ld a, [wC181]
+UpdateTimer:
+	ld a, [wTimerRunning]
 	and a
 	ret z
-	ld a, [wC180]
+	ld a, [wTimerFrames]
 	inc a
-	ld [wC180], a
+	ld [wTimerFrames], a
 	cp $18
 	ret c
 	ld a, $00
-	ld [wC180], a
+	ld [wTimerFrames], a
 	ld a, [wC17E]
 	and a
 	jr nz, Jump_3ad8
-	ld a, [wC17D]
+	ld a, [wTime]
 	cp $64
 	jr nz, Jump_3ad8
 	ld a, $71
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	jr Jump_3af4
 Jump_3ad8:
-	ld a, [wC17D]
+	ld a, [wTime]
 	ld e, a
 	ld a, [wC17E]
 	or e
 	jr nz, Jump_3af4
 	ld a, $00
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ld a, $49
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $0b
 	call Bankswitch
 	call Call_0b_4027
 	ret
 Jump_3af4:
-	ld hl, wC17D
+	ld hl, wTime
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
@@ -8284,7 +8329,7 @@ Jump_3af4:
 	ld [hl], e
 	ret
 
-Call_3aff:
+UpdateHUD:
 	call Call_3cef
 	ld a, [wChallengeMode]
 	cp $01
@@ -8597,7 +8642,7 @@ Jump_3ccd:
 	ret
 
 Call_3cef:
-	ld de, wC17A
+	ld de, wScore
 	call Call_3dfb
 	ld de, wC34F
 	ld hl, wC101
@@ -8611,13 +8656,13 @@ Jump_3cfd:
 	ret
 
 Call_3d04:
-	ld a, [wC1F2]
+	ld a, [wCoins]
 	ldh [hFFA5], a
 	call Call_3de4
 	ret
 
 Call_3d0d:
-	ld a, [wC17D]
+	ld a, [wTime]
 	ldh [hFFA5], a
 	ld a, [wC17E]
 	ldh [hFFA4], a
@@ -8850,7 +8895,7 @@ Jump_3e2f:
 	add hl, bc
 	push hl
 	ld bc, $0014
-	call Call_1441
+	call CopyBytes
 	xor a
 	ldh [rVBK], a
 	pop hl
@@ -8858,7 +8903,7 @@ Jump_3e2f:
 	add hl, bc
 	pop de
 	ld bc, $0014
-	call Call_1441
+	call CopyBytes
 	ld a, [wC164]
 	ld l, a
 	ld a, [wC165]

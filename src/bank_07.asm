@@ -4,27 +4,27 @@
 SECTION "ROM Bank $07", ROMX[$4000], BANK[$07]
 
 
-Call_07_4000:
-	ldh a, [hFFF2]
+FlushSoundRequests:
+	ldh a, [hSFX1Request]
 	and a
 	jr z, Jump_07_400b
-	ld [wDE60], a
+	ld [wSFXQueue1], a
 	xor a
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_07_400b:
-	ldh a, [hFFF3]
+	ldh a, [hSFX2Request]
 	and a
 	jr z, Jump_07_4016
-	ld [wDE70], a
+	ld [wSFXQueue2], a
 	xor a
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 Jump_07_4016:
-	ldh a, [hFFF4]
+	ldh a, [hSFX3Request]
 	and a
 	jr z, Jump_07_4021
-	ld [wDE78], a
+	ld [wSFXQueue3], a
 	xor a
-	ldh [hFFF4], a
+	ldh [hSFX3Request], a
 Jump_07_4021:
 	ret
 
@@ -357,7 +357,7 @@ Jump_07_4250:
 	push de
 	ldh a, [hFF97]
 	ld e, a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
 	bit 7, a
@@ -390,7 +390,7 @@ Jump_07_4292:
 	add hl, bc
 	ld [hl], a
 	ld a, $6c
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_07_42a1:
 	ret
 
@@ -430,11 +430,11 @@ Jump_07_42df:
 	cp $04
 	jr nz, Jump_07_4301
 	ld a, $65
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $10
 	ld [wC38D], a
 	ld a, $01
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ld hl, wD096
 	add hl, bc
 	ld [hl], $18
@@ -459,13 +459,13 @@ Jump_07_4301:
 	ld hl, Data_07_42cc
 	add hl, de
 	ld a, [hl]
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld [wC36F], a
 Jump_07_432a:
 	ret
 Jump_07_432b:
 	ld a, $64
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_07_432f:
 	ld hl, wD0D2
 	add hl, bc
@@ -589,9 +589,9 @@ Jump_07_43f2:
 	rst $18
 
 Func_07_43f3:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jr c, Jump_07_43fe
-	call Call_29da
+	call DeleteObjectIfFallen
 	call Call_07_43ff
 Jump_07_43fe:
 	ret
@@ -651,7 +651,7 @@ Data_07_444a:
 	db $b8, $08, $ba, $08
 
 Func_07_444e:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jr c, Jump_07_4456
 	call Call_07_445d
 Jump_07_4456:
@@ -798,7 +798,7 @@ Jump_07_450c:
 	and a
 	jr nz, Jump_07_4559
 	ld a, $6c
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld de, $0008
 	ld a, $01
 	call Call_10b2
@@ -806,7 +806,7 @@ Jump_07_4559:
 	ret
 
 Call_07_455a:
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jr nz, Jump_07_4577
 	ldh a, [hPlayerY]
@@ -832,15 +832,15 @@ Jump_07_4577:
 	ld a, $14
 	ld [wPlayerState], a
 	ld a, $c6
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ld a, $10
 	ld [wC1C7], a
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	ld [wC1F0], a
 	xor a
 	ldh [hFFAE], a
 	ld a, $6c
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld de, $0008
 	ld a, $01
 	call Call_10b2
@@ -894,7 +894,7 @@ Call_07_45a7:
 	jr nz, Jump_07_45fc
 	ld de, $008a
 	ld a, $07
-	call Call_1124
+	call GetMetatilePointer
 Jump_07_45fc:
 	ret
 	db $20, $04, $50, $08, $e0, $09, $50, $01, $b0, $01, $60, $02, $80, $02
@@ -1040,7 +1040,7 @@ Data_07_47b2:
 	db $08, $f8
 
 UpdateWaterCurrent:
-	call Call_25cb
+	call CheckObjectsFrozen
 	jp c, Jump_07_483e
 	ld a, [wGameMode]
 	cp $02
@@ -1104,7 +1104,7 @@ Jump_07_47f4:
 	ld [hl], $08
 	jr Jump_07_483e
 Jump_07_4829:
-	call Call_2920
+	call DeleteObjectIfBehind
 	call Call_07_4853
 	jr nc, Jump_07_483e
 	ld hl, Data_07_47b2
@@ -1365,13 +1365,13 @@ Jump_07_49ff:
 	jr nz, Jump_07_4a0e
 	ld [hl], $02
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_07_4a0e:
 	ld a, $14
 	ldh [hFF97], a
 	xor a
 	ldh [hFF98], a
-	call Call_2e30
+	call AddScore
 	ld hl, wD11D
 	add hl, bc
 	ld e, [hl]
@@ -1793,9 +1793,9 @@ Jump_07_4ccc:
 	adc a, $ff
 	ldh [hFFA8], a
 	ld a, $46
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $00
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ldh a, [hFFAA]
 	bit 7, a
 	jr nz, Jump_07_4d27
@@ -1833,9 +1833,9 @@ Jump_07_4d52:
 	xor $01
 	ld [wC36A], a
 	ld a, $46
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	xor a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ld hl, wC509
 	add hl, de
 	ld [hl], $05
@@ -1943,9 +1943,9 @@ Jump_07_4de4:
 	adc a, $ff
 	ld [wObjectXHi], a
 	ld a, $46
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $00
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ld a, [wObjectYLo]
 	cp $20
 	jr nc, Jump_07_4e30
@@ -2029,7 +2029,7 @@ Data_07_4e9a:
 Data_07_4ea4:
 	db $08, $06, $04, $02, $00
 Jump_07_4ea9:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], $20
 	ld hl, wObjectYLo
@@ -2037,7 +2037,7 @@ Jump_07_4ea9:
 	ld a, [hl]
 	ldh [hFF99], a
 	push hl
-	call Call_1a79
+	call ApplyObjectYSpeed
 	pop hl
 	ld e, $00
 	ld a, [wGameMode]
@@ -2144,8 +2144,8 @@ Jump_07_4f5a:
 	ldh [hFF97], a
 	ld a, [hl]
 	ldh [hFF98], a
-	call Call_2e30
-	call Call_2ed7
+	call AddScore
+	call ScorePopupAtObject
 Jump_07_4f75:
 	ret
 Jump_07_4f76:
@@ -2331,13 +2331,13 @@ Jump_07_5083:
 	ld hl, wC1D3
 	inc [hl]
 	ld a, $00
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ld a, $08
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	ld a, $10
 	ld [wC1D1], a
 	ld a, $64
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ret
 
 Call_07_50b0:
@@ -2395,7 +2395,7 @@ Jump_07_50d2:
 	add hl, de
 	ld [hl], a
 	ld a, $07
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], a
 	call Call_07_532f
@@ -2485,7 +2485,7 @@ Jump_07_51a0:
 	and a
 	jr nz, Jump_07_51d4
 Jump_07_51af:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	add a, $01
@@ -2508,7 +2508,7 @@ Jump_07_51af:
 Jump_07_51d2:
 	jr Jump_07_51ed
 Jump_07_51d4:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
 	add a, $ff
@@ -2523,7 +2523,7 @@ Jump_07_51d4:
 	ld [hl], a
 	jr Jump_07_51af
 Jump_07_51ed:
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, bc
 	ld [hl], a
 Jump_07_51f2:
@@ -2566,7 +2566,7 @@ Jump_07_5229:
 	ld a, $01
 	ld [wC3E6], a
 	ld a, $73
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	jr Jump_07_523f
 Jump_07_523a:
 	call Call_07_5292
@@ -2610,7 +2610,7 @@ Jump_07_526c:
 	ldh a, [hFF98]
 	adc a, [hl]
 	ld [hl], a
-	call Call_1a79
+	call ApplyObjectYSpeed
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
@@ -2675,7 +2675,7 @@ Call_07_52b8:
 	and a
 	jr nz, Jump_07_52e2
 	ld a, $73
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_07_52e2:
 	bit 7, d
 	jr z, Jump_07_5303
@@ -2689,7 +2689,7 @@ Jump_07_52e2:
 	and a
 	jr nz, Jump_07_5303
 	ld a, $60
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $01
 	ldh [hFF9B], a
 	call Call_07_4026
@@ -2810,7 +2810,7 @@ Call_07_53bb:
 	ld [hl], $0a
 	ld a, $00
 	ld [wC16B], a
-	call Call_0ff6
+	call CheckSaveFile
 	jr c, Jump_07_53d8
 	ld e, $00
 	ld hl, sA100
@@ -2824,7 +2824,7 @@ Jump_07_53cf:
 Jump_07_53d8:
 	ld a, $01
 	ld [wC16B], a
-	call Call_0ff6
+	call CheckSaveFile
 	jr c, Jump_07_53f0
 	ld e, $00
 	ld hl, sA140
@@ -2838,7 +2838,7 @@ Jump_07_53e7:
 Jump_07_53f0:
 	ld a, $02
 	ld [wC16B], a
-	call Call_0ff6
+	call CheckSaveFile
 	jr c, Jump_07_5408
 	ld e, $00
 	ld hl, sA180
@@ -2852,7 +2852,7 @@ Jump_07_53ff:
 Jump_07_5408:
 	ld a, $03
 	ld [wC16B], a
-	call Call_0ff6
+	call CheckSaveFile
 	jr c, Jump_07_5420
 	ld e, $00
 	ld hl, sA1C0
@@ -2878,7 +2878,7 @@ Jump_07_542b:
 Jump_07_5434:
 	ld hl, sA3F2
 	ld a, $31
-	call Call_1027
+	call SumBytes
 	ld hl, sA423
 	ldh a, [hFF97]
 	cp [hl]
@@ -2931,7 +2931,7 @@ Call_07_5485:
 	ld hl, $0000
 	ld [hl], $0a
 	ld a, [wC16B]
-	call Call_0ff6
+	call CheckSaveFile
 	jr c, Jump_07_54fc
 	xor a
 	ld [wLevel], a
@@ -2945,12 +2945,12 @@ Call_07_5485:
 	ld [wC184], a
 	ld [wC185], a
 	ld [wC186], a
-	ld [wC17A], a
+	ld [wScore], a
 	ld [wC17B], a
 	ld [wC17C], a
-	ld [wC1F2], a
-	ld [wC1C5], a
-	ld [wC1CE], a
+	ld [wCoins], a
+	ld [wPlayerBig], a
+	ld [wPlayerFire], a
 	ld [wC287], a
 	ld [wC288], a
 	ld [wC289], a
@@ -2970,7 +2970,7 @@ Call_07_5485:
 	ld hl, Data_07_5483
 	add hl, de
 	ld a, [hl]
-	ld [wC17F], a
+	ld [wLives], a
 	jp Jump_07_557e
 Jump_07_54fc:
 	ld a, [wC16B]
@@ -2989,17 +2989,17 @@ Jump_07_54fc:
 	ld a, [hl]
 	ld [wSecondQuest], a
 	xor a
-	ld [wC1C5], a
-	ld [wC1CE], a
+	ld [wPlayerBig], a
+	ld [wPlayerFire], a
 	xor a
-	ld [wC17A], a
+	ld [wScore], a
 	ld [wC17B], a
 	ld [wC17C], a
-	ld [wC1F2], a
+	ld [wCoins], a
 	ld hl, sA106
 	add hl, de
 	ld a, [hl]
-	ld [wC17F], a
+	ld [wLives], a
 	ld hl, sA107
 	add hl, de
 	ld a, [hl]
@@ -3071,15 +3071,15 @@ Jump_07_559b:
 	ld [hl], a
 	ld hl, sA10F
 	add hl, de
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	ld [hl], a
 	ld hl, sA110
 	add hl, de
-	ld a, [wC1CE]
+	ld a, [wPlayerFire]
 	ld [hl], a
 	ld hl, sA102
 	add hl, de
-	ld a, [wC17A]
+	ld a, [wScore]
 	ld [hl], a
 	ld hl, sA103
 	add hl, de
@@ -3091,11 +3091,11 @@ Jump_07_559b:
 	ld [hl], a
 	ld hl, sA105
 	add hl, de
-	ld a, [wC1F2]
+	ld a, [wCoins]
 	ld [hl], a
 	ld hl, sA106
 	add hl, de
-	ld a, [wC17F]
+	ld a, [wLives]
 	ld [hl], a
 	ld hl, sA107
 	add hl, de
@@ -3146,7 +3146,7 @@ Jump_07_559b:
 	ld [hl], $01
 	ld hl, sA100
 	add hl, de
-	call Call_1025
+	call SumSaveFileBytes
 	ld hl, sA119
 	add hl, de
 	ldh a, [hFF97]
@@ -3176,7 +3176,7 @@ Call_07_5669:
 	ld [hl], a
 	ld hl, sA100
 	add hl, de
-	call Call_1025
+	call SumSaveFileBytes
 	ld hl, sA119
 	add hl, de
 	ldh a, [hFF97]
@@ -3316,7 +3316,7 @@ Jump_07_57c1:
 Call_07_57cd:
 	ld hl, sA370
 	ld a, $50
-	call Call_1027
+	call SumBytes
 	ld hl, sA3C0
 	ldh a, [hFF97]
 	cp [hl]
@@ -3411,7 +3411,7 @@ Call_07_5875:
 	ld [hl], $01
 	ld a, $50
 	ld hl, sA370
-	call Call_1027
+	call SumBytes
 	ld hl, sA3C0
 	ldh a, [hFF97]
 	ld [hli], a
@@ -3573,7 +3573,7 @@ Jump_07_5a20:
 	inc de
 	dec b
 	jr nz, Jump_07_5a20
-	ld de, wC17A
+	ld de, wScore
 	ld a, [wC356]
 	ld c, a
 	sla a
@@ -3880,12 +3880,12 @@ Data_07_5c16:
 Data_07_5c26:
 	db $9a, $0c, $ce, $0b, $a8, $0b, $93, $0d, $2a, $0d, $80, $0d, $01, $0d, $11, $0e
 
-Call_07_5c36:
+VsCourseMenu:
 	ld hl, $0000
 	ld [hl], $0a
 	ld hl, sA3F2
 	ld a, $31
-	call Call_1027
+	call SumBytes
 	ld hl, sA423
 	ldh a, [hFF97]
 	cp [hl]
@@ -4083,7 +4083,7 @@ Jump_07_5d64:
 	ld [hl], $01
 	ld hl, sA3F2
 	ld a, $31
-	call Call_1027
+	call SumBytes
 	ld hl, sA423
 	ldh a, [hFF97]
 	ld [hli], a
@@ -4153,7 +4153,7 @@ Jump_07_5db7:
 Jump_07_5ded:
 	ld de, wC471
 	ld bc, $006c
-	call Call_1441
+	call CopyBytes
 	ld hl, $0000
 	ld [hl], $ff
 	rst $18
@@ -4223,7 +4223,7 @@ Jump_07_5e24:
 Jump_07_5e5e:
 	ld hl, wC471
 	ld bc, $006c
-	call Call_1441
+	call CopyBytes
 	ld hl, $0000
 	ld [hl], $ff
 	rst $18
@@ -4267,7 +4267,7 @@ Call_07_5e6d:
 	add hl, bc
 	ld de, wC471
 	ld bc, $006c
-	call Call_1441
+	call CopyBytes
 	ld hl, $0000
 	ld [hl], $ff
 	rst $18
@@ -4315,7 +4315,7 @@ Call_07_5eb7:
 	ld d, a
 	ld hl, wC471
 	ld bc, $006c
-	call Call_1441
+	call CopyBytes
 	ld hl, $0000
 	ld [hl], $ff
 	rst $18
@@ -4336,7 +4336,7 @@ Call_07_5f15:
 	ld l, a
 	ld bc, $006c
 	ld de, wC471
-	call Call_1441
+	call CopyBytes
 	ld a, $ff
 	ld [$0000], a
 	rst $18
@@ -4355,7 +4355,7 @@ Call_07_5f38:
 	ld d, [hl]
 	ld bc, $006c
 	ld hl, wC471
-	call Call_1441
+	call CopyBytes
 	ld hl, $0000
 	ld [hl], $ff
 	rst $18

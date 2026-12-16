@@ -51,10 +51,10 @@ Jump_1f_4060:
 	call Call_1f_448c
 	call Call_1f_4737
 	xor a
-	ld [wDE60], a
-	ld [wDE68], a
-	ld [wDE70], a
-	ld [wDE78], a
+	ld [wSFXQueue1], a
+	ld [wMusicRequest], a
+	ld [wSFXQueue2], a
+	ld [wSFXQueue3], a
 	ret
 	ds 138, $00
 	INCBIN "data/bank_1f_4101.bin", $0, $31
@@ -92,7 +92,7 @@ Data_1f_42b2:
 	INCBIN "data/bank_1f_41c2.bin", $f0, $f0
 
 Call_1f_43a2:
-	ld hl, wDE60
+	ld hl, wSFXQueue1
 	ld a, [hl]
 	and a
 	jr z, Jump_1f_43f9
@@ -142,7 +142,7 @@ Jump_1f_43f9:
 	ret z
 	ld hl, Data_1f_42b2
 Jump_1f_4400:
-	call Call_1f_6838
+	call SoundTablePointer
 	ld de, wDE90
 	ld bc, wDE94
 	jp hl
@@ -152,8 +152,8 @@ Call_1f_4413:
 	ld a, $01
 	ld [wDEC6], a
 Jump_1f_4418:
-	ld a, [wDE60]
-	ld [wDE61], a
+	ld a, [wSFXQueue1]
+	ld [wSFXPlaying1], a
 	xor a
 	ld [wDE90], a
 	ld [wDE94], a
@@ -164,7 +164,7 @@ Jump_1f_4418:
 	ld a, [wDED2]
 	res 0, a
 	ld [wDED2], a
-	jp Call_1f_684d
+	jp SetSquare1Regs
 
 Call_1f_443b:
 	ld a, $11
@@ -175,10 +175,10 @@ Call_1f_443b:
 
 Call_1f_4445:
 	ld hl, Data_1f_446b
-	call Call_1f_684d
+	call SetSquare1Regs
 Jump_1f_444b:
 	xor a
-	ld [wDE61], a
+	ld [wSFXPlaying1], a
 	ld [wDE90], a
 	ld [wDE94], a
 	ld [wDEBC], a
@@ -205,11 +205,11 @@ Func_1f_447b:
 	jp Jump_1f_6871
 Jump_1f_4485:
 	xor a
-	ld [wDE60], a
+	ld [wSFXQueue1], a
 	jp Call_1f_43a2
 
 Call_1f_448c:
-	ld hl, wDE70
+	ld hl, wSFXQueue2
 	ld a, [hl]
 	and a
 	jr z, Jump_1f_44f3
@@ -252,7 +252,7 @@ Jump_1f_44da:
 	ld a, [hl]
 	cp $24
 	jr nz, Jump_1f_44ed
-	ld a, [wDE71]
+	ld a, [wSFXPlaying2]
 	cp $38
 	jr c, Jump_1f_44ed
 	cp $3d
@@ -269,7 +269,7 @@ Jump_1f_44f3:
 	ret z
 	ld hl, Data_1f_4583
 Jump_1f_44fa:
-	call Call_1f_6838
+	call SoundTablePointer
 	ld de, wDE92
 	ld bc, wDE96
 	ld a, [wDECD]
@@ -282,7 +282,7 @@ Data_1f_4583:
 	INCBIN "data/bank_1f_4509.bin", $7a, $8d
 Jump_1f_4610:
 	xor a
-	ld [wDE70], a
+	ld [wSFXQueue2], a
 	jp Call_1f_448c
 Data_1f_4617:
 	INCBIN "data/bank_1f_4617.bin", $0, $90
@@ -290,7 +290,7 @@ Data_1f_46a7:
 	INCBIN "data/bank_1f_4617.bin", $90, $90
 
 Call_1f_4737:
-	ld hl, wDE78
+	ld hl, wSFXQueue3
 	ld a, [hl]
 	and a
 	jr z, Jump_1f_4761
@@ -316,29 +316,29 @@ Jump_1f_4761:
 	ret z
 	ld hl, Data_1f_46a7
 Jump_1f_4768:
-	call Call_1f_6838
+	call SoundTablePointer
 	ld de, wDE93
 	ld bc, wDE98
 	jp hl
 	db $3e, $01, $ea, $c9, $de
 
 Func_1f_4777:
-	ld a, [wDE78]
-	ld [wDE79], a
+	ld a, [wSFXQueue3]
+	ld [wSFXPlaying3], a
 	xor a
 	ld [wDE93], a
 	ld [wDE98], a
 	ld a, [wDE4F]
 	set 7, a
 	ld [wDE4F], a
-	jp Call_1f_6868
+	jp SetNoiseRegs
 
 Call_1f_478f:
 	ld hl, Data_1f_47ae
-	call Call_1f_6868
+	call SetNoiseRegs
 Jump_1f_4795:
 	xor a
-	ld [wDE79], a
+	ld [wSFXPlaying3], a
 	ld [wDE93], a
 	ld [wDE98], a
 	ld [wDEBF], a
@@ -351,7 +351,7 @@ Data_1f_47ae:
 	db $00, $08, $00, $80, $01, $06, $02, $0e, $22, $11, $93, $de, $c3, $71, $68
 Jump_1f_47bd:
 	xor a
-	ld [wDE78], a
+	ld [wSFXQueue3], a
 	jp Call_1f_4737
 	db $3e, $02, $18, $0a, $3e, $03, $18, $06, $3e, $04, $18, $02
 
@@ -359,8 +359,8 @@ Func_1f_47d0:
 	ld a, $01
 	ld [wDEC8], a
 Jump_1f_47d5:
-	ld a, [wDE70]
-	ld [wDE71], a
+	ld a, [wSFXQueue2]
+	ld [wSFXPlaying2], a
 	ld a, [wDE2F]
 	set 7, a
 	ld [wDE2F], a
@@ -370,16 +370,16 @@ Jump_1f_47d5:
 	ld a, [wDED2]
 	res 1, a
 	ld [wDED2], a
-	jp Call_1f_6856
+	jp SetSquare2Regs
 
 Call_1f_47f5:
 	ld hl, Data_1f_480e
-	call Call_1f_6856
+	call SetSquare2Regs
 Jump_1f_47fb:
 	xor a
 	ld [wDE92], a
 	ld [wDE96], a
-	ld [wDE71], a
+	ld [wSFXPlaying2], a
 	ld [wDEC8], a
 	ld hl, wDE2F
 	res 7, [hl]
@@ -390,11 +390,11 @@ Data_1f_480e:
 Func_1f_4815:
 	ld [wDEC9], a
 	call Call_1f_481e
-	jp Call_1f_685f
+	jp SetWaveRegs
 
 Call_1f_481e:
-	ld a, [wDE78]
-	ld [wDE79], a
+	ld a, [wSFXQueue3]
+	ld [wSFXPlaying3], a
 	xor a
 	ld [wDE93], a
 	ld [wDE98], a
@@ -407,9 +407,9 @@ Data_1f_4833:
 	db $00, $00, $00, $00, $00, $01
 Jump_1f_4839:
 	ld hl, Data_1f_4833
-	call Call_1f_685f
+	call SetWaveRegs
 	xor a
-	ld [wDE79], a
+	ld [wSFXPlaying3], a
 	ld [wDE93], a
 	ld [wDE98], a
 	ld [wDEBF], a
@@ -424,7 +424,7 @@ Jump_1f_4839:
 Func_1f_485e:
 	push de
 	ld b, a
-	call Call_1f_6845
+	call SoundDecrementDE
 	jp z, Call_1f_47f5
 	cpl
 	add a, $27
@@ -439,7 +439,7 @@ Func_1f_485e:
 	ld d, $80
 Jump_1f_487a:
 	ld hl, Data_1f_488c
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR23], a
 	ld a, h
@@ -456,7 +456,7 @@ Data_1f_488c:
 Func_1f_48b9:
 	push de
 	ld b, a
-	call Call_1f_6845
+	call SoundDecrementDE
 	jp z, Jump_1f_47fb
 	cpl
 	add a, $1f
@@ -471,7 +471,7 @@ Func_1f_48b9:
 	ld d, $80
 Jump_1f_48d5:
 	ld hl, Data_1f_48e7
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR23], a
 	ld a, h
@@ -486,14 +486,14 @@ Data_1f_48e7:
 	db $1e, $21, $2d, $49, $c3, $18, $44
 
 Func_1f_490e:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $06
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_4923
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_4923:
 	db $33, $49, $2d, $49, $33, $49, $2d, $49, $33, $49, $17, $b8, $81, $39, $c7, $04
 	db $17, $b8, $81, $06, $c7, $04
@@ -503,13 +503,13 @@ Func_1f_4939:
 	jp Jump_1f_4418
 
 Func_1f_493f:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $02
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_4957
-	jp Call_1f_684d
+	jp SetSquare1Regs
 Data_1f_4951:
 	db $37, $80, $e1, $d6, $86, $03
 Data_1f_4957:
@@ -520,12 +520,12 @@ Func_1f_495d:
 	jp Jump_1f_4418
 
 Func_1f_4963:
-	call Call_1f_6845
+	call SoundDecrementDE
 	jp z, Call_1f_443b
 	cpl
 	add a, $0b
 	ld hl, Data_1f_4979
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR13], a
 	ld a, h
@@ -542,14 +542,14 @@ Func_1f_4991:
 	jp Jump_1f_4418
 
 Func_1f_4997:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $03
 	jp z, Call_1f_443b
 	ld hl, Data_1f_49ac
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_49ac:
 	db $b6, $49, $bc, $49
 Data_1f_49b0:
@@ -561,13 +561,13 @@ Func_1f_49c2:
 	jp Jump_1f_4418
 
 Func_1f_49c8:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $02
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_49e0
-	jp Call_1f_684d
+	jp SetSquare1Regs
 Data_1f_49da:
 	db $44, $bb, $e8, $e7, $c6, $06
 Data_1f_49e0:
@@ -579,7 +579,7 @@ Func_1f_49e6:
 	jp Jump_1f_4418
 
 Func_1f_49ef:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
 	jp Call_1f_4445
 Data_1f_49f6:
@@ -590,7 +590,7 @@ Func_1f_49fc:
 	jp Jump_1f_4418
 
 Func_1f_4a02:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
 	jp z, Jump_1f_444b
 Data_1f_4a09:
@@ -604,14 +604,14 @@ Func_1f_4a0f:
 	jp Jump_1f_4418
 
 Func_1f_4a15:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $04
 	jp z, Call_1f_443b
 	ld hl, Data_1f_4a2a
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_4a2a:
 	db $36, $4a, $3c, $4a, $42, $4a
 Data_1f_4a30:
@@ -624,14 +624,14 @@ Func_1f_4a48:
 	jp Jump_1f_4418
 
 Func_1f_4a51:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $04
 	jp z, Call_1f_4445
 	ld hl, Data_1f_4a66
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_4a66:
 	db $72, $4a, $78, $4a, $7e, $4a
 Data_1f_4a6c:
@@ -645,14 +645,14 @@ Func_1f_4a97:
 	jp Jump_1f_4418
 
 Func_1f_4aa0:
-	call Call_1f_6845
+	call SoundDecrementDE
 	jr nz, Jump_1f_4ab6
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $02
 	jp z, Call_1f_4445
 	ld hl, Data_1f_4ada
 	call Call_1f_6897
-	jp Call_1f_684d
+	jp SetSquare1Regs
 Jump_1f_4ab6:
 	ld hl, hFF9C
 	jp Jump_1f_4abc
@@ -680,13 +680,13 @@ Func_1f_4ae0:
 	jp Jump_1f_4418
 
 Func_1f_4ae6:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $02
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_4afe
-	jp Call_1f_684d
+	jp SetSquare1Regs
 Data_1f_4af8:
 	db $37, $80, $e1, $42, $86, $03
 Data_1f_4afe:
@@ -720,14 +720,14 @@ Func_1f_4b2e:
 	jp Jump_1f_4418
 
 Func_1f_4b34:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $08
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_4b49
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_4b49:
 	db $5d, $4b, $63, $4b, $69, $4b, $6f, $4b, $75, $4b, $7b, $4b, $81, $4b
 Data_1f_4b57:
@@ -744,9 +744,9 @@ Func_1f_4b87:
 	ld hl, Data_1f_4ba6
 	call Call_1f_4413
 	ld hl, Data_1f_4bac
-	call Call_1f_6856
+	call SetSquare2Regs
 	ld hl, Data_1f_4bb7
-	jp Call_1f_6868
+	jp SetNoiseRegs
 Data_1f_4ba6:
 	db $08, $40, $c2, $59, $87, $06
 Data_1f_4bac:
@@ -756,32 +756,32 @@ Data_1f_4bb7:
 	db $bb, $cc, $dd, $ee, $ff
 
 Func_1f_4bcc:
-	call Call_1f_6845
+	call SoundDecrementDE
 	jr nz, Jump_1f_4be2
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $13
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_4c44
-	call Call_1f_6838
-	call Call_1f_684d
+	call SoundTablePointer
+	call SetSquare1Regs
 Jump_1f_4be2:
 	ld de, wDE92
-	call Call_1f_6845
+	call SoundDecrementDE
 	jr nz, Jump_1f_4bf9
 	ld bc, wDE95
-	call Call_1f_6849
+	call SoundIncrementBC
 	ld hl, Data_1f_4c0f
-	call Call_1f_6838
-	call Call_1f_6856
+	call SoundTablePointer
+	call SetSquare2Regs
 Jump_1f_4bf9:
 	ld de, wDE93
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
 	ld bc, wDE98
-	call Call_1f_6849
+	call SoundIncrementBC
 	ld hl, Data_1f_4c36
-	call Call_1f_6838
-	jp Call_1f_6868
+	call SoundTablePointer
+	jp SetNoiseRegs
 Data_1f_4c0f:
 	db $22, $4c, $1d, $4c, $27, $4c, $1d, $4c, $2c, $4c, $1d, $4c, $31, $4c, $40, $11
 	db $2d, $87, $06, $40, $c2, $39, $87, $06, $40, $c2, $44, $87, $06, $40, $c2, $4f
@@ -806,14 +806,14 @@ Func_1f_4cce:
 	ld a, [wC34C]
 	inc de
 	ld b, h
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $0a
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_4ce8
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_4ce8:
 	db $00, $4d, $06, $4d, $0c, $4d, $fa, $4c, $00, $4d, $06, $4d, $0c, $4d, $fa, $4c
 	db $12, $4d, $08, $80, $d1, $ac, $87, $01, $08, $80, $72, $ac, $87, $05, $08, $80
@@ -823,14 +823,14 @@ Data_1f_4ce8:
 Func_1f_4d1c:
 	push de
 	ld b, a
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $0a
 	jp z, Jump_1f_47fb
 	ld hl, Data_1f_4d33
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Data_1f_4d33:
 	db $4a, $4d, $4f, $4d, $54, $4d, $45, $4d, $4a, $4d, $4f, $4d, $54, $4d, $45, $4d
 	db $59, $4d, $80, $d1, $9d, $87, $01, $80, $72, $9d, $87, $05, $80, $f1, $97, $87
@@ -841,14 +841,14 @@ Func_1f_4d5e:
 	jp Jump_1f_4418
 
 Func_1f_4d64:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $03
 	jp z, Call_1f_443b
 	ld hl, Data_1f_4d79
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_4d79:
 	db $83, $4d, $89, $4d
 Data_1f_4d7d:
@@ -860,13 +860,13 @@ Func_1f_4d8f:
 	jp Jump_1f_4418
 
 Func_1f_4d95:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $02
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_4dad
-	jp Call_1f_684d
+	jp SetSquare1Regs
 Data_1f_4da7:
 	db $08, $40, $c7, $d6, $86, $05
 Data_1f_4dad:
@@ -877,32 +877,32 @@ Func_1f_4db3:
 	jp Jump_1f_4418
 
 Func_1f_4db9:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $02
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_4dd1
-	jp Call_1f_684d
+	jp SetSquare1Regs
 Data_1f_4dcb:
 	db $08, $40, $e7, $6b, $87, $05
 Data_1f_4dd1:
 	db $08, $40, $87, $6b, $87, $38, $3e, $02
 
 Func_1f_4dd9:
-	ld [wDE70], a
+	ld [wSFXQueue2], a
 	ld hl, Data_1f_4e09
 	jp Jump_1f_4418
 
 Func_1f_4de2:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $0a
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_4df7
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_4df7:
 	db $0f, $4e, $15, $4e, $1b, $4e, $09, $4e, $0f, $4e, $15, $4e, $1b, $4e, $21, $4e
 	db $27, $4e
@@ -914,14 +914,14 @@ Data_1f_4e09:
 Func_1f_4e31:
 	push de
 	ld b, a
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $0a
 	jp z, Jump_1f_47fb
 	ld hl, Data_1f_4e48
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Data_1f_4e48:
 	db $5f, $4e, $64, $4e, $69, $4e, $5a, $4e, $5f, $4e, $64, $4e, $69, $4e, $6e, $4e
 	db $73, $4e, $80, $b1, $90, $87, $01, $80, $72, $90, $87, $05, $80, $b1, $9d, $87
@@ -929,14 +929,14 @@ Data_1f_4e48:
 	db $21, $b1, $4e, $c3, $18, $44
 
 Func_1f_4e7e:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $10
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_4e93
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_4e93:
 	db $b7, $4e, $bd, $4e, $c3, $4e, $c9, $4e, $b7, $4e, $bd, $4e, $c3, $4e, $c9, $4e
 	db $cf, $4e, $bd, $4e, $c3, $4e, $c9, $4e, $cf, $4e, $d5, $4e, $db, $4e, $08, $bc
@@ -949,14 +949,14 @@ Func_1f_4ee1:
 	jp Jump_1f_4418
 
 Func_1f_4ee7:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $09
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_4efc
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_4efc:
 	db $12, $4f, $18, $4f, $1e, $4f, $24, $4f, $2a, $4f, $30, $4f, $36, $4f, $3c, $4f
 Data_1f_4f0c:
@@ -970,14 +970,14 @@ Func_1f_4f42:
 	jp Jump_1f_4418
 
 Func_1f_4f48:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $06
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_4f5d
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_4f5d:
 	db $6d, $4f, $73, $4f, $79, $4f, $7f, $4f, $85, $4f
 Data_1f_4f67:
@@ -986,14 +986,14 @@ Data_1f_4f67:
 	db $22, $39, $c7, $06, $21, $b6, $4f, $c3, $18, $44
 
 Func_1f_4f91:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $09
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_4fa6
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_4fa6:
 	db $bc, $4f, $c2, $4f, $c8, $4f, $ce, $4f, $d4, $4f, $da, $4f, $e0, $4f, $e6, $4f
 	db $36, $a8, $f8, $42, $c6, $02, $36, $70, $f8, $42, $c6, $06, $2e, $74, $e2, $e7
@@ -1002,14 +1002,14 @@ Data_1f_4fa6:
 	db $2e, $74, $22, $e7, $c6, $06, $21, $11, $50, $c3, $18, $44
 
 Func_1f_4ff2:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $06
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_5007
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_5007:
 	db $17, $50, $1d, $50, $23, $50, $29, $50, $2f, $50, $36, $a8, $b8, $42, $c6, $02
 	db $36, $74, $b8, $42, $c6, $05, $2e, $74, $a2, $d6, $c6, $06, $2e, $74, $82, $d6
@@ -1020,14 +1020,14 @@ Func_1f_5035:
 	jp Jump_1f_4418
 
 Func_1f_503b:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $05
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_5050
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_5050:
 	db $5e, $50, $64, $50, $6a, $50, $70, $50
 Data_1f_5058:
@@ -1042,13 +1042,13 @@ Func_1f_5076:
 	jp Jump_1f_4418
 
 Func_1f_5082:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $02
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_509a
-	jp Call_1f_684d
+	jp SetSquare1Regs
 Data_1f_5094:
 	db $08, $b4, $78, $59, $c7, $02
 Data_1f_509a:
@@ -1056,19 +1056,19 @@ Data_1f_509a:
 
 Func_1f_50a0:
 	ld a, $03
-	ld [wDE70], a
+	ld [wSFXQueue2], a
 	ld hl, Data_1f_50d2
 	jp Call_1f_4413
 
 Func_1f_50ab:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $0a
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_50c0
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_50c0:
 	db $d8, $50, $de, $50, $e4, $50, $ea, $50, $f0, $50, $f6, $50, $fc, $50, $02, $51
 	db $08, $51
@@ -1083,14 +1083,14 @@ Func_1f_510e:
 	jp Jump_1f_47d5
 
 Func_1f_5114:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $0a
 	jp z, Jump_1f_47fb
 	ld hl, Data_1f_5129
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Data_1f_5129:
 	db $40, $51, $45, $51, $4a, $51, $4f, $51, $54, $51, $59, $51, $5e, $51, $63, $51
 	db $68, $51
@@ -1102,18 +1102,18 @@ Data_1f_513b:
 
 Func_1f_516d:
 	ld a, $40
-	ld [wDE78], a
+	ld [wSFXQueue3], a
 	ld hl, Data_1f_51a7
 	jp Jump_1f_4418
 
 Func_1f_5178:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $0e
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_518d
-	call Call_1f_6838
+	call SoundTablePointer
 	jp Func_1f_4192
 Data_1f_518d:
 	db $ad, $51, $b3, $51, $b9, $51, $bf, $51, $c5, $51, $cb, $51, $d1, $51, $d7, $51
@@ -1131,7 +1131,7 @@ Func_1f_51fb:
 	jp Func_1f_4777
 
 Func_1f_5201:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
 	jp Jump_1f_4795
 Data_1f_5208:
@@ -1139,45 +1139,45 @@ Data_1f_5208:
 
 Func_1f_520d:
 	ld a, $3e
-	ld [wDE78], a
+	ld [wSFXQueue3], a
 	ld hl, Data_1f_4c86
 	jp Jump_1f_4418
 
 Func_1f_5218:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $0b
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_4c54
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 
 Func_1f_522d:
 	ld hl, Data_1f_5245
 	jp Func_1f_4777
 
 Func_1f_5233:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $02
 	jp z, Jump_1f_4795
 	ld hl, Data_1f_524a
-	jp Call_1f_6868
+	jp SetNoiseRegs
 Data_1f_5245:
 	db $00, $71, $51, $80, $10
 Data_1f_524a:
 	db $00, $71, $51, $80, $09, $cd, $fb, $68, $21, $93, $52, $c3, $18, $44
 
 Func_1f_5258:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $14
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_526d
-	call Call_1f_6838
+	call SoundTablePointer
 	jp Func_1f_4192
 Data_1f_526d:
 	db $99, $52, $9f, $52, $a5, $52, $ab, $52, $b1, $52, $b7, $52, $bd, $52, $c3, $52
@@ -1204,13 +1204,13 @@ Func_1f_52fb:
 	jp Jump_1f_4418
 
 Func_1f_5311:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $04
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_5326
-	call Call_1f_6838
+	call SoundTablePointer
 	jp Func_1f_4192
 Data_1f_5326:
 	db $32, $53, $38, $53, $3e, $53
@@ -1223,13 +1223,13 @@ Func_1f_5344:
 	jp Jump_1f_4418
 
 Func_1f_534a:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $11
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_535f
-	call Call_1f_6838
+	call SoundTablePointer
 	jp Func_1f_4192
 Data_1f_535f:
 	db $85, $53, $8b, $53, $91, $53, $97, $53, $7f, $53, $85, $53, $8b, $53, $91, $53
@@ -1246,13 +1246,13 @@ Func_1f_53c7:
 	jp Jump_1f_4418
 
 Func_1f_53cd:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $05
 	jp z, Call_1f_4445
 	ld hl, Data_1f_53e2
-	call Call_1f_6838
+	call SoundTablePointer
 	jp Func_1f_4192
 Data_1f_53e2:
 	db $f0, $53, $f6, $53, $fc, $53, $02, $54
@@ -1265,13 +1265,13 @@ Func_1f_5408:
 	jp Jump_1f_4418
 
 Func_1f_540e:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $05
 	jp z, Call_1f_4445
 	ld hl, Data_1f_5423
-	call Call_1f_6838
+	call SoundTablePointer
 	jp Func_1f_4192
 Data_1f_5423:
 	db $31, $54, $37, $54, $3d, $54, $43, $54
@@ -1282,19 +1282,19 @@ Data_1f_542b:
 Func_1f_5449:
 	call Call_1f_68fb
 	ld a, $04
-	ld [wDE70], a
+	ld [wSFXQueue2], a
 	ld hl, Data_1f_54a4
 	jp Call_1f_4413
 
 Func_1f_5457:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $1d
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_546c
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_546c:
 	db $aa, $54, $b0, $54, $b6, $54, $bc, $54, $c2, $54, $c8, $54, $ce, $54, $d4, $54
 	db $da, $54, $e0, $54, $e6, $54, $ec, $54, $f2, $54, $f8, $54, $fe, $54, $04, $55
@@ -1318,14 +1318,14 @@ Func_1f_5552:
 	jp Jump_1f_47d5
 
 Func_1f_5558:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $1d
 	jp z, Jump_1f_47fb
 	ld hl, Data_1f_556d
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Data_1f_556d:
 	db $aa, $55, $af, $55, $b4, $55, $b9, $55, $be, $55, $c3, $55, $c8, $55, $cd, $55
 	db $d2, $55, $d7, $55, $dc, $55, $e1, $55, $e6, $55, $eb, $55, $f0, $55, $f5, $55
@@ -1344,7 +1344,7 @@ Data_1f_55a5:
 	db $02
 
 Func_1f_5636:
-	ld a, [wDE70]
+	ld a, [wSFXQueue2]
 	cp $25
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_566d
@@ -1352,15 +1352,15 @@ Func_1f_5636:
 	jp Jump_1f_4418
 
 Func_1f_5647:
-	call Call_1f_6845
+	call SoundDecrementDE
 	jr nz, Jump_1f_5664
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $02
 	jp z, Call_1f_443b
 	ld hl, Data_1f_5660
-	call Call_1f_6838
+	call SoundTablePointer
 	call Call_1f_6897
-	jp Call_1f_684d
+	jp SetSquare1Regs
 Data_1f_5660:
 	db $73, $56, $79, $56
 Jump_1f_5664:
@@ -1374,13 +1374,13 @@ Data_1f_566d:
 	db $87, $04, $21, $d2, $56, $c3, $18, $44
 
 Func_1f_5685:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $1d
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_569a
-	call Call_1f_6838
+	call SoundTablePointer
 	jp Func_1f_4192
 Data_1f_569a:
 	INCBIN "data/bank_1f_569a.bin"
@@ -1390,9 +1390,9 @@ Func_1f_5762:
 	jp Jump_1f_47d5
 
 Func_1f_5768:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $02
 	jp z, Jump_1f_47fb
 	ld hl, Data_1f_577f
@@ -1403,21 +1403,21 @@ Data_1f_577f:
 	db $9d, $07, $30
 
 Func_1f_5782:
-	ld a, [wDE61]
+	ld a, [wSFXPlaying1]
 	cp $77
 	call z, Call_1f_443b
 	ld hl, Data_1f_57ef
 	jp Jump_1f_47d5
 
 Func_1f_5790:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $26
 	jp z, Call_1f_47f5
 	ld hl, Data_1f_57a5
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Data_1f_57a5:
 	db $f4, $57, $f9, $57, $fe, $57, $ef, $57, $f4, $57, $f9, $57, $fe, $57, $03, $58
 	db $08, $58, $0d, $58, $12, $58, $17, $58, $ef, $57, $f4, $57, $f9, $57, $fe, $57
@@ -1434,14 +1434,14 @@ Func_1f_581c:
 	jp Jump_1f_47d5
 
 Func_1f_5822:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $10
 	jp z, Call_1f_47f5
 	ld hl, Data_1f_5837
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Data_1f_5837:
 	db $5a, $58, $6e, $58, $73, $58, $5f, $58, $5f, $58, $73, $58, $78, $58, $64, $58
 	db $64, $58, $78, $58, $7d, $58, $69, $58, $69, $58, $7d, $58, $82, $58, $80, $08
@@ -1457,14 +1457,14 @@ Data_1f_585a:
 Func_1f_58b3:
 	push de
 	ld b, a
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $20
 	jp z, Call_1f_47f5
 	ld hl, Data_1f_58ca
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Data_1f_58ca:
 	db $5a, $58, $6e, $58, $73, $58, $5f, $58, $5f, $58, $73, $58, $78, $58, $64, $58
 	db $64, $58, $78, $58, $7d, $58, $69, $58, $69, $58, $7d, $58, $82, $58, $87, $58
@@ -1476,14 +1476,14 @@ Func_1f_5908:
 	jp Jump_1f_47d5
 
 Func_1f_590e:
-	call Call_1f_6845
+	call SoundDecrementDE
 	jp z, Call_1f_47f5
 	cpl
 	add a, $37
 	srl a
 	ret c
 	ld hl, Data_1f_592b
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR23], a
 	ld a, h
@@ -1504,14 +1504,14 @@ Func_1f_5964:
 	jp Func_1f_47d0
 
 Func_1f_596a:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $06
 	jp z, Jump_1f_47fb
 	ld hl, Data_1f_597f
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Data_1f_597f:
 	db $8e, $59, $93, $59, $98, $59, $9d, $59, $a2, $59
 Data_1f_5989:
@@ -1522,14 +1522,14 @@ Data_1f_5989:
 Func_1f_59ab:
 	push de
 	ld b, a
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $06
 	jp z, Jump_1f_47fb
 	ld hl, Data_1f_59c2
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Data_1f_59c2:
 	db $d1, $59, $d6, $59, $db, $59, $e0, $59, $e5, $59, $80, $a3, $9d, $87, $05, $80
 	db $a3, $83, $87, $0c, $80, $63, $9d, $87, $05, $80, $63, $83, $87, $0c, $80, $43
@@ -1540,14 +1540,14 @@ Func_1f_59ea:
 	jp Jump_1f_47d5
 
 Func_1f_59f0:
-	call Call_1f_6845
+	call SoundDecrementDE
 	jr nz, Jump_1f_5a06
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $03
 	jp z, Call_1f_47f5
 	ld hl, Data_1f_5a14
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Jump_1f_5a06:
 	and $01
 	jr nz, Jump_1f_5a0f
@@ -1568,14 +1568,14 @@ Func_1f_5a27:
 	jp Jump_1f_47d5
 
 Func_1f_5a2d:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $04
 	jp z, Jump_1f_47fb
 	ld hl, Data_1f_5a42
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Data_1f_5a42:
 	db $4d, $5a, $52, $5a, $57, $5a
 Data_1f_5a48:
@@ -1587,14 +1587,14 @@ Func_1f_5a5c:
 	jp Func_1f_4777
 
 Func_1f_5a62:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $10
 	jp z, Call_1f_478f
 	ld hl, Data_1f_5a77
-	call Call_1f_6838
-	jp Call_1f_6868
+	call SoundTablePointer
+	jp SetNoiseRegs
 Data_1f_5a77:
 	db $9f, $5a, $a4, $5a, $a9, $5a, $ae, $5a, $b3, $5a, $b8, $5a, $bd, $5a, $c2, $5a
 	db $c7, $5a, $cc, $5a, $d1, $5a, $d6, $5a, $db, $5a, $e0, $5a, $e5, $5a, $3b, $08
@@ -1610,14 +1610,14 @@ Data_1f_5a9a:
 Func_1f_5aee:
 	ld [hl], a
 	ld b, a
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $03
 	jp z, Call_1f_478f
 	ld hl, Data_1f_5b05
-	call Call_1f_6838
-	jp Call_1f_6868
+	call SoundTablePointer
+	jp SetNoiseRegs
 Data_1f_5b05:
 	db $0e, $5b, $13, $5b, $00, $ab, $65, $80, $12, $00, $f8, $65, $80, $12, $00, $e4
 	db $75, $80, $26
@@ -1627,21 +1627,21 @@ Func_1f_5b18:
 	jp Jump_1f_4418
 
 Func_1f_5b1e:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
 	jp Jump_1f_444b
 Data_1f_5b25:
 	db $3f, $40, $b2, $d6, $86, $14, $21, $58, $5b, $c3, $18, $44
 
 Func_1f_5b31:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $0a
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_5b46
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_5b46:
 	db $76, $5b, $5e, $5b, $7c, $5b, $64, $5b, $82, $5b, $6a, $5b, $88, $5b, $70, $5b
 	db $8e, $5b, $08, $80, $91, $e5, $84, $02, $08, $80, $91, $3b, $85, $02, $08, $80
@@ -1651,13 +1651,13 @@ Data_1f_5b46:
 	db $5b, $c3, $18, $44
 
 Func_1f_5b9a:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $24
 	jp z, Call_1f_4445
 	ld hl, Data_1f_5baf
-	call Call_1f_6838
+	call SoundTablePointer
 	jp Jump_1f_4471
 Data_1f_5baf:
 	db $fe, $5b, $01, $5c, $04, $5c, $07, $5c, $0a, $5c, $fb, $5b, $fe, $5b, $01, $5c
@@ -1672,19 +1672,19 @@ Data_1f_5baf:
 Func_1f_5c2a:
 	inc de
 	ld b, h
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $0e
 	jp z, Jump_1f_444b
 	push af
 	ld hl, Data_1f_5c66
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR11], a
 	pop af
 	ld hl, Data_1f_5c4c
-	call Call_1f_6838
+	call SoundTablePointer
 	jp Jump_1f_4471
 Data_1f_5c4c:
 	db $86, $5c, $89, $5c, $8c, $5c, $89, $5c, $8c, $5c, $89, $5c, $8c, $5c, $89, $5c
@@ -1697,13 +1697,13 @@ Data_1f_5c66:
 Func_1f_5c93:
 	inc de
 	ld b, h
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $10
 	jp z, Call_1f_443b
 	ld hl, Data_1f_5caa
-	call Call_1f_6838
+	call SoundTablePointer
 	jp Jump_1f_4471
 Data_1f_5caa:
 	db $ce, $5c, $d1, $5c, $d4, $5c, $d7, $5c, $da, $5c, $dd, $5c, $e0, $5c, $e3, $5c
@@ -1716,7 +1716,7 @@ Data_1f_5caa:
 Func_1f_5cff:
 	inc de
 	ld b, h
-	call Call_1f_6845
+	call SoundDecrementDE
 	jp z, Call_1f_443b
 	cpl
 	add a, $1e
@@ -1729,7 +1729,7 @@ Func_1f_5cff:
 	ld d, $80
 Jump_1f_5d18:
 	ld hl, Data_1f_5d26
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR13], a
 	ld a, h
@@ -1744,7 +1744,7 @@ Data_1f_5d26:
 	db $5e, $c3, $0a, $44
 
 Func_1f_5d6a:
-	call Call_1f_6845
+	call SoundDecrementDE
 	jp z, Call_1f_443b
 	cpl
 	add a, $6a
@@ -1757,7 +1757,7 @@ Func_1f_5d6a:
 	ld d, $80
 Jump_1f_5d81:
 	ld hl, Data_1f_5d8f
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR13], a
 	ld a, h
@@ -1770,14 +1770,14 @@ Data_1f_5d8f:
 Func_1f_5e8d:
 	inc de
 	ld b, h
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $12
 	jp z, Call_1f_443b
 	ld hl, Data_1f_5ea4
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_5ea4:
 	db $cc, $5e, $d2, $5e, $d8, $5e, $de, $5e, $e4, $5e, $0b, $5f, $ea, $5e, $11, $5f
 	db $f0, $5e, $17, $5f, $f6, $5e, $17, $5f, $fc, $5e, $1d, $5f, $02, $5f, $1d, $5f
@@ -1792,7 +1792,7 @@ Data_1f_5ea4:
 Func_1f_5f27:
 	inc de
 	ld b, h
-	call Call_1f_6845
+	call SoundDecrementDE
 	jp z, Call_1f_443b
 	cpl
 	add a, $29
@@ -1800,7 +1800,7 @@ Func_1f_5f27:
 	cp $16
 	call z, Call_1f_5f47
 	ld hl, Data_1f_5f50
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR13], a
 	ld a, h
@@ -1840,20 +1840,20 @@ Func_1f_5fb5:
 	db $44, $21, $4d, $60, $c3, $0a, $44
 
 Func_1f_5ff6:
-	call Call_1f_6845
+	call SoundDecrementDE
 	jp z, Call_1f_4445
 	cpl
 	add a, $0e
 	ld d, a
 	ld hl, Data_1f_6035
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR12], a
 	ld a, $27
 	ldh [rNR10], a
 	ld a, d
 	ld hl, Data_1f_601d
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR13], a
 	ld a, h
@@ -1869,14 +1869,14 @@ Data_1f_6035:
 	db $60, $c3, $0a, $44
 
 Func_1f_6059:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $0e
 	jp z, Jump_1f_444b
 	ld hl, Data_1f_606e
-	call Call_1f_6838
-	jp Call_1f_684d
+	call SoundTablePointer
+	jp SetSquare1Regs
 Data_1f_606e:
 	db $8e, $60, $94, $60, $9a, $60, $a0, $60, $a6, $60, $ac, $60, $b2, $60, $b8, $60
 	db $be, $60, $c4, $60, $ca, $60, $d0, $60, $d6, $60, $16, $80, $b3, $f7, $86, $04
@@ -1887,7 +1887,7 @@ Data_1f_606e:
 	db $85, $04, $16, $80, $22, $ac, $85, $04, $16, $80, $12, $63, $85, $04
 
 Func_1f_60dc:
-	ld a, [wDE71]
+	ld a, [wSFXPlaying2]
 	cp $2a
 	ret z
 	ld a, [wDED3]
@@ -1896,7 +1896,7 @@ Func_1f_60dc:
 	ld [wDED3], a
 	inc a
 	ld hl, Data_1f_60f5
-	call Call_1f_6838
+	call SoundTablePointer
 	jp Jump_1f_47d5
 Data_1f_60f5:
 	db $0c, $61, $11, $61, $0c, $61, $11, $61, $0c, $61, $11, $61, $16, $61, $11, $61
@@ -1905,12 +1905,12 @@ Data_1f_60f5:
 
 Func_1f_6120:
 	ld b, a
-	call Call_1f_6845
+	call SoundDecrementDE
 	jp z, Call_1f_47f5
 	cpl
 	add a, $06
 	ld hl, Data_1f_6137
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR23], a
 	ld a, h
@@ -1922,7 +1922,7 @@ Data_1f_6137:
 
 Func_1f_6149:
 	ld b, a
-	call Call_1f_6845
+	call SoundDecrementDE
 	jp z, Call_1f_47f5
 	cpl
 	add a, $11
@@ -1945,7 +1945,7 @@ Jump_1f_6167:
 	ld d, $80
 Jump_1f_6173:
 	ld hl, Data_1f_6181
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR23], a
 	ld a, h
@@ -1960,14 +1960,14 @@ Data_1f_6181:
 Func_1f_61a8:
 	ret z
 	ld b, a
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $13
 	jp z, Call_1f_47f5
 	ld hl, Data_1f_61bf
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Data_1f_61bf:
 	db $e8, $61, $ed, $61, $f2, $61, $f7, $61, $fc, $61, $1f, $62, $e3, $61, $e8, $61
 	db $ed, $61, $f2, $61, $f7, $61, $fc, $61, $01, $62, $06, $62, $0b, $62, $10, $62
@@ -1979,14 +1979,14 @@ Data_1f_61bf:
 
 Func_1f_6229:
 	ld b, a
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $08
 	jp z, Jump_1f_47fb
 	ld hl, Data_1f_623f
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Data_1f_623f:
 	db $d9, $5f, $d3, $5f, $d9, $5f, $d3, $5f, $d9, $5f, $d3, $5f, $df, $5f, $c3, $ec
 	db $63, $c3, $f7, $63, $c3, $67, $64, $c3, $72, $64, $c9, $21, $81, $62, $c3
@@ -1994,14 +1994,14 @@ Data_1f_623f:
 Func_1f_625e:
 	push de
 	ld b, a
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $07
 	jp z, Jump_1f_47fb
 	ld hl, Data_1f_6275
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Data_1f_6275:
 	db $86, $62, $8b, $62, $90, $62, $95, $62, $9a, $62, $9f, $62, $b4, $d1, $06, $c7
 	db $04, $b4, $b1, $39, $c7, $04, $b4, $91, $59, $c7, $04, $b4, $71, $7b, $c7, $05
@@ -2011,7 +2011,7 @@ Data_1f_6275:
 Func_1f_62ab:
 	push de
 	ld b, a
-	call Call_1f_6845
+	call SoundDecrementDE
 	jp z, Jump_1f_47fb
 	ld d, $00
 	cpl
@@ -2026,7 +2026,7 @@ Jump_1f_62c4:
 	and $01
 	inc a
 	ld hl, Data_1f_62f3
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR23], a
 	ld a, h
@@ -2089,13 +2089,13 @@ Data_1f_630d:
 Jump_1f_643c:
 	jp Jump_1f_47d5
 Jump_1f_643f:
-	call Call_1f_6845
+	call SoundDecrementDE
 	jr nz, Jump_1f_6452
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $0a
 	jp z, Jump_1f_47fb
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Jump_1f_6452:
 	ld a, [bc]
 	cp $09
@@ -2114,14 +2114,14 @@ Jump_1f_6462:
 	db $21, $6d, $64, $c3, $d5, $47, $80, $f1, $59, $87, $03
 
 Func_1f_6472:
-	call Call_1f_6845
+	call SoundDecrementDE
 	jr nz, Jump_1f_6488
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $10
 	jp z, Jump_1f_47fb
 	ld hl, Data_1f_649d
-	call Call_1f_6838
-	jp Call_1f_6856
+	call SoundTablePointer
+	jp SetSquare2Regs
 Jump_1f_6488:
 	ld a, [bc]
 	cp $0f
@@ -2148,20 +2148,20 @@ Data_1f_649d:
 
 Func_1f_6506:
 	ld a, $3f
-	ld [wDE78], a
+	ld [wSFXQueue3], a
 	ld hl, Data_1f_6552
 	jp Jump_1f_47d5
 
 Func_1f_6511:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $25
 	jp z, Jump_1f_47fb
 	cp $10
 	call nc, Call_1f_652b
 	ld hl, Data_1f_6530
-	call Call_1f_6838
+	call SoundTablePointer
 	jp Func_1f_419b
 
 Call_1f_652b:
@@ -2181,13 +2181,13 @@ Func_1f_6570:
 	jp Func_1f_4777
 
 Func_1f_6576:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $02
 	jp z, Jump_1f_4795
 	ld hl, Data_1f_6588
-	jp Call_1f_6868
+	jp SetNoiseRegs
 Data_1f_6588:
 	db $34, $da, $37, $c0, $04, $fa, $79, $de, $fe, $43, $28, $0c, $21, $d0, $66, $cd
 	db $0a, $46, $21, $0d, $66, $c3, $18, $48, $21, $0d, $66, $f0, $1a, $a7, $ca, $18
@@ -2197,7 +2197,7 @@ Func_1f_65ad:
 	ld de, wC912
 	xor a
 	ldh [rNR31], a
-	call Call_1f_6845
+	call SoundDecrementDE
 	jp z, Jump_1f_4839
 	cpl
 	add a, $12
@@ -2215,7 +2215,7 @@ Func_1f_65ad:
 Jump_1f_65d1:
 	ld a, d
 	ld hl, Data_1f_65ed
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR33], a
 	ld a, h
@@ -2243,9 +2243,9 @@ Data_1f_65ed:
 Func_1f_6648:
 	xor a
 	ldh [rNR31], a
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $16
 	jp z, Jump_1f_4839
 	dec a
@@ -2253,7 +2253,7 @@ Func_1f_6648:
 	inc a
 	push af
 	ld hl, Data_1f_6676
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR33], a
 	ld a, h
@@ -2261,7 +2261,7 @@ Func_1f_6648:
 	pop af
 	inc a
 	ld hl, Data_1f_6676
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, h
 	ldh [rNR32], a
 	ld a, l
@@ -2283,7 +2283,7 @@ Func_1f_6700:
 	jp Func_1f_4777
 
 Func_1f_6706:
-	call Call_1f_6845
+	call SoundDecrementDE
 	jp z, Call_1f_478f
 	ld d, $00
 	cpl
@@ -2294,7 +2294,7 @@ Func_1f_6706:
 	ret nz
 	srl a
 	ld hl, Data_1f_6731
-	call Call_1f_6838
+	call SoundTablePointer
 	ld a, l
 	ldh [rNR43], a
 	ld a, d
@@ -2323,7 +2323,7 @@ Func_1f_674c:
 Jump_1f_6756:
 	ld [wDED3], a
 	ld hl, Data_1f_6762
-	call Call_1f_6838
+	call SoundTablePointer
 	jp Func_1f_4777
 Data_1f_6762:
 	db $8a, $67, $8a, $67, $8f, $67, $8f, $67, $94, $67, $94, $67, $99, $67, $99, $67
@@ -2339,14 +2339,14 @@ Func_1f_67c3:
 	jp Func_1f_4777
 
 Func_1f_67c9:
-	call Call_1f_6845
+	call SoundDecrementDE
 	ret nz
-	call Call_1f_6849
+	call SoundIncrementBC
 	cp $03
 	jp z, Jump_1f_4795
 	ld hl, Data_1f_67de
-	call Call_1f_6838
-	jp Call_1f_6868
+	call SoundTablePointer
+	jp SetNoiseRegs
 Data_1f_67de:
 	db $e7, $67, $ec, $67
 Data_1f_67e2:
@@ -2354,14 +2354,14 @@ Data_1f_67e2:
 Jump_1f_67f1:
 	cp $a7
 	jr nc, Jump_1f_6830
-	ld a, [wDE60]
+	ld a, [wSFXQueue1]
 	cp $80
 	jr z, Jump_1f_682d
 	cp $81
 	jr z, Jump_1f_681f
 	sub $81
 	ld hl, Data_1f_4132
-	call Call_1f_6838
+	call SoundTablePointer
 	ld c, l
 	ld a, $80
 	or h
@@ -2391,11 +2391,11 @@ Jump_1f_682d:
 	call Call_1f_4445
 Jump_1f_6830:
 	xor a
-	ld [wDE60], a
-	ld [wDE61], a
+	ld [wSFXQueue1], a
+	ld [wSFXPlaying1], a
 	ret
 
-Call_1f_6838:
+SoundTablePointer:
 	dec a
 	sla a
 	ld c, a
@@ -2408,37 +2408,37 @@ Call_1f_6838:
 	ld l, c
 	ret
 
-Call_1f_6845:
+SoundDecrementDE:
 	ld a, [de]
 	dec a
 	ld [de], a
 	ret
 
-Call_1f_6849:
+SoundIncrementBC:
 	ld a, [bc]
 	inc a
 	ld [bc], a
 	ret
 
-Call_1f_684d:
+SetSquare1Regs:
 	ld b, $05
 	ld c, $10
 	ld de, wDE90
 	jr Jump_1f_6871
 
-Call_1f_6856:
+SetSquare2Regs:
 	ld b, $04
 	ld c, $16
 	ld de, wDE92
 	jr Jump_1f_6871
 
-Call_1f_685f:
+SetWaveRegs:
 	ld b, $05
 	ld c, $1a
 	ld de, wDE93
 	jr Jump_1f_6871
 
-Call_1f_6868:
+SetNoiseRegs:
 	ld b, $04
 	ld c, $20
 	ld de, wDE93
@@ -2489,9 +2489,9 @@ Call_1f_68fb:
 	xor a
 	ld [wDE69], a
 	xor a
-	ld [wDE61], a
-	ld [wDE71], a
-	ld [wDE79], a
+	ld [wSFXPlaying1], a
+	ld [wSFXPlaying2], a
+	ld [wSFXPlaying3], a
 	ld [wDE1F], a
 	ld [wDE2F], a
 	ld [wDE3F], a

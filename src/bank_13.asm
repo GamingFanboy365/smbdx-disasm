@@ -45,7 +45,7 @@ Call_13_6520:
 	ldh [rIE], a
 	ldh [hFF93], a
 	ld [wArea], a
-	call Call_128d
+	call ClearBGMaps
 	xor a
 	ldh [rVBK], a
 	ld a, [wDA6A]
@@ -99,7 +99,7 @@ Jump_13_6546:
 	ld a, $13
 	ld b, a
 	ld de, $9820
-	call Call_0f56
+	call CopyScreenTilemap
 	pop de
 	ld hl, Data_13_402c
 	add hl, de
@@ -108,7 +108,7 @@ Jump_13_6546:
 	ld d, [hl]
 	ld a, $13
 	ld b, a
-	call Call_0f28
+	call LoadPalettes
 	xor a
 	ld [wC174], a
 	ld [wC16C], a
@@ -131,12 +131,12 @@ Jump_13_65bb:
 	ld hl, Data_13_4000
 	add hl, de
 	ld a, [hl]
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	jr Jump_13_65e4
 Jump_13_65cc:
 	ld a, $ff
-	ld [wDE68], a
-	ld hl, wC17D
+	ld [wMusicRequest], a
+	ld hl, wTime
 	ld e, [hl]
 	inc hl
 	ld a, [hl]
@@ -178,7 +178,7 @@ Jump_13_65e4:
 	call Call_13_67ee
 Jump_13_661b:
 	ld a, $01
-	ldh [hFFC0], a
+	ldh [hPalettesDirty], a
 	xor a
 	ld [wC0C4], a
 	ld a, $87
@@ -225,7 +225,7 @@ Jump_13_665a:
 	inc a
 	ld [wD11D], a
 	ld a, $07
-	ld [wD069], a
+	ld [wObjectYSpeed], a
 	ld a, $20
 	ld [wObjectYLo], a
 	ld [wD12C], a
@@ -303,7 +303,7 @@ Jump_13_6712:
 	jr nz, Jump_13_6720
 	ld [hl], $03
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_13_6720:
 	ld hl, wC38B
 	ld a, [wC38A]
@@ -350,7 +350,7 @@ Jump_13_6762:
 	jr nz, Jump_13_6770
 	ld [hl], $03
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_13_6770:
 	ld hl, wC38B
 	ld a, [wC38A]
@@ -663,7 +663,7 @@ Jump_13_6974:
 	jr nz, Jump_13_6983
 	ld [hl], $a0
 	ld a, $73
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	jr Jump_13_6984
 Jump_13_6983:
 	dec [hl]
@@ -704,17 +704,17 @@ Jump_13_69af:
 	ld hl, wD186
 	inc [hl]
 	ld a, $78
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ret
 Data_13_69be:
 	db $04, $05
 Jump_13_69c0:
 	ld a, $10
-	ld [wD05A], a
+	ld [wObjectXSpeed], a
 	ld a, $01
 	ld [wD195], a
 	ld bc, $0000
-	call Call_1a3d
+	call ApplyObjectXSpeed
 	ld hl, wObjectXLo
 	ld a, [hl]
 	cp $c0
@@ -756,11 +756,11 @@ Jump_13_6a01:
 	ret
 Jump_13_6a18:
 	ld a, $10
-	ld [wD05A], a
+	ld [wObjectXSpeed], a
 	ld a, $01
 	ld [wD195], a
 	ld bc, $0000
-	call Call_1a3d
+	call ApplyObjectXSpeed
 	ld hl, wObjectXHi
 	ld a, [hl]
 	bit 7, a
@@ -800,7 +800,7 @@ Call_13_6a7b:
 	ld de, $8800
 	ld h, $13
 	ld l, $7f
-	call Call_0fa6
+	call StartHDMA
 	pop bc
 	ld hl, $0800
 	add hl, bc
@@ -810,12 +810,12 @@ Call_13_6a7b:
 	ld de, $9000
 	ld h, $13
 	ld l, $7f
-	call Call_0fa6
+	call StartHDMA
 	ld a, $17
 	ld bc, Data_13_4000
 	ld de, $8000
 	ld h, $13
 	ld l, $7f
-	call Call_0fa6
+	call StartHDMA
 	ret
 	ds 5463, $00

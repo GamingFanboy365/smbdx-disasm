@@ -12,10 +12,10 @@ Call_03_4000:
 	ld a, $03
 	rst $10
 	dwb Call_0b_488f
-	call Call_03_41c2
+	call UpdatePlayer
 	jr Jump_03_4020
 
-Call_03_4011:
+VsDemo:
 	ldh a, [hJoypadHeld]
 	push af
 	ldh a, [hJoypadPressed]
@@ -61,7 +61,7 @@ Jump_03_405a:
 	call Call_03_40c9
 Jump_03_4060:
 	ld a, [wC53A]
-	ld [wC1F2], a
+	ld [wCoins], a
 	ld hl, wC1ED
 	ld a, [wC535]
 	ld [hli], a
@@ -85,7 +85,7 @@ Jump_03_4088:
 	ldh [hJoypadPressed], a
 	ld [wC366], a
 	call Call_03_421e
-	call Call_03_5a3c
+	call UpdateCamera
 	xor a
 	ld [wC369], a
 	ld [wC1E3], a
@@ -118,7 +118,7 @@ Call_03_40c9:
 	call Call_03_421e
 	call Call_03_79ad
 	call Call_03_4979
-	call Call_03_5a3c
+	call UpdateCamera
 	xor a
 	ld [wC369], a
 	ld [wC1E3], a
@@ -226,10 +226,10 @@ Jump_03_41b7:
 	ldh [hPlayerY], a
 	xor a
 	ldh [hFFAA], a
-	call Call_03_7376
+	call DrawPlayer
 	rst $18
 
-Call_03_41c2:
+UpdatePlayer:
 	ld a, $03
 	rst $10
 	dwb Call_0b_5302
@@ -247,20 +247,20 @@ Call_03_41c2:
 	and $01
 	jr nz, Jump_03_4208
 	xor a
-	ld [wC1CE], a
-	ld a, [wC167]
+	ld [wPlayerFire], a
+	ld a, [wDebugPowerUp]
 	inc a
 	cp $03
 	jr c, Jump_03_41ee
 	xor a
 Jump_03_41ee:
-	ld [wC167], a
-	ld [wC1C5], a
+	ld [wDebugPowerUp], a
+	ld [wPlayerBig], a
 	cp $02
 	jr nz, Jump_03_4200
 	ld a, $01
-	ld [wC1C5], a
-	ld [wC1CE], a
+	ld [wPlayerBig], a
+	ld [wPlayerFire], a
 Jump_03_4200:
 	ld a, $03
 	rst $10
@@ -280,7 +280,7 @@ Jump_03_4213:
 	ld [wC1F3], a
 Jump_03_421a:
 	ld a, $51
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 
 Call_03_421e:
 	ldh a, [hJoypadHeld]
@@ -417,7 +417,7 @@ Call_03_42af:
 	jr nz, Jump_03_4336
 Jump_03_4320:
 	ld a, [wC36F]
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	jr Jump_03_4336
 
 Call_03_4328:
@@ -457,7 +457,7 @@ Jump_03_4358:
 	ret
 Jump_03_4365:
 	ld hl, wC1DD
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr z, Jump_03_4379
 	ld a, [wC25E]
@@ -520,7 +520,7 @@ Jump_03_43d1:
 	ld [wPlayerState], a
 	xor a
 	ld [wC1D3], a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	jp Jump_03_449c
 Jump_03_43e6:
 	ld a, [wC1C8]
@@ -545,7 +545,7 @@ Jump_03_4403:
 	ld a, $02
 	ld [wC1C2], a
 	xor a
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	jr Jump_03_4471
 Jump_03_4415:
 	ld a, [wC1C3]
@@ -573,7 +573,7 @@ Jump_03_4426:
 	ldh [hFFA8], a
 Jump_03_4440:
 	xor a
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ld de, $0000
 	ld a, [wC25E]
 	and $c0
@@ -585,7 +585,7 @@ Jump_03_4452:
 	ld hl, Data_03_43ba
 	add hl, de
 	ld a, [hl]
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ldh a, [hFrameCounter]
 	and $03
 	jr nz, Jump_03_4471
@@ -599,7 +599,7 @@ Jump_03_446a:
 	ld [wC1C2], a
 	ld [wC1C6], a
 Jump_03_4471:
-	call Call_03_59e4
+	call ApplyPlayerYSpeed
 	call Call_03_650f
 	call Call_03_5a14
 	xor a
@@ -643,8 +643,8 @@ Jump_03_44b0:
 Jump_03_44bb:
 	ld hl, Data_03_43ba
 	ld a, [hl]
-	ldh [hFFAC], a
-	call Call_03_59e4
+	ldh [hPlayerYSpeed], a
+	call ApplyPlayerYSpeed
 	ldh a, [hFFAA]
 	and a
 	jr z, Jump_03_44d3
@@ -681,8 +681,8 @@ Jump_03_44fc:
 Jump_03_44fd:
 	ld hl, Data_03_43ba
 	ld a, [hl]
-	ldh [hFFAC], a
-	call Call_03_59e4
+	ldh [hPlayerYSpeed], a
+	call ApplyPlayerYSpeed
 	ldh a, [hFFAA]
 	and a
 	jr nz, Jump_03_4519
@@ -725,7 +725,7 @@ Jump_03_454b:
 	ld [wPlayerState], a
 	ld [wC170], a
 	inc a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ret
 Jump_03_4557:
 	xor a
@@ -761,7 +761,7 @@ Jump_03_4591:
 	ld a, $04
 	ld [wC1C2], a
 Jump_03_4596:
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jr z, Jump_03_45be
 	ld hl, hPlayerY
@@ -796,7 +796,7 @@ Jump_03_45d2:
 	ld a, [wC200]
 	add a, e
 	ld [wC200], a
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	adc a, d
 	bit 7, a
 	jr nz, Jump_03_45e6
@@ -804,14 +804,14 @@ Jump_03_45d2:
 	jr c, Jump_03_45e6
 	ld a, $40
 Jump_03_45e6:
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ld a, [wC25E]
 	and $30
 	jp z, Jump_03_45f3
 	call Call_03_577e
 Jump_03_45f3:
 	call Call_03_59b4
-	call Call_03_59e4
+	call ApplyPlayerYSpeed
 	ld a, [wC26B]
 	and a
 	jr nz, Jump_03_4633
@@ -840,7 +840,7 @@ Jump_03_45f3:
 Jump_03_4633:
 	call Call_03_464f
 	call Call_03_46aa
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jr nz, Jump_03_464b
 	ld a, [wPlayerState]
@@ -863,7 +863,7 @@ Call_03_464f:
 	ld hl, Data_03_577c
 	add hl, bc
 	ld e, $20
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	cp $00
 	ret z
 	bit 7, a
@@ -880,7 +880,7 @@ Jump_03_466e:
 	ld [wC207], a
 	ret
 Jump_03_467a:
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jr z, Jump_03_4682
 	cpl
@@ -896,7 +896,7 @@ Jump_03_4682:
 	ld [wC1FF], a
 	ld e, $20
 	ld d, $18
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jr z, Jump_03_46a2
 	ld e, $10
@@ -905,7 +905,7 @@ Jump_03_46a2:
 	ld a, e
 	ld [wC20A], a
 	ld a, d
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	ret
 
 Call_03_46aa:
@@ -918,7 +918,7 @@ Call_03_46aa:
 	and a
 	jr z, Jump_03_46d4
 	ld e, $28
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jr z, Jump_03_46c9
 	cpl
@@ -928,7 +928,7 @@ Jump_03_46c9:
 	cp $18
 	jr nz, Jump_03_46d4
 	ld a, e
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	xor a
 	ld [wC207], a
 Jump_03_46d4:
@@ -950,7 +950,7 @@ Jump_03_46e5:
 	ld [wC1FC], a
 	jr Jump_03_4735
 Jump_03_46fe:
-	ld hl, hFFAC
+	ld hl, hPlayerYSpeed
 	ld a, [hl]
 	ldh [hFF97], a
 	bit 7, a
@@ -969,7 +969,7 @@ Jump_03_4712:
 	jr c, Jump_03_471d
 	ld a, $40
 Jump_03_471d:
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	bit 7, a
 	jr nz, Jump_03_4735
 	ldh a, [hFF97]
@@ -978,7 +978,7 @@ Jump_03_471d:
 	ld a, $2c
 	ld [wC1FB], a
 	xor a
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	inc a
 	ld [wC1FC], a
 Jump_03_4735:
@@ -1006,9 +1006,9 @@ Jump_03_4737:
 	ld hl, Data_03_46d5
 	add hl, de
 	ld a, [hl]
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 Jump_03_4765:
-	ld hl, hFFAC
+	ld hl, hPlayerYSpeed
 	ld a, [hl]
 	bit 7, a
 	jr z, Jump_03_477d
@@ -1033,7 +1033,7 @@ Jump_03_4787:
 	jr c, Jump_03_4792
 	ld a, $40
 Jump_03_4792:
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 Jump_03_4794:
 	ld a, [wC25E]
 	and $30
@@ -1041,12 +1041,12 @@ Jump_03_4794:
 	call Call_03_577e
 Jump_03_479f:
 	call Call_03_59b4
-	call Call_03_59e4
+	call ApplyPlayerYSpeed
 	call Call_03_650f
 	ld a, [wC20F]
 	and $03
 	jp z, Jump_03_47d0
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jr nz, Jump_03_47d0
 	ld a, [wPlayerState]
@@ -1087,8 +1087,8 @@ Data_03_47f6:
 	db $c0, $40, $00, $00
 Jump_03_47fa:
 	xor a
-	ldh [hFFAB], a
-	ldh [hFFAC], a
+	ldh [hPlayerXSpeed], a
+	ldh [hPlayerYSpeed], a
 	ld a, [wC25E]
 	and $c0
 	jp z, Jump_03_4817
@@ -1101,7 +1101,7 @@ Jump_03_4810:
 	ld hl, Data_03_47f6
 	add hl, de
 	ld a, [hl]
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 Jump_03_4817:
 	ld a, [wC25E]
 	and $30
@@ -1115,25 +1115,25 @@ Jump_03_4829:
 	ld hl, Data_03_47f2
 	add hl, de
 	ld a, [hl]
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 Jump_03_4830:
 	call Call_03_59b4
-	call Call_03_59e4
+	call ApplyPlayerYSpeed
 	call Call_03_644c
 	call Call_03_5a14
 	ret
 Jump_03_483d:
 	ld a, $05
 	ld [wC1C2], a
-	ld a, [wC1CE]
+	ld a, [wPlayerFire]
 	push af
 	xor a
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld a, $03
 	rst $10
 	dwb Call_0b_421e
 	pop af
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld hl, wC1CF
 	ld a, [hl]
 	cp $00
@@ -1146,9 +1146,9 @@ Jump_03_483d:
 	ret
 Jump_03_4866:
 	ld a, $67
-	ld [wDE68], a
+	ld [wMusicRequest], a
 Jump_03_486b:
-	ld hl, hFFAC
+	ld hl, hPlayerYSpeed
 	ld a, $02
 	add a, [hl]
 	bit 7, a
@@ -1158,7 +1158,7 @@ Jump_03_486b:
 	ld a, $38
 Jump_03_487b:
 	ld [hl], a
-	call Call_03_59e4
+	call ApplyPlayerYSpeed
 	ldh a, [hFFAA]
 	bit 7, a
 	jr nz, Jump_03_4899
@@ -1202,15 +1202,15 @@ Jump_03_48c6:
 	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_03_4924
-	ld hl, wC17D
+	ld hl, wTime
 	ld e, [hl]
 	inc hl
 	ld a, [hl]
 	or e
 	jr z, Jump_03_4911
-	ld a, [wC17F]
+	ld a, [wLives]
 	dec a
-	ld [wC17F], a
+	ld [wLives], a
 	bit 7, a
 	jr nz, Jump_03_48fa
 	and a
@@ -1246,8 +1246,8 @@ Jump_03_4911:
 Jump_03_4917:
 	ld [wC28E], a
 	xor a
-	ld [wC1CE], a
-	ld [wC1C5], a
+	ld [wPlayerFire], a
+	ld [wPlayerBig], a
 	ret
 Jump_03_4922:
 	dec [hl]
@@ -1397,7 +1397,7 @@ Jump_03_498d:
 	ld a, $03
 	call Call_10b2
 	ld a, $43
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $01
 	ld [wC3A6], a
 	ld a, $05
@@ -1420,11 +1420,11 @@ Jump_03_4a24:
 	ret
 Jump_03_4a3b:
 	ld a, $67
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ret
 Jump_03_4a41:
 	ld a, $49
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ret
 Data_03_4a46:
 	db $05, $06, $04, $00, $06, $05, $07, $00, $06, $06, $04, $00, $06, $06, $04, $00
@@ -1508,7 +1508,7 @@ Jump_03_4af4:
 Jump_03_4afe:
 	ld a, $02
 	ld [wC1C2], a
-	ld hl, hFFAC
+	ld hl, hPlayerYSpeed
 	ld a, $01
 	add a, [hl]
 	bit 7, a
@@ -1519,7 +1519,7 @@ Jump_03_4afe:
 Jump_03_4b13:
 	ld [hl], a
 	call Call_03_59b4
-	call Call_03_59e4
+	call ApplyPlayerYSpeed
 	call Call_03_650f
 	ld a, [wC20F]
 	and $03
@@ -1569,7 +1569,7 @@ Jump_03_4b91:
 	inc [hl]
 	ld a, $04
 	ld [wC1D1], a
-	ld hl, wC17D
+	ld hl, wTime
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
@@ -1582,7 +1582,7 @@ Jump_03_4b91:
 	or d
 	ret z
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ret
 Jump_03_4bc6:
 	call Call_03_4c07
@@ -1621,7 +1621,7 @@ Jump_03_4bfa:
 	ldh [hFF97], a
 	xor a
 	ldh [hFF98], a
-	call Call_2e30
+	call AddScore
 Jump_03_4c06:
 	ret
 
@@ -1632,7 +1632,7 @@ Call_03_4c07:
 	and a
 	jp nz, Jump_03_4c39
 	ld [hl], $02
-	ld hl, wC17D
+	ld hl, wTime
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
@@ -1641,7 +1641,7 @@ Call_03_4c07:
 	or d
 	jr z, Jump_03_4c34
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	dec de
 	ld c, $05
 	ld a, e
@@ -1698,7 +1698,7 @@ Jump_03_4c4b:
 	ldh [hFF97], a
 	xor a
 	ldh [hFF98], a
-	call Call_2e30
+	call AddScore
 	ld de, $0008
 	ld a, $01
 	call Call_10b2
@@ -1838,7 +1838,7 @@ Jump_03_4d75:
 	cp $02
 	jr z, Jump_03_4d80
 	xor a
-	ld [wC181], a
+	ld [wTimerRunning], a
 Jump_03_4d80:
 	ld d, $00
 	ld a, [wC1D4]
@@ -1856,12 +1856,12 @@ Jump_03_4d80:
 	xor a
 	ld [wC1D4], a
 	ld [wPlayerState], a
-	ld [wC1CE], a
+	ld [wPlayerFire], a
 	ld [wC1F7], a
 	ld [wC1C2], a
-	ld [wC1C5], a
+	ld [wPlayerBig], a
 	inc a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ld a, $03
 	rst $10
 	dwb Call_0b_421e
@@ -1875,7 +1875,7 @@ Jump_03_4db6:
 	ld hl, Data_03_4d69
 	add hl, de
 	ld a, [hl]
-	ld [wC1C5], a
+	ld [wPlayerBig], a
 	ret
 Data_03_4dc8:
 	db $00, $0f, $00, $0f, $00, $0f, $00, $00, $0f, $00, $00, $00, $00, $00, $00, $00
@@ -1886,7 +1886,7 @@ Jump_03_4de8:
 	cp $02
 	jr z, Jump_03_4df3
 	xor a
-	ld [wC181], a
+	ld [wTimerRunning], a
 Jump_03_4df3:
 	ld d, $00
 	ld a, [wC1D4]
@@ -1910,7 +1910,7 @@ Jump_03_4df3:
 Jump_03_4e17:
 	ld [wPlayerState], a
 	ld a, $01
-	ld [wC181], a
+	ld [wTimerRunning], a
 Jump_03_4e1f:
 	dec [hl]
 	ld hl, Data_03_4dc8
@@ -1920,14 +1920,14 @@ Jump_03_4e1f:
 	ld hl, Data_03_4dd8
 	add hl, de
 	ld a, [hl]
-	ld [wC1C5], a
+	ld [wPlayerBig], a
 	ret
 Jump_03_4e31:
 	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_03_4e3c
 	xor a
-	ld [wC181], a
+	ld [wTimerRunning], a
 Jump_03_4e3c:
 	ld d, $00
 	ld a, [wC1D4]
@@ -1945,8 +1945,8 @@ Jump_03_4e3c:
 	ld a, [wC1D9]
 	ld [wPlayerState], a
 	ld a, $01
-	ld [wC1CE], a
-	ld [wC181], a
+	ld [wPlayerFire], a
+	ld [wTimerRunning], a
 	inc a
 	ld [wC1D4], a
 	jr Jump_03_4e69
@@ -2005,7 +2005,7 @@ Jump_03_4e97:
 	ldh [hFF98], a
 	ld de, $0003
 	ld a, $03
-	call Call_1124
+	call GetMetatilePointer
 Jump_03_4eca:
 	ld a, $04
 	ld [wC269], a
@@ -2040,7 +2040,7 @@ Jump_03_4efc:
 	ret nz
 	ld [hl], $04
 	ld a, $41
-	ldh [hFFF4], a
+	ldh [hSFX3Request], a
 	ld de, $0002
 	ld a, $01
 	call Call_10b2
@@ -2053,7 +2053,7 @@ Jump_03_4efc:
 	ldh [hFF98], a
 	ld de, $0003
 	ld a, $03
-	call Call_1124
+	call GetMetatilePointer
 	ld a, [wC265]
 	sub $10
 	ld [wC265], a
@@ -2072,7 +2072,7 @@ Jump_03_4f3d:
 	jr c, Jump_03_4f54
 	ld de, $0003
 	ld a, $03
-	call Call_1124
+	call GetMetatilePointer
 Jump_03_4f54:
 	ld a, $06
 	ldh [rSVBK], a
@@ -2146,16 +2146,16 @@ Jump_03_4fcb:
 	ld hl, wD186
 	add hl, de
 	ld [hl], $01
-	ld hl, wD069
+	ld hl, wObjectYSpeed
 	add hl, de
 	xor a
 	ld [hl], a
-	ld hl, wD05A
+	ld hl, wObjectXSpeed
 	add hl, de
 	ld [hl], a
 	ld [wC268], a
 	ld a, $4a
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld hl, wC1D3
 	inc [hl]
 Jump_03_4fe7:
@@ -2201,7 +2201,7 @@ Jump_03_5030:
 	ret
 Jump_03_5039:
 	ld a, $6b
-	ld [wDE68], a
+	ld [wMusicRequest], a
 	ld hl, Data_03_4fe8
 	ld a, [wLostLevels]
 	and a
@@ -2475,7 +2475,7 @@ Call_03_540b:
 	cp $80
 	jr nz, Jump_03_541c
 	ld a, $6a
-	ld [wDE68], a
+	ld [wMusicRequest], a
 Jump_03_541c:
 	dec [hl]
 	ret
@@ -2507,7 +2507,7 @@ Jump_03_5438:
 	and a
 	ret nz
 	xor a
-	ld [wC1F2], a
+	ld [wCoins], a
 	ld [wC1EF], a
 	ld [wC182], a
 	ret
@@ -2554,7 +2554,7 @@ Jump_03_5494:
 	cp $27
 	jr c, Jump_03_54e0
 	jr nz, Jump_03_54ba
-	ld a, [wC17A]
+	ld a, [wScore]
 	cp $10
 	jr c, Jump_03_54e0
 Jump_03_54ba:
@@ -2568,7 +2568,7 @@ Jump_03_54ba:
 	cp $75
 	jr c, Jump_03_54e0
 	jr nz, Jump_03_54d8
-	ld a, [wC17A]
+	ld a, [wScore]
 	cp $30
 	jr c, Jump_03_54e0
 Jump_03_54d8:
@@ -2576,7 +2576,7 @@ Jump_03_54d8:
 	or $01
 	ld [wC192], a
 Jump_03_54e0:
-	ld hl, wC17A
+	ld hl, wScore
 	ld a, [hli]
 	ldh [hFFA1], a
 	ld a, [hli]
@@ -2599,7 +2599,7 @@ Jump_03_5500:
 	ld a, $03
 	rst $10
 	dwb Call_07_5584
-	ld hl, wC17A
+	ld hl, wScore
 	ldh a, [hFFA1]
 	ld [hli], a
 	ldh a, [hObjectScreen]
@@ -2666,7 +2666,7 @@ Jump_03_556f:
 	ld [wC202], a
 	ld a, $20
 	ld [wC1C7], a
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	ld [wC1F0], a
 	bit 7, a
 	jr z, Jump_03_5594
@@ -2674,15 +2674,15 @@ Jump_03_556f:
 	inc a
 Jump_03_5594:
 	ld [wC1FF], a
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	ld e, a
 	ld d, $00
 	ld hl, Data_03_5546
 	add hl, de
 	ld a, [hl]
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld de, $0000
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jr z, Jump_03_55af
 	cpl
@@ -2718,12 +2718,12 @@ Jump_03_55c3:
 	ld hl, Data_03_5541
 	add hl, de
 	ld a, [hl]
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 Jump_03_55e6:
 	ret
 
 Call_03_55e7:
-	ld hl, hFFAC
+	ld hl, hPlayerYSpeed
 	ldh a, [hFFAA]
 	and a
 	jr nz, Jump_03_55fe
@@ -2740,7 +2740,7 @@ Jump_03_55fe:
 	and $01
 	jp z, Jump_03_5614
 	ld a, $44
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld [hl], $ec
 	ld a, [wC1F6]
 	and a
@@ -2750,7 +2750,7 @@ Jump_03_5614:
 	ret
 
 Call_03_5615:
-	ld a, [wC1CE]
+	ld a, [wPlayerFire]
 	and a
 	jr z, Jump_03_5641
 	ld a, [wC1DD]
@@ -2765,7 +2765,7 @@ Call_03_5615:
 	ld a, $03
 	rst $10
 	dwb Call_02_4007
-	ldh a, [hFFF2]
+	ldh a, [hSFX1Request]
 	cp $48
 	jr nz, Jump_03_5641
 	ld a, $08
@@ -2799,7 +2799,7 @@ Jump_03_5661:
 	ld a, $03
 	rst $10
 	dwb Call_02_4030
-	ldh a, [hFFF2]
+	ldh a, [hSFX1Request]
 	cp $48
 	ret nz
 	ld hl, wD10E
@@ -2836,7 +2836,7 @@ Jump_03_56a8:
 	add a, $aa
 	ld [wC200], a
 	ld a, $08
-	ld hl, hFFAC
+	ld hl, hPlayerYSpeed
 	adc a, [hl]
 	bit 7, a
 	jr nz, Jump_03_56c4
@@ -2844,8 +2844,8 @@ Jump_03_56a8:
 	jp c, Jump_03_56c4
 	ld a, $40
 Jump_03_56c4:
-	ldh [hFFAC], a
-	call Call_03_59e4
+	ldh [hPlayerYSpeed], a
+	call ApplyPlayerYSpeed
 	ret
 
 Call_03_56ca:
@@ -2879,15 +2879,15 @@ Jump_03_56fa:
 	call Call_03_596c
 Jump_03_56fd:
 	ld hl, wC1F5
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	push af
 	add a, [hl]
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	call Call_03_59b4
 	pop af
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	ld e, $28
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jr z, Jump_03_5716
 	cpl
@@ -2906,7 +2906,7 @@ Jump_03_5728:
 	ld a, [wC200]
 	add a, c
 	ld [wC200], a
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	adc a, b
 	bit 7, a
 	jr nz, Jump_03_573a
@@ -2914,15 +2914,15 @@ Jump_03_5728:
 	jr c, Jump_03_573a
 	ld a, e
 Jump_03_573a:
-	ldh [hFFAC], a
-	ldh a, [hFFAC]
+	ldh [hPlayerYSpeed], a
+	ldh a, [hPlayerYSpeed]
 	push af
 	ld hl, wC1F6
 	add a, [hl]
-	ldh [hFFAC], a
-	call Call_03_59e4
+	ldh [hPlayerYSpeed], a
+	call ApplyPlayerYSpeed
 	pop af
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ret
 
 Call_03_574c:
@@ -2965,7 +2965,7 @@ Call_03_577e:
 	and $0f
 	cp $02
 	jr z, Jump_03_57b0
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jr z, Jump_03_57aa
 	cpl
@@ -2986,7 +2986,7 @@ Jump_03_57b0:
 	ld c, a
 Jump_03_57bf:
 	ld a, c
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 Jump_03_57c2:
 	call Call_03_5944
 	jr nc, Jump_03_5809
@@ -3001,7 +3001,7 @@ Jump_03_57d1:
 	call Call_03_592b
 	jr c, Jump_03_5800
 	ld e, $20
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	cp $00
 	jr z, Jump_03_5800
 	bit 7, a
@@ -3015,7 +3015,7 @@ Jump_03_57e4:
 	ld a, [wC1FF]
 	and a
 	jr z, Jump_03_5809
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jr z, Jump_03_57fa
 	cpl
@@ -3031,7 +3031,7 @@ Jump_03_5800:
 	ld hl, Data_03_576c
 	jr Jump_03_586d
 Jump_03_5809:
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jr z, Jump_03_5811
 	cpl
@@ -3051,7 +3051,7 @@ Jump_03_5822:
 	cp $02
 	jr z, Jump_03_584f
 	ld c, $20
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jr nz, Jump_03_5834
 	ld c, $10
@@ -3163,10 +3163,10 @@ Jump_03_58d8:
 	ld a, [wC1FD]
 	add a, e
 	ld [wC1FD], a
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	ldh [hFFA4], a
 	adc a, d
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	bit 7, a
 	ret nz
 	cp [hl]
@@ -3175,16 +3175,16 @@ Jump_03_58d8:
 	cp $03
 	jp c, Jump_03_5927
 	ldh a, [hFFA4]
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	jp Call_03_596c
 Jump_03_5907:
 	ld a, [wC1FD]
 	sub e
 	ld [wC1FD], a
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	ldh [hFFA4], a
 	sbc a, d
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	bit 7, a
 	ret z
 	cp [hl]
@@ -3193,11 +3193,11 @@ Jump_03_5907:
 	cp $03
 	jp c, Jump_03_5927
 	ldh a, [hFFA4]
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	jp Call_03_596c
 Jump_03_5927:
 	ld a, [hl]
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	ret
 
 Call_03_592b:
@@ -3259,7 +3259,7 @@ Jump_03_5979:
 	ld c, [hl]
 	inc hl
 	ld b, [hl]
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	and a
 	jr z, Jump_03_59b1
 	bit 7, a
@@ -3267,7 +3267,7 @@ Jump_03_5979:
 	ld a, [wC1FD]
 	sub c
 	ld [wC1FD], a
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	sbc a, b
 	bit 7, a
 	jr z, Jump_03_59af
@@ -3278,24 +3278,24 @@ Jump_03_599d:
 	ld a, [wC1FD]
 	add a, c
 	ld [wC1FD], a
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	adc a, b
 	bit 7, a
 	jr nz, Jump_03_59af
 	xor a
 	ld [wC1FD], a
 Jump_03_59af:
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 Jump_03_59b1:
 	pop de
 	pop hl
 	ret
 
 Call_03_59b4:
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	and a
 	ret z
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	swap a
 	and $f0
 	ld hl, hFFAD
@@ -3303,7 +3303,7 @@ Call_03_59b4:
 	ld [hl], a
 	push af
 	ld e, $00
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	swap a
 	and $0f
 	bit 3, a
@@ -3322,11 +3322,11 @@ Jump_03_59d4:
 	ldh [hFFA8], a
 	ret
 
-Call_03_59e4:
-	ldh a, [hFFAC]
+ApplyPlayerYSpeed:
+	ldh a, [hPlayerYSpeed]
 	and a
 	ret z
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	swap a
 	and $f0
 	ld hl, hFFAE
@@ -3334,7 +3334,7 @@ Call_03_59e4:
 	ld [hl], a
 	push af
 	ld e, $00
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	swap a
 	and $0f
 	bit 3, a
@@ -3370,7 +3370,7 @@ Data_03_5a31:
 Data_03_5a34:
 	db $58, $58, $48, $48, $58, $58, $48, $48
 
-Call_03_5a3c:
+UpdateCamera:
 	ldh a, [hGameState]
 	cp $3b
 	jp z, Jump_03_5b6f
@@ -3443,7 +3443,7 @@ Jump_03_5ac7:
 	cp $70
 	jr z, Jump_03_5b12
 	ld a, $77
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	jr Jump_03_5b12
 Jump_03_5ada:
 	ldh a, [hJoypadPressed]
@@ -3474,7 +3474,7 @@ Jump_03_5afc:
 	ld a, $02
 	ld [wC25F], a
 	ld a, $77
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_03_5b12:
 	ldh a, [hJoypadPressed]
 	and $04
@@ -3497,7 +3497,7 @@ Jump_03_5b12:
 	ld a, $02
 	ld [wC1E7], a
 	ld a, $77
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	jr Jump_03_5b6f
 Jump_03_5b43:
 	ld hl, hCameraX
@@ -3517,11 +3517,11 @@ Jump_03_5b43:
 	dec a
 	ld [wC1E9], a
 	ld a, $77
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	jr Jump_03_5b6f
 Jump_03_5b6b:
 	ld a, $30
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 Jump_03_5b6f:
 	call Call_03_5f5d
 	ld a, [wC1D6]
@@ -4438,7 +4438,7 @@ Call_03_61df:
 	and a
 	jr z, Jump_03_6229
 Jump_03_61f4:
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr z, Jump_03_6200
 	ld a, [wC1DD]
@@ -4477,10 +4477,10 @@ Jump_03_6229:
 	ret z
 Jump_03_6238:
 	ld hl, wC25E
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr nz, Jump_03_6248
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	and a
 	jr nz, Jump_03_62ab
 	jr Jump_03_6262
@@ -4495,7 +4495,7 @@ Jump_03_6255:
 	ld a, [wC1DD]
 	and a
 	jr nz, Jump_03_6267
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	and a
 	jr nz, Jump_03_62ab
 	jr Jump_03_628f
@@ -4504,7 +4504,7 @@ Jump_03_6262:
 	and $30
 	jr nz, Jump_03_62ab
 Jump_03_6267:
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr z, Jump_03_629f
 	ld a, [wC26B]
@@ -4517,7 +4517,7 @@ Jump_03_6279:
 	ld a, [hl]
 	and $30
 	jr z, Jump_03_6285
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	and a
 	jr z, Jump_03_629f
 	jr Jump_03_62ab
@@ -4552,7 +4552,7 @@ Jump_03_62ab:
 	and a
 	ret z
 Jump_03_62b6:
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jr z, Jump_03_62be
 	cpl
@@ -4598,7 +4598,7 @@ Data_03_6301:
 Data_03_6311:
 	db $02, $02, $01, $01, $01, $01, $00, $00, $02, $02, $02, $02, $02, $02, $00, $00
 Jump_03_6321:
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jr z, Jump_03_6329
 	cpl
@@ -4638,7 +4638,7 @@ Jump_03_634c:
 	xor a
 Jump_03_636c:
 	ld l, a
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	cp $00
 	jr z, Jump_03_637b
 	cp $fb
@@ -4689,7 +4689,7 @@ Jump_03_63b3:
 	ret
 
 Call_03_63be:
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jp z, Jump_03_63c7
 	cpl
@@ -4713,7 +4713,7 @@ Jump_03_63e3:
 	bit 5, a
 	jp z, Jump_03_63fc
 Jump_03_63ee:
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jp z, Jump_03_640f
 	xor a
@@ -4722,7 +4722,7 @@ Jump_03_63ee:
 Jump_03_63fc:
 	bit 4, a
 	jp z, Jump_03_6449
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jp nz, Jump_03_640f
 	xor a
@@ -4745,13 +4745,13 @@ Jump_03_6427:
 	xor a
 	ld [wC208], a
 	ld l, $74
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr z, Jump_03_6435
 	ld l, $75
 Jump_03_6435:
 	ld a, l
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 Jump_03_6438:
 	ld a, $03
 	ld [wC1C2], a
@@ -4777,7 +4777,7 @@ Call_03_644c:
 	ld a, $2c
 	ldh [hPlayerY], a
 	ld a, $10
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 Jump_03_6462:
 	ldh a, [hFFA8]
 	cp $ff
@@ -4893,7 +4893,7 @@ Call_03_6516:
 	xor a
 	jr Jump_03_655c
 Jump_03_6559:
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 Jump_03_655c:
 	push af
 	ld e, a
@@ -5010,7 +5010,7 @@ Jump_03_65ff:
 	cp $04
 	jr z, Jump_03_6632
 	ld a, [wC36F]
-	ld [wDE68], a
+	ld [wMusicRequest], a
 Jump_03_6632:
 	ld a, [wC213]
 	and $0c
@@ -5031,7 +5031,7 @@ Jump_03_6632:
 	ld [wPlayerState], a
 	xor a
 	ld [wC1D3], a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ldh a, [hPlayerX]
 	add a, $10
 	ld [wC1E1], a
@@ -5039,7 +5039,7 @@ Jump_03_6632:
 	adc a, $00
 	ld [wC1E2], a
 	ld a, $25
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld de, $0018
 	ld a, $01
 	call Call_10b2
@@ -5063,7 +5063,7 @@ Jump_03_667a:
 Jump_03_669f:
 	xor a
 	ld [wC1DE], a
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jp nz, Jump_03_6833
 	ld a, [wC20F]
@@ -5104,11 +5104,11 @@ Jump_03_66c7:
 	ld [wPlayerState], a
 	xor a
 	ld [wC1D3], a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ld [wC25E], a
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	ld a, $25
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld de, $0018
 	ld a, $01
 	call Call_10b2
@@ -5147,9 +5147,9 @@ Jump_03_674e:
 	ld [wPlayerState], a
 	xor a
 	ld [wC1D3], a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ld [wC1DD], a
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	ldh [hFFAD], a
 	ld [wC1FD], a
 	inc a
@@ -5178,7 +5178,7 @@ Jump_03_674e:
 	jr c, Jump_03_679c
 	ld de, $0003
 	ld a, $03
-	call Call_1124
+	call GetMetatilePointer
 Jump_03_679c:
 	ld de, $0002
 	ld a, $03
@@ -5189,7 +5189,7 @@ Jump_03_67a6:
 	cp $01
 	jr z, Jump_03_67b5
 	xor a
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ldh [hFFAE], a
 	ld [wC200], a
 Jump_03_67b5:
@@ -5240,7 +5240,7 @@ Jump_03_67c4:
 	dwb Call_07_4412
 	xor a
 	ld [wC1D8], a
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ldh [hFFAE], a
 	ld [wC200], a
 Jump_03_6811:
@@ -5256,7 +5256,7 @@ Jump_03_6821:
 	ld a, $03
 	ldh [hFFA6], a
 	call Call_03_6cf9
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	ld [wC1F0], a
 	ld a, $03
 	rst $10
@@ -5267,14 +5267,14 @@ Jump_03_6833:
 	jr z, Jump_03_6894
 	call Call_03_6aa0
 	jr c, Jump_03_6894
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	and a
 	jr nz, Jump_03_684b
 	ld a, [wC20F]
 	and $6c
 	jr Jump_03_6861
 Jump_03_684b:
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	bit 7, a
 	jr z, Jump_03_685a
 	ld a, [wC20F]
@@ -5314,7 +5314,7 @@ Jump_03_6882:
 Jump_03_6894:
 	call Call_03_6a4f
 Jump_03_6897:
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jp z, Jump_03_69e6
 	ld a, [wC215]
@@ -5336,7 +5336,7 @@ Jump_03_68bc:
 	ld [wC200], a
 	ld [wC1C7], a
 	ld a, $18
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ld de, $0010
 	ld a, $03
 	call Call_10b2
@@ -5367,11 +5367,11 @@ Jump_03_68bc:
 	and $10
 	jp nz, Jump_03_69e6
 	ld a, $43
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	jp Jump_03_69e6
 Jump_03_6912:
 	ld a, $43
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld bc, $0003
 	ld de, $0004
 	push de
@@ -5454,19 +5454,19 @@ Jump_03_69aa:
 	ld a, $03
 	rst $10
 	dwb Call_02_7560
-	call Call_2d66
+	call CollectCoin
 Jump_03_69b7:
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr nz, Jump_03_69c1
 	ld a, $02
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 Jump_03_69c1:
 	call Call_03_6c06
 	ret
 Jump_03_69c5:
 	ld a, $60
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $01
 	ldh [hFF9B], a
 	ld a, $03
@@ -5480,18 +5480,18 @@ Jump_03_69d5:
 	jr Jump_03_69b7
 Jump_03_69dd:
 	ld a, $60
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	call Call_03_6b67
 	jr Jump_03_69b7
 Jump_03_69e6:
 	ld a, [wC211]
 	and $10
 	jr z, Jump_03_6a4e
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jr z, Jump_03_6a4e
 	xor a
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ldh [hFFAE], a
 	ld [wC200], a
 	ld [wC1C7], a
@@ -5527,12 +5527,12 @@ Jump_03_69e6:
 	dwb Call_02_5894
 	call Call_03_6c06
 	ld a, $41
-	ldh [hFFF4], a
+	ldh [hSFX3Request], a
 	ld a, $05
 	ldh [hFF97], a
 	xor a
 	ldh [hFF98], a
-	call Call_2e30
+	call AddScore
 	ret
 Jump_03_6a4e:
 	ret
@@ -5568,7 +5568,7 @@ Jump_03_6a6c:
 	ld a, [wC219]
 	and $7c
 	jr nz, Jump_03_6a92
-	call Call_2d66
+	call CollectCoin
 	ld a, [wC3A5]
 	inc a
 	ld [wC3A5], a
@@ -5580,7 +5580,7 @@ Jump_03_6a95:
 	ldh [hFF97], a
 	xor a
 	ldh [hFF98], a
-	call Call_2e30
+	call AddScore
 	ret
 
 Call_03_6aa0:
@@ -5639,7 +5639,7 @@ Jump_03_6ad5:
 	ld a, [wC1D8]
 	and a
 	jr nz, Jump_03_6b36
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jr z, Jump_03_6b36
 	ld a, e
@@ -5683,7 +5683,7 @@ Jump_03_6b36:
 	ldh [hFF98], a
 Jump_03_6b44:
 	xor a
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	ldh [hFFAD], a
 	ld [wC1FD], a
 	ld b, a
@@ -5896,7 +5896,7 @@ Jump_03_6c91:
 	pop af
 	cp $27
 	jr nz, Jump_03_6c9b
-	call Call_2d66
+	call CollectCoin
 	jr Jump_03_6c9f
 Jump_03_6c9b:
 	call Call_2da1
@@ -5958,7 +5958,7 @@ Call_03_6cf1:
 	ld d, b
 	ld e, c
 	ld a, $03
-	call Call_1124
+	call GetMetatilePointer
 	ret
 
 Call_03_6cf9:
@@ -6097,7 +6097,7 @@ Jump_03_6ec2:
 	call Call_03_6ea8
 	jr Jump_03_6ea5
 Jump_03_6eca:
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr nz, Jump_03_6ed2
 	jr Jump_03_6ead
@@ -6335,7 +6335,7 @@ Jump_03_7065:
 	ld a, $d0
 	ld [wC1CF], a
 	xor a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	inc a
 	ld [wC1F3], a
 	ret
@@ -6345,7 +6345,7 @@ Jump_03_7078:
 	ld a, $96
 	ld [wC1D1], a
 	xor a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ld a, [wChallengeMode]
 	and a
 	ret z
@@ -6371,7 +6371,7 @@ Jump_03_70a5:
 	cp [hl]
 	jr c, Jump_03_70c1
 	ld a, $67
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	nop
 	nop
 	nop
@@ -6391,7 +6391,7 @@ Call_03_70c2:
 	and $0f
 	cp $02
 	jr nz, Jump_03_70e2
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr nz, Jump_03_70d9
 	ldh a, [hPlayerY]
@@ -6420,8 +6420,8 @@ Call_03_70e4:
 	ld a, $02
 	ld [wC1C4], a
 	ld a, $28
-	ldh [hFFF3], a
-	ld a, [wC1C5]
+	ldh [hSFX2Request], a
+	ld a, [wPlayerBig]
 	and a
 	jr nz, Jump_03_7110
 	ld a, [wC1C2]
@@ -6432,7 +6432,7 @@ Call_03_70e4:
 	ld [wPlayerState], a
 	rst $18
 Jump_03_7110:
-	ld a, [wC1CE]
+	ld a, [wPlayerFire]
 	and a
 	jr nz, Jump_03_7121
 	ld a, [wPlayerState]
@@ -6456,7 +6456,7 @@ Jump_03_7122:
 	add hl, de
 	ld [hl], $02
 	ld a, $28
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld hl, wC50D
 	add hl, de
 	ld a, [hl]
@@ -6547,7 +6547,7 @@ Jump_03_71bf:
 
 Call_03_71c5:
 	xor a
-	ld [wC167], a
+	ld [wDebugPowerUp], a
 
 Call_03_71c9:
 	xor a
@@ -6560,8 +6560,8 @@ Call_03_71c9:
 	ld [wC1D0], a
 	ld [wC1D4], a
 	ld [wC1D5], a
-	ldh [hFFAB], a
-	ldh [hFFAC], a
+	ldh [hPlayerXSpeed], a
+	ldh [hPlayerYSpeed], a
 	ldh [hFFAD], a
 	ldh [hFFAE], a
 	ld [wC200], a
@@ -6640,7 +6640,7 @@ Call_03_7370:
 	call Call_03_7384
 	rst $18
 
-Call_03_7376:
+DrawPlayer:
 	xor a
 	ld [wC369], a
 	jr Call_03_7384
@@ -6709,7 +6709,7 @@ Jump_03_73b5:
 	ld e, a
 	sla e
 	sla e
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jp z, Jump_03_73fd
 	sla e
@@ -6720,14 +6720,14 @@ Jump_03_73fd:
 	add hl, bc
 	push hl
 	ld hl, Data_03_7364
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	ld e, a
 	ld d, $00
 	add hl, de
 	ld b, [hl]
 	ld hl, Data_03_7360
 	ld d, $00
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	sla a
 	ld e, a
 	add hl, de
@@ -6755,7 +6755,7 @@ Jump_03_7430:
 	dec b
 	jr nz, Jump_03_7430
 	ld hl, Data_03_7366
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	ld d, $00
 	ld e, a
 	add hl, de
@@ -6785,7 +6785,7 @@ Jump_03_7452:
 	dec d
 	jp nz, Jump_03_7452
 Jump_03_7460:
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	and a
 	jr z, Jump_03_7492
 	ld a, [wC1F7]
@@ -6813,7 +6813,7 @@ Jump_03_748d:
 	jr Jump_03_74a2
 Jump_03_7492:
 	ld hl, Data_03_72fc
-	ld a, [wC1C5]
+	ld a, [wPlayerBig]
 	sla a
 	ld e, a
 	ld d, $00
@@ -6849,7 +6849,7 @@ Jump_03_74a2:
 	ret
 
 Call_03_74c7:
-	call Call_03_5a3c
+	call UpdateCamera
 	rst $18
 Jump_03_74cb:
 	call Call_03_74cf
@@ -6865,7 +6865,7 @@ Jump_03_74d7:
 	ld a, $01
 	ld [wC1E3], a
 	xor a
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ldh [hFFAE], a
 	ld [wC200], a
 	ld [wC1DD], a
@@ -6915,8 +6915,8 @@ Jump_03_7532:
 	ld a, $01
 	ld [wC1E3], a
 	ld a, $18
-	ldh [hFFAC], a
-	call Call_03_59e4
+	ldh [hPlayerYSpeed], a
+	call ApplyPlayerYSpeed
 	call Call_03_5a14
 	ld hl, wC1E1
 	ldh a, [hPlayerY]
@@ -6939,15 +6939,15 @@ Jump_03_7554:
 	cp $01
 	jr nz, Jump_03_75ad
 	ld a, $25
-	ldh [hFFF3], a
+	ldh [hSFX2Request], a
 	ld de, $0020
 	ld a, $01
 	call Call_10b2
 	jr Jump_03_75ad
 Jump_03_7576:
 	ld a, $f0
-	ldh [hFFAC], a
-	call Call_03_59e4
+	ldh [hPlayerYSpeed], a
+	call ApplyPlayerYSpeed
 	call Call_03_5a14
 	ld hl, wC1E1
 	ldh a, [hPlayerY]
@@ -6960,14 +6960,14 @@ Jump_03_7576:
 	ld [wC1E3], a
 	ld [wC1D1], a
 	ld [wC170], a
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ldh [hFFAE], a
 	ld [wC200], a
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	ldh [hFFAD], a
 	ld [wC1FD], a
 	inc a
-	ld [wC181], a
+	ld [wTimerRunning], a
 Jump_03_75ad:
 	ret
 Data_03_75ae:
@@ -7077,7 +7077,7 @@ Jump_03_766d:
 	ld [wC1B7], a
 	ld [wC1EF], a
 	ld a, $ff
-	ld [wDE68], a
+	ld [wMusicRequest], a
 Jump_03_7688:
 	ret
 Jump_03_7689:
@@ -7185,11 +7185,11 @@ Jump_03_772f:
 	ldh [hCameraY], a
 Jump_03_773a:
 	ld a, $01
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ret
 Jump_03_7740:
 	xor a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	inc a
 	ld [wC170], a
 	ld [wC1E3], a
@@ -7231,7 +7231,7 @@ Jump_03_7783:
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld [wC3A5], a
-	ld [wC181], a
+	ld [wTimerRunning], a
 	ldh [hPlayerY], a
 	inc a
 	ld [wC170], a
@@ -7283,9 +7283,9 @@ Jump_03_77e7:
 	ld [hli], a
 	ldh a, [hFFAA]
 	ld [hli], a
-	ldh a, [hFFAB]
+	ldh a, [hPlayerXSpeed]
 	ld [hli], a
-	ldh a, [hFFAC]
+	ldh a, [hPlayerYSpeed]
 	ld [hli], a
 	ldh a, [hFFAD]
 	ld [hli], a
@@ -7327,9 +7327,9 @@ Jump_03_781f:
 	ld a, [hli]
 	ldh [hFFAA], a
 	ld a, [hli]
-	ldh [hFFAB], a
+	ldh [hPlayerXSpeed], a
 	ld a, [hli]
-	ldh [hFFAC], a
+	ldh [hPlayerYSpeed], a
 	ld a, [hli]
 	ldh [hFFAD], a
 	ld a, [hli]
@@ -7478,7 +7478,7 @@ Jump_03_7927:
 Jump_03_7946:
 	push af
 	ld a, $47
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	pop af
 
 Call_03_794c:
@@ -7506,7 +7506,7 @@ Jump_03_7954:
 	ret nz
 Jump_03_7972:
 	ld a, $60
-	ldh [hFFF2], a
+	ldh [hSFX1Request], a
 	ld a, $01
 	ldh [hFF9B], a
 	ld a, $03
@@ -7555,11 +7555,11 @@ Jump_03_79c2:
 	ld a, $08
 	ld [wC1F9], a
 	dec [hl]
-	call Call_2d66
+	call CollectCoin
 Jump_03_79cb:
 	ret
 
 Call_03_79cc:
-	call Call_03_59e4
+	call ApplyPlayerYSpeed
 	rst $18
 	ds 1584, $00
