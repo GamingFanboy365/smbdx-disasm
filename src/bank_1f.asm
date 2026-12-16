@@ -6,7 +6,9 @@ SECTION "ROM Bank $1f", ROMX[$4000], BANK[$1f]
 
 InitSound:
 	jp Jump_1f_4009
-	db $c3, $fb, $68
+
+SoundVectorStop:
+	jp StopMusicAndSFX
 
 SFXEngineFrame:
 	jp Jump_1f_4060
@@ -74,8 +76,18 @@ SetSquare2RegsSkipZero:
 	ld c, $16
 	ld de, wSFX2Timer
 	jr WriteSoundRegSkipZero
-	db $06, $05, $0e, $1a, $11, $93, $de, $18, $09, $06, $04, $0e, $20, $11, $93, $de
-	db $18, $00
+
+SetWaveRegsSkipZeroUnused:
+	ld b, $05
+	ld c, $1a
+	ld de, wSFX3Timer
+	jr WriteSoundRegSkipZero
+
+SetNoiseRegsSkipZeroUnused:
+	ld b, $04
+	ld c, $20
+	ld de, wSFX3Timer
+	jr WriteSoundRegSkipZero
 
 WriteSoundRegSkipZero:
 	ld a, [hli]
@@ -338,7 +350,7 @@ UpdateSquare1SFX:
 	ld hl, wSFXQueue1
 	ld a, [hl]
 	and a
-	jr z, Jump_1f_43f9
+	jr z, RunSquare1SFXUpdate
 	cp $80
 	jp nc, PlaySFXNoteRequest
 	cp $42
@@ -378,7 +390,8 @@ Jump_1f_43f3:
 	ld a, [hl]
 	ld hl, SFX1StartPointers
 	jr Jump_1f_4400
-Jump_1f_43f9:
+
+RunSquare1SFXUpdate:
 	inc hl
 	ld a, [hl]
 	and a
@@ -393,7 +406,10 @@ Jump_1f_4400:
 StartSquare1SFXPriority2:
 	ld a, $02
 	jr Jump_1f_4415
-	db $3e, $01, $ea, $a0, $de
+
+StartSquare1SFXWithWork:
+	ld a, $01
+	ld [wSFX1Work], a
 
 StartSquare1SFXPriority:
 	ld a, $01
@@ -830,7 +846,7 @@ UpdateNoiseWaveSFX:
 	ld hl, wSFXQueue3
 	ld a, [hl]
 	and a
-	jr z, Jump_1f_4761
+	jr z, RunSFX3UpdateEntry
 	cp $3e
 	jp c, DropSFX3Request
 	cp $49
@@ -844,25 +860,30 @@ UpdateNoiseWaveSFX:
 Jump_1f_4755:
 	ld a, [hl]
 	ld hl, SFX3StartPointers
-	jr Jump_1f_4768
+	jr CallSFX3Routine
 
 UpdateSFX3Unused:
 	jp ClearNoiseSFX
 
 RunSFX3Update:
 	ld hl, wSFXQueue3
-Jump_1f_4761:
+
+RunSFX3UpdateEntry:
 	inc hl
 	ld a, [hl]
 	and a
 	ret z
 	ld hl, SFX3UpdatePointers
-Jump_1f_4768:
+
+CallSFX3Routine:
 	call SoundTablePointer
 	ld de, wSFX3Timer
 	ld bc, wSFX3Step
 	jp hl
-	db $3e, $01, $ea, $c9, $de
+
+StartNoiseSFXPriority1:
+	ld a, $01
+	ld [wSFX3Priority], a
 
 StartNoiseSFX:
 	ld a, [wSFXQueue3]
@@ -892,7 +913,13 @@ ClearNoiseSFX:
 	ret
 
 NoiseRestoreRegs:
-	db $00, $08, $00, $80, $01, $06, $02, $0e, $22, $11, $93, $de, $c3, $71, $68
+	db $00, $08, $00, $80, $01
+
+SetNoiseFreqRegsUnused:
+	ld b, $02
+	ld c, $22
+	ld de, wSFX3Timer
+	jp WriteSoundRegs
 
 DropSFX3Request:
 	xor a
@@ -3760,7 +3787,9 @@ StartSFX35Alias:
 
 UpdateSFX35Alias:
 	jp UpdateSFX3CFanfare
-	db $c9
+
+UnreachableRet_1f_6259:
+	ret
 
 StartSFX36RisingArpeggio:
 	ld hl, Data_1f_6281
@@ -4176,12 +4205,13 @@ Data_1f_6588:
 StartWave43Bass:
 	ld a, [wSFXPlaying3]
 	cp $43
-	jr z, Jump_1f_65a0
+	jr z, RetriggerWave43Bass
 	ld hl, Data_1f_66d0
 	call LoadWavePatternSilenced
 	ld hl, Data_1f_660d
 	jp StartWaveSFX
-Jump_1f_65a0:
+
+RetriggerWave43Bass:
 	ld hl, Data_1f_660d
 	ldh a, [rNR30]
 	and a
@@ -4486,15 +4516,41 @@ WriteSoundRegs:
 	ld a, [hl]
 	ld [de], a
 	ret
-	db $d5, $11, $bc, $de, $18, $12, $d5, $11, $bd, $de, $18, $0c, $d5, $11, $be, $de
-	db $18, $06, $d5, $11, $bf, $de, $18, $00, $cd, $45, $68, $d1, $c9
+
+DecSFX1SlideWorkUnused:
+	push de
+	ld de, wSFX1SlideWork
+	jr Jump_1f_6892
+
+DecSFXSlideWork1Unused:
+	push de
+	ld de, wSFXSlideWork1
+	jr Jump_1f_6892
+
+DecSFXSlideWork2Unused:
+	push de
+	ld de, wSFXSlideWork2
+	jr Jump_1f_6892
+
+DecSFX3SlideWorkUnused:
+	push de
+	ld de, wSFX3SlideWork
+	jr Jump_1f_6892
+Jump_1f_6892:
+	call SoundDecrementDE
+	pop de
+	ret
 
 LoadSFXSlideFreq:
 	push de
 	ld de, wSFX1SlideFreq
-	jr Jump_1f_68a1
-	db $d5, $11, $c4, $de
-Jump_1f_68a1:
+	jr StoreSFXSlideFreq
+
+LoadSFXSlideFreqC:
+	push de
+	ld de, wSFXSlideFreqC
+
+StoreSFXSlideFreq:
 	inc hl
 	inc hl
 	inc hl
@@ -4509,11 +4565,73 @@ Jump_1f_68a1:
 	dec hl
 	pop de
 	ret
-	db $d5, $11, $c2, $de, $23, $23, $2a, $12, $1c, $3a, $e6, $0f, $12, $2b, $2b, $d1
-	db $c9, $d5, $11, $c1, $de, $0a, $0e, $13, $c5, $18, $0a, $d5, $11, $c5, $de, $0a
-	db $0e, $1d, $c5, $18, $00, $3d, $cb, $27, $4f, $06, $00, $09, $2a, $47, $7e, $4f
-	db $1a, $1d, $67, $1a, $6f, $09, $c1, $7d, $e2, $12, $0c, $1c, $7c, $e2, $12, $d1
-	db $c9, $d5, $11, $c3, $de, $0a, $0e, $18, $c5, $18, $da
+
+LoadSFXSlideFreqB:
+	push de
+	ld de, wSFXSlideFreqB
+	inc hl
+	inc hl
+	ld a, [hli]
+	ld [de], a
+	inc e
+	ld a, [hld]
+	and $0f
+	ld [de], a
+	dec hl
+	dec hl
+	pop de
+	ret
+
+AddSFX1SlideDelta:
+	push de
+	ld de, wSFX1SlideFreqHi
+	ld a, [bc]
+	ld c, $13
+	push bc
+	jr Jump_1f_68d5
+
+AddSFXSlideDeltaC:
+	push de
+	ld de, wSFXSlideFreqCHi
+	ld a, [bc]
+	ld c, $1d
+	push bc
+	jr Jump_1f_68d5
+Jump_1f_68d5:
+	dec a
+	sla a
+	ld c, a
+	ld b, $00
+	add hl, bc
+	ld a, [hli]
+	ld b, a
+	ld a, [hl]
+	ld c, a
+	ld a, [de]
+	dec e
+	ld h, a
+	ld a, [de]
+	ld l, a
+	add hl, bc
+	pop bc
+	ld a, l
+	ldh [c], a
+	ld [de], a
+	inc c
+	inc e
+	ld a, h
+	ldh [c], a
+	ld [de], a
+	pop de
+	ret
+
+AddSFXSlideDeltaB:
+	push de
+	ld de, wSFXSlideFreqBHi
+	ld a, [bc]
+	ld c, $18
+	push bc
+	jr Jump_1f_68d5
 
 StopMusicAndSFX:
 	ld a, $ff

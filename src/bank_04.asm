@@ -99,9 +99,10 @@ LoadAreaPalettes:
 	ld hl, AreaPaletteIndexes
 	ld a, [wLostLevels]
 	and a
-	jr z, Jump_04_44b2
+	jr z, LoadAreaBGPalettesFromIndex
 	ld hl, LostAreaPaletteIndexes
-Jump_04_44b2:
+
+LoadAreaBGPalettesFromIndex:
 	ld a, [wArea]
 	ld c, a
 	ld b, $00
@@ -118,7 +119,8 @@ Jump_04_44b2:
 	sla e
 	rl d
 	ld bc, $0000
-Jump_04_44d0:
+
+CopyAreaBGPalettesLoop:
 	ld hl, AreaBGPalettes
 	add hl, de
 	ld a, [hl]
@@ -129,7 +131,7 @@ Jump_04_44d0:
 	inc c
 	ld a, c
 	cp $40
-	jr nz, Jump_04_44d0
+	jr nz, CopyAreaBGPalettesLoop
 	ld a, $01
 	ldh [hPalettesDirty], a
 	jp LoadAreaObjPalettes
@@ -265,38 +267,40 @@ LostLevelTimeLimits:
 StartAreaTimeAndMusic:
 	ld a, [wArea]
 	cp $34
-	jr z, Jump_04_4a4c
+	jr z, StartPipeIntroTimeAndMusic
 	cp $62
-	jr z, Jump_04_4a4c
+	jr z, StartPipeIntroTimeAndMusic
 	call SetLevelTime
 
 PlayAreaMusic:
 	ld a, [wLostLevels]
 	and a
-	jr z, Jump_04_4a14
+	jr z, PlayAreaMusicFirstGame
 	ld a, [wArea]
 	cp $39
-	jr z, Jump_04_4a3a
+	jr z, PlayMusic65
 	cp $3c
-	jr z, Jump_04_4a3a
+	jr z, PlayMusic65
 	cp $3f
-	jr z, Jump_04_4a3a
+	jr z, PlayMusic65
 	cp $42
-	jr z, Jump_04_4a3a
+	jr z, PlayMusic65
 	cp $50
-	jr z, Jump_04_4a3a
-	jr Jump_04_4a27
-Jump_04_4a14:
+	jr z, PlayMusic65
+	jr PlayAreaTypeMusic
+
+PlayAreaMusicFirstGame:
 	ld a, [wArea]
 	cp $26
-	jr z, Jump_04_4a3a
+	jr z, PlayMusic65
 	cp $27
-	jr z, Jump_04_4a3a
+	jr z, PlayMusic65
 	cp $2a
-	jr z, Jump_04_4a3a
+	jr z, PlayMusic65
 	cp $2d
-	jr z, Jump_04_4a3a
-Jump_04_4a27:
+	jr z, PlayMusic65
+
+PlayAreaTypeMusic:
 	ldh a, [hAreaFlags]
 	and $0f
 	ld e, a
@@ -307,20 +311,32 @@ Jump_04_4a27:
 	ld [wMusicRequest], a
 	ld [wAreaMusic], a
 	ret
-Jump_04_4a3a:
+
+PlayMusic65:
 	ld a, $65
 	ld [wMusicRequest], a
 	ld [wAreaMusic], a
 	ret
-	db $3e, $68, $ea, $68, $de, $ea, $6f, $c3, $c9
-Jump_04_4a4c:
+
+UnusedPlayCastleMusic:
+	ld a, $68
+	ld [wMusicRequest], a
+	ld [wAreaMusic], a
+	ret
+
+StartPipeIntroTimeAndMusic:
 	ld a, [wLevel]
 	call SetLevelTime
 	ld a, $72
 	ld [wMusicRequest], a
 	ld [wAreaMusic], a
 	ret
-	db $3e, $7e, $ea, $68, $de, $ea, $6f, $c3, $c9
+
+UnusedPlayMusic7E:
+	ld a, $7e
+	ld [wMusicRequest], a
+	ld [wAreaMusic], a
+	ret
 
 SetLevelTime:
 	ld e, a
@@ -329,9 +345,10 @@ SetLevelTime:
 	ld hl, LevelTimeLimits
 	ld a, [wLostLevels]
 	and a
-	jr z, Jump_04_4a75
+	jr z, SetLevelTimeFromTable
 	ld hl, LostLevelTimeLimits
-Jump_04_4a75:
+
+SetLevelTimeFromTable:
 	add hl, de
 	ld a, [hli]
 	ld [wTime], a
@@ -464,7 +481,8 @@ Jump_04_4b64:
 	ldh [hSFX1Request], a
 	ld de, $0000
 	ld bc, $0000
-Jump_04_4b71:
+
+CopyVsPauseCursorStrips:
 	ld hl, VsPauseCursorStrips
 	add hl, de
 	ld a, [hl]
@@ -475,7 +493,7 @@ Jump_04_4b71:
 	inc c
 	ld a, e
 	cp $10
-	jr nz, Jump_04_4b71
+	jr nz, CopyVsPauseCursorStrips
 	ld a, [wPauseMenuCursor]
 	and a
 	jr z, Jump_04_4ba2
@@ -561,13 +579,13 @@ RunPauseScreenState:
 	ld a, [wScreenStep]
 	rst $00
 JumpTable_04_4c14:
-	dw Jump_04_4c48
+	dw PauseDrawWindow
 	dw Jump_04_4e4f
 	dw Jump_04_4cb3
 	dw Jump_04_4cd9
 	dw Jump_04_4cd9
 	dw Jump_04_4ef8
-	dw Jump_04_4fdf
+	dw PauseSaveProgress
 	dw Jump_04_503e
 	dw Jump_04_4e91
 	dw Jump_04_4dc6
@@ -578,7 +596,8 @@ PauseWindowStrips:
 
 PauseCursorStrips:
 	db $9d, $46, $01, $0e, $7e, $9d, $86, $01, $06, $f7, $9d, $c6, $01, $06, $f7, $00
-Jump_04_4c48:
+
+PauseDrawWindow:
 	ld de, $0000
 	ld bc, $0000
 Jump_04_4c4e:
@@ -756,7 +775,8 @@ Jump_04_4d8a:
 	ldh [hSFX1Request], a
 	ld de, $0000
 	ld bc, $0000
-Jump_04_4d94:
+
+CopyPauseCursorStrips:
 	ld hl, PauseCursorStrips
 	add hl, de
 	ld a, [hl]
@@ -767,7 +787,7 @@ Jump_04_4d94:
 	inc c
 	ld a, e
 	cp $10
-	jr nz, Jump_04_4d94
+	jr nz, CopyPauseCursorStrips
 	ld a, [wPauseMenuCursor]
 	cp $00
 	jr z, Jump_04_4dc5
@@ -885,7 +905,8 @@ Jump_04_4e91:
 	ld [wPauseMenuCursor], a
 	ld de, $0000
 	ld bc, $0000
-Jump_04_4eaa:
+
+CopyPauseCursorStrips2:
 	ld hl, PauseCursorStrips
 	add hl, de
 	ld a, [hl]
@@ -896,7 +917,7 @@ Jump_04_4eaa:
 	inc c
 	ld a, e
 	cp $10
-	jr nz, Jump_04_4eaa
+	jr nz, CopyPauseCursorStrips2
 	ld a, [wPauseMenuCursor]
 	and a
 	jr z, Jump_04_4ecb
@@ -959,9 +980,26 @@ Jump_04_4f2b:
 
 PauseMenuAfterSaveStrips:
 	db $9d, $46, $01, $0e, $7e, $9d, $86, $01, $06, $f7, $9d, $8c, $04, $0e, $5c, $0e
-	db $6b, $0e, $6a, $0e, $5d, $9d, $cd, $43, $06, $f7, $9d, $ed, $44, $06, $f7, $00
-	db $11, $00, $00, $01, $00, $00, $21, $44, $4f, $19, $7e, $21, $01, $df, $09, $77
-	db $0c, $1c, $7b, $fe, $0b, $20, $ef, $c9
+	db $6b, $0e, $6a, $0e, $5d
+Data_04_4f44:
+	db $9d, $cd, $43, $06, $f7, $9d, $ed, $44, $06, $f7, $00
+
+UnusedQueuePauseMenuRowsTail:
+	ld de, $0000
+	ld bc, $0000
+Jump_04_4f55:
+	ld hl, Data_04_4f44
+	add hl, de
+	ld a, [hl]
+	ld hl, wVRAMBuffer
+	add hl, bc
+	ld [hl], a
+	inc c
+	inc e
+	ld a, e
+	cp $0b
+	jr nz, Jump_04_4f55
+	ret
 
 DrawPauseMenuAfterSave:
 	ld de, $0000
@@ -1037,7 +1075,8 @@ DrawPauseChallengeItem:
 	ld [hl], $08
 Jump_04_4fde:
 	ret
-Jump_04_4fdf:
+
+PauseSaveProgress:
 	ld hl, wScreenStep
 	inc [hl]
 	ld a, $04
@@ -1099,7 +1138,8 @@ DrawLivesSprites:
 Jump_04_50a2:
 	ld de, $0040
 	ld bc, $0000
-Jump_04_50a8:
+
+CopyLivesSpritesLoop:
 	ld a, [hli]
 	push hl
 	ld hl, wShadowOAM
@@ -1110,7 +1150,7 @@ Jump_04_50a8:
 	inc c
 	ld a, $20
 	cp c
-	jr nz, Jump_04_50a8
+	jr nz, CopyLivesSpritesLoop
 	ld d, $00
 	ld a, [wLives]
 Jump_04_50bc:
@@ -1143,11 +1183,12 @@ Jump_04_50d3:
 Jump_04_50e7:
 	ldh a, [hObjectScreen]
 	and a
-	jr z, Jump_04_50f1
+	jr z, PutLivesOnesDigit
 Jump_04_50ec:
 	ldh a, [hObjectScreen]
 	call PutLivesDigitSprite
-Jump_04_50f1:
+
+PutLivesOnesDigit:
 	ldh a, [hTemp10]
 	call PutLivesDigitSprite
 	ld hl, Data_04_5092
@@ -1186,9 +1227,10 @@ PutLivesDigitSprite:
 	ld hl, PauseLivesDigitTiles
 	ldh a, [hGameState]
 	cp $0c
-	jr z, Jump_04_5137
+	jr z, PutLivesDigitFromTable
 	ld hl, LivesDigitTiles
-Jump_04_5137:
+
+PutLivesDigitFromTable:
 	add hl, de
 	ld a, [hli]
 	ldh [hTemp0], a
@@ -1244,7 +1286,8 @@ CheckPipeIntroLevel:
 	ld l, a
 	ld h, e
 	ld de, $0000
-Jump_04_5192:
+
+FindPipeIntroLevel:
 	ld a, [wLevel]
 	cp [hl]
 	jr z, Jump_04_51a2
@@ -1252,7 +1295,7 @@ Jump_04_5192:
 	inc e
 	ld a, e
 	cp $04
-	jr nz, Jump_04_5192
+	jr nz, FindPipeIntroLevel
 	scf
 	ccf
 	ret

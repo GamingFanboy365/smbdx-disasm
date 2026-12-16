@@ -18,8 +18,7 @@ Rst10:
 
 Rst18:
 	jp FarRet
-	INCBIN "gfx/bank_00_001b.2bpp"
-	db $00, $00, $00, $00, $00
+	ds 37, $00
 
 VBlankVector:
 	jp VBlankInterrupt
@@ -39,8 +38,7 @@ SerialVector:
 
 JoypadVector:
 	reti
-	INCBIN "gfx/bank_00_0061.2bpp"
-	ds 143, $00
+	ds 159, $00
 
 Boot:
 	nop
@@ -1841,8 +1839,8 @@ DoVBlankJob:
 	rst $00
 JumpTable_0ed0:
 	dw ClearBGMaps
-	dw Jump_3729
-	dw Jump_3e2f
+	dw VBlankDrawMapColumn
+	dw VBlankDrawEndingPictureRow
 
 LCDStatInterrupt:
 	di
@@ -3484,11 +3482,12 @@ RunObject:
 	dec a
 	rst $00
 JumpTable_18b7:
-	dw Jump_18c6
-	dw Jump_191a
-	dw Jump_19de
+	dw ObjectStateInit
+	dw ObjectStateUpdate
+	dw ObjectStateDefeatedFall
 	db $02, $03, $31, $26, $27, $28, $29, $2a, $2b
-Jump_18c6:
+
+ObjectStateInit:
 	ld hl, wObjectState
 	add hl, bc
 	inc [hl]
@@ -3545,7 +3544,8 @@ Jump_1900:
 	push de
 	pop hl
 	jp hl
-Jump_191a:
+
+ObjectStateUpdate:
 	ld a, $06
 	ld [rROMB], a
 	ld hl, wObjectType
@@ -3667,7 +3667,8 @@ LaunchDefeatedObject:
 	ld [hl], $01
 	ret
 	db $04, $01, $02
-Jump_19de:
+
+ObjectStateDefeatedFall:
 	ld de, $0000
 	ld hl, wObjectType
 	add hl, bc
@@ -4406,10 +4407,11 @@ CheckPlayerLiftCollision:
 	add hl, bc
 	ld a, [hl]
 	and a
-	jr z, Jump_1fd5
+	jr z, CheckPlayerObjectHitbox
 	dec [hl]
 	jp Jump_2186
-Jump_1fd5:
+
+CheckPlayerObjectHitbox:
 	ld a, [wPlayerState]
 	cp $11
 	jp z, Jump_2186
@@ -8003,7 +8005,8 @@ Jump_3709:
 	ld a, $00
 	ldh [rSVBK], a
 	ret
-Jump_3729:
+
+VBlankDrawMapColumn:
 	ld de, wMapColumnTilesPlus16
 	ld hl, $9900
 	ldh a, [hMapColumnX]
@@ -8353,11 +8356,12 @@ Jump_396c:
 	ret z
 	ldh a, [hJoypadPressed]
 	and $09
-	jr nz, Jump_397c
+	jr nz, LoadChallengeRedCoins
 	ld a, $1d
 	ldh [hGameState], a
 	ret
-Jump_397c:
+
+LoadChallengeRedCoins:
 	ld a, $03
 	ld de, $0008
 	call StartRumble
@@ -8763,15 +8767,16 @@ Jump_3c4e:
 Jump_3c77:
 	ld a, $10
 	ldh [hTemp0], a
-	jr Jump_3c87
+	jr DrawVsRivalMarker
 Jump_3c7d:
 	ld a, $11
 	ldh [hTemp0], a
-	jr Jump_3c87
+	jr DrawVsRivalMarker
 Jump_3c83:
 	ld a, $0f
 	ldh [hTemp0], a
-Jump_3c87:
+
+DrawVsRivalMarker:
 	push bc
 	ld a, [wVsRecord2Facing]
 	ld c, a
@@ -9064,7 +9069,8 @@ Jump_3e14:
 Jump_3e1f:
 	ret
 	db $b0, $7b, $22, $20, $5c, $27, $f0, $5e, $27, $c0, $61, $27, $90, $64, $27
-Jump_3e2f:
+
+VBlankDrawEndingPictureRow:
 	ld a, $01
 	ldh [rVBK], a
 	ldh a, [hLastScrollPos]

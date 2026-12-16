@@ -49,6 +49,7 @@ FORMATS = {
     'text':     'message text in the game\'s character code',
     'inputs':   'recorded joypad input',
     'farcall':  'inline operand of an rst $10 far call (dw address, db bank)',
+    'ramcode':  'code copied to RAM and run there (disassemble it at its RAM address)',
     'packet':   'Game Boy Printer packet template',
     'unused':   'data nothing reads (left over); the description says what it looks like',
 }

@@ -2544,7 +2544,6 @@ Jump_14_5e84:
 	ld d, [hl]
 	pop hl
 	ld a, [de]
-Data_14_5ea0:
 	ld [hli], a
 	inc de
 	ld a, [de]
@@ -2986,7 +2985,7 @@ Jump_14_6122:
 	ret
 
 CalendarMemoCopyDigitTile:
-	ld hl, Data_14_5ea0
+	ld hl, Data_3a_5ea0
 	bit 0, c
 	jr nz, Jump_14_613b
 	push de

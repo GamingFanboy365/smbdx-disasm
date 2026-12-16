@@ -244,7 +244,8 @@ Jump_0b_422f:
 	ld d, $00
 	ld hl, PlayerPaletteOffsets
 	add hl, de
-Jump_0b_423a:
+
+LoadPlayerColoursToObjPal4:
 	ld a, [hl]
 	ld l, a
 	ld h, $00
@@ -284,7 +285,8 @@ LoadLuigiObjPalette:
 	ld d, $00
 	ld hl, PlayerPaletteOffsets
 	add hl, de
-Jump_0b_427c:
+
+LoadPlayerColoursToObjPal3:
 	ld a, [hl]
 	ld l, a
 	ld h, $00
@@ -369,7 +371,7 @@ LoadPowerUpFlashPalette:
 	ld e, a
 	ld hl, PowerUpFlashOffsets
 	add hl, de
-	jp Jump_0b_423a
+	jp LoadPlayerColoursToObjPal4
 Jump_0b_4317:
 	ld a, [wVsCurrentPlayer]
 	and a
@@ -389,11 +391,11 @@ Jump_0b_432d:
 	ld e, a
 	ld hl, PowerUpFlashOffsets
 	add hl, de
-	jp Jump_0b_427c
+	jp LoadPlayerColoursToObjPal3
 Jump_0b_4338:
 	ld hl, PowerUpFlashOffsets
 	add hl, de
-	jp Jump_0b_423a
+	jp LoadPlayerColoursToObjPal4
 
 FarLoadStarPalette:
 	call LoadStarPalette
@@ -427,14 +429,14 @@ Jump_0b_4368:
 Jump_0b_4371:
 	ld hl, StarPaletteOffsets
 	add hl, de
-	jp Jump_0b_423a
+	jp LoadPlayerColoursToObjPal4
 Jump_0b_4378:
 	ld a, $04
 	add a, e
 	ld e, a
 	ld hl, StarPaletteOffsets
 	add hl, de
-	jp Jump_0b_427c
+	jp LoadPlayerColoursToObjPal3
 
 ResetDemoInput:
 	xor a
@@ -1998,10 +2000,11 @@ CyclePaletteColour:
 	ld hl, wCyclePalDelay
 	ld a, [hl]
 	and a
-	jr z, Jump_0b_62c8
+	jr z, AdvanceCycledPaletteColour
 	dec [hl]
 	ret
-Jump_0b_62c8:
+
+AdvanceCycledPaletteColour:
 	ld a, [wCyclePalStep]
 	inc a
 	and $03

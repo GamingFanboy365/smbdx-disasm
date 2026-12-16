@@ -2,8 +2,11 @@
 
 `tools/datamap.txt` lists the data regions that the level, text, music and
 palette decoders don't cover: the screens and pictures of the menus, Album,
-Toy Box, Mystery Room, printer and title screens, and the small tables and
-pointer tables that their code reads. `tools/datamap.py` reads the list:
+Toy Box, Mystery Room, printer, title and ending screens, the gameplay tables
+(collision, hitboxes, scores, camera triggers, water currents, red coins,
+timers), the sound-effect tables, the demo inputs, and the small tables and
+pointer tables that all this code reads. Bytes nothing reads any more are
+listed too, as `unused`, with what they look like. `tools/datamap.py` reads the list:
 
 ```bash
 python3 -I tools/datamap.py baserom.gbc list
@@ -52,6 +55,7 @@ The disassembler uses the list in three ways:
 | `jumptable` | 2-byte code addresses indexed by a state number (`rst $00`). |
 | `sprites` | Sprite lists: Y, X, tile, attributes, 4 bytes per sprite. |
 | `farcall` | The 3-byte operand after `rst $10` (address, bank). |
+| `ramcode` | Code copied to RAM and run there (the OAM DMA routine, run from HRAM). |
 | `table` | A small fixed-size table; the description gives the entry layout. |
 | `text` | Message text in the game's character code. |
 | `inputs` | Recorded joypad input. |

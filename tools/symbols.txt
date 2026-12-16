@@ -3144,3 +3144,69 @@
 00:2b83 UnreachableSpawnX_2b83         ; dead code in the carried-spawner loop
 00:3a1f StrayRet_3a1f                  ; extra ret after LoadTilesetBothBanks
 00:1040 RumblePatterns                 ; 2 bytes per strength: frames between motor toggles (read by UpdateRumbleCut)
+
+; unreferenced code in the pause/area bank and the sound effect bank
+04:4a43 UnusedPlayCastleMusic          ; unreferenced fragment: requests song $68
+04:4a5b UnusedPlayMusic7E              ; unreferenced fragment: requests song $7e
+04:4f4f UnusedQueuePauseMenuRowsTail   ; unreferenced: queues the last 11 bytes of PauseMenuAfterSaveStrips
+1f:4003 SoundVectorStop                ; sound bank vector $4003: jp StopMusicAndSFX (nothing calls it through the vector)
+1f:41a4 SetWaveRegsSkipZeroUnused      ; unreferenced wave-channel copy of the skip-zero register writer
+1f:41ad SetNoiseRegsSkipZeroUnused     ; unreferenced noise-channel copy of the skip-zero register writer
+1f:440e StartSquare1SFXWithWork        ; unreferenced entry: wSFX1Work = 1, then StartSquare1SFXPriority
+1f:4772 StartNoiseSFXPriority1         ; unreferenced entry: wSFX3Priority = 1, then StartNoiseSFX
+1f:47b3 SetNoiseFreqRegsUnused         ; unreferenced: writes NR43/NR44 and the effect timer
+1f:6259 UnreachableRet_1f_6259         ; ret after a jp
+1f:687a DecSFX1SlideWorkUnused         ; unreferenced: decrement wSFX1SlideWork (SoundDecrementDE)
+1f:6880 DecSFXSlideWork1Unused         ; unreferenced: decrement wSFXSlideWork1
+1f:6886 DecSFXSlideWork2Unused         ; unreferenced: decrement wSFXSlideWork2
+1f:688c DecSFX3SlideWorkUnused         ; unreferenced: decrement wSFX3SlideWork
+1f:689d LoadSFXSlideFreqC              ; unreferenced second entry of LoadSFXSlideFreq: frequency into wSFXSlideFreqC
+1f:68b0 LoadSFXSlideFreqB              ; unreferenced: frequency (bytes 2-3 of the record) into wSFXSlideFreqB
+1f:68c1 AddSFX1SlideDelta              ; unreferenced: add a delta from the table at hl (index [bc]) to wSFX1SlideFreq, write NR13/NR14
+1f:68cb AddSFXSlideDeltaC              ; unreferenced: same for wSFXSlideFreqC and the wave channel (NR33/NR34)
+1f:68f1 AddSFXSlideDeltaB              ; unreferenced: same for wSFXSlideFreqB and square 2 (NR23/NR24)
+00:debd wSFXSlideWork1                 ; slide work byte between wSFX1SlideWork and wSFX3SlideWork; only the unused helpers use it
+00:debe wSFXSlideWork2                 ; likewise
+00:dec2 wSFXSlideFreqB                 ; 16-bit square-2 slide frequency used only by the unused helpers
+00:dec3 wSFXSlideFreqBHi
+00:dec4 wSFXSlideFreqC                 ; 16-bit wave slide frequency used only by the unused helpers
+00:dec5 wSFXSlideFreqCHi
+
+; gameplay, pause, sound-effect and home-bank handlers found while mapping the last tables
+00:397c LoadChallengeRedCoins          ; loads 5 red coin (screen, column) pairs for wLevel from bank $12 ChallengeRedCoinPointers into...
+00:1fd5 CheckPlayerObjectHitbox        ; body of CheckPlayerLiftCollision after the hit-delay check: builds object hitbox from ObjectHitboxes and...
+08:56df FindCameraTriggerArea          ; loop comparing hTemp0 (wArea, +$40 for Lost Levels) with CameraTriggerAreas[e] for e < $3f
+08:56ee DeleteUnlistedCameraTrigger    ; call DeleteObject / ret when the area or X position is not in the camera-trigger tables
+08:56f2 LoadCameraTriggerAreaTables    ; saves 2*area index and loads CameraTriggerXPtrs/CameraTriggerXSizes entries into hTemp0-3
+08:5721 FindCameraTriggerX             ; walks the area's CameraTriggerXPositions comparing with the object's wObjectXLo/XHi
+08:5741 SetCameraTriggerBoxType        ; reads CameraTriggerTypePtrs[area] + index/2 into wObjectHitbox and sets wObjectSubState = type - $39
+04:44b2 LoadAreaBGPalettesFromIndex    ; hl = area palette index table; reads [hl+wArea], *16, copies 64 bytes of AreaBGPalettes to wBGPalettes
+04:44d0 CopyAreaBGPalettesLoop         ; 64-byte copy loop AreaBGPalettes+de -> wBGPalettes+bc
+04:4a14 PlayAreaMusicFirstGame         ; first-game branch of PlayAreaMusic: areas $26/$27/$2a/$2d get music $65, else by area type
+04:4a27 PlayAreaTypeMusic              ; music = AreaTypeMusic[hAreaFlags & $0f] -> wMusicRequest, wAreaMusic
+04:4a3a PlayMusic65                    ; sets wMusicRequest and wAreaMusic to $65 for the special areas listed in PlayAreaMusic
+04:4a4c StartPipeIntroTimeAndMusic     ; areas $34/$62: SetLevelTime(wLevel) and music $72
+04:4a75 SetLevelTimeFromTable          ; reads the time word at hl+de into wTime/wTimeHi and clears wMusicHurry
+04:4b71 CopyVsPauseCursorStrips        ; copies the 16-byte VsPauseCursorStrips into wVRAMBuffer before patching the selected row
+04:4c48 PauseDrawWindow                ; pause step 0: copies PauseWindowStrips+PauseCursorStrips ($1e bytes) into wVRAMBuffer and patches the...
+04:4d94 CopyPauseCursorStrips          ; copies the 16-byte PauseCursorStrips into wVRAMBuffer, then moves the cursor by wPauseMenuCursor
+04:4eaa CopyPauseCursorStrips2         ; same 16-byte PauseCursorStrips copy in the two-option menu path
+04:4fdf PauseSaveProgress              ; pause step 6: advances wScreenStep and far-calls SaveFileProgress
+04:50a8 CopyLivesSpritesLoop           ; copies $20 bytes of PauseLivesSprites/LivesCounterSprites into wShadowOAM+$40
+04:50f1 PutLivesOnesDigit              ; puts the ones digit, then sets hTileDMASource from LivesIconTileSource and collapses the icon sprites
+04:5137 PutLivesDigitFromTable         ; reads tile/attr pair from the chosen digit table into wShadowOAM+bc
+04:5192 FindPipeIntroLevel             ; compares wLevel with the 4 entries of the selected pipe-intro level list
+0b:423a LoadPlayerColoursToObjPal4     ; hl -> offset byte; copies 3 colours from PlayerPaletteColours+offset into OBJ palette 4 colours 1-3 and...
+0b:427c LoadPlayerColoursToObjPal3     ; same as Jump_0b_423a but into OBJ palette 3 (Luigi / second VS player)
+0b:62c8 AdvanceCycledPaletteColour     ; steps wCyclePalStep (&3), loads CycledPaletteDelays and CycledPaletteColours into wCyclePalDelay and...
+1f:43f9 RunSquare1SFXUpdate            ; no new queue-1 request: runs SFX1UpdatePointers[wSFXPlaying1]
+1f:4761 RunSFX3UpdateEntry             ; runs SFX3UpdatePointers[wSFXPlaying3] when an effect is playing
+1f:4768 CallSFX3Routine                ; hl = table[a] via SoundTablePointer, de = wSFX3Timer, bc = wSFX3Step, jp hl
+1f:65a0 RetriggerWave43Bass            ; effect $43 already playing: restart with timer $11 (reaching table entries 1-2) or StartWaveSFX if the...
+1f:68a1 StoreSFXSlideFreq              ; common tail of LoadSFXSlideFreq: copies record bytes 3-4 (freq lo, hi & $0f) to [de]
+00:3e2f VBlankDrawEndingPictureRow     ; VBlank job 3: copies one 20-tile attribute row and tile row of the ending picture tilemap...
+00:3729 VBlankDrawMapColumn            ; VBlank job 2: writes wMapColumnTiles (built by BuildMapColumnTiles) into BG map at $9900 + hMapColumnX
+00:18c6 ObjectStateInit                ; RunObject state 1: inc state, Challenge flag check, call ObjectInitPointers handler
+00:191a ObjectStateUpdate              ; RunObject state 2: dispatch through ObjectUpdatePointers
+00:19de ObjectStateDefeatedFall        ; RunObject state 3: adds DefeatedObjectGravity to wObjectYSpeed (cap $40)
+00:3c87 DrawVsRivalMarker              ; UpdateVsHUD tail: draws the 2-sprite marker of the other player from VsRivalMarkerSprites / BooMarkerTiles

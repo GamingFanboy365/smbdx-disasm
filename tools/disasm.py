@@ -80,6 +80,25 @@ CODE_ENTRIES = [
     (0x00, 0x23fa),
     (0x00, 0x2b83),
     (0x00, 0x3a1f),         # stray ret after LoadTilesetBothBanks
+    (0x04, 0x4a43),         # unused music request fragments
+    (0x04, 0x4a5b),
+    (0x04, 0x4f4f),         # unreferenced pause-menu strip routine
+    (0x1f, 0x4003),         # sound bank vector: stop
+    (0x1f, 0x41a4),         # unreferenced skip-zero register writers (wave, noise)
+    (0x1f, 0x41ad),
+    (0x1f, 0x440e),         # unreferenced priority entry points
+    (0x1f, 0x4772),
+    (0x1f, 0x47b3),         # unreferenced noise frequency writer
+    (0x1f, 0x6259),         # unreachable ret
+    (0x1f, 0x687a),         # unreferenced SFX work decrement helpers, one per byte
+    (0x1f, 0x6880),
+    (0x1f, 0x6886),
+    (0x1f, 0x688c),
+    (0x1f, 0x689d),         # second entry of LoadSFXSlideFreq
+    (0x1f, 0x68b0),         # unreferenced frequency-slide helpers
+    (0x1f, 0x68c1),
+    (0x1f, 0x68cb),
+    (0x1f, 0x68f1),
     (0x1d, 0x4009),         # MusicInitUnused (vector at 1d:4000)
     (0x1d, 0x4058),         # MusicDisableUpdates
     (0x1d, 0x4198),         # StartMusicOldIdRanges (jumped over)
@@ -179,6 +198,7 @@ OPERAND_BANKS = {
     (0x11, 0x686c): 0x1a,
     (0x11, 0x6888): 0x1a,
     (0x11, 0x688d): 0x1a,
+    (0x14, 0x6129): 0x3a,    # blank calendar digit tile, read with wCopyBank $3a
 }
 
 # Instructions that change a register pair (other than `ld rr, n16`), by pair.
@@ -1032,7 +1052,7 @@ class Disassembler:
         # graphics seen in VRAM
         i = 0
         while i < n:
-            if gfxmap[i] & 1 and free(i) and not not_gfx[i]:
+            if gfxmap[i] & 1 and free(i) and not not_gfx[i] and i >= 0x150:
                 j = i
                 bank_end = (off_bank(i) + 1) * BANK_SIZE
                 while j < bank_end and gfxmap[j] & 1 and free(j) and not not_gfx[j]:

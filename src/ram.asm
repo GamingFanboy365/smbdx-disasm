@@ -2172,13 +2172,25 @@ wMusicPitchBendPlus4:: ; deba
 wMusicPitchBendPlus5:: ; debb
 	ds 1
 wSFX1SlideWork:: ; debc
-	ds 3
+	ds 1
+wSFXSlideWork1:: ; debd
+	ds 1
+wSFXSlideWork2:: ; debe
+	ds 1
 wSFX3SlideWork:: ; debf
 	ds 1
 wSFX1SlideFreq:: ; dec0
 	ds 1
 wSFX1SlideFreqHi:: ; dec1
-	ds 5
+	ds 1
+wSFXSlideFreqB:: ; dec2
+	ds 1
+wSFXSlideFreqBHi:: ; dec3
+	ds 1
+wSFXSlideFreqC:: ; dec4
+	ds 1
+wSFXSlideFreqCHi:: ; dec5
+	ds 1
 wSFX1Priority:: ; dec6
 	ds 1
 wSFX1Priority2:: ; dec7

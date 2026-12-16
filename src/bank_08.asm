@@ -2940,20 +2940,23 @@ InitCameraTrigger:
 	ldh [hTemp0], a
 Jump_08_56dc:
 	ld de, $0000
-Jump_08_56df:
+
+FindCameraTriggerArea:
 	ld hl, CameraTriggerAreas
 	add hl, de
 	ldh a, [hTemp0]
 	cp [hl]
-	jr z, Jump_08_56f2
+	jr z, LoadCameraTriggerAreaTables
 	inc e
 	ld a, e
 	cp $3f
-	jr nz, Jump_08_56df
-Jump_08_56ee:
+	jr nz, FindCameraTriggerArea
+
+DeleteUnlistedCameraTrigger:
 	call DeleteObject
 	ret
-Jump_08_56f2:
+
+LoadCameraTriggerAreaTables:
 	sla e
 	ld a, e
 	ld [wObjectTemp4], a
@@ -2980,7 +2983,8 @@ Jump_08_56f2:
 	ld a, [hl]
 	ldh [hTemp5], a
 	ld de, $0000
-Jump_08_5721:
+
+FindCameraTriggerX:
 	ldh a, [hTemp0]
 	ld l, a
 	ldh a, [hTemp1]
@@ -2992,18 +2996,19 @@ Jump_08_5721:
 	inc hl
 	ldh a, [hTemp5]
 	cp [hl]
-	jr z, Jump_08_5741
+	jr z, SetCameraTriggerBoxType
 Jump_08_5733:
 	inc de
 	inc de
 	ldh a, [hTemp3]
 	cp d
-	jr nz, Jump_08_5721
+	jr nz, FindCameraTriggerX
 	ldh a, [hTemp2]
 	cp e
-	jr nz, Jump_08_5721
-	jr Jump_08_56ee
-Jump_08_5741:
+	jr nz, FindCameraTriggerX
+	jr DeleteUnlistedCameraTrigger
+
+SetCameraTriggerBoxType:
 	push de
 	ld a, [wObjectTemp4]
 	ld e, a
