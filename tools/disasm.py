@@ -40,6 +40,16 @@ FAR_CODE_TABLES = [
     (0x06, 0x6462, 100),    # object update routine per object type 1-100
 ]
 
+# Tables of near pointers (dw address, same bank) to code, reached the same way.
+NEAR_CODE_TABLES = [
+    (0x1f, 0x41c2, 0x78),   # sound effect queue 1: start routine per id
+    (0x1f, 0x42b2, 0x78),   # sound effect queue 1: update routine per id
+    (0x1f, 0x4509, 0x3d),   # sound effect queue 2: start
+    (0x1f, 0x4583, 0x3d),   # sound effect queue 2: update
+    (0x1f, 0x4617, 0x48),   # sound effect queue 3: start
+    (0x1f, 0x46a7, 0x48),   # sound effect queue 3: update
+]
+
 UNKNOWN, CODE, CODE_CONT, DATA = 0, 1, 2, 3
 
 
@@ -286,6 +296,20 @@ class Disassembler:
         self.push(t, off_bank(t) if t >= BANK_SIZE else None, typ)
         return True
 
+    def near_entry(self, pos, bank, typ):
+        for i in range(2):
+            if self.kind[pos + i] != UNKNOWN or self.executed[pos + i]:
+                return False
+        addr = self.rom[pos] | self.rom[pos + 1] << 8
+        t = self.resolve(pos, addr, bank)
+        if not self.target_ok(t):
+            return False
+        for i in range(2):
+            self.kind[pos + i] = DATA
+        self.units[pos] = (2, 'ptr', t)
+        self.push(t, bank, typ)
+        return True
+
     def step_table(self, tab):
         """Try to take one more entry from a jump table. Returns False when done."""
         pos, ctx, es, idx = tab
@@ -336,6 +360,10 @@ class Disassembler:
             base = rom_off(bank, addr)
             for i in range(n):
                 self.far_entry(base + 3 * i, None, 'Func')
+        for bank, addr, n in NEAR_CODE_TABLES:
+            base = rom_off(bank, addr)
+            for i in range(n):
+                self.near_entry(base + 2 * i, bank, 'Func')
         self.run()
         self.run_tables()
         # Seeds from the emulator trace: executed code that static tracing

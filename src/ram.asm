@@ -774,9 +774,7 @@ wC325:: ; c325
 wC326:: ; c326
 	ds 1
 wC327:: ; c327
-	ds 37
-wC34C:: ; c34c
-	ds 3
+	ds 40
 wNumberString:: ; c34f
 	ds 2
 wC351:: ; c351
@@ -1306,9 +1304,7 @@ wC5BB:: ; c5bb
 wC5BD:: ; c5bd
 	ds 1
 wC5BE:: ; c5be
-	ds 852
-wC912:: ; c912
-	ds 497
+	ds 1349
 wCB03:: ; cb03
 	ds 1
 wCB04:: ; cb04
@@ -2083,7 +2079,7 @@ wSFXPlaying1:: ; de61
 	ds 7
 wMusicRequest:: ; de68
 	ds 1
-wDE69:: ; de69
+wMusicPlaying:: ; de69
 	ds 7
 wSFXQueue2:: ; de70
 	ds 1
@@ -2097,21 +2093,21 @@ wDE80:: ; de80
 	ds 1
 wDE81:: ; de81
 	ds 15
-wDE90:: ; de90
+wSFX1Timer:: ; de90
 	ds 1
 wDE91:: ; de91
 	ds 1
-wDE92:: ; de92
+wSFX2Timer:: ; de92
 	ds 1
-wDE93:: ; de93
+wSFX3Timer:: ; de93
 	ds 1
-wDE94:: ; de94
+wSFX1Step:: ; de94
 	ds 1
 wDE95:: ; de95
 	ds 1
-wDE96:: ; de96
+wSFX2Step:: ; de96
 	ds 2
-wDE98:: ; de98
+wSFX3Step:: ; de98
 	ds 6
 wDE9E:: ; de9e
 	ds 1
@@ -2149,25 +2145,25 @@ wDEC0:: ; dec0
 	ds 1
 wDEC1:: ; dec1
 	ds 5
-wDEC6:: ; dec6
+wSFX1Priority:: ; dec6
 	ds 1
 wDEC7:: ; dec7
 	ds 1
-wDEC8:: ; dec8
+wSFX2Priority:: ; dec8
 	ds 1
-wDEC9:: ; dec9
+wSFX3Priority:: ; dec9
 	ds 1
-wDECA:: ; deca
+wMusicID:: ; deca
 	ds 1
-wDECB:: ; decb
+wPrevMusicID:: ; decb
 	ds 2
-wDECD:: ; decd
+wSquare2SFXLocked:: ; decd
 	ds 1
 wDECE:: ; dece
 	ds 2
 wDED0:: ; ded0
 	ds 1
-wDED1:: ; ded1
+wPausedMusic:: ; ded1
 	ds 1
 wDED2:: ; ded2
 	ds 1

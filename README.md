@@ -84,9 +84,9 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 
 | Measure | Progress | | Detail |
 | --- | --- | ---: | --- |
-| Labelled | `############........` | 61.8% | 648,344 of 1,048,576 ROM bytes have a known role |
-| Named | `#################...` | 84.0% | 921 of 1,096 routines have real names |
-| Decoded | `########............` | 42.4% | 296,246 of 699,104 data bytes are in a documented format |
+| Labelled | `############........` | 62.0% | 649,754 of 1,048,576 ROM bytes have a known role |
+| Named | `####################` | 100.0% | 1,153 of 1,153 routines have real names |
+| Decoded | `########............` | 42.4% | 296,246 of 698,706 data bytes are in a documented format |
 
 <!-- progress:end -->
 
@@ -104,21 +104,23 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 
 The generated disassembly is an **automatic first pass**:
 
-* About 121 KB of code is identified and disassembled, with about 6,500 labels.
+* About 121 KB of code is identified and disassembled, with about 6,600 labels.
   Small tables in code banks are `db`/`dw` data; graphics and bulk data are extracted from your
   ROM. Because every byte is reproduced exactly, any part that is classified wrongly still
   rebuilds correctly.
 * Label names are mechanical: `Call_BB_AAAA` (call target), `Jump_BB_AAAA` (jump target),
   `Func_BB_AAAA` (code found by tracing or speculation, with no direct reference),
   `Data_BB_AAAA` (pointer operand), `JumpTable_BB_AAAA`, and `wXXXX`/`hXXXX`/`sXXXX` for RAM.
-  Core routines, the level loader, every object type's routines and key variables have real
-  names (see `tools/symbols.txt`).
+  Every routine now has a real name, as do many tables and variables (see
+  `tools/symbols.txt`). The names come from reading each routine and its callers. About 30
+  routines whose purpose is still uncertain are named for what they do, and their comment in
+  `symbols.txt` says "purpose unclear". Jump targets inside routines keep mechanical names.
 * Graphics are extracted only where the tracer saw them loaded into VRAM. Other bulk data is
   extracted as raw binaries. The level data among it is decoded: see
   [docs/levels.md](docs/levels.md). Graphics the tracer never saw loaded are still undecoded.
 
-Good next steps are naming routines and RAM, decoding the other data (text, palettes, music),
-and turning raw pointers inside data into labels.
+Good next steps are naming the remaining RAM, decoding the other data (text, palettes,
+music), and turning raw pointers inside data into labels.
 
 ## How the code was found
 
@@ -126,7 +128,9 @@ and turning raw pointers inside data into labels.
 RST helpers and tracks the mapped ROMX bank through `ld a, N` / `call Bankswitch`.
 Three sources feed it:
 
-1. **Static tracing** from the entry point, RST and interrupt vectors, including jump tables.
+1. **Static tracing** from the entry point, RST and interrupt vectors, including jump tables
+   and the pointer tables listed at the top of `tools/disasm.py` (the object routines and the
+   sound effect routines).
 2. **Emulator trace** (`tools/trace/smbdx.cdl.gz`): every ROM address the CPU fetched an
    opcode from while the game was played by a coverage-guided random player. The player is
    `tools/tracer/`, built on libmgba with a small hook that `build.sh` adds. The trace also

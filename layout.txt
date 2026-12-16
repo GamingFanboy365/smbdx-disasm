@@ -131,11 +131,8 @@ bin bank_1d_4c2f 074c2f 074da2
 gfx bank_1e_4000 078000 079000
 bin bank_1e_5000 079000 07bb99
 bin bank_1f_4101 07c101 07c192
-bin bank_1f_41c2 07c1c2 07c3a2
-bin bank_1f_4509 07c509 07c610
-bin bank_1f_4617 07c617 07c737
 bin bank_1f_569a 07d69a 07d762
-bin bank_1f_5d8f 07dd8f 07de8d
+bin bank_1f_5d8f 07dd8f 07de65
 bin bank_20_4000 080000 083f10
 gfx bank_21_4000 084000 087b80
 bin bank_21_7b80 087b80 087c00

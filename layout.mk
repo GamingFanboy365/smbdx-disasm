@@ -157,9 +157,6 @@ DATA := \
 	data/bank_1d_4c2f.bin \
 	data/bank_1e_5000.bin \
 	data/bank_1f_4101.bin \
-	data/bank_1f_41c2.bin \
-	data/bank_1f_4509.bin \
-	data/bank_1f_4617.bin \
 	data/bank_1f_569a.bin \
 	data/bank_1f_5d8f.bin \
 	data/bank_20_4000.bin \

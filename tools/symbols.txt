@@ -1383,3 +1383,277 @@
 00:da77 wVsJoypadPressed2
 00:ffad hPlayerXFraction         ; fractional X position for ApplyPlayerXSpeed
 00:ffae hPlayerYFraction         ; fractional Y position for ApplyPlayerYSpeed
+
+; --- bank 1d (remaining routines) -------------------------------------------
+1d:4062 UpdateMusicNoiseHit           ; noise effect id 1 (queued by a music noise note $ff): start it from Data_1d_408b, end it after its timer with Data_1d_4090
+1d:40a2 MusicHeaderPointers           ; song header per song id - $40 ($22-$3f)
+1d:4120 MusicTablePointer             ; e += 1; hl = word table hl [a - 1], a = h (song header lookup)
+1d:412f LoadWaveRAMFromHL             ; copy 16 bytes from hl to wave RAM $ff30-$ff3f
+1d:413c ResetNoiseSFXState            ; clear the queue-3 effect state (wSFXPlaying3, timers, priority) and silence the noise channel
+1d:4158 StopMusic                     ; music request $ff: stop the song (wDECB = old id, wDECA = $ff); song $6d is only paused (kept in wDED1)
+1d:4192 StartMusic                    ; a = wMusicRequest: $ff stops, $62-$7f start that song (not restarted if already playing, except $63/$65/$68), else cleared
+1d:4214 GetMusic62ResumeOffset        ; a = wDE20 - $30: song $62's channel-2 place, saved to resume it after jingle $71 (time running low)
+1d:4434 UpdateMusicPanning            ; step the song's NR51 panning pattern (wDE55-wDE5B) when its counter runs out
+1d:445c MusicCopyPointedWord          ; [de] = the word at the address stored at hl
+1d:4467 MusicCopyWord                 ; copy 2 bytes from hl (advancing) to de
+1d:446d InitSongChannels              ; hl = song header: reset effect state, read transpose + 4 channel section lists into wDE00/wDE10-wDE40, then RewindMusicChannels
+1d:44b5 RewindMusicChannels           ; set each channel's data pointer from the first entry of its section list, note timers = 1, clear counters
+1d:4550 AddTwoToWordAtHL              ; the 16-bit pointer stored at hl += 2
+1d:46b0 MusicCmdSetNoteLengths        ; music command handler (no caller found): next 2 data bytes -> wDE01/wDE02 (note length table), continue (purpose unclear)
+1d:4745 UpdateMusic                   ; per frame: if a song is playing, update panning and step music channels 1-4 (wSoundChannel)
+1d:49b8 UpdateMusicPitchEffects       ; current channel: pitch slides/vibrato (wDEB0/wDEB6) and the wave channel's volume steps
+1d:4a41 UpdateMusicVolumeEnvelopes    ; square 1/2: write the next NR12/NR22 value from the song's envelope tables (wDE16/wDE26) unless an effect owns the channel
+1d:4ac1 MusicCmdLockSquare2SFX        ; music command handler (no caller found): wDECD = 1 (square-2 effects not started), continue (purpose unclear)
+1d:4b12 MusicIncByteAtBC              ; a = ++[bc]
+1d:4b49 GetMusicNoteFreq              ; de = 11-bit note frequency stored at hl + 7/8
+1d:4b54 SetMusicChannelFreq           ; write frequency hl to ports c/c+1 and save it in wDEA4 + 2 * (channel - 1)
+1d:4b6e GetSavedMusicFreq             ; de = frequency saved in wDEA4 for the current channel
+1d:4c2f MusicNoteFrequencies          ; 2-byte NR13/NR14 value per note byte
+1d:4cc1 MusicNoiseDrums               ; noise register set per noise note
+1d:4d62 MusicDefaultNoteLengths       ; note length table used unless a song selects another (wDE01)
+1d:4dd0 ResetSoundEffectState         ; clear all effect/channel ownership flags, NR50 = $77, quiet squares and wave (music data kept)
+1d:4fff SoundRequestHook              ; just ret; called by SoundEngineFrame while any request is pending
+
+; --- bank 1f (remaining routines) -------------------------------------------
+1f:4000 InitSound                    ; vector: clear sound RAM $de00-$deff, enable the APU and load default registers (SoundInitRegs); $4003 = jp StopMusicAndSFX
+1f:4006 SFXEngineFrame               ; vector: run the square 1, square 2 and noise/wave effect queues, then clear all sound requests
+1f:4033 SoundInitRegs                ; (count, register, values...) blocks written by InitSound
+1f:4132 SFXNoteFreqs                 ; frequencies for note requests $82-$a6 on queue 1
+1f:4192 SetSquare1RegsSkipZero       ; hl = 5 bytes for NR10-NR14 (0 = leave register as is) + timer byte -> wDE90
+1f:419b SetSquare2RegsSkipZero       ; hl = 4 bytes for NR21-NR24 (0 = leave register as is) + timer byte -> wDE92
+1f:41c2 SFX1StartPointers            ; queue-1 effect start routines, ids 1-$78
+1f:42b2 SFX1UpdatePointers           ; queue-1 effect update routines, ids 1-$78
+1f:43a2 UpdateSquare1SFX             ; start wSFXQueue1 ($42-$78, blocked by wDEC6 priority; $80+ = notes) or update wSFXPlaying1
+1f:4413 StartSquare1SFXPriority      ; hl = regs: start the queue-1 effect with wDEC6 = 1 (only some effects may cut it off)
+1f:446b Square1RestoreRegs           ; NR10-NR14 values written by EndSquare1SFX
+1f:447b SetSquare2FreqRegs           ; hl = NR23, NR24 bytes + timer byte -> wDE92
+1f:448c UpdateSquare2SFX             ; start wSFXQueue2 ($01-$04, $24-$3d, blocked by wDEC8 priority) or update wSFXPlaying2
+1f:4509 SFX2StartPointers            ; queue-2 effect start routines, ids 1-$3d
+1f:4583 SFX2UpdatePointers           ; queue-2 effect update routines, ids 1-$3d
+1f:460a LoadWavePatternSilenced      ; wave channel off, then copy 16 bytes at hl to wave RAM
+1f:4617 SFX3StartPointers            ; queue-3 (noise/wave) effect start routines, ids 1-$48
+1f:46a7 SFX3UpdatePointers           ; queue-3 (noise/wave) effect update routines, ids 1-$48
+1f:4737 UpdateNoiseWaveSFX           ; start wSFXQueue3 ($3e-$48, noise or wave channel) or update wSFXPlaying3
+1f:475b UpdateSFX3Unused             ; update entry for the unused queue-3 ids
+1f:475e RunSFX3Update                ; run the current queue-3 effect's update routine; also the start entry for unused ids
+1f:4777 StartNoiseSFX                ; hl = NR41-NR44 + timer: start the queue-3 effect on the noise channel (music muted there)
+1f:478f EndNoiseSFX                  ; silence the noise channel and mark the queue-3 effect finished
+1f:47ae NoiseRestoreRegs             ; NR41-NR44 values written by EndNoiseSFX
+1f:47d0 StartSquare2SFXPriority      ; hl = regs: start the queue-2 effect with wDEC8 = 1
+1f:480e Square2RestoreRegs           ; NR21-NR24 values written by EndSquare2SFX
+1f:4813 StartWaveSFXPriority1      ; wSFX3Priority = 1, then StartWaveSFX
+1f:4818 StartWaveSFX                 ; hl = NR30-NR34 + timer: start the queue-3 effect on the wave channel
+1f:481e ClaimWaveChannelForSFX       ; wSFXPlaying3 = wSFXQueue3, clear its timer/step, set wDE3F bit 7 (music off the wave channel)
+1f:485a StartSFX32Arpeggio           ; start for queue-2 effect $32
+1f:4860 UpdateSFX32Arpeggio          ; square-2 effect $32: warbling arpeggio (G4 B4 G5 repeated)
+1f:48b5 StartSFX33Wobble             ; start for queue-2 effect $33
+1f:48bb UpdateSFX33Wobble            ; square-2 effect $33: falls D4->G3 then wavers
+1f:4908 StartSFX5FTrill              ; start for queue-1 effect $5f
+1f:490e UpdateSFX5FTrill             ; effect $5f: E5/C5 alternating with a rising sweep (start 1f:4908)
+1f:4939 StartSmallJumpSFX            ; effect $42 (small player jump; also the entry for unused ids $01-$41): A4 with a rising sweep
+1f:493f UpdateSmallJumpSFX           ; effect $42: second, longer rising note, then end
+1f:495d StartSFX43Thud               ; effect $43: low G3 note (FindPlayerBlockContacts and others)
+1f:4963 UpdateSFX43Thud              ; effect $43: pitch dips then rises back, then fade out
+1f:4991 StartSelectSFX               ; effect $44 (PlaySelectSound): A4 blip
+1f:4997 UpdateSelectSFX              ; effect $44: A4 then up to D5
+1f:49c2 StartKickSFX                 ; effect $45 (KickObject): A#4 with a falling sweep
+1f:49c8 UpdateKickSFX                ; effect $45: second falling note, then end
+1f:49e6 StartSFX46LongSweep          ; effect $46: stop all sound, then a long G#3 note with a rising sweep (bank $07 goal code)
+1f:49ef UpdateSFX46LongSweep         ; effect $46: wait, then end
+1f:49fc StartSFX47Beep               ; effect $47: one short B5 beep (used widely by menus)
+1f:4a02 UpdateSFX47Beep              ; effect $47: wait, then end
+1f:4a0f StartSFX48OctaveRun          ; effect $48: G3 G4 G5 G6 in quick steps
+1f:4a15 UpdateSFX48OctaveRun         ; effect $48: next octave step
+1f:4a48 StartSFX49FallingTrill       ; effect $49 (UpdateTimer when the time reaches 0, others): stop all sound, A4 A#4 B4 G#4 with falling sweeps
+1f:4a51 UpdateSFX49FallingTrill      ; effect $49: next note
+1f:4a84 StartSFX4ASweepNote          ; effect $4a: one square-1 note with an upward sweep
+1f:4a8a UpdateSFX4ASweepNote         ; effect $4a: end when its time runs out
+1f:4a97 StartBulletBillSFX           ; effect $4b (UpdateBulletBill launch, bank $06): low D3 note
+1f:4aa0 UpdateBulletBillSFX          ; effect $4b: slide the pitch down every frame (wDEC0), second note, end
+1f:4ae0 StartBigJumpSFX              ; effect $4c (jump while big): D4 with a rising sweep
+1f:4ae6 UpdateBigJumpSFX             ; effect $4c: second, longer rising note, then end
+1f:4b04 StartPauseSFX                ; effect $4d (Start in GameState_PlayLevel): silence all channels, keep the song id in wDED1
+1f:4b1f UpdatePauseSFX               ; update for queue-1 effect $4d
+1f:4b22 StartUnpauseSFX              ; effect $4e: restore the paused song (wDED1 -> wDE69), end
+1f:4b2b UpdateUnpauseSFX             ; update for queue-1 effect $4e
+1f:4b2e StartSFX60BlipEcho           ; effect $60: A3 blip with a falling sweep
+1f:4b34 UpdateSFX60BlipEcho          ; effect $60: A3 again, then fading C5 echoes
+1f:4b87 StartSFX61Jingle             ; effect $61: stop all sound, start a 3-channel jingle (square 1, square 2, noise)
+1f:4bcc UpdateSFX61Jingle            ; effect $61: step the square 1, square 2 and noise parts
+1f:4cc8 StartSFX62Trill              ; start for queue-1 effect $62
+1f:4cd3 UpdateSFX62Trill             ; effect $62: G6/F#6 trill (with square-2 effect $01)
+1f:4d18 StartSFX01Trill              ; start for queue-2 effect $01
+1f:4d1e UpdateSFX01Trill             ; square-2 effect $01: E6/D#6 trill, partner of $62
+1f:4d5e StartSFX63FallingBlip        ; effect $63 (menus): A#5 blip
+1f:4d64 UpdateSFX63FallingBlip       ; effect $63: A#5 then down to C#5
+1f:4d8f StartCountdownBeepSFX        ; effect $64 (UpdateRaceCountdown, counts 1-3): A4 beep
+1f:4d95 UpdateCountdownBeepSFX       ; effect $64: fade, end
+1f:4db3 StartCountdownGoSFX          ; effect $65 (UpdateRaceCountdown, start of the race): higher A5 beep
+1f:4db9 UpdateCountdownGoSFX         ; effect $65: long fade, end
+1f:4dd7 StartSFX66Trill              ; effect $66: queue square-2 effect $02, then an F6/G6 trill
+1f:4de2 UpdateSFX66Trill             ; effect $66: F6/G6 trill ending on C7
+1f:4e2d StartSFX02Trill              ; start for queue-2 effect $02
+1f:4e33 UpdateSFX02Trill             ; square-2 effect $02: D6/E6 trill ending on G6
+1f:4e78 StartSFX67Arpeggio           ; start for queue-1 effect $67
+1f:4e7e UpdateSFX67Arpeggio          ; effect $67: rising runs G5..D6, A5..E6, B5..F6, then G6 (start 1f:4e78)
+1f:4ee1 StartSmallSpringLongSFX      ; effect $68 (UpdateSpring, small player): A4 with a rising sweep
+1f:4ee7 UpdateSmallSpringLongSFX     ; effect $68: then F5 fading over 7 steps
+1f:4f42 StartSmallSpringSFX          ; effect $69 (UpdateSpring, small player): A4 with a rising sweep
+1f:4f48 UpdateSmallSpringSFX         ; effect $69: then E5 fading over 4 steps
+1f:4f8b StartBigSpringLongSFX        ; start for queue-1 effect $6a
+1f:4f91 UpdateBigSpringLongSFX       ; effect $6a (UpdateSpring, big player): D4 then A#4 fading over 7 steps (start 1f:4f8b)
+1f:4fec StartBigSpringSFX            ; start for queue-1 effect $6b
+1f:4ff2 UpdateBigSpringSFX           ; effect $6b (UpdateSpring, big player): D4 then A4 fading over 4 steps (start 1f:4fec)
+1f:5035 StartSFX6CRisingFade         ; effect $6c (bank $07): C#3 with a rising sweep
+1f:503b UpdateSFX6CRisingFade        ; effect $6c: D4, then A4 fading
+1f:5076 StartSFX6DTick               ; effect $6d (bank $11): short G5 tick, skipped while song $62 plays
+1f:5082 UpdateSFX6DTick              ; effect $6d: quiet G5, end
+1f:50a0 StartSFX6ESparkle            ; effect $6e: queue square-2 effect $03, start a high broken arpeggio at priority 1
+1f:50ab UpdateSFX6ESparkle           ; effect $6e: C6 G6 E6 B6 G6 D7 B6 F#7 D#7 A7, fading
+1f:510e StartSFX03Sparkle            ; square-2 effect $03 (partner of $6e): C6
+1f:5114 UpdateSFX03Sparkle           ; square-2 effect $03: same broken arpeggio as $6e, fading
+1f:516d StartSFX6FMelody             ; effect $6f: queue noise effect $40, start a short square-1 melody
+1f:5178 UpdateSFX6FMelody            ; effect $6f: G5, C5, then E5 B5 G5 E5 G5 D6 B5 G5 B5 D6
+1f:51fb StartNoise40Hit              ; noise effect $40 (partner of $6f): one noise hit
+1f:5201 UpdateNoise40Hit             ; noise effect $40: wait, then end
+1f:520d StartSFX70Chime              ; effect $70: queue noise effect $3e, F5 with a rising sweep
+1f:5218 UpdateSFX70Chime             ; effect $70: G#5 sliding to F#5 with a fading volume
+1f:522d StartNoise3EHit              ; noise effect $3e (partner of $70): noise hit
+1f:5233 UpdateNoise3EHit             ; noise effect $3e: second noise hit, then end
+1f:524f StartSFX71FallingWobble      ; start for queue-1 effect $71
+1f:5258 UpdateSFX71FallingWobble     ; effect $71: B3 down to G3, then fading G3/C4 alternation (start 1f:524f stops all sound first)
+1f:530b StartSFX72RisingTriad        ; effect $72 (bank $11 tally): C6 note
+1f:5311 UpdateSFX72RisingTriad       ; effect $72: C6 E6 G6, end
+1f:5344 StartSFX73Warble             ; effect $73: F6 note, short duty
+1f:534a UpdateSFX73Warble            ; effect $73: F6 E6 D#6 warble twice, then G5 fading
+1f:53c7 StartSmallSkidSFX            ; effect $74 (reversing direction at speed, small player): quiet C6
+1f:53cd UpdateSmallSkidSFX           ; effect $74: A#5 A5 B6 C#6 one frame each
+1f:5408 StartBigSkidSFX              ; effect $75 (reversing direction at speed, big player): quiet F5
+1f:540e UpdateBigSkidSFX             ; effect $75: D#5 D5 E5 F#5 one frame each
+1f:5449 StartSFX76Arpeggio           ; effect $76 (bank $09 menu, after PlaySelectSound): stop all sound, queue square-2 effect $04, priority 1
+1f:5457 UpdateSFX76Arpeggio          ; effect $76: G5 B5 D6 F6 ... arpeggio with fading echoes
+1f:5552 StartSFX04Arpeggio           ; square-2 effect $04 (partner of $76): G5
+1f:5558 UpdateSFX04Arpeggio          ; square-2 effect $04: same arpeggio as $76, fading
+1f:5636 StartSFX77RisingSlide        ; effect $77 (UpdateCamera): C5 note, not while square-2 effect $25 plays
+1f:5647 UpdateSFX77RisingSlide       ; effect $77: slide the pitch up every frame, second note, stop
+1f:567f StartSFX78Melody             ; start for queue-1 effect $78
+1f:5685 UpdateSFX78Melody            ; effect $78 (bank $13): falling melody E6 D6 C6 ... C#5 with fading repeats (start 1f:567f)
+1f:5762 StartCoinSFX                 ; square-2 effect $24 (CollectCoin; also the entry for unused ids $05-$23): B5
+1f:5768 UpdateCoinSFX                ; square-2 effect $24: E6, then end
+1f:5782 StartPipeSFX                 ; square-2 effect $25 (side-pipe entry in FindPlayerBlockContacts, bank $0b, menus): stops effect $77
+1f:5790 UpdatePipeSFX                ; square-2 effect $25: falling arpeggio E6..A#2, three times
+1f:581c StartSFX26RisingFifths       ; square-2 effect $26 (bank $02 when spawning objects $0c/$3f): C4
+1f:5822 UpdateSFX26RisingFifths      ; square-2 effect $26: C4 G4 G#4 C#4 ... pairs of fifths rising by semitones
+1f:58af StartSFX27LongRisingFifths   ; start for queue-2 effect $27
+1f:58b5 UpdateSFX27LongRisingFifths  ; square-2 effect $27 (bank $02 when spawning object $20): longer $26 pattern
+1f:5908 StartPowerUpSFX              ; square-2 effect $28 (power-up collected: 1000 points, SetBlockContactBit growth code): C5
+1f:590e UpdatePowerUpSFX             ; square-2 effect $28: rising arpeggios on C, G#, A# every other frame
+1f:5964 StartOneUpSFX                ; square-2 effect $29 (GiveOneUp): E6, priority 1
+1f:596a UpdateOneUpSFX               ; square-2 effect $29: G6 E7 C7 D7 G7
+1f:59a7 StartMazeChimeSFX            ; square-2 effect $2f (UpdateMazeCheck)
+1f:59ad UpdateMazeChimeSFX           ; square-2 effect $2f (UpdateMazeCheck, player at the checked height): E6/C6 fading
+1f:59ea StartBuzzerSFX               ; square-2 effect $30 (menus, link cable, camera): low G#2 square buzz
+1f:59f0 UpdateBuzzerSFX              ; square-2 effect $30: toggle NR23 each frame, then end
+1f:5a27 StartSFX31DoubleChime        ; square-2 effect $31 (menus, bank $04): E6
+1f:5a2d UpdateSFX31DoubleChime       ; square-2 effect $31: C6 E6 C6
+1f:5a5c StartNoise41Rattle           ; noise effect $41 (FindPlayerBlockContacts when breaking a block, others): noise burst
+1f:5a62 UpdateNoise41Rattle          ; noise effect $41: 15 changing noise steps, fading
+1f:5aea StartBowserFlameSFX          ; start for queue-3 effect $42
+1f:5af0 UpdateBowserFlameSFX         ; noise effect $42 (UpdateBowserFlameSpawner, Bowser): long noise rush
+1f:5b18 StartSFX4FFallingSweep       ; effect $4f (UpdateFlyingCheepCheepSpawner, others): A4 with a fast falling sweep
+1f:5b1e UpdateSFX4FFallingSweep      ; effect $4f: wait, then end
+1f:5b2b StartSFX50RisingSteps        ; start for queue-1 effect $50
+1f:5b31 UpdateSFX50RisingSteps       ; effect $50: E3 F#3 G#3 A#3 C4 each with a quiet echo (start 1f:5b2b)
+1f:5b94 StartSFX51Warble             ; start for queue-1 effect $51
+1f:5b9a UpdateSFX51Warble            ; effect $51 (UpdatePlayer, toggling free-movement debug mode): C6-D#6 vibrato (start 1f:5b94)
+1f:5c0d StartSFX52RisingTone         ; effect $52
+1f:5c13 UpdateSFX52RisingTone        ; effect $52: pitch rises as the timer counts down
+1f:5c26 StartSFX53LowPulse           ; start for queue-1 effect $53
+1f:5c2c UpdateSFX53LowPulse          ; effect $53: low D3 with the duty toggling
+1f:5c8f StartSFX54RisingRun          ; start for queue-1 effect $54
+1f:5c95 UpdateSFX54RisingRun         ; effect $54: rising run with grace notes E4..A5
+1f:5cfb StartSFX55FallingSteps       ; start for queue-1 effect $55
+1f:5d01 UpdateSFX55FallingSteps      ; effect $55: falling 4-note groups B4..A#3
+1f:5d64 StartSFX56DiveAndRise        ; start for queue-1 effect $56
+1f:5d6a UpdateSFX56DiveAndRise       ; effect $56: long falling scale F#5..A#2 then rising to E7 (start 1f:5d64)
+1f:5e65 StartSFX57Sequence           ; effect $57
+1f:5e6b UpdateSFX57Sequence          ; effect $57: steps through a list of notes
+1f:5e89 StartSFX58FallingNotes       ; start for queue-1 effect $58
+1f:5e8f UpdateSFX58FallingNotes      ; effect $58: falling notes C5..C2 with quiet pulses
+1f:5f23 StartSFX59RisingOctaves      ; start for queue-1 effect $59
+1f:5f29 UpdateSFX59RisingOctaves     ; effect $59: octave pairs rising by fourths D3..B7
+1f:5f47 RetriggerSFX59Note           ; effect $59 helper: NR12 = $92, d = $80 (restart the note), a = $16
+1f:5fa4 StartSFX5AShortNote          ; effect $5a: one short note
+1f:5faa UpdateSFX5AShortNote         ; effect $5a: end when its time runs out
+1f:5fb7 StartSFX5BSilenceAll         ; effect $5b: like $4d, silence all channels and keep the song id in wDED1
+1f:5fcf UpdateSFX5BSilenceAll        ; update for queue-1 effect $5b
+1f:5fe4 StartSFX5CResumeMusic        ; effect $5c: put the paused song id back (wDED1 -> wDE69)
+1f:5fed UpdateSFX5CResumeMusic       ; effect $5c: ends at once
+1f:5ff0 StartSFX5DRisingSparkle      ; start for queue-1 effect $5d
+1f:5ff6 UpdateSFX5DRisingSparkle     ; effect $5d: rising note pairs G5..C8 with a fading volume (start 1f:5ff0, priority 2)
+1f:6053 StartSFX5EFallingScale       ; start for queue-1 effect $5e
+1f:6059 UpdateSFX5EFallingScale      ; effect $5e: chromatic fall B4..G3, fading (start 1f:6053, priority 2)
+1f:60dc StartSFX2ANoteSequence       ; square-2 effect $2a: each call plays the next note of G4 E4 G4 E4 G4 E4 C4 E4 (wDED3)
+1f:6105 UpdateSFX2ANoteSequence      ; update for queue-2 effect $2a
+1f:611b StartSFX2BBlip               ; start for queue-2 effect $2b
+1f:6121 UpdateSFX2BBlip              ; square-2 effect $2b: A#5 A5 B5 C#6
+1f:6144 StartSFX2CRisingScale        ; start for queue-2 effect $2c
+1f:614a UpdateSFX2CRisingScale       ; square-2 effect $2c: rising F#3..D6, priority 2
+1f:61a4 StartSFX2DFallingBuzz        ; start for queue-2 effect $2d
+1f:61aa UpdateSFX2DFallingBuzz       ; square-2 effect $2d: low falling C3..C#2 twice, priority 3
+1f:6224 StartSFX2EAlternating        ; start for queue-2 effect $2e
+1f:622a UpdateSFX2EAlternating       ; square-2 effect $2e: C6/G5 alternating, priority 4
+1f:624d StartSFX34Alias              ; square-2 effect $34: same as effect $3b
+1f:6250 UpdateSFX34Alias             ; square-2 effect $34: same as effect $3b
+1f:6253 StartSFX35Alias              ; square-2 effect $35: same as effect $3c
+1f:6256 UpdateSFX35Alias             ; square-2 effect $35: same as effect $3c
+1f:625a StartSFX36RisingArpeggio     ; start for queue-2 effect $36
+1f:6260 UpdateSFX36RisingArpeggio    ; square-2 effect $36 (bank $11): C5 E5 G5 B5 D6 F#6 A6, fading
+1f:62a4 StartSFX37Trill              ; start for queue-2 effect $37
+1f:62ad UpdateSFX37Trill             ; square-2 effect $37: A6/B6 trill with volume changes
+1f:62fc StartSFX38Chime              ; square-2 effect $38 (first of the 5 chimes $38-$3c played by home 00:2da4)
+1f:6307 UpdateSFX38Chime             ; square-2 effect $38: next note, duty change on the last step
+1f:634c StartSFX39Tone               ; square-2 effect $39: one held note
+1f:6357 UpdateSFX39Tone              ; square-2 effect $39
+1f:639c StartSFX3ATone               ; square-2 effect $3a: one held note
+1f:63a7 UpdateSFX3ATone              ; square-2 effect $3a
+1f:63ec StartSFX3BTone               ; square-2 effect $3b: one held note
+1f:63f7 UpdateSFX3BTone              ; square-2 effect $3b
+1f:6467 StartSFX3CFanfare            ; start for queue-2 effect $3c
+1f:6472 UpdateSFX3CFanfare           ; square-2 effect $3c (also $35): G5 C6 E6 C6 D6 F#6 A6 G#6 (start 1f:6467)
+1f:6506 StartSFX3DTicking            ; square-2 effect $3d: queue noise effect $3f, start high D#7 ticks
+1f:6511 UpdateSFX3DTicking           ; square-2 effect $3d: tick pattern, looping on steps $10/$11
+1f:652b GetSFX3DLoopStep             ; a = $10 + (a & 1)
+1f:6570 StartNoise3FTick             ; noise effect $3f (partner of $3d): short noise tick
+1f:6576 UpdateNoise3FTick            ; noise effect $3f: repeat the tick, then end
+1f:658d StartWave43Bass              ; start for queue-3 effect $43
+1f:65b0 UpdateWave43Bass             ; wave effect $43: low C#3/C#2 notes with volume changes, then rising
+1f:6613 StartWave44SFX               ; wave effect $44: load a wave pattern and play it
+1f:661f UpdateWave44SFX              ; wave effect $44: end when its time runs out
+1f:663c StartWave45Melody            ; start for queue-3 effect $45
+1f:6648 UpdateWave45Melody           ; wave effect $45: frequency/volume pairs from a table, 21 steps (start 1f:663c)
+1f:6700 StartNoise46Sweep            ; noise effect $46 (bank $0a, bank $11): noise note
+1f:6706 UpdateNoise46Sweep           ; noise effect $46: change the noise frequency every other frame from a table
+1f:6728 RetriggerNoise46             ; noise effect $46 helper: NR42 = $87, d = $80 (restart)
+1f:674c StartNoise47Stepped          ; noise effect $47 (bank $11): each call uses the next of 20 noise settings (wDED3, max 20)
+1f:67bc UpdateNoise47Stepped         ; update for queue-3 effect $47
+1f:67c3 StartNoise48Burst            ; noise effect $48 (bank $15): noise burst
+1f:67c9 UpdateNoise48Burst           ; noise effect $48: two more noise steps, then end
+1f:6897 LoadSFXSlideFreq             ; hl = square register block: wDEC0/wDEC1 = its frequency (for per-frame slides)
+1f:68fb StopMusicAndSFX              ; stop the song and every effect, clear all channel state, silence the channels
+
+; --- RAM (from the routine survey) ------------------------------------------
+00:de69 wMusicPlaying                 ; id of the song playing - $40 ($22-$3f), 0 = none
+00:de90 wSFX1Timer                    ; frames left in the square-1 effect's current step
+00:de92 wSFX2Timer                    ; frames left in the square-2 effect's current step
+00:de93 wSFX3Timer                    ; frames left in the noise/wave effect's current step
+00:de94 wSFX1Step                     ; step number of the square-1 effect
+00:de96 wSFX2Step                     ; step number of the square-2 effect
+00:de98 wSFX3Step                     ; step number of the noise/wave effect
+00:dec6 wSFX1Priority                 ; 0, 1 or 2: which queue-1 effects may interrupt the current one
+00:dec8 wSFX2Priority                 ; 0-4: which queue-2 effects may interrupt the current one
+00:dec9 wSFX3Priority                 ; nonzero: only noise/wave effect $45 may interrupt
+00:deca wMusicID                      ; id of the current song ($ff after StopMusic)
+00:decb wPrevMusicID                  ; id of the song before it
+00:decd wSquare2SFXLocked             ; nonzero: square-2 effects are not started
+00:ded1 wPausedMusic                  ; wMusicPlaying saved by the pause effects $4d/$5b, restored by $4e/$5c

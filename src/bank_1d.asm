@@ -17,14 +17,14 @@ Jump_1d_401e:
 	or [hl]
 	ld hl, wSFXQueue3
 	or [hl]
-	call nz, Call_1d_4fff
+	call nz, SoundRequestHook
 	ld a, [wSFXQueue1]
 	cp $6e
 	jr nz, Jump_1d_404a
-	ld a, [wDE69]
+	ld a, [wMusicPlaying]
 	cp $37
 	jr nz, Jump_1d_404a
-	ld a, [wDECB]
+	ld a, [wPrevMusicID]
 	cp $7d
 	jr z, Jump_1d_4047
 	ld a, $ff
@@ -38,15 +38,15 @@ Jump_1d_404a:
 Jump_1d_4051:
 	xor a
 	ldh [rNR31], a
-	call Call_1d_4745
+	call UpdateMusic
 	ret
 	db $af, $ea, $ce, $de, $c9
 Jump_1d_405d:
-	call Call_1d_4192
+	call StartMusic
 	jr Jump_1d_4051
 
-Call_1d_4062:
-	ld de, wDE93
+UpdateMusicNoiseHit:
+	ld de, wSFX3Timer
 	ld hl, wSFXQueue3
 	ld a, [hli]
 	cp $01
@@ -85,7 +85,8 @@ Jump_1d_4099:
 	ld a, [hl]
 	ld [de], a
 	ret
-Data_1d_40a2:
+
+MusicHeaderPointers:
 	db $25, $51, $25, $51, $25, $51, $25, $51, $25, $51, $25, $51, $25, $51, $25, $51
 	db $25, $51, $25, $51, $25, $51, $25, $51, $25, $51, $25, $51, $25, $51, $25, $51
 	db $25, $51, $25, $51, $25, $51, $25, $51, $25, $51, $25, $51, $25, $51, $25, $51
@@ -95,7 +96,7 @@ Data_1d_40a2:
 	db $14, $50, $94, $50, $ce, $68, $90, $69, $7f, $6a, $b4, $6b, $a1, $6d, $a4, $70
 	db $3c, $72, $28, $73, $11, $74, $87, $75, $ef, $77, $bd, $7a, $7c, $7d
 
-Call_1d_4120:
+MusicTablePointer:
 	inc e
 	dec a
 	sla a
@@ -110,7 +111,7 @@ Call_1d_4120:
 	ld a, h
 	ret
 
-Call_1d_412f:
+LoadWaveRAMFromHL:
 	push bc
 	ld c, $30
 Jump_1d_4132:
@@ -123,13 +124,13 @@ Jump_1d_4132:
 	pop bc
 	ret
 
-Call_1d_413c:
+ResetNoiseSFXState:
 	xor a
 	ld [wSFXPlaying3], a
 	ld [wDE4F], a
-	ld [wDE98], a
-	ld [wDE93], a
-	ld [wDEC9], a
+	ld [wSFX3Step], a
+	ld [wSFX3Timer], a
+	ld [wSFX3Priority], a
 	ld [wDEA3], a
 	ld a, $08
 	ldh [rNR42], a
@@ -137,22 +138,22 @@ Call_1d_413c:
 	ldh [rNR44], a
 	ret
 
-Call_1d_4158:
-	ld a, [wDE69]
+StopMusic:
+	ld a, [wMusicPlaying]
 	and a
 	ret z
-	ld a, [wDECA]
-	ld [wDECB], a
+	ld a, [wMusicID]
+	ld [wPrevMusicID], a
 	ld a, $ff
-	ld [wDECA], a
-	ld a, [wDE69]
+	ld [wMusicID], a
+	ld a, [wMusicPlaying]
 	cp $2d
 	jr z, Jump_1d_4172
 	jp Jump_1d_4da2
 Jump_1d_4172:
-	ld [wDED1], a
+	ld [wPausedMusic], a
 	xor a
-	ld [wDE69], a
+	ld [wMusicPlaying], a
 	ld [wDED2], a
 	ldh [rNR32], a
 	ld a, $11
@@ -163,13 +164,13 @@ Jump_1d_4172:
 	ldh [rNR44], a
 	ret
 Jump_1d_418b:
-	ld a, [wDED1]
-	ld [wDE69], a
+	ld a, [wPausedMusic]
+	ld [wMusicPlaying], a
 	ret
 
-Call_1d_4192:
+StartMusic:
 	cp $ff
-	jr z, Call_1d_4158
+	jr z, StopMusic
 	jr Jump_1d_41b7
 	db $fe, $11, $30, $03, $c3, $4e, $42, $fe, $21, $30, $03, $c3, $58, $40, $fe, $31
 	db $30, $03, $c3, $58, $40, $fe, $41, $d2, $b7, $41, $c6, $e0, $c3, $4e, $42
@@ -184,7 +185,7 @@ Jump_1d_41c1:
 	ret
 Jump_1d_41c6:
 	ld b, a
-	ld a, [wDE69]
+	ld a, [wMusicPlaying]
 	add a, $40
 	cp [hl]
 	jr nz, Jump_1d_41dd
@@ -199,14 +200,14 @@ Jump_1d_41dd:
 	ld a, [hl]
 	cp $6d
 	jr nz, Jump_1d_41ea
-	ld a, [wDED1]
+	ld a, [wPausedMusic]
 	cp $2d
 	jp z, Jump_1d_418b
 Jump_1d_41ea:
-	ld a, [wDECA]
-	ld [wDECB], a
+	ld a, [wMusicID]
+	ld [wPrevMusicID], a
 	ld a, [hli]
-	ld [wDECA], a
+	ld [wMusicID], a
 	ld [hl], a
 	xor a
 	ld [wDED2], a
@@ -217,14 +218,14 @@ Jump_1d_41ea:
 	ld b, a
 	ld a, $01
 	ld [wDED0], a
-	ld a, [wDECB]
+	ld a, [wPrevMusicID]
 	cp $62
-	call z, Call_1d_4214
+	call z, GetMusic62ResumeOffset
 	ld [wDED5], a
 	ld a, b
 	jr Jump_1d_424e
 
-Call_1d_4214:
+GetMusic62ResumeOffset:
 	ld a, [wDE20]
 	sub $30
 	ret
@@ -245,7 +246,7 @@ Jump_1d_4238:
 	ld [wDED0], a
 Jump_1d_424a:
 	ld a, b
-	ld hl, wDE69
+	ld hl, wMusicPlaying
 Jump_1d_424e:
 	dec hl
 	ld [hli], a
@@ -255,10 +256,10 @@ Jump_1d_424e:
 	ld a, b
 	ld [hl], a
 	ld b, a
-	ld hl, Data_1d_40a2
+	ld hl, MusicHeaderPointers
 	and $7f
-	call Call_1d_4120
-	call Call_1d_446d
+	call MusicTablePointer
+	call InitSongChannels
 	jp Jump_1d_4411
 Data_1d_4267:
 	db $01, $00, $ff, $ff, $00, $00, $01, $00, $ff, $ff, $00, $00, $01, $00, $ff, $ff
@@ -312,7 +313,7 @@ Jump_1d_4400:
 	pop hl
 	jp Jump_1d_4960
 Jump_1d_4411:
-	ld a, [wDE69]
+	ld a, [wMusicPlaying]
 	ld hl, Data_1d_4267
 	ld bc, wDE55
 	ld a, [hli]
@@ -341,7 +342,7 @@ Jump_1d_4411:
 	ld [bc], a
 	ret
 
-Call_1d_4434:
+UpdateMusicPanning:
 	ld hl, wDE55
 	ld a, [hli]
 	cp $01
@@ -373,7 +374,7 @@ Jump_1d_4458:
 	ldh [rNR51], a
 	ret
 
-Call_1d_445c:
+MusicCopyPointedWord:
 	ld a, [hli]
 	ld c, a
 	ld a, [hl]
@@ -386,7 +387,7 @@ Call_1d_445c:
 	ld [de], a
 	ret
 
-Call_1d_4467:
+MusicCopyWord:
 	ld a, [hli]
 	ld [de], a
 	inc e
@@ -394,7 +395,7 @@ Call_1d_4467:
 	ld [de], a
 	ret
 
-Call_1d_446d:
+InitSongChannels:
 	ld a, [wSFXPlaying3]
 	cp $05
 	jr z, Jump_1d_448f
@@ -410,37 +411,37 @@ Call_1d_446d:
 	jr z, Jump_1d_448f
 	cp $3f
 	jr z, Jump_1d_448f
-	call Call_1d_413c
+	call ResetNoiseSFXState
 Jump_1d_448f:
-	call Call_1d_4dd0
+	call ResetSoundEffectState
 	ld de, wDE00
 	ld b, $00
 	ld a, [hli]
 	ld [de], a
 	inc e
-	call Call_1d_4467
+	call MusicCopyWord
 	ld de, wDE10
-	call Call_1d_4467
+	call MusicCopyWord
 	ld de, wDE20
-	call Call_1d_4467
+	call MusicCopyWord
 	ld de, wDE30
-	call Call_1d_4467
+	call MusicCopyWord
 	ld de, wDE40
-	call Call_1d_4467
+	call MusicCopyWord
 
-Call_1d_44b5:
+RewindMusicChannels:
 	ld hl, wDE10
 	ld de, wDE14
-	call Call_1d_445c
+	call MusicCopyPointedWord
 	ld hl, wDE20
 	ld de, wDE24
-	call Call_1d_445c
+	call MusicCopyPointedWord
 	ld hl, wDE30
 	ld de, wDE34
-	call Call_1d_445c
+	call MusicCopyPointedWord
 	ld hl, wDE40
 	ld de, wDE44
-	call Call_1d_445c
+	call MusicCopyPointedWord
 	ld bc, $0410
 	ld hl, wDE12
 Jump_1d_44df:
@@ -473,7 +474,7 @@ Jump_1d_450b:
 	xor a
 	ld l, e
 	ld h, d
-	call Call_1d_412f
+	call LoadWaveRAMFromHL
 Jump_1d_4511:
 	pop hl
 	jr Jump_1d_453e
@@ -523,7 +524,7 @@ Jump_1d_454a:
 	pop de
 	ret
 
-Call_1d_4550:
+AddTwoToWordAtHL:
 	push de
 	ld a, [hli]
 	ld e, a
@@ -586,9 +587,9 @@ Jump_1d_4599:
 	bit 7, [hl]
 	jr nz, Jump_1d_4560
 	pop hl
-	call Call_1d_49b8
+	call UpdateMusicPitchEffects
 	push hl
-	call Call_1d_4a41
+	call UpdateMusicVolumeEnvelopes
 	pop hl
 Jump_1d_45b3:
 	dec l
@@ -599,13 +600,13 @@ Jump_1d_45b8:
 	dec l
 	dec l
 	dec l
-	call Call_1d_4550
+	call AddTwoToWordAtHL
 Jump_1d_45bf:
 	ld a, l
 	add a, $04
 	ld e, a
 	ld d, h
-	call Call_1d_445c
+	call MusicCopyPointedWord
 	cp $00
 	jr z, Jump_1d_45ea
 	cp $ff
@@ -615,7 +616,7 @@ Jump_1d_45bf:
 Jump_1d_45d3:
 	dec l
 	push hl
-	call Call_1d_4550
+	call AddTwoToWordAtHL
 	call ReadPointedByte
 	ld e, a
 	call IncWordAtHL
@@ -628,7 +629,7 @@ Jump_1d_45d3:
 	ld [hld], a
 	jr Jump_1d_45bf
 Jump_1d_45ea:
-	ld a, [wDE69]
+	ld a, [wMusicPlaying]
 	cp $31
 	jp nz, Jump_1d_46a7
 	ld a, [wDED5]
@@ -640,7 +641,7 @@ Jump_1d_45ea:
 	jp Jump_1d_401e
 Jump_1d_4603:
 	push af
-	call Call_1d_4158
+	call StopMusic
 	pop af
 	cp $1c
 	jr nz, Jump_1d_460e
@@ -666,10 +667,10 @@ Jump_1d_460e:
 	call StoreHLAtDE
 	xor a
 	ld [wDE00], a
-	ld hl, Data_1d_4d62
+	ld hl, MusicDefaultNoteLengths
 	ld de, wDE01
 	call StoreHLAtDE
-	call Call_1d_44b5
+	call RewindMusicChannels
 	ld hl, $0067
 	ld de, wDE16
 	call StoreHLAtDE
@@ -698,9 +699,9 @@ Jump_1d_460e:
 	ld [wDE3B], a
 	ld [wDE4B], a
 	ld a, $22
-	ld [wDE69], a
+	ld [wMusicPlaying], a
 	ld a, $62
-	ld [wDECA], a
+	ld [wMusicID], a
 	ret
 
 StoreHLAtDE:
@@ -711,12 +712,12 @@ StoreHLAtDE:
 	ld [de], a
 	ret
 Jump_1d_46a7:
-	ld hl, wDE69
+	ld hl, wMusicPlaying
 	ld [hl], $00
-	call Call_1d_4158
+	call StopMusic
 	ret
 
-Func_1d_46b0:
+MusicCmdSetNoteLengths:
 	call IncWordAtHL
 	call ReadPointedByte
 	ld [wDE01], a
@@ -812,15 +813,15 @@ Jump_1d_473f:
 	ld [wDE81], a
 	jr Jump_1d_4734
 
-Call_1d_4745:
-	ld hl, wDE69
+UpdateMusic:
+	ld hl, wMusicPlaying
 	ld a, [hl]
 	and a
 	ret z
 	ld a, [wDECE]
 	and a
 	ret z
-	call Call_1d_4434
+	call UpdateMusicPanning
 	ld a, $01
 	ld [wSoundChannel], a
 	ld hl, wDE10
@@ -869,7 +870,7 @@ Jump_1d_4767:
 	ld a, [wDED0]
 	and a
 	jr z, Jump_1d_47ce
-	ld a, [wDECA]
+	ld a, [wMusicID]
 	cp $68
 	jr z, Jump_1d_47c1
 	cp $65
@@ -1003,7 +1004,7 @@ Jump_1d_4878:
 	ld b, h
 	ld c, l
 Jump_1d_487b:
-	ld hl, Data_1d_4c2f
+	ld hl, MusicNoteFrequencies
 	add hl, bc
 	ld a, [hli]
 	ld [de], a
@@ -1026,7 +1027,7 @@ Jump_1d_4891:
 	cp $ff
 	jr z, Jump_1d_48af
 	ld de, wDE46
-	ld hl, Data_1d_4cc1
+	ld hl, MusicNoiseDrums
 	add hl, bc
 Jump_1d_489e:
 	ld a, [hli]
@@ -1045,7 +1046,7 @@ Jump_1d_48af:
 	jp nz, Jump_1d_4993
 	ld a, $01
 	ld [wSFXQueue3], a
-	call Call_1d_4062
+	call UpdateMusicNoiseHit
 	jp Jump_1d_4993
 Jump_1d_48c2:
 	push hl
@@ -1221,7 +1222,7 @@ Jump_1d_49b6:
 	pop hl
 	ret
 
-Call_1d_49b8:
+UpdateMusicPitchEffects:
 	push hl
 	ld a, l
 	add a, $06
@@ -1289,10 +1290,10 @@ Jump_1d_4a1c:
 	ld hl, rIE
 	pop de
 	add hl, de
-	call Call_1d_4b54
+	call SetMusicChannelFreq
 	jp Jump_1d_49da
 
-Call_1d_4a41:
+UpdateMusicVolumeEnvelopes:
 	ld a, [wDE1B]
 	and a
 	jr nz, Jump_1d_4a85
@@ -1363,9 +1364,9 @@ Jump_1d_4a85:
 	ldh [rNR24], a
 	ret
 
-Func_1d_4ac1:
+MusicCmdLockSquare2SFX:
 	ld a, $01
-	ld [wDECD], a
+	ld [wSquare2SFXLocked], a
 	call IncWordAtHL
 	jp Jump_1d_4767
 	db $af, $18, $f4, $3e, $01, $ea, $9e, $de, $cd, $44, $45, $c3, $67, $47, $af, $ea
@@ -1374,7 +1375,7 @@ Jump_1d_4ae0:
 	cp $02
 	jp z, Jump_1d_49b6
 	ld bc, wDE9F
-	call Call_1d_4b12
+	call MusicIncByteAtBC
 	ld c, $1c
 	ld b, $40
 	cp $03
@@ -1396,7 +1397,7 @@ Jump_1d_4b0d:
 	ldh [c], a
 	jp Jump_1d_49b6
 
-Call_1d_4b12:
+MusicIncByteAtBC:
 	ld a, [bc]
 	inc a
 	ld [bc], a
@@ -1423,17 +1424,17 @@ Jump_1d_4b2e:
 	ld [de], a
 	pop hl
 	push hl
-	call Call_1d_4b49
+	call GetMusicNoteFreq
 Jump_1d_4b3a:
 	ld hl, hFFE0
 	add hl, de
-	call Call_1d_4b54
+	call SetMusicChannelFreq
 	jp Jump_1d_49b6
 Jump_1d_4b44:
-	call Call_1d_4b6e
+	call GetSavedMusicFreq
 	jr Jump_1d_4b3a
 
-Call_1d_4b49:
+GetMusicNoteFreq:
 	ld a, $07
 	add a, l
 	ld l, a
@@ -1444,7 +1445,7 @@ Call_1d_4b49:
 	ld d, a
 	ret
 
-Call_1d_4b54:
+SetMusicChannelFreq:
 	ld de, wDEA4
 	call IndexByChannel
 	ld a, l
@@ -1466,7 +1467,7 @@ IndexByChannel:
 	ld e, a
 	ret
 
-Call_1d_4b6e:
+GetSavedMusicFreq:
 	ld de, wDEA4
 	call IndexByChannel
 	ld a, [de]
@@ -1521,12 +1522,12 @@ Jump_1d_4ba5:
 	pop hl
 	push hl
 	push de
-	call Call_1d_4b49
+	call GetMusicNoteFreq
 	ld h, d
 	ld l, e
 	pop de
 	add hl, de
-	call Call_1d_4b54
+	call SetMusicChannelFreq
 	jp Jump_1d_49da
 Jump_1d_4bc6:
 	dec e
@@ -1547,7 +1548,7 @@ Jump_1d_4c05:
 	cp $02
 	jp z, Jump_1d_49b6
 	ld bc, wDEDA
-	call Call_1d_4b12
+	call MusicIncByteAtBC
 	ld c, $1c
 	ld b, $60
 	cp $03
@@ -1561,15 +1562,18 @@ Jump_1d_4c05:
 	ld a, $02
 	ld [wDED9], a
 	jp Jump_1d_4b0d
-Data_1d_4c2f:
+
+MusicNoteFrequencies:
 	INCBIN "data/bank_1d_4c2f.bin", $0, $92
-Data_1d_4cc1:
+
+MusicNoiseDrums:
 	INCBIN "data/bank_1d_4c2f.bin", $92, $47
 Data_1d_4d08:
 	INCBIN "data/bank_1d_4c2f.bin", $d9, $f
 Data_1d_4d17:
 	INCBIN "data/bank_1d_4c2f.bin", $e8, $4b
-Data_1d_4d62:
+
+MusicDefaultNoteLengths:
 	INCBIN "data/bank_1d_4c2f.bin", $133, $1e
 Data_1d_4d80:
 	INCBIN "data/bank_1d_4c2f.bin", $151, $22
@@ -1577,9 +1581,9 @@ Jump_1d_4da2:
 	xor a
 	ld [wSFXPlaying3], a
 	ld [wDE4F], a
-	ld [wDE98], a
-	ld [wDE93], a
-	ld [wDEC9], a
+	ld [wSFX3Step], a
+	ld [wSFX3Timer], a
+	ld [wSFX3Priority], a
 	ld [wDEA3], a
 	ld [wDEE5], a
 	ld a, $08
@@ -1592,9 +1596,9 @@ Jump_1d_4da2:
 	ld [wDE55], a
 	xor a
 	ld [wMusicRequest], a
-	ld [wDE69], a
+	ld [wMusicPlaying], a
 
-Call_1d_4dd0:
+ResetSoundEffectState:
 	xor a
 	ld [wSFXPlaying1], a
 	ld [wSFXPlaying2], a
@@ -1611,19 +1615,19 @@ Call_1d_4dd0:
 	ld [wDEB9], a
 	ld [wDEBA], a
 	ld [wDEBB], a
-	ld [wDE94], a
+	ld [wSFX1Step], a
 	ld [wDE95], a
-	ld [wDE96], a
-	ld [wDE90], a
+	ld [wSFX2Step], a
+	ld [wSFX1Timer], a
 	ld [wDE91], a
-	ld [wDE92], a
-	ld [wDEC6], a
+	ld [wSFX2Timer], a
+	ld [wSFX1Priority], a
 	ld [wDEC7], a
-	ld [wDEC8], a
+	ld [wSFX2Priority], a
 	ld [wDEA0], a
 	ld [wDEA1], a
 	ld [wDEA2], a
-	ld [wDECD], a
+	ld [wSquare2SFXLocked], a
 	ld [wDED6], a
 	ld [wDED7], a
 	ld [wDED8], a
@@ -1633,7 +1637,7 @@ Call_1d_4dd0:
 	ld [wDEE3], a
 	ld [wDEE4], a
 	xor a
-	ld [wDED1], a
+	ld [wPausedMusic], a
 	ld [wDED3], a
 	ld a, $11
 	ld [wDE80], a
@@ -1653,7 +1657,7 @@ Call_1d_4dd0:
 	ret
 	ds 411, $00
 
-Call_1d_4fff:
+SoundRequestHook:
 	ret
 	db $a5, $01, $01, $01, $01, $01, $01, $01, $01, $00, $a5, $01, $01, $01, $01, $01
 	db $01, $01, $01, $00, $00, $08, $4d, $25, $50, $1f, $50, $2b, $50, $00, $00, $31

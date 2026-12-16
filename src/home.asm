@@ -88,7 +88,7 @@ Jump_016b:
 	ldh [rLCDC], a
 	ld a, $1f
 	ld [rROMB], a
-	call Call_1f_4000
+	call InitSound
 	ld a, $10
 	ldh [hFFB4], a
 	ld a, $00
@@ -1879,7 +1879,7 @@ UpdateSound:
 	ld a, $1f
 	ldh [hROMBank], a
 	ld [rROMB], a
-	call Call_1f_4006
+	call SFXEngineFrame
 	ret
 
 LoadPalettes:
@@ -2139,7 +2139,7 @@ ResetSoundIfRequested:
 	ld [wMusicRequest], a
 	ld a, $1f
 	ld [rROMB], a
-	call Call_1f_4000
+	call InitSound
 	ld a, $10
 	ldh [hFFB4], a
 Jump_1123:
