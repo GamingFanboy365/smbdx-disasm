@@ -1401,7 +1401,7 @@
 1d:4550 AddTwoToWordAtHL              ; the 16-bit pointer stored at hl += 2
 1d:46b0 MusicCmdSetNoteLengths        ; music command handler (no caller found): next 2 data bytes -> wMusicNoteLengths/wMusicNoteLengthsHi (note length table), continue (purpose unclear)
 1d:4745 UpdateMusic                   ; per frame: if a song is playing, update panning and step music channels 1-4 (wSoundChannel)
-1d:49b8 UpdateMusicPitchEffects       ; current channel: pitch slides/vibrato (wMusicSlideCounters/wMusicPitchBend) and the wave channel's volume steps
+1d:49b8 UpdateMusicPitchEffects       ; current channel: pitch slides/vibrato (wMusicVibratoCounters/wMusicPitchBend) and the wave channel's volume steps
 1d:4a41 UpdateMusicVolumeEnvelopes    ; square 1/2: write the next NR12/NR22 value from the song's envelope tables (wMusicCh1Envelope/wMusicCh2Envelope) unless an effect owns the channel
 1d:4ac1 MusicCmdLockSquare2SFX        ; music command handler (no caller found): wSquare2SFXLocked = 1 (square-2 effects not started), continue (purpose unclear)
 1d:4b12 MusicIncByteAtBC              ; a = ++[bc]
@@ -2557,7 +2557,7 @@
 00:de00 wMusicTranspose            ; song header byte 0: signed note transpose (0 = none)
 00:de01 wMusicNoteLengths          ; 16-bit pointer to the note length table (MusicDefaultNoteLengths)
 00:de02 wMusicNoteLengthsHi        ; high byte of wMusicNoteLengths
-00:de07 wMusicNoteCut              ; 4 bytes, one per channel: value from the note length and the channel's length-scale nibble; written only (purpose unclear)
+00:de07 wMusicNoteCut              ; 4 bytes, one per channel: ½, ¼ or ¾ of the note length (bits 7/6 of the instrument's second byte), minimum 2; written only, never read
 00:de10 wMusicCh1Sections          ; channel 1 (16-byte block): 16-bit pointer into the song's section list
 00:de12 wMusicCh1NoteTimer         ; channel 1: frames left in the current note
 00:de14 wMusicCh1DataPtr           ; channel 1: 16-bit pointer to the next music data byte
@@ -2566,8 +2566,8 @@
 00:de18 wMusicCh1Voice             ; channel 1: third byte of command $9d (default $80)
 00:de19 wMusicCh1Freq              ; channel 1: 16-bit note frequency, NR13 value
 00:de1a wMusicCh1FreqHi            ; channel 1: NR14 frequency bits
-00:de1b wMusicCh1EnvHold           ; channel 1: nonzero = envelope table not stepped
-00:de1c wMusicCh1Aux               ; channel 1: 16-bit, cleared at song start (purpose unclear)
+00:de1b wMusicCh1RestState         ; channel 1: 0 = note, 1 = first rest after a note, 2 = later rests (envelope table and pitch effects stop)
+00:de1c wMusicCh1LoopAddr          ; channel 1: 16-bit, address after the count of command $9b; command $9c jumps back to it
 00:de1e wMusicCh1EnvStep           ; channel 1: frames since the note started (envelope index, < $30)
 00:de1f wMusicCh1Flags             ; channel 1: bit 7 = square 1 is taken by a sound effect
 00:de20 wMusicCh2Sections          ; channel 2 block: section list pointer (also read by GetMusic62ResumeOffset)
@@ -2577,29 +2577,29 @@
 00:de28 wMusicCh2Voice             ; channel 2: third byte of command $9d (default $80)
 00:de29 wMusicCh2Freq              ; channel 2: NR23 frequency
 00:de2a wMusicCh2FreqHi            ; channel 2: NR24 frequency bits
-00:de2b wMusicCh2EnvHold           ; channel 2: nonzero = envelope not stepped
-00:de2c wMusicCh2Aux               ; channel 2: 16-bit, cleared at song start (purpose unclear)
+00:de2b wMusicCh2RestState         ; channel 2: same as wMusicCh1RestState
+00:de2c wMusicCh2LoopAddr          ; channel 2: loop address, as wMusicCh1LoopAddr
 00:de2e wMusicCh2EnvStep           ; channel 2: frames since the note started
 00:de2f wMusicCh2Flags             ; channel 2: bit 7 = square 2 is taken by a sound effect
 00:de30 wMusicCh3Sections          ; channel 3 (wave) block: section list pointer
 00:de34 wMusicCh3DataPtr           ; channel 3: data pointer
 00:de36 wMusicCh3WavePtr           ; channel 3: 16-bit pointer to the wave pattern (command $9d)
 00:de37 wMusicCh3WavePtrHi         ; high byte of wMusicCh3WavePtr
-00:de38 wMusicCh3Voice             ; channel 3: third byte of command $9d (default $21; bit 7 = NR32 $40 on note $06)
-00:de3b wMusicCh3CutTimer          ; channel 3: counts to 3, then the wave volume NR32 is cut
-00:de3c wMusicCh3Aux               ; channel 3: 16-bit, cleared at song start (purpose unclear)
+00:de38 wMusicCh3Voice             ; channel 3: NR32 value, third byte of command $9d (default $21); low nibble = pitch effect; bit 7: NR32 = $40 when 6 frames of the note are left (unused)
+00:de3b wMusicCh3RestState         ; channel 3 (wave): rest state; 2 -> 3 on the next frame, then NR32 = 0
+00:de3c wMusicCh3LoopAddr          ; channel 3: loop address, as wMusicCh1LoopAddr
 00:de3e wMusicCh3EnvStep           ; channel 3: frames since the note started
 00:de3f wMusicCh3Flags             ; channel 3: bit 7 = wave channel is taken by a sound effect
 00:de40 wMusicCh4Sections          ; channel 4 (noise) block: section list pointer
 00:de44 wMusicCh4DataPtr           ; channel 4: data pointer
 00:de46 wMusicCh4NoiseRegs         ; channel 4: noise register values copied from MusicNoiseDrums
 00:de4b wMusicCh4EnvHold           ; channel 4: cleared at song start (purpose unclear)
-00:de4c wMusicCh4Aux               ; channel 4: 16-bit, cleared at song start (purpose unclear)
+00:de4c wMusicCh4LoopAddr          ; channel 4: loop address, as wMusicCh1LoopAddr
 00:de4f wMusicCh4Flags             ; channel 4: bit 7 = noise channel is taken by a sound effect
 00:de51 wMusicPitchEffect          ; pitch effect type (1, 2, ...) of the channel being updated (UpdateMusicPitchEffects)
 00:de55 wMusicPanning              ; NR51 panning pattern state (counter then pattern bytes, de55-de5b); 1 = none
-00:de80 wMusicSquare1Env           ; NR12 value written for music notes on square 1 (default $11)
-00:de81 wMusicSquare2Env           ; NR22 value written for music notes on square 2 (default $11)
+00:de80 wMusicSquare1RestEnv       ; NR12 written on the first rest after a note (command $99; default $11; 0 = leave the note ringing)
+00:de81 wMusicSquare2RestEnv       ; NR22, as wMusicSquare1RestEnv
 00:de91 wSFX1Timer2                ; cleared with the effect timers, between wSFX1Timer and wSFX2Timer (purpose unclear)
 00:de95 wSFX1Step2                 ; second step counter: square-1 part of jingle effect $61
 00:de9e wMusicWaveEffect           ; wave channel effect on (set to 2 by a music command; 1 restarts it per note)
@@ -2609,7 +2609,7 @@
 00:dea2 wSFX2Work                  ; cleared with the effect state (purpose unclear)
 00:dea3 wSFX3Work                  ; noise/wave effect work byte, cleared by ResetNoiseSFXState (purpose unclear)
 00:dea4 wMusicChannelFreqs         ; 4 x 16-bit: last frequency written per music channel (SetMusicChannelFreq)
-00:deb0 wMusicSlideCounters        ; 2 bytes per channel: pitch slide counters, cleared on each note
+00:deb0 wMusicVibratoCounters      ; 2 bytes per channel: vibrato frame counter (MusicVibratoTable index, cycling) and a vibrato-running flag
 00:deb6 wMusicPitchBend            ; 2 bytes per channel (deb6-debd): byte 0 set to 1/0 by music commands $97/$98 (pitch bend on/off)
 00:deb7 wMusicPitchBendPlus1       ; channel 1 byte 1 of wMusicPitchBend, cleared on each note
 00:deb8 wMusicPitchBendPlus2       ; channel 2 byte 0 of wMusicPitchBend
@@ -2749,3 +2749,114 @@
 23:4000 FortuneTiles               ; $1800 bytes to $8000; font at $c0
 25:4800 MessageFont                ; tile for byte b at $4800 + (b xor $80) * 16
 31:5800 FortuneCards               ; 5 x ($360 text + $360 attributes), $6c0 apart
+
+; Music and sound effects (format in docs/music.md)
+1d:4009 MusicInitUnused           ; inside the db after SoundEngineFrame: clear $de00-$deff, NR52=$80, NR50=$77, NR51=$ff; target of the 1d:4000 vector, no caller found
+1d:4058 MusicDisableUpdates       ; wMusicActive = 0 (reached only from code skipped in StartMusic)
+1d:408b MusicNoiseHitRegs         ; NR41-NR44 + timer for music noise note $ff (no song uses it)
+1d:4090 MusicNoiseHitEndRegs      ; NR41-NR44 + timer written when that hit ends
+1d:4198 StartMusicOldIdRanges     ; skipped code (the jr before it jumps over it): old handling of ids $11/$21/$31/$41
+1d:418b ResumePausedMusic         ; request $6d while it is paused: wMusicPlaying = wPausedMusic
+1d:41c6 StartMusicChecked         ; id $62-$7f: same-song check, then load the song
+1d:421a MusicHurryFlags           ; byte per song $62-$7f: 1 = keep hurry mode (faster lengths) after jingle $71
+1d:4238 StartMusicCheckHurry      ; read MusicHurryFlags, clear wMusicHurry if 0
+1d:424e StartSongLoad             ; tail of StartMusic: set wMusicPlaying/wMusicActive, look up the header, InitSongChannels, panning
+1d:4267 MusicPanningTable         ; only the first 6 bytes are read (copied to wDE55; panning stays off)
+1d:43e7 MusicReloadWaveIfNeeded   ; wave note: reload wave RAM from wDE36 when an effect released the channel (wDEE7)
+1d:4411 InitMusicPanning          ; copy 6 bytes of MusicPanningTable to wDE55.., NR51
+1d:44f2 MusicLoadWavePattern      ; $9d on the wave channel: remember the pattern, copy it to wave RAM
+1d:4514 MusicCmdInstrument        ; command $9d a b c -> ch+6..8
+1d:4563 UpdateMusicHeldNote       ; channel mid-note: wave rest/staccato volume, pitch effects, envelopes
+1d:45b8 MusicNextSection          ; command $00: step the section list (end / $ffff jump / next section)
+1d:45d3 MusicSectionListJump      ; $ffxx entry: list position = next word
+1d:45ea MusicSongEnd              ; $00xx entry: stop, or after $71 resume/restart (wDED5)
+1d:4603 ResumeSong62AfterHurry    ; rebuild song $62's channel pointers at the saved offset
+1d:46a7 MusicStopAtEnd            ; wMusicPlaying = 0, StopMusic
+1d:46c4 MusicCmdSetTranspose      ; unreachable handler: next byte -> wDE00
+1d:46cd MusicNextCommand          ; step the data pointer and read the next command
+1d:46d3 MusicCmdLoop              ; command $9b nn: loop count into ch+$0f, loop address into ch+$0c
+1d:46f7 MusicCmdLoopEnd           ; command $9c: count down, jump back while non-zero
+1d:4713 MusicCmdVolume            ; command $9a xx: NR50 = xx & $77
+1d:4722 MusicCmdRestEnvelope      ; command $99 xx: wDE80/wDE81 for squares 1/2
+1d:4765 MusicReadChannelData      ; note timer ran out: read commands until a note
+1d:4767 MusicReadCommand          ; command dispatcher ($00 $9d $9b $9c $97 $98 $9a $99); $a0-$af length lookup inline (hurry tables if wMusicHurry), else note
+1d:480c MusicPlayNote             ; note byte in b: reset pitch effects, frequency/drum lookup, write registers
+1d:4891 MusicPlayNoiseNote        ; noise note: copy 5 bytes of MusicNoiseDrums (or $ff: noise hit)
+1d:48c2 MusicWriteChannelRegs     ; write NRx1-NRx4 for the note (first rest: rest envelope)
+1d:4998 MusicNextChannel          ; next channel block, or bump the envelope counters after channel 4
+1d:4acc MusicCmdUnlockSquare2SFX  ; unreachable handler: wSquare2SFXLocked = 0
+1d:4acf MusicCmdWaveFadeOn        ; unreachable handler: wDE9E = 1
+1d:4ada MusicCmdWaveFadeOff       ; unreachable handler: wDE9E = 0
+1d:4ae0 UpdateMusicWaveFade       ; wDE9E steps: NR32 $40/$60/$00 at counts 3/5,10/7 (never active)
+1d:4b16 MusicCmdBendOn            ; command $97: wDEB6[ch] = 1
+1d:4b25 MusicCmdBendOff           ; command $98: wDEB6[ch] = 0
+1d:4b2e UpdateMusicBend           ; frequency -= $20 every frame of the note
+1d:4b7b UpdateMusicVibratoFast    ; pitch effect 2: vibrato after 8 frames
+1d:4b8d UpdateMusicVibrato        ; pitch effect 1: vibrato after 24 frames
+1d:4bd2 MusicVibratoTable         ; 20 big-endian frequency offsets, one per frame
+1d:4bfa MusicCmdWaveFade2On       ; unreachable handler: wDED9 = 1
+1d:4c05 UpdateMusicWaveFade2      ; wDED9 steps: NR32 $60/$40/$20 (never active)
+1d:4cf9 MusicLengthsUnused1       ; 15-byte length table, not used
+1d:4d08 MusicLengthsHurry         ; lengths for $65/$71, hurry table for $62 $63 $66 $72
+1d:4d17 MusicLengthsQ16           ; quarter = 16 frames: $64 $66 $67 $6b $6c, hurry for $68 $7e
+1d:4d26 MusicLengthsQ20           ; $68 $69
+1d:4d35 MusicLengthsQ24           ; $6a
+1d:4d44 MusicLengthsUnused2
+1d:4d53 MusicLengthsUnused3
+1d:4d71 MusicLengthsUnused4
+1d:4d80 MusicLengthsHurry65       ; hurry table for $65
+1d:4d96 Song63Square1List         ; silent list: section 1d:4d9c, loop
+1d:4d9c MusicSilentLoopSection    ; 9b 20 ae 01 9c 00
+1d:4da2 StopMusicNow              ; silence everything, NR51 = $ff, clear request/playing, ResetSoundEffectState
+1d:5000 MusicSilentSection        ; a5 01 x8 00: 8 long rests, looped at the end of jingles
+1d:500a MusicSilentSection2       ; same
+1d:5132 Song62ResumeLists         ; song $62's square 2 list + 2 (base for ResumeSong62AfterHurry)
+1d:557f WavePatternStandard       ; 48 cc.. 84 00..: wave pattern of 14 songs
+1d:5c7e MusicEnvelope5c7e         ; 48-byte NR12/NR22 envelope tables follow: 5cae 5cde 5d0e 5ec4 60d4 6104 6134 66ca 691a 69e5 6bee 6c1e 6c4e 7108 72c3 7380 75ff
+1d:7f9e MusicSongSizes            ; word per song $62-$7f = size of its data block (not read)
+1d:5125 Song62Header              ; overworld
+1d:558f Song63Header              ; underground
+1d:563c Song64Header              ; flagpole / course clear
+1d:56e1 Song65Header              ; starman
+1d:57c9 Song66Header              ; underwater
+1d:594a Song67Header              ; player death
+1d:59dd Song68Header              ; castle
+1d:5ac6 Song69Header              ; game over
+1d:5b35 Song6AHeader              ; world 8 castle end
+1d:5bc0 Song6BHeader              ; castle clear
+1d:578d Song6CHeader              ; Super Players title
+1d:5d49 Song6DHeader              ; album
+1d:5ef4 Song6EHeader              ; congratulations screen
+1d:669f Song6FHeader              ; ending scene
+1d:6840 Song70Header              ; Challenge miss screen
+1d:5014 Song71Header              ; hurry up
+1d:5094 Song72Header              ; pipe intro
+1d:68ce Song73Header              ; Toy Box sub-menu
+1d:6990 Song74Header              ; Challenge results (A pressed)
+1d:6a7f Song75Header              ; file select / Toy Box / Challenge menu
+1d:6bb4 Song76Header              ; title screen
+1d:6da1 Song77Header              ; name entry / printing
+1d:70a4 Song78Header              ; Challenge results screen
+1d:723c Song79Header              ; VS result 0 / fortune result 4
+1d:7328 Song7AHeader              ; VS result 3
+1d:7411 Song7BHeader              ; VS result 1 / fortune result 0
+1d:7587 Song7CHeader              ; VS course select
+1d:77ef Song7DHeader              ; main menu
+1d:7abd Song7EHeader              ; VS race course
+1d:7d7c Song7FHeader              ; fortune teller / Mystery Room
+1f:4418 StartSquare1SFX           ; start the queue-1 effect (regs at hl) without changing its priority
+1f:440a StartSquare1SFXPriority2  ; same with wSFX1Priority = 2
+1f:444b ClearSquare1SFX           ; end the queue-1 effect without writing registers
+1f:4471 SetSquare1FreqRegs        ; hl = NR13, NR14 + timer
+1f:4485 DropSquare1Request        ; reject wSFXQueue1 and run the update instead
+1f:4610 DropSquare2Request        ; reject wSFXQueue2
+1f:47bd DropSFX3Request           ; reject wSFXQueue3
+1f:4795 ClearNoiseSFX             ; end the queue-3 effect without writing registers
+1f:47c4 StartSquare2SFXPriority2  ; wSFX2Priority = 2 (47c8: 3, 47cc: 4)
+1f:47d5 StartSquare2SFX           ; start the queue-2 effect (regs at hl)
+1f:47fb ClearSquare2SFX           ; end the queue-2 effect without writing registers
+1f:4833 WaveSFXEndRegs            ; NR30-NR34 + timer written when a wave effect ends
+1f:4839 EndWaveSFX                ; silence the wave channel, give it back to the music (wDEE7 = 1)
+1f:41b6 WriteSoundRegSkipZero     ; loop body of SetSquare1RegsSkipZero/SetSquare2RegsSkipZero: write [hl+] to port c unless 0
+1f:6871 WriteSoundRegs            ; b registers from port c; then timer -> [de]
+1f:67f1 PlaySFXNoteRequest        ; queue-1 ids $80-$a6: end effect / silence / note from SFXNoteFreqs

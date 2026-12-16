@@ -58,9 +58,10 @@ hand edits to `src/` are lost unless they are carried back into the tools.
 | `gfx/`, `data/` | *Extracted from your ROM, not committed:* graphics (PNG) and bulk data (binary) |
 | `include/hardware.inc` | Hardware register names (`rLCDC`, `rROMB`, …) |
 | `include/macros.inc` | `dwb` (a 3-byte far pointer: `dw addr` + `db BANK(addr)`) |
-| `tools/` | The disassembler, extractor, graphics exporter, level and text readers, emulator tracer and probe, and save forger |
+| `tools/` | The disassembler, extractor, graphics exporter, level, text and music readers, emulator tracer and probe, and save forger |
 | `docs/levels.md` | The level format: areas, warps, objects, Challenge overlays, enemy lists |
 | `docs/text.md` | The fonts, text formats and where every piece of text is |
+| `docs/music.md` | The music format, the sound engine and the sound effects |
 
 ### Engine notes
 
@@ -85,10 +86,10 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 
 | Measure | Progress | | Detail |
 | --- | --- | ---: | --- |
-| Labelled | `#############.......` | 63.0% | 661,081 of 1,048,576 ROM bytes have a known role |
-| Named | `####################` | 100.0% | 1,153 of 1,153 routines have real names |
+| Labelled | `#############.......` | 64.7% | 678,385 of 1,048,576 ROM bytes have a known role |
+| Named | `####################` | 100.0% | 1,160 of 1,160 routines have real names |
 | RAM named | `####################` | 100.0% | 1,217 of 1,217 RAM addresses the code uses have real names |
-| Decoded | `#########...........` | 44.0% | 307,628 of 698,735 data bytes are in a documented format |
+| Decoded | `#########...........` | 46.5% | 325,213 of 698,640 data bytes are in a documented format |
 
 <!-- progress:end -->
 
@@ -102,14 +103,14 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
   have a real name in `tools/symbols.txt`.
 * **Decoded:** data (everything except code, header and padding) in a documented format that a
   tool here can read: the graphics, the level data (areas, warps, objects, Challenge
-  overlays, enemy lists and metatiles) that `tools/levels.py` reads, and the text that
-  `tools/text.py` reads.
+  overlays, enemy lists and metatiles) that `tools/levels.py` reads, the text that
+  `tools/text.py` reads, and the songs and sound effect data that `tools/music.py` reads.
 
 ### Notes
 
 The generated disassembly is an **automatic first pass**:
 
-* About 121 KB of code is identified and disassembled, with about 6,600 labels.
+* About 120 KB of code is identified and disassembled, with about 6,700 labels.
   Small tables in code banks are `db`/`dw` data; graphics and bulk data are extracted from your
   ROM. Because every byte is reproduced exactly, any part that is classified wrongly still
   rebuilds correctly.
@@ -123,11 +124,12 @@ The generated disassembly is an **automatic first pass**:
   routines (and some variables) whose purpose is still uncertain are named for what they do, and their comment in
   `symbols.txt` says "purpose unclear". Jump targets inside routines keep mechanical names.
 * Graphics are extracted only where the tracer saw them loaded into VRAM. Other bulk data is
-  extracted as raw binaries. The level data and text among it are decoded: see
-  [docs/levels.md](docs/levels.md) and [docs/text.md](docs/text.md). Graphics the tracer
+  extracted as raw binaries. The level data, text and music among it are decoded: see
+  [docs/levels.md](docs/levels.md), [docs/text.md](docs/text.md) and
+  [docs/music.md](docs/music.md). Graphics the tracer
   never saw loaded are still undecoded.
 
-Good next steps are decoding the other data (palettes, music), and turning raw pointers
+Good next steps are decoding the other data (palettes first), and turning raw pointers
 inside data into labels.
 
 ## How the code was found

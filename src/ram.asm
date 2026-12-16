@@ -2007,9 +2007,9 @@ wMusicCh1Freq:: ; de19
 	ds 1
 wMusicCh1FreqHi:: ; de1a
 	ds 1
-wMusicCh1EnvHold:: ; de1b
+wMusicCh1RestState:: ; de1b
 	ds 1
-wMusicCh1Aux:: ; de1c
+wMusicCh1LoopAddr:: ; de1c
 	ds 2
 wMusicCh1EnvStep:: ; de1e
 	ds 1
@@ -2029,9 +2029,9 @@ wMusicCh2Freq:: ; de29
 	ds 1
 wMusicCh2FreqHi:: ; de2a
 	ds 1
-wMusicCh2EnvHold:: ; de2b
+wMusicCh2RestState:: ; de2b
 	ds 1
-wMusicCh2Aux:: ; de2c
+wMusicCh2LoopAddr:: ; de2c
 	ds 2
 wMusicCh2EnvStep:: ; de2e
 	ds 1
@@ -2047,9 +2047,9 @@ wMusicCh3WavePtrHi:: ; de37
 	ds 1
 wMusicCh3Voice:: ; de38
 	ds 3
-wMusicCh3CutTimer:: ; de3b
+wMusicCh3RestState:: ; de3b
 	ds 1
-wMusicCh3Aux:: ; de3c
+wMusicCh3LoopAddr:: ; de3c
 	ds 2
 wMusicCh3EnvStep:: ; de3e
 	ds 1
@@ -2063,7 +2063,7 @@ wMusicCh4NoiseRegs:: ; de46
 	ds 5
 wMusicCh4EnvHold:: ; de4b
 	ds 1
-wMusicCh4Aux:: ; de4c
+wMusicCh4LoopAddr:: ; de4c
 	ds 3
 wMusicCh4Flags:: ; de4f
 	ds 1
@@ -2089,9 +2089,9 @@ wSFXQueue3:: ; de78
 	ds 1
 wSFXPlaying3:: ; de79
 	ds 7
-wMusicSquare1Env:: ; de80
+wMusicSquare1RestEnv:: ; de80
 	ds 1
-wMusicSquare2Env:: ; de81
+wMusicSquare2RestEnv:: ; de81
 	ds 15
 wSFX1Timer:: ; de90
 	ds 1
@@ -2123,7 +2123,7 @@ wSFX3Work:: ; dea3
 	ds 1
 wMusicChannelFreqs:: ; dea4
 	ds 12
-wMusicSlideCounters:: ; deb0
+wMusicVibratoCounters:: ; deb0
 	ds 6
 wMusicPitchBend:: ; deb6
 	ds 1

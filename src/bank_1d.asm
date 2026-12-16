@@ -7,8 +7,20 @@ SECTION "ROM Bank $1d", ROMX[$4000], BANK[$1d]
 
 SoundEngineFrame:
 	jp Jump_1d_401e
-	db $21, $00, $de, $36, $00, $2c, $20, $fb, $3e, $80, $e0, $26, $3e, $77, $e0, $24
-	db $3e, $ff, $e0, $25, $c9
+
+MusicInitUnused:
+	ld hl, wMusicTranspose
+Jump_1d_400c:
+	ld [hl], $00
+	inc l
+	jr nz, Jump_1d_400c
+	ld a, $80
+	ldh [rNR52], a
+	ld a, $77
+	ldh [rNR50], a
+	ld a, $ff
+	ldh [rNR51], a
+	ret
 Jump_1d_401e:
 	ld a, [wSFXQueue1]
 	ld hl, wMusicRequest
@@ -40,7 +52,11 @@ Jump_1d_4051:
 	ldh [rNR31], a
 	call UpdateMusic
 	ret
-	db $af, $ea, $ce, $de, $c9
+
+MusicDisableUpdates:
+	xor a
+	ld [wMusicActive], a
+	ret
 Jump_1d_405d:
 	call StartMusic
 	jr Jump_1d_4051
@@ -58,7 +74,7 @@ UpdateMusicNoiseHit:
 Jump_1d_4073:
 	ld a, $01
 	ld [wSFXPlaying3], a
-	ld hl, Data_1d_408b
+	ld hl, MusicNoiseHitRegs
 	jp Jump_1d_4095
 Jump_1d_407e:
 	ld a, [de]
@@ -67,11 +83,13 @@ Jump_1d_407e:
 	ret nz
 	xor a
 	ld [wSFXPlaying3], a
-	ld hl, Data_1d_4090
+	ld hl, MusicNoiseHitEndRegs
 	jr Jump_1d_4095
-Data_1d_408b:
+
+MusicNoiseHitRegs:
 	db $3b, $80, $07, $c0, $02
-Data_1d_4090:
+
+MusicNoiseHitEndRegs:
 	db $00, $42, $02, $c0, $04
 Jump_1d_4095:
 	ld b, $04
@@ -149,7 +167,7 @@ StopMusic:
 	ld a, [wMusicPlaying]
 	cp $2d
 	jr z, Jump_1d_4172
-	jp Jump_1d_4da2
+	jp StopMusicNow
 Jump_1d_4172:
 	ld [wPausedMusic], a
 	xor a
@@ -163,7 +181,8 @@ Jump_1d_4172:
 	ldh [rNR24], a
 	ldh [rNR44], a
 	ret
-Jump_1d_418b:
+
+ResumePausedMusic:
 	ld a, [wPausedMusic]
 	ld [wMusicPlaying], a
 	ret
@@ -172,18 +191,35 @@ StartMusic:
 	cp $ff
 	jr z, StopMusic
 	jr Jump_1d_41b7
-	db $fe, $11, $30, $03, $c3, $4e, $42, $fe, $21, $30, $03, $c3, $58, $40, $fe, $31
-	db $30, $03, $c3, $58, $40, $fe, $41, $d2, $b7, $41, $c6, $e0, $c3, $4e, $42
+
+StartMusicOldIdRanges:
+	cp $11
+	jr nc, Jump_1d_419f
+	jp StartSongLoad
+Jump_1d_419f:
+	cp $21
+	jr nc, Jump_1d_41a6
+	jp MusicDisableUpdates
+Jump_1d_41a6:
+	cp $31
+	jr nc, Jump_1d_41ad
+	jp MusicDisableUpdates
+Jump_1d_41ad:
+	cp $41
+	jp nc, Jump_1d_41b7
+	add a, $e0
+	jp StartSongLoad
 Jump_1d_41b7:
 	cp $62
 	jp c, Jump_1d_41c1
 	cp $80
-	jp c, Jump_1d_41c6
+	jp c, StartMusicChecked
 Jump_1d_41c1:
 	xor a
 	ld [wMusicRequest], a
 	ret
-Jump_1d_41c6:
+
+StartMusicChecked:
 	ld b, a
 	ld a, [wMusicPlaying]
 	add a, $40
@@ -202,7 +238,7 @@ Jump_1d_41dd:
 	jr nz, Jump_1d_41ea
 	ld a, [wPausedMusic]
 	cp $2d
-	jp z, Jump_1d_418b
+	jp z, ResumePausedMusic
 Jump_1d_41ea:
 	ld a, [wMusicID]
 	ld [wPrevMusicID], a
@@ -214,7 +250,7 @@ Jump_1d_41ea:
 	ld a, b
 	add a, $c0
 	cp $31
-	jr nz, Jump_1d_4238
+	jr nz, StartMusicCheckHurry
 	ld b, a
 	ld a, $01
 	ld [wMusicHurry], a
@@ -223,19 +259,21 @@ Jump_1d_41ea:
 	call z, GetMusic62ResumeOffset
 	ld [wMusicAfterJingle], a
 	ld a, b
-	jr Jump_1d_424e
+	jr StartSongLoad
 
 GetMusic62ResumeOffset:
 	ld a, [wMusicCh2Sections]
 	sub $30
 	ret
-Data_1d_421a:
+
+MusicHurryFlags:
 	db $01, $01, $00, $01, $01, $00, $01, $00, $00, $00, $00, $00, $00, $00, $00, $01
 	db $01, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $01, $00
-Jump_1d_4238:
+
+StartMusicCheckHurry:
 	ld b, a
 	sub $22
-	ld hl, Data_1d_421a
+	ld hl, MusicHurryFlags
 	ld e, a
 	ld d, $00
 	add hl, de
@@ -247,7 +285,8 @@ Jump_1d_4238:
 Jump_1d_424a:
 	ld a, b
 	ld hl, wMusicPlaying
-Jump_1d_424e:
+
+StartSongLoad:
 	dec hl
 	ld [hli], a
 	ld b, a
@@ -260,8 +299,9 @@ Jump_1d_424e:
 	and $7f
 	call MusicTablePointer
 	call InitSongChannels
-	jp Jump_1d_4411
-Data_1d_4267:
+	jp InitMusicPanning
+
+MusicPanningTable:
 	db $01, $00, $ff, $ff, $00, $00, $01, $00, $ff, $ff, $00, $00, $01, $00, $ff, $ff
 	db $00, $00, $01, $00, $ff, $ff, $00, $00, $01, $00, $ff, $ff, $00, $00, $01, $00
 	db $ff, $ff, $00, $00, $01, $00, $ff, $ff, $00, $00, $01, $00, $ff, $ff, $00, $00
@@ -286,7 +326,8 @@ Data_1d_4267:
 	db $01, $00, $ff, $ff, $00, $00, $01, $00, $ff, $ff, $00, $00, $01, $00, $ff, $ff
 	db $00, $00, $01, $00, $ff, $ff, $00, $00, $01, $00, $ff, $ff, $00, $00, $01, $00
 	db $ff, $ff, $00, $00, $01, $00, $ff, $ff, $00, $00, $01, $00, $ff, $ff, $00, $00
-Jump_1d_43e7:
+
+MusicReloadWaveIfNeeded:
 	ld a, [wWaveReloadPending]
 	and a
 	jp z, Jump_1d_4960
@@ -312,9 +353,10 @@ Jump_1d_4400:
 	pop bc
 	pop hl
 	jp Jump_1d_4960
-Jump_1d_4411:
+
+InitMusicPanning:
 	ld a, [wMusicPlaying]
-	ld hl, Data_1d_4267
+	ld hl, MusicPanningTable
 	ld bc, wMusicPanning
 	ld a, [hli]
 	ld [bc], a
@@ -456,7 +498,8 @@ Jump_1d_44df:
 	ld [wMusicCh2EnvStep], a
 	ld [wMusicCh3EnvStep], a
 	ret
-Jump_1d_44f2:
+
+MusicLoadWavePattern:
 	push hl
 	ld a, e
 	ld [wMusicCh3WavePtr], a
@@ -478,7 +521,8 @@ Jump_1d_450b:
 Jump_1d_4511:
 	pop hl
 	jr Jump_1d_453e
-Jump_1d_4514:
+
+MusicCmdInstrument:
 	call IncWordAtHL
 	call ReadPointedByte
 	ld e, a
@@ -504,10 +548,10 @@ Jump_1d_4514:
 	ld a, [hl]
 	pop hl
 	cp $03
-	jr z, Jump_1d_44f2
+	jr z, MusicLoadWavePattern
 Jump_1d_453e:
 	call IncWordAtHL
-	jp Jump_1d_4767
+	jp MusicReadCommand
 
 IncWordAtHL:
 	push de
@@ -545,21 +589,22 @@ ReadPointedByte:
 Jump_1d_4560:
 	pop hl
 	jr Jump_1d_45b3
-Jump_1d_4563:
+
+UpdateMusicHeldNote:
 	ld a, [wSoundChannel]
 	cp $03
 	jr nz, Jump_1d_4599
-	ld a, [wMusicCh3CutTimer]
+	ld a, [wMusicCh3RestState]
 	and a
 	jr z, Jump_1d_4589
 	cp $03
 	jr z, Jump_1d_4589
 	inc a
-	ld [wMusicCh3CutTimer], a
+	ld [wMusicCh3RestState], a
 	ld a, [wMusicCh3Flags]
 	bit 7, a
 	jr nz, Jump_1d_4589
-	ld a, [wMusicCh3CutTimer]
+	ld a, [wMusicCh3RestState]
 	cp $03
 	jr nz, Jump_1d_4589
 	xor a
@@ -594,8 +639,9 @@ Jump_1d_4599:
 Jump_1d_45b3:
 	dec l
 	dec l
-	jp Jump_1d_4998
-Jump_1d_45b8:
+	jp MusicNextChannel
+
+MusicNextSection:
 	dec l
 	dec l
 	dec l
@@ -608,12 +654,13 @@ Jump_1d_45bf:
 	ld d, h
 	call MusicCopyPointedWord
 	cp $00
-	jr z, Jump_1d_45ea
+	jr z, MusicSongEnd
 	cp $ff
-	jr z, Jump_1d_45d3
+	jr z, MusicSectionListJump
 	inc l
-	jp Jump_1d_4765
-Jump_1d_45d3:
+	jp MusicReadChannelData
+
+MusicSectionListJump:
 	dec l
 	push hl
 	call AddTwoToWordAtHL
@@ -628,18 +675,20 @@ Jump_1d_45d3:
 	ld a, d
 	ld [hld], a
 	jr Jump_1d_45bf
-Jump_1d_45ea:
+
+MusicSongEnd:
 	ld a, [wMusicPlaying]
 	cp $31
-	jp nz, Jump_1d_46a7
+	jp nz, MusicStopAtEnd
 	ld a, [wMusicAfterJingle]
 	cp $62
-	jr c, Jump_1d_4603
+	jr c, ResumeSong62AfterHurry
 	ld [wMusicRequest], a
 	xor a
 	ld [wMusicActive], a
 	jp Jump_1d_401e
-Jump_1d_4603:
+
+ResumeSong62AfterHurry:
 	push af
 	call StopMusic
 	pop af
@@ -647,7 +696,7 @@ Jump_1d_4603:
 	jr nz, Jump_1d_460e
 	ld a, $02
 Jump_1d_460e:
-	ld hl, Data_1d_5132
+	ld hl, Song62ResumeLists
 	ld e, a
 	ld d, $00
 	add hl, de
@@ -676,7 +725,7 @@ Jump_1d_460e:
 	call StoreHLAtDE
 	ld de, wMusicCh2Envelope
 	call StoreHLAtDE
-	ld hl, Data_1d_557f
+	ld hl, WavePatternStandard
 	ld de, wMusicCh3WavePtr
 	call StoreHLAtDE
 	ld a, $80
@@ -685,18 +734,18 @@ Jump_1d_460e:
 	ld a, $21
 	ld [wMusicCh3Voice], a
 	ld hl, $0000
-	ld de, wMusicCh1Aux
+	ld de, wMusicCh1LoopAddr
 	call StoreHLAtDE
-	ld de, wMusicCh2Aux
+	ld de, wMusicCh2LoopAddr
 	call StoreHLAtDE
-	ld de, wMusicCh3Aux
+	ld de, wMusicCh3LoopAddr
 	call StoreHLAtDE
-	ld de, wMusicCh4Aux
+	ld de, wMusicCh4LoopAddr
 	call StoreHLAtDE
 	xor a
-	ld [wMusicCh1EnvHold], a
-	ld [wMusicCh2EnvHold], a
-	ld [wMusicCh3CutTimer], a
+	ld [wMusicCh1RestState], a
+	ld [wMusicCh2RestState], a
+	ld [wMusicCh3RestState], a
 	ld [wMusicCh4EnvHold], a
 	ld a, $22
 	ld [wMusicPlaying], a
@@ -711,7 +760,8 @@ StoreHLAtDE:
 	ld a, h
 	ld [de], a
 	ret
-Jump_1d_46a7:
+
+MusicStopAtEnd:
 	ld hl, wMusicPlaying
 	ld [hl], $00
 	call StopMusic
@@ -724,12 +774,18 @@ MusicCmdSetNoteLengths:
 	call IncWordAtHL
 	call ReadPointedByte
 	ld [wMusicNoteLengthsHi], a
-	jr Jump_1d_46cd
-	db $cd, $44, $45, $cd, $59, $45, $ea, $00, $de
-Jump_1d_46cd:
+	jr MusicNextCommand
+
+MusicCmdSetTranspose:
 	call IncWordAtHL
-	jp Jump_1d_4767
-Jump_1d_46d3:
+	call ReadPointedByte
+	ld [wMusicTranspose], a
+
+MusicNextCommand:
+	call IncWordAtHL
+	jp MusicReadCommand
+
+MusicCmdLoop:
 	call IncWordAtHL
 	call ReadPointedByte
 	push hl
@@ -759,8 +815,9 @@ Jump_1d_46d3:
 	dec c
 	ld a, e
 	ld [bc], a
-	jr Jump_1d_4767
-Jump_1d_46f7:
+	jr MusicReadCommand
+
+MusicCmdLoopEnd:
 	push hl
 	ld a, l
 	add a, $0b
@@ -781,18 +838,20 @@ Jump_1d_46f7:
 	inc c
 	ld a, [bc]
 	ld [hld], a
-	jr Jump_1d_4767
+	jr MusicReadCommand
 Jump_1d_4710:
 	pop hl
-	jr Jump_1d_46cd
-Jump_1d_4713:
+	jr MusicNextCommand
+
+MusicCmdVolume:
 	call IncWordAtHL
 	call ReadPointedByte
 	and $77
 	ldh [rNR50], a
 	call IncWordAtHL
-	jr Jump_1d_4767
-Jump_1d_4722:
+	jr MusicReadCommand
+
+MusicCmdRestEnvelope:
 	call IncWordAtHL
 	call ReadPointedByte
 	ld b, a
@@ -803,14 +862,14 @@ Jump_1d_4722:
 	jr z, Jump_1d_473f
 Jump_1d_4734:
 	call IncWordAtHL
-	jr Jump_1d_4767
+	jr MusicReadCommand
 Jump_1d_4739:
 	ld a, b
-	ld [wMusicSquare1Env], a
+	ld [wMusicSquare1RestEnv], a
 	jr Jump_1d_4734
 Jump_1d_473f:
 	ld a, b
-	ld [wMusicSquare2Env], a
+	ld [wMusicSquare2RestEnv], a
 	jr Jump_1d_4734
 
 UpdateMusic:
@@ -831,31 +890,33 @@ Jump_1d_475b:
 	and a
 	jp z, Jump_1d_45b3
 	dec [hl]
-	jp nz, Jump_1d_4563
-Jump_1d_4765:
+	jp nz, UpdateMusicHeldNote
+
+MusicReadChannelData:
 	inc l
 	inc l
-Jump_1d_4767:
+
+MusicReadCommand:
 	call ReadPointedByte
 	cp $00
-	jp z, Jump_1d_45b8
+	jp z, MusicNextSection
 	cp $9d
-	jp z, Jump_1d_4514
+	jp z, MusicCmdInstrument
 	cp $9b
-	jp z, Jump_1d_46d3
+	jp z, MusicCmdLoop
 	cp $9c
-	jp z, Jump_1d_46f7
+	jp z, MusicCmdLoopEnd
 	cp $97
-	jp z, Jump_1d_4b16
+	jp z, MusicCmdBendOn
 	cp $98
-	jp z, Jump_1d_4b25
+	jp z, MusicCmdBendOff
 	cp $9a
-	jp z, Jump_1d_4713
+	jp z, MusicCmdVolume
 	cp $99
-	jp z, Jump_1d_4722
+	jp z, MusicCmdRestEnvelope
 	and $f0
 	cp $a0
-	jr nz, Jump_1d_480c
+	jr nz, MusicPlayNote
 	ld a, b
 	and $0f
 	ld c, a
@@ -877,16 +938,16 @@ Jump_1d_4767:
 	jr z, Jump_1d_47cb
 	cp $7e
 	jr z, Jump_1d_47c6
-	ld hl, Data_1d_4d08
+	ld hl, MusicLengthsHurry
 	jr Jump_1d_47ce
 Jump_1d_47c1:
-	ld hl, Data_1d_4d17
+	ld hl, MusicLengthsQ16
 	jr Jump_1d_47ce
 Jump_1d_47c6:
-	ld hl, Data_1d_4d17
+	ld hl, MusicLengthsQ16
 	jr Jump_1d_47ce
 Jump_1d_47cb:
-	ld hl, Data_1d_4d80
+	ld hl, MusicLengthsHurry65
 Jump_1d_47ce:
 	add hl, bc
 	ld a, [hl]
@@ -934,12 +995,13 @@ Jump_1d_4803:
 	ld [hli], a
 	call IncWordAtHL
 	call ReadPointedByte
-Jump_1d_480c:
+
+MusicPlayNote:
 	ld a, [wSoundChannel]
 	cp $04
 	jr z, Jump_1d_484b
 	push de
-	ld de, wMusicSlideCounters
+	ld de, wMusicVibratoCounters
 	call IndexByChannel
 	xor a
 	ld [de], a
@@ -978,7 +1040,7 @@ Jump_1d_484b:
 	call IncWordAtHL
 	ld a, [wSoundChannel]
 	cp $04
-	jp z, Jump_1d_4891
+	jp z, MusicPlayNoiseNote
 	push hl
 	ld a, l
 	add a, $05
@@ -1012,7 +1074,7 @@ Jump_1d_487b:
 	ld a, [hl]
 	ld [de], a
 	pop hl
-	jp Jump_1d_48c2
+	jp MusicWriteChannelRegs
 Jump_1d_4888:
 	ld a, [hl]
 	and a
@@ -1020,8 +1082,9 @@ Jump_1d_4888:
 	ld [hl], $01
 Jump_1d_488e:
 	pop hl
-	jr Jump_1d_48c2
-Jump_1d_4891:
+	jr MusicWriteChannelRegs
+
+MusicPlayNoiseNote:
 	push hl
 	ld a, c
 	cp $ff
@@ -1048,7 +1111,8 @@ Jump_1d_48af:
 	ld [wSFXQueue3], a
 	call UpdateMusicNoiseHit
 	jp Jump_1d_4993
-Jump_1d_48c2:
+
+MusicWriteChannelRegs:
 	push hl
 	ld b, $00
 	ld a, [wSoundChannel]
@@ -1128,13 +1192,13 @@ Jump_1d_4910:
 	ld a, [wMusicSquareNoteOn]
 	bit 0, a
 	jr z, Jump_1d_4946
-	ld a, [wMusicSquare1Env]
+	ld a, [wMusicSquare1RestEnv]
 	jr Jump_1d_4940
 Jump_1d_4936:
 	ld a, [wMusicSquareNoteOn]
 	bit 1, a
 	jr z, Jump_1d_4946
-	ld a, [wMusicSquare2Env]
+	ld a, [wMusicSquare2RestEnv]
 Jump_1d_4940:
 	and a
 	jr z, Jump_1d_4946
@@ -1157,7 +1221,7 @@ Jump_1d_494d:
 	jr nz, Jump_1d_4993
 	ld a, [wSoundChannel]
 	cp $03
-	jp z, Jump_1d_43e7
+	jp z, MusicReloadWaveIfNeeded
 Jump_1d_4960:
 	ld a, d
 	or b
@@ -1199,7 +1263,8 @@ Jump_1d_4993:
 	ld a, [hld]
 	ld [hld], a
 	dec l
-Jump_1d_4998:
+
+MusicNextChannel:
 	ld de, wSoundChannel
 	ld a, [de]
 	cp $04
@@ -1253,22 +1318,22 @@ Jump_1d_49da:
 	ld a, [wSoundChannel]
 	ld c, $13
 	cp $01
-	jp z, Jump_1d_4b2e
+	jp z, UpdateMusicBend
 	ld c, $18
 	cp $02
-	jp z, Jump_1d_4b2e
+	jp z, UpdateMusicBend
 	ld c, $1d
-	jp Jump_1d_4b2e
+	jp UpdateMusicBend
 Jump_1d_4a03:
 	ld a, [wSoundChannel]
 	cp $03
 	jp nz, Jump_1d_49b6
 	ld a, [wMusicWaveEffect]
 	and a
-	jp nz, Jump_1d_4ae0
+	jp nz, UpdateMusicWaveFade
 	ld a, [wMusicWaveEffect2]
 	and a
-	jp nz, Jump_1d_4c05
+	jp nz, UpdateMusicWaveFade2
 	jp Jump_1d_49b6
 Jump_1d_4a1c:
 	inc l
@@ -1284,9 +1349,9 @@ Jump_1d_4a1c:
 	ld b, [hl]
 	ld a, [wMusicPitchEffect]
 	cp $01
-	jp z, Jump_1d_4b8d
+	jp z, UpdateMusicVibrato
 	cp $02
-	jp z, Jump_1d_4b7b
+	jp z, UpdateMusicVibratoFast
 	ld hl, $ffff
 	pop de
 	add hl, de
@@ -1294,7 +1359,7 @@ Jump_1d_4a1c:
 	jp Jump_1d_49da
 
 UpdateMusicVolumeEnvelopes:
-	ld a, [wMusicCh1EnvHold]
+	ld a, [wMusicCh1RestState]
 	and a
 	jr nz, Jump_1d_4a85
 	ld a, [wMusicCh1EnvelopeHi]
@@ -1329,7 +1394,7 @@ UpdateMusicVolumeEnvelopes:
 	ldh [rNR14], a
 	jr Jump_1d_4a85
 Jump_1d_4a85:
-	ld a, [wMusicCh2EnvHold]
+	ld a, [wMusicCh2RestState]
 	and a
 	ret nz
 	ld a, [wMusicCh2EnvelopeHi]
@@ -1365,13 +1430,29 @@ Jump_1d_4a85:
 	ret
 
 MusicCmdLockSquare2SFX:
-	ld a, $01
+	db $3e, $01
+Jump_1d_4ac3:
 	ld [wSquare2SFXLocked], a
 	call IncWordAtHL
-	jp Jump_1d_4767
-	db $af, $18, $f4, $3e, $01, $ea, $9e, $de, $cd, $44, $45, $c3, $67, $47, $af, $ea
-	db $9e, $de, $18, $f1
-Jump_1d_4ae0:
+	jp MusicReadCommand
+
+MusicCmdUnlockSquare2SFX:
+	xor a
+	jr Jump_1d_4ac3
+
+MusicCmdWaveFadeOn:
+	ld a, $01
+Jump_1d_4ad1:
+	ld [wMusicWaveEffect], a
+	call IncWordAtHL
+	jp MusicReadCommand
+
+MusicCmdWaveFadeOff:
+	xor a
+	ld [wMusicWaveEffect], a
+	jr Jump_1d_4ad1
+
+UpdateMusicWaveFade:
 	cp $02
 	jp z, Jump_1d_49b6
 	ld bc, wMusicWaveEffectStep
@@ -1402,20 +1483,23 @@ MusicIncByteAtBC:
 	inc a
 	ld [bc], a
 	ret
-Jump_1d_4b16:
+
+MusicCmdBendOn:
 	ld de, wMusicPitchBend
 	call IndexByChannel
 	ld a, $01
 Jump_1d_4b1e:
 	ld [de], a
 	call IncWordAtHL
-	jp Jump_1d_4767
-Jump_1d_4b25:
+	jp MusicReadCommand
+
+MusicCmdBendOff:
 	ld de, wMusicPitchBend
 	call IndexByChannel
 	xor a
 	jr Jump_1d_4b1e
-Jump_1d_4b2e:
+
+UpdateMusicBend:
 	inc e
 	ld a, [de]
 	and a
@@ -1477,9 +1561,10 @@ GetSavedMusicFreq:
 	ld d, a
 	ld e, l
 	ret
-Jump_1d_4b7b:
+
+UpdateMusicVibratoFast:
 	pop de
-	ld de, wMusicSlideCounters
+	ld de, wMusicVibratoCounters
 	call IndexByChannel
 	ld a, [de]
 	and a
@@ -1490,9 +1575,10 @@ Jump_1d_4b88:
 	ld [de], a
 	inc e
 	jr Jump_1d_4b98
-Jump_1d_4b8d:
+
+UpdateMusicVibrato:
 	pop de
-	ld de, wMusicSlideCounters
+	ld de, wMusicVibratoCounters
 	call IndexByChannel
 	ld a, [de]
 	inc a
@@ -1513,7 +1599,7 @@ Jump_1d_4ba5:
 	sla a
 	ld l, a
 	ld h, $00
-	ld de, Data_1d_4bd2
+	ld de, MusicVibratoTable
 	add hl, de
 	ld a, [hli]
 	ld d, a
@@ -1539,12 +1625,19 @@ Jump_1d_4bcd:
 	ld a, $01
 	ld [de], a
 	jr Jump_1d_4ba5
-Data_1d_4bd2:
+
+MusicVibratoTable:
 	db $00, $00, $00, $00, $00, $01, $00, $01, $00, $02, $00, $02, $00, $00, $00, $00
 	db $ff, $ff, $ff, $ff, $ff, $fe, $ff, $fe, $00, $00, $00, $01, $00, $02, $00, $01
-	db $00, $00, $ff, $ff, $ff, $fe, $ff, $ff, $3e, $01, $ea, $d9, $de, $cd, $44, $45
-	db $c3, $67, $47
-Jump_1d_4c05:
+	db $00, $00, $ff, $ff, $ff, $fe, $ff, $ff
+
+MusicCmdWaveFade2On:
+	ld a, $01
+	ld [wMusicWaveEffect2], a
+	call IncWordAtHL
+	jp MusicReadCommand
+
+UpdateMusicWaveFade2:
 	cp $02
 	jp z, Jump_1d_49b6
 	ld bc, wMusicWaveEffect2Step
@@ -1567,17 +1660,45 @@ MusicNoteFrequencies:
 	INCBIN "data/bank_1d_4c2f.bin", $0, $92
 
 MusicNoiseDrums:
-	INCBIN "data/bank_1d_4c2f.bin", $92, $47
-Data_1d_4d08:
+	INCBIN "data/bank_1d_4c2f.bin", $92, $38
+
+MusicLengthsUnused1:
+	INCBIN "data/bank_1d_4c2f.bin", $ca, $f
+
+MusicLengthsHurry:
 	INCBIN "data/bank_1d_4c2f.bin", $d9, $f
-Data_1d_4d17:
-	INCBIN "data/bank_1d_4c2f.bin", $e8, $4b
+
+MusicLengthsQ16:
+	INCBIN "data/bank_1d_4c2f.bin", $e8, $f
+
+MusicLengthsQ20:
+	INCBIN "data/bank_1d_4c2f.bin", $f7, $f
+
+MusicLengthsQ24:
+	INCBIN "data/bank_1d_4c2f.bin", $106, $f
+
+MusicLengthsUnused2:
+	INCBIN "data/bank_1d_4c2f.bin", $115, $f
+
+MusicLengthsUnused3:
+	INCBIN "data/bank_1d_4c2f.bin", $124, $f
 
 MusicDefaultNoteLengths:
-	INCBIN "data/bank_1d_4c2f.bin", $133, $1e
-Data_1d_4d80:
-	INCBIN "data/bank_1d_4c2f.bin", $151, $22
-Jump_1d_4da2:
+	INCBIN "data/bank_1d_4c2f.bin", $133, $f
+
+MusicLengthsUnused4:
+	INCBIN "data/bank_1d_4c2f.bin", $142, $f
+
+MusicLengthsHurry65:
+	INCBIN "data/bank_1d_4c2f.bin", $151, $16
+
+Song63Square1List:
+	INCBIN "data/bank_1d_4c2f.bin", $167, $6
+
+MusicSilentLoopSection:
+	INCBIN "data/bank_1d_4c2f.bin", $16d, $6
+
+StopMusicNow:
 	xor a
 	ld [wSFXPlaying3], a
 	ld [wMusicCh4Flags], a
@@ -1640,8 +1761,8 @@ ResetSoundEffectState:
 	ld [wPausedMusic], a
 	ld [wSFXCycleCounter], a
 	ld a, $11
-	ld [wMusicSquare1Env], a
-	ld [wMusicSquare2Env], a
+	ld [wMusicSquare1RestEnv], a
+	ld [wMusicSquare2RestEnv], a
 	ld a, $77
 	ldh [rNR50], a
 	ld a, $08
@@ -1659,27 +1780,39 @@ ResetSoundEffectState:
 
 SoundRequestHook:
 	ret
-	db $a5, $01, $01, $01, $01, $01, $01, $01, $01, $00, $a5, $01, $01, $01, $01, $01
-	db $01, $01, $01, $00, $00, $08, $4d, $25, $50, $1f, $50, $2b, $50, $00, $00, $31
-	db $50, $40, $50, $00, $00, $36, $50, $5b, $50, $00, $00, $3b, $50, $79, $50, $00
-	db $00, $9d, $67, $00, $80, $00, $9d, $67, $00, $80, $00, $9d, $7f, $55, $21, $00
-	db $a2, $3a, $4e, $01, $4e, $4e, $01, $a2, $3c, $50, $01, $50, $50, $01, $a2, $3e
-	db $52, $01, $52, $52, $01, $a2, $54, $01, $a5, $54, $00, $a2, $22, $a3, $42, $a2
-	db $42, $a3, $42, $a2, $24, $a3, $44, $a2, $44, $a3, $44, $a2, $26, $a3, $46, $a2
-	db $46, $a3, $46, $a2, $48, $01, $a5, $48, $00, $a2, $48, $60, $01, $60, $60, $01
-	db $a2, $4a, $62, $01, $62, $62, $01, $a2, $4c, $64, $01, $64, $64, $01, $a2, $40
-	db $01, $a5, $40, $00, $00, $62, $4d, $a9, $50, $9f, $50, $b3, $50, $bd, $50, $c5
-	db $50, $da, $50, $00, $50, $ff, $ff, $a3, $50, $cc, $50, $eb, $50, $00, $50, $ff
-	db $ff, $ad, $50, $d3, $50, $ff, $50, $00, $50, $ff, $ff, $b7, $50, $12, $51, $0a
-	db $50, $ff, $ff, $bf, $50, $9d, $7e, $5c, $80, $ac, $01, $00, $9d, $7e, $5c, $80
-	db $ac, $01, $00, $9d, $7f, $55, $21, $ac, $01, $00, $a2, $52, $52, $01, $52, $01
-	db $4a, $52, $01, $a2, $58, $01, $a3, $01, $01, $01, $00, $a2, $3e, $3e, $01, $3e
-	db $01, $3e, $3e, $01, $a2, $48, $01, $a3, $01, $a2, $40, $01, $01, $01, $00, $a2
-	db $36, $36, $01, $36, $01, $36, $36, $01, $a2, $58, $01, $01, $01, $40, $01, $01
-	db $01, $00, $a3, $1a, $a2, $29, $a3, $1a, $a2, $29, $a3, $1a, $a7, $1a, $a3, $1a
-	db $a2, $29, $29, $29, $00, $00, $62, $4d, $52, $51, $30, $51, $74, $51, $96, $51
-	db $b6, $51
-Data_1d_5132:
+
+MusicSilentSection:
+	db $a5, $01, $01, $01, $01, $01, $01, $01, $01, $00
+
+MusicSilentSection2:
+	db $a5, $01, $01, $01, $01, $01, $01, $01, $01, $00
+
+Song71Header:
+	db $00, $08, $4d, $25, $50, $1f, $50, $2b, $50, $00, $00, $31, $50, $40, $50, $00
+	db $00, $36, $50, $5b, $50, $00, $00, $3b, $50, $79, $50, $00, $00, $9d, $67, $00
+	db $80, $00, $9d, $67, $00, $80, $00, $9d, $7f, $55, $21, $00, $a2, $3a, $4e, $01
+	db $4e, $4e, $01, $a2, $3c, $50, $01, $50, $50, $01, $a2, $3e, $52, $01, $52, $52
+	db $01, $a2, $54, $01, $a5, $54, $00, $a2, $22, $a3, $42, $a2, $42, $a3, $42, $a2
+	db $24, $a3, $44, $a2, $44, $a3, $44, $a2, $26, $a3, $46, $a2, $46, $a3, $46, $a2
+	db $48, $01, $a5, $48, $00, $a2, $48, $60, $01, $60, $60, $01, $a2, $4a, $62, $01
+	db $62, $62, $01, $a2, $4c, $64, $01, $64, $64, $01, $a2, $40, $01, $a5, $40, $00
+
+Song72Header:
+	db $00, $62, $4d, $a9, $50, $9f, $50, $b3, $50, $bd, $50, $c5, $50, $da, $50, $00
+	db $50, $ff, $ff, $a3, $50, $cc, $50, $eb, $50, $00, $50, $ff, $ff, $ad, $50, $d3
+	db $50, $ff, $50, $00, $50, $ff, $ff, $b7, $50, $12, $51, $0a, $50, $ff, $ff, $bf
+	db $50, $9d, $7e, $5c, $80, $ac, $01, $00, $9d, $7e, $5c, $80, $ac, $01, $00, $9d
+	db $7f, $55, $21, $ac, $01, $00, $a2, $52, $52, $01, $52, $01, $4a, $52, $01, $a2
+	db $58, $01, $a3, $01, $01, $01, $00, $a2, $3e, $3e, $01, $3e, $01, $3e, $3e, $01
+	db $a2, $48, $01, $a3, $01, $a2, $40, $01, $01, $01, $00, $a2, $36, $36, $01, $36
+	db $01, $36, $36, $01, $a2, $58, $01, $01, $01, $40, $01, $01, $01, $00, $a3, $1a
+	db $a2, $29, $a3, $1a, $a2, $29, $a3, $1a, $a7, $1a, $a3, $1a, $a2, $29, $29, $29
+	db $00
+
+Song62Header:
+	db $00, $62, $4d, $52, $51, $30, $51, $74, $51, $96, $51, $b6, $51
+
+Song62ResumeLists:
 	db $cf, $51, $e0, $51, $e0, $51, $13, $52, $13, $52, $5a, $52, $cf, $51, $e0, $51
 	db $e0, $51, $8a, $52, $8a, $52, $5a, $52, $cf, $51, $8a, $52, $ff, $ff, $34, $51
 	db $bf, $51, $fa, $52, $0e, $53, $0e, $53, $41, $53, $41, $53, $88, $53, $fa, $52
@@ -1749,8 +1882,11 @@ Data_1d_5132:
 	db $ab, $29, $aa, $29, $a3, $1a, $ab, $29, $aa, $29, $9c, $00, $9b, $03, $a3, $1a
 	db $a2, $29, $a3, $1a, $a2, $29, $a3, $1a, $a7, $1a, $a3, $1a, $a2, $29, $29, $29
 	db $9c, $00, $9b, $08, $a7, $29, $a2, $29, $a3, $1a, $29, $9c, $00
-Data_1d_557f:
+
+WavePatternStandard:
 	db $48, $cc, $cc, $cc, $cc, $cc, $cc, $cc, $84, $00, $00, $00, $00, $00, $00, $00
+
+Song63Header:
 	db $00, $62, $4d, $96, $4d, $a0, $55, $aa, $55, $00, $00, $b4, $55, $ff, $ff, $a2
 	db $55, $b7, $55, $c3, $55, $fa, $55, $ff, $ff, $ac, $55, $be, $55, $c3, $55, $29
 	db $56, $ff, $ff, $ac, $55, $9d, $83, $00, $9d, $ae, $5c, $80, $99, $00, $00, $9d
@@ -1761,108 +1897,132 @@ Data_1d_557f:
 	db $46, $44, $a2, $42, $a0, $01, $ad, $01, $a2, $38, $a0, $01, $ad, $01, $a2, $30
 	db $a0, $01, $ad, $01, $a2, $2e, $a0, $01, $ad, $01, $a2, $2c, $a0, $01, $ad, $01
 	db $a2, $2a, $a0, $01, $ad, $01, $a8, $01, $01, $00, $aa, $32, $3e, $3c, $3a, $46
-	db $44, $ab, $42, $38, $30, $ab, $2e, $2c, $2a, $a8, $01, $01, $00, $00, $17, $4d
-	db $47, $56, $51, $56, $5b, $56, $00, $00, $65, $56, $74, $56, $00, $50, $ff, $ff
-	db $4b, $56, $6a, $56, $95, $56, $00, $50, $ff, $ff, $55, $56, $6f, $56, $b9, $56
-	db $00, $50, $ff, $ff, $5f, $56, $9d, $77, $00, $80, $00, $9d, $77, $00, $80, $00
-	db $9d, $7f, $55, $21, $00, $a2, $01, $22, $28, $32, $3a, $40, $a7, $4a, $40, $a2
-	db $01, $20, $2a, $32, $38, $42, $a7, $4a, $42, $a2, $01, $24, $2e, $36, $3c, $46
-	db $a7, $4e, $4e, $a4, $62, $00, $a2, $28, $32, $3a, $40, $4a, $52, $a7, $58, $52
-	db $a2, $2a, $32, $38, $42, $4a, $50, $a7, $5a, $50, $a2, $2e, $36, $3c, $46, $4e
-	db $54, $a7, $5e, $a2, $5e, $5e, $5e, $a4, $52, $00, $a2, $01, $01, $01, $32, $3a
-	db $40, $a7, $52, $a6, $4a, $01, $a6, $01, $01, $a2, $32, $38, $42, $a7, $50, $a6
-	db $4a, $01, $a2, $01, $01, $01, $36, $3c, $46, $a7, $54, $a2, $4e, $4e, $4e, $a4
-	db $4a, $00, $00, $08, $4d, $f4, $56, $ec, $56, $fc, $56, $04, $57, $0a, $57, $19
-	db $57, $ff, $ff, $ee, $56, $0f, $57, $34, $57, $ff, $ff, $f6, $56, $14, $57, $53
-	db $57, $ff, $ff, $fe, $56, $80, $57, $ff, $ff, $04, $57, $9d, $72, $00, $80, $00
-	db $9d, $72, $00, $80, $00, $9d, $7f, $55, $21, $00, $a3, $4a, $4a, $4a, $a2, $01
-	db $4a, $01, $a7, $4a, $a3, $4a, $4a, $a3, $48, $48, $48, $a2, $01, $48, $01, $a7
-	db $48, $a3, $48, $48, $00, $a3, $3c, $3c, $3c, $a2, $36, $a3, $3c, $3c, $a2, $36
-	db $3c, $36, $a3, $3c, $a3, $3a, $3a, $3a, $a2, $32, $a3, $3a, $3a, $a2, $32, $3a
-	db $32, $a3, $3a, $00, $a3, $36, $01, $a6, $44, $ae, $01, $ac, $01, $a6, $4e, $ae
-	db $01, $ac, $01, $a2, $01, $01, $44, $01, $4e, $01, $a3, $32, $01, $a6, $40, $ae
-	db $01, $ac, $01, $a6, $4a, $ae, $01, $ac, $01, $a2, $01, $01, $40, $01, $4a, $01
-	db $00, $a3, $2e, $ab, $29, $aa, $29, $a3, $1a, $ab, $29, $aa, $29, $00, $18, $17
-	db $4d, $a0, $57, $98, $57, $a8, $57, $b0, $57, $b6, $57, $01, $58, $ff, $ff, $9a
-	db $57, $bd, $57, $70, $58, $ff, $ff, $a2, $57, $c4, $57, $c5, $58, $ff, $ff, $aa
-	db $57, $3e, $59, $ff, $ff, $b0, $57, $9d, $c4, $5e, $80, $99, $27, $00, $9d, $c4
-	db $5e, $80, $99, $27, $00, $9d, $7f, $55, $21, $00, $00, $17, $4d, $dc, $57, $d4
-	db $57, $e4, $57, $ec, $57, $f2, $57, $01, $58, $ff, $ff, $d6, $57, $f7, $57, $70
-	db $58, $ff, $ff, $de, $57, $fc, $57, $c5, $58, $ff, $ff, $e6, $57, $3e, $59, $ff
-	db $ff, $ec, $57, $9d, $de, $5c, $80, $00, $9d, $de, $5c, $80, $00, $9d, $7f, $55
-	db $21, $00, $a3, $36, $3a, $3e, $a3, $40, $44, $46, $a2, $48, $48, $48, $01, $48
-	db $01, $a4, $48, $a3, $40, $a8, $52, $a8, $50, $a8, $52, $a2, $01, $40, $44, $48
-	db $4a, $4e, $a8, $52, $a4, $50, $a3, $54, $a5, $52, $a7, $01, $a2, $40, $a8, $4e
-	db $a8, $4c, $a8, $4e, $a2, $01, $40, $44, $48, $4a, $4c, $a8, $4e, $a4, $40, $a3
-	db $54, $a5, $52, $a7, $01, $a2, $40, $a8, $58, $a8, $58, $a8, $58, $a3, $58, $a2
-	db $5c, $01, $01, $58, $a8, $54, $a8, $54, $a8, $54, $a3, $54, $a2, $58, $01, $01
-	db $54, $a8, $52, $a3, $44, $48, $54, $a2, $52, $52, $a7, $52, $a2, $48, $a8, $4a
-	db $00, $a3, $01, $34, $32, $a3, $30, $32, $34, $a2, $36, $36, $36, $01, $3a, $01
-	db $a8, $3c, $a8, $40, $a8, $3e, $a8, $40, $a8, $01, $a8, $40, $a4, $3e, $a3, $44
-	db $a5, $40, $a4, $01, $a8, $3c, $a8, $3a, $a8, $3c, $a8, $01, $a8, $3c, $a4, $30
-	db $a3, $44, $a5, $40, $a4, $01, $a8, $52, $a8, $4e, $a8, $4c, $a8, $01, $a8, $4e
-	db $a8, $4c, $a8, $4a, $a8, $01, $a8, $4a, $a3, $3c, $40, $48, $a2, $48, $48, $a7
-	db $48, $a2, $3c, $a8, $3a, $00, $a5, $01, $01, $a3, $40, $a8, $40, $a3, $32, $40
-	db $4a, $a3, $30, $40, $48, $a3, $32, $40, $4a, $a3, $3a, $40, $4a, $a3, $32, $40
-	db $4a, $a3, $30, $40, $48, $a3, $32, $40, $4a, $a3, $3a, $40, $4a, $a3, $36, $40
-	db $48, $a3, $34, $3e, $46, $a3, $36, $40, $48, $a3, $30, $40, $48, $a3, $36, $40
-	db $48, $a3, $30, $40, $48, $a3, $32, $40, $4a, $a3, $28, $40, $4a, $a3, $32, $40
-	db $52, $a3, $30, $40, $4e, $a3, $2e, $40, $4c, $a3, $34, $40, $52, $a3, $36, $44
-	db $54, $a3, $34, $44, $54, $a3, $32, $44, $54, $a3, $30, $40, $54, $a3, $32, $40
-	db $52, $a3, $28, $40, $40, $a2, $3c, $3c, $a7, $3c, $a2, $30, $a8, $32, $00, $a3
-	db $01, $29, $1a, $a3, $01, $a2, $29, $29, $a3, $1a, $00, $00, $17, $4d, $5f, $59
-	db $55, $59, $69, $59, $00, $00, $7b, $59, $8a, $59, $00, $50, $ff, $ff, $59, $59
-	db $80, $59, $a1, $59, $00, $50, $ff, $ff, $63, $59, $85, $59, $ba, $59, $00, $50
-	db $ff, $ff, $6d, $59, $d5, $59, $00, $50, $ff, $ff, $75, $59, $9d, $92, $00, $80
-	db $00, $9d, $a2, $00, $80, $00, $9d, $7f, $55, $21, $00, $a2, $48, $54, $01, $54
-	db $a2, $54, $ab, $01, $a2, $52, $ab, $01, $a2, $4e, $a0, $01, $a2, $4a, $01, $a8
-	db $01, $00, $97, $a2, $40, $4e, $01, $4e, $a2, $4e, $ab, $01, $a2, $4a, $ab, $01
-	db $a2, $48, $a0, $01, $a2, $40, $3a, $01, $3a, $32, $00, $a2, $40, $01, $01, $40
-	db $a2, $40, $ab, $01, $a2, $44, $ab, $01, $a2, $48, $a0, $01, $a2, $4a, $01, $40
-	db $01, $32, $01, $01, $01, $00, $a7, $29, $a2, $29, $a3, $1a, $29, $00, $00, $26
-	db $4d, $f0, $59, $e8, $59, $f8, $59, $00, $00, $00, $5a, $11, $5a, $ff, $ff, $ea
-	db $59, $05, $5a, $7e, $5a, $ff, $ff, $f2, $59, $0c, $5a, $b5, $5a, $ff, $ff, $fa
-	db $59, $9d, $71, $00, $80, $00, $9d, $71, $00, $80, $a1, $01, $00, $9d, $7f, $55
-	db $21, $00, $a1, $40, $46, $40, $44, $40, $42, $40, $44, $a1, $40, $46, $40, $48
-	db $40, $46, $40, $44, $a1, $40, $46, $40, $44, $40, $42, $40, $44, $a1, $40, $46
-	db $40, $48, $40, $46, $40, $44, $a1, $3e, $44, $3e, $42, $3e, $44, $3e, $46, $a1
-	db $3e, $44, $3e, $46, $3e, $44, $3e, $42, $a1, $3e, $44, $3e, $42, $3e, $44, $3e
-	db $46, $a1, $3e, $44, $3e, $46, $3e, $44, $3e, $42, $a1, $46, $4e, $46, $50, $46
-	db $4e, $46, $4c, $a1, $46, $4e, $46, $4c, $46, $4a, $46, $4c, $a1, $46, $4e, $46
-	db $50, $46, $4e, $46, $4c, $a1, $46, $4e, $46, $4c, $46, $4a, $46, $4c, $00, $a2
-	db $4e, $4c, $4a, $4c, $4e, $50, $4e, $4c, $a2, $4e, $4c, $4a, $4c, $4e, $50, $4e
-	db $4c, $a2, $4c, $4a, $4c, $4e, $4c, $4e, $4c, $4a, $a2, $4c, $4a, $4c, $4e, $4c
-	db $4e, $4c, $4a, $a2, $54, $56, $54, $52, $54, $52, $50, $52, $a2, $54, $56, $54
-	db $52, $54, $52, $50, $52, $00, $a5, $38, $a4, $36, $3e, $a5, $3c, $a4, $3a, $46
-	db $a4, $44, $3a, $a4, $38, $3a, $00, $00, $26, $4d, $db, $5a, $d1, $5a, $e5, $5a
-	db $00, $00, $ef, $5a, $fe, $5a, $00, $50, $ff, $ff, $d5, $5a, $f4, $5a, $13, $5b
-	db $00, $50, $ff, $ff, $df, $5a, $f9, $5a, $25, $5b, $00, $50, $ff, $ff, $e9, $5a
-	db $9d, $de, $5c, $80, $00, $9d, $de, $5c, $80, $00, $9d, $7f, $55, $21, $00, $a2
-	db $4a, $01, $01, $40, $01, $01, $a3, $3a, $ab, $44, $48, $ac, $44, $a3, $42, $46
-	db $42, $a8, $40, $00, $a2, $3a, $01, $01, $32, $a3, $01, $28, $a4, $3c, $a8, $3c
-	db $a2, $3a, $36, $a4, $3a, $00, $a2, $40, $01, $01, $3a, $01, $01, $a3, $32, $a4
-	db $3c, $a8, $34, $a8, $32, $00, $00, $35, $4d, $4a, $5b, $40, $5b, $54, $5b, $00
-	db $00, $5e, $5b, $6d, $5b, $72, $5b, $ff, $ff, $44, $5b, $63, $5b, $8d, $5b, $90
-	db $5b, $ff, $ff, $4e, $5b, $68, $5b, $a8, $5b, $ab, $5b, $ff, $ff, $58, $5b, $9d
-	db $77, $00, $80, $00, $9d, $77, $00, $80, $00, $9d, $7f, $55, $21, $00, $aa, $40
-	db $3e, $40, $00, $a4, $3a, $a3, $3c, $3e, $a4, $40, $a3, $4a, $ab, $52, $aa, $52
-	db $a3, $4e, $52, $54, $48, $a4, $4e, $a3, $4a, $aa, $40, $3e, $40, $00, $a3, $01
-	db $00, $a4, $28, $a3, $2c, $2e, $a4, $30, $a3, $3a, $ab, $40, $aa, $40, $a3, $3c
-	db $40, $44, $36, $a4, $3c, $a3, $3a, $01, $00, $a3, $30, $00, $a4, $32, $a3, $36
-	db $38, $a3, $3a, $32, $44, $40, $a3, $3c, $3a, $36, $3c, $a3, $40, $28, $32, $30
-	db $00, $00, $17, $4d, $d5, $5b, $cb, $5b, $df, $5b, $00, $00, $e9, $5b, $f8, $5b
-	db $00, $50, $ff, $ff, $cf, $5b, $ee, $5b, $1a, $5c, $00, $50, $ff, $ff, $d9, $5b
-	db $f3, $5b, $51, $5c, $00, $50, $ff, $ff, $e3, $5b, $9d, $0e, $5d, $80, $00, $9d
-	db $0e, $5d, $80, $00, $9d, $7f, $55, $21, $00, $a2, $4a, $40, $3a, $4a, $40, $3a
-	db $a8, $4a, $a2, $4c, $42, $3c, $4c, $42, $3c, $a8, $4c, $a2, $50, $46, $40, $50
-	db $46, $40, $a7, $50, $a6, $54, $54, $54, $a5, $58, $00, $a2, $3a, $32, $28, $3a
-	db $32, $28, $a2, $3a, $a1, $3a, $3a, $a2, $3a, $3a, $3a, $3a, $a2, $3c, $34, $2a
-	db $3c, $34, $2a, $a2, $3c, $a1, $3c, $3c, $a2, $3c, $3c, $3c, $3c, $a2, $40, $38
-	db $2e, $40, $38, $2e, $a2, $40, $a1, $40, $40, $a2, $40, $a6, $44, $44, $44, $a5
-	db $48, $00, $a8, $32, $a2, $32, $a1, $32, $32, $a2, $32, $32, $32, $32, $a8, $34
-	db $a2, $34, $a1, $34, $34, $a2, $34, $34, $34, $34, $a2, $46, $40, $38, $46, $40
-	db $38, $a2, $46, $a1, $46, $46, $a2, $46, $a6, $4a, $4a, $4a, $a5, $4e, $00, $72
-	db $00, $00, $00, $00, $00, $00, $22
+	db $44, $ab, $42, $38, $30, $ab, $2e, $2c, $2a, $a8, $01, $01, $00
+
+Song64Header:
+	db $00, $17, $4d, $47, $56, $51, $56, $5b, $56, $00, $00, $65, $56, $74, $56, $00
+	db $50, $ff, $ff, $4b, $56, $6a, $56, $95, $56, $00, $50, $ff, $ff, $55, $56, $6f
+	db $56, $b9, $56, $00, $50, $ff, $ff, $5f, $56, $9d, $77, $00, $80, $00, $9d, $77
+	db $00, $80, $00, $9d, $7f, $55, $21, $00, $a2, $01, $22, $28, $32, $3a, $40, $a7
+	db $4a, $40, $a2, $01, $20, $2a, $32, $38, $42, $a7, $4a, $42, $a2, $01, $24, $2e
+	db $36, $3c, $46, $a7, $4e, $4e, $a4, $62, $00, $a2, $28, $32, $3a, $40, $4a, $52
+	db $a7, $58, $52, $a2, $2a, $32, $38, $42, $4a, $50, $a7, $5a, $50, $a2, $2e, $36
+	db $3c, $46, $4e, $54, $a7, $5e, $a2, $5e, $5e, $5e, $a4, $52, $00, $a2, $01, $01
+	db $01, $32, $3a, $40, $a7, $52, $a6, $4a, $01, $a6, $01, $01, $a2, $32, $38, $42
+	db $a7, $50, $a6, $4a, $01, $a2, $01, $01, $01, $36, $3c, $46, $a7, $54, $a2, $4e
+	db $4e, $4e, $a4, $4a, $00
+
+Song65Header:
+	db $00, $08, $4d, $f4, $56, $ec, $56, $fc, $56, $04, $57, $0a, $57, $19, $57, $ff
+	db $ff, $ee, $56, $0f, $57, $34, $57, $ff, $ff, $f6, $56, $14, $57, $53, $57, $ff
+	db $ff, $fe, $56, $80, $57, $ff, $ff, $04, $57, $9d, $72, $00, $80, $00, $9d, $72
+	db $00, $80, $00, $9d, $7f, $55, $21, $00, $a3, $4a, $4a, $4a, $a2, $01, $4a, $01
+	db $a7, $4a, $a3, $4a, $4a, $a3, $48, $48, $48, $a2, $01, $48, $01, $a7, $48, $a3
+	db $48, $48, $00, $a3, $3c, $3c, $3c, $a2, $36, $a3, $3c, $3c, $a2, $36, $3c, $36
+	db $a3, $3c, $a3, $3a, $3a, $3a, $a2, $32, $a3, $3a, $3a, $a2, $32, $3a, $32, $a3
+	db $3a, $00, $a3, $36, $01, $a6, $44, $ae, $01, $ac, $01, $a6, $4e, $ae, $01, $ac
+	db $01, $a2, $01, $01, $44, $01, $4e, $01, $a3, $32, $01, $a6, $40, $ae, $01, $ac
+	db $01, $a6, $4a, $ae, $01, $ac, $01, $a2, $01, $01, $40, $01, $4a, $01, $00, $a3
+	db $2e, $ab, $29, $aa, $29, $a3, $1a, $ab, $29, $aa, $29, $00
+
+Song6CHeader:
+	db $18, $17, $4d, $a0, $57, $98, $57, $a8, $57, $b0, $57, $b6, $57, $01, $58, $ff
+	db $ff, $9a, $57, $bd, $57, $70, $58, $ff, $ff, $a2, $57, $c4, $57, $c5, $58, $ff
+	db $ff, $aa, $57, $3e, $59, $ff, $ff, $b0, $57, $9d, $c4, $5e, $80, $99, $27, $00
+	db $9d, $c4, $5e, $80, $99, $27, $00, $9d, $7f, $55, $21, $00
+
+Song66Header:
+	db $00, $17, $4d, $dc, $57, $d4, $57, $e4, $57, $ec, $57, $f2, $57, $01, $58, $ff
+	db $ff, $d6, $57, $f7, $57, $70, $58, $ff, $ff, $de, $57, $fc, $57, $c5, $58, $ff
+	db $ff, $e6, $57, $3e, $59, $ff, $ff, $ec, $57, $9d, $de, $5c, $80, $00, $9d, $de
+	db $5c, $80, $00, $9d, $7f, $55, $21, $00, $a3, $36, $3a, $3e, $a3, $40, $44, $46
+	db $a2, $48, $48, $48, $01, $48, $01, $a4, $48, $a3, $40, $a8, $52, $a8, $50, $a8
+	db $52, $a2, $01, $40, $44, $48, $4a, $4e, $a8, $52, $a4, $50, $a3, $54, $a5, $52
+	db $a7, $01, $a2, $40, $a8, $4e, $a8, $4c, $a8, $4e, $a2, $01, $40, $44, $48, $4a
+	db $4c, $a8, $4e, $a4, $40, $a3, $54, $a5, $52, $a7, $01, $a2, $40, $a8, $58, $a8
+	db $58, $a8, $58, $a3, $58, $a2, $5c, $01, $01, $58, $a8, $54, $a8, $54, $a8, $54
+	db $a3, $54, $a2, $58, $01, $01, $54, $a8, $52, $a3, $44, $48, $54, $a2, $52, $52
+	db $a7, $52, $a2, $48, $a8, $4a, $00, $a3, $01, $34, $32, $a3, $30, $32, $34, $a2
+	db $36, $36, $36, $01, $3a, $01, $a8, $3c, $a8, $40, $a8, $3e, $a8, $40, $a8, $01
+	db $a8, $40, $a4, $3e, $a3, $44, $a5, $40, $a4, $01, $a8, $3c, $a8, $3a, $a8, $3c
+	db $a8, $01, $a8, $3c, $a4, $30, $a3, $44, $a5, $40, $a4, $01, $a8, $52, $a8, $4e
+	db $a8, $4c, $a8, $01, $a8, $4e, $a8, $4c, $a8, $4a, $a8, $01, $a8, $4a, $a3, $3c
+	db $40, $48, $a2, $48, $48, $a7, $48, $a2, $3c, $a8, $3a, $00, $a5, $01, $01, $a3
+	db $40, $a8, $40, $a3, $32, $40, $4a, $a3, $30, $40, $48, $a3, $32, $40, $4a, $a3
+	db $3a, $40, $4a, $a3, $32, $40, $4a, $a3, $30, $40, $48, $a3, $32, $40, $4a, $a3
+	db $3a, $40, $4a, $a3, $36, $40, $48, $a3, $34, $3e, $46, $a3, $36, $40, $48, $a3
+	db $30, $40, $48, $a3, $36, $40, $48, $a3, $30, $40, $48, $a3, $32, $40, $4a, $a3
+	db $28, $40, $4a, $a3, $32, $40, $52, $a3, $30, $40, $4e, $a3, $2e, $40, $4c, $a3
+	db $34, $40, $52, $a3, $36, $44, $54, $a3, $34, $44, $54, $a3, $32, $44, $54, $a3
+	db $30, $40, $54, $a3, $32, $40, $52, $a3, $28, $40, $40, $a2, $3c, $3c, $a7, $3c
+	db $a2, $30, $a8, $32, $00, $a3, $01, $29, $1a, $a3, $01, $a2, $29, $29, $a3, $1a
+	db $00
+
+Song67Header:
+	db $00, $17, $4d, $5f, $59, $55, $59, $69, $59, $00, $00, $7b, $59, $8a, $59, $00
+	db $50, $ff, $ff, $59, $59, $80, $59, $a1, $59, $00, $50, $ff, $ff, $63, $59, $85
+	db $59, $ba, $59, $00, $50, $ff, $ff, $6d, $59, $d5, $59, $00, $50, $ff, $ff, $75
+	db $59, $9d, $92, $00, $80, $00, $9d, $a2, $00, $80, $00, $9d, $7f, $55, $21, $00
+	db $a2, $48, $54, $01, $54, $a2, $54, $ab, $01, $a2, $52, $ab, $01, $a2, $4e, $a0
+	db $01, $a2, $4a, $01, $a8, $01, $00, $97, $a2, $40, $4e, $01, $4e, $a2, $4e, $ab
+	db $01, $a2, $4a, $ab, $01, $a2, $48, $a0, $01, $a2, $40, $3a, $01, $3a, $32, $00
+	db $a2, $40, $01, $01, $40, $a2, $40, $ab, $01, $a2, $44, $ab, $01, $a2, $48, $a0
+	db $01, $a2, $4a, $01, $40, $01, $32, $01, $01, $01, $00, $a7, $29, $a2, $29, $a3
+	db $1a, $29, $00
+
+Song68Header:
+	db $00, $26, $4d, $f0, $59, $e8, $59, $f8, $59, $00, $00, $00, $5a, $11, $5a, $ff
+	db $ff, $ea, $59, $05, $5a, $7e, $5a, $ff, $ff, $f2, $59, $0c, $5a, $b5, $5a, $ff
+	db $ff, $fa, $59, $9d, $71, $00, $80, $00, $9d, $71, $00, $80, $a1, $01, $00, $9d
+	db $7f, $55, $21, $00, $a1, $40, $46, $40, $44, $40, $42, $40, $44, $a1, $40, $46
+	db $40, $48, $40, $46, $40, $44, $a1, $40, $46, $40, $44, $40, $42, $40, $44, $a1
+	db $40, $46, $40, $48, $40, $46, $40, $44, $a1, $3e, $44, $3e, $42, $3e, $44, $3e
+	db $46, $a1, $3e, $44, $3e, $46, $3e, $44, $3e, $42, $a1, $3e, $44, $3e, $42, $3e
+	db $44, $3e, $46, $a1, $3e, $44, $3e, $46, $3e, $44, $3e, $42, $a1, $46, $4e, $46
+	db $50, $46, $4e, $46, $4c, $a1, $46, $4e, $46, $4c, $46, $4a, $46, $4c, $a1, $46
+	db $4e, $46, $50, $46, $4e, $46, $4c, $a1, $46, $4e, $46, $4c, $46, $4a, $46, $4c
+	db $00, $a2, $4e, $4c, $4a, $4c, $4e, $50, $4e, $4c, $a2, $4e, $4c, $4a, $4c, $4e
+	db $50, $4e, $4c, $a2, $4c, $4a, $4c, $4e, $4c, $4e, $4c, $4a, $a2, $4c, $4a, $4c
+	db $4e, $4c, $4e, $4c, $4a, $a2, $54, $56, $54, $52, $54, $52, $50, $52, $a2, $54
+	db $56, $54, $52, $54, $52, $50, $52, $00, $a5, $38, $a4, $36, $3e, $a5, $3c, $a4
+	db $3a, $46, $a4, $44, $3a, $a4, $38, $3a, $00
+
+Song69Header:
+	db $00, $26, $4d, $db, $5a, $d1, $5a, $e5, $5a, $00, $00, $ef, $5a, $fe, $5a, $00
+	db $50, $ff, $ff, $d5, $5a, $f4, $5a, $13, $5b, $00, $50, $ff, $ff, $df, $5a, $f9
+	db $5a, $25, $5b, $00, $50, $ff, $ff, $e9, $5a, $9d, $de, $5c, $80, $00, $9d, $de
+	db $5c, $80, $00, $9d, $7f, $55, $21, $00, $a2, $4a, $01, $01, $40, $01, $01, $a3
+	db $3a, $ab, $44, $48, $ac, $44, $a3, $42, $46, $42, $a8, $40, $00, $a2, $3a, $01
+	db $01, $32, $a3, $01, $28, $a4, $3c, $a8, $3c, $a2, $3a, $36, $a4, $3a, $00, $a2
+	db $40, $01, $01, $3a, $01, $01, $a3, $32, $a4, $3c, $a8, $34, $a8, $32, $00
+
+Song6AHeader:
+	db $00, $35, $4d, $4a, $5b, $40, $5b, $54, $5b, $00, $00, $5e, $5b, $6d, $5b, $72
+	db $5b, $ff, $ff, $44, $5b, $63, $5b, $8d, $5b, $90, $5b, $ff, $ff, $4e, $5b, $68
+	db $5b, $a8, $5b, $ab, $5b, $ff, $ff, $58, $5b, $9d, $77, $00, $80, $00, $9d, $77
+	db $00, $80, $00, $9d, $7f, $55, $21, $00, $aa, $40, $3e, $40, $00, $a4, $3a, $a3
+	db $3c, $3e, $a4, $40, $a3, $4a, $ab, $52, $aa, $52, $a3, $4e, $52, $54, $48, $a4
+	db $4e, $a3, $4a, $aa, $40, $3e, $40, $00, $a3, $01, $00, $a4, $28, $a3, $2c, $2e
+	db $a4, $30, $a3, $3a, $ab, $40, $aa, $40, $a3, $3c, $40, $44, $36, $a4, $3c, $a3
+	db $3a, $01, $00, $a3, $30, $00, $a4, $32, $a3, $36, $38, $a3, $3a, $32, $44, $40
+	db $a3, $3c, $3a, $36, $3c, $a3, $40, $28, $32, $30, $00
+
+Song6BHeader:
+	db $00, $17, $4d, $d5, $5b, $cb, $5b, $df, $5b, $00, $00, $e9, $5b, $f8, $5b, $00
+	db $50, $ff, $ff, $cf, $5b, $ee, $5b, $1a, $5c, $00, $50, $ff, $ff, $d9, $5b, $f3
+	db $5b, $51, $5c, $00, $50, $ff, $ff, $e3, $5b, $9d, $0e, $5d, $80, $00, $9d, $0e
+	db $5d, $80, $00, $9d, $7f, $55, $21, $00, $a2, $4a, $40, $3a, $4a, $40, $3a, $a8
+	db $4a, $a2, $4c, $42, $3c, $4c, $42, $3c, $a8, $4c, $a2, $50, $46, $40, $50, $46
+	db $40, $a7, $50, $a6, $54, $54, $54, $a5, $58, $00, $a2, $3a, $32, $28, $3a, $32
+	db $28, $a2, $3a, $a1, $3a, $3a, $a2, $3a, $3a, $3a, $3a, $a2, $3c, $34, $2a, $3c
+	db $34, $2a, $a2, $3c, $a1, $3c, $3c, $a2, $3c, $3c, $3c, $3c, $a2, $40, $38, $2e
+	db $40, $38, $2e, $a2, $40, $a1, $40, $40, $a2, $40, $a6, $44, $44, $44, $a5, $48
+	db $00, $a8, $32, $a2, $32, $a1, $32, $32, $a2, $32, $32, $32, $32, $a8, $34, $a2
+	db $34, $a1, $34, $34, $a2, $34, $34, $34, $34, $a2, $46, $40, $38, $46, $40, $38
+	db $a2, $46, $a1, $46, $46, $a2, $46, $a6, $4a, $4a, $4a, $a5, $4e, $00
+
+MusicEnvelope5c7e:
+	db $72, $00, $00, $00, $00, $00, $00, $22
 	ds 40, $00
 	db $72, $00, $00, $00, $00, $00, $00, $25
 	ds 40, $00
@@ -1871,65 +2031,70 @@ Data_1d_557f:
 	ds 30, $00
 	db $18, $c1, $00, $88
 	ds 48, $00
-	db $96, $4d, $96, $4d, $96, $4d, $00, $00, $00, $90, $66, $54, $5d, $66, $5d, $78
-	db $5d, $8a, $5d, $90, $5d, $97, $5d, $97, $5d, $a8, $5d, $97, $5d, $b9, $5d, $c5
-	db $5d, $ff, $ff, $54, $5d, $cd, $5d, $d4, $5d, $d4, $5d, $e9, $5d, $d4, $5d, $fe
-	db $5d, $20, $5e, $ff, $ff, $66, $5d, $3a, $5e, $3f, $5e, $3f, $5e, $59, $5e, $3f
-	db $5e, $73, $5e, $90, $5e, $ff, $ff, $7a, $5d, $aa, $5e, $ff, $ff, $8a, $5d, $9d
-	db $74, $00, $00, $99, $17, $00, $9b, $03, $ab, $01, $01, $01, $3a, $01, $01, $9c
-	db $01, $01, $3a, $01, $01, $01, $00, $9b, $03, $ab, $01, $01, $01, $38, $01, $01
-	db $9c, $01, $01, $38, $01, $01, $01, $00, $9d, $a1, $00, $00, $a3, $01, $3c, $a4
-	db $3c, $a5, $01, $00, $9b, $08, $ab, $28, $28, $28, $9c, $00, $9d, $74, $00, $00
-	db $99, $17, $00, $9b, $03, $ab, $01, $01, $01, $46, $01, $01, $9c, $01, $01, $46
-	db $aa, $44, $01, $46, $01, $40, $01, $00, $9b, $03, $ab, $01, $01, $01, $44, $01
-	db $01, $9c, $01, $01, $44, $aa, $40, $01, $44, $01, $3c, $01, $00, $9d, $83, $00
-	db $00, $ad, $01, $ab, $40, $ad, $48, $ab, $40, $ad, $48, $a2, $40, $01, $ab, $40
-	db $46, $44, $40, $3c, $3a, $a3, $3c, $aa, $40, $3c, $ab, $3a, $ad, $01, $00, $ab
-	db $01, $01, $32, $3a, $01, $32, $3c, $01, $32, $3e, $01, $32, $40, $46, $40, $46
-	db $40, $46, $40, $3c, $3e, $40, $38, $3a, $00, $9d, $ad, $7a, $21, $00, $ab, $32
-	db $01, $01, $01, $01, $32, $3a, $01, $01, $01, $01, $3a, $3c, $01, $01, $01, $01
-	db $3e, $01, $01, $3e, $40, $01, $01, $00, $ab, $3c, $01, $01, $01, $01, $3c, $44
-	db $01, $01, $01, $01, $44, $46, $01, $01, $01, $01, $48, $01, $01, $48, $4a, $01
-	db $01, $00, $ab, $40, $01, $01, $4e, $01, $01, $40, $01, $3e, $01, $01, $3c, $01
-	db $01, $3c, $01, $01, $4a, $ad, $3c, $aa, $40, $3c, $ab, $3a, $01, $01, $00, $ab
-	db $01, $01, $32, $3a, $01, $32, $3c, $01, $32, $3e, $01, $32, $40, $46, $40, $46
-	db $40, $46, $40, $3c, $3e, $40, $38, $3a, $00, $9b, $0b, $a3, $2e, $ad, $29, $ab
-	db $29, $a3, $1a, $ad, $29, $ab, $29, $9c, $9b, $02, $ab, $2e, $1a, $2e, $1a, $2e
-	db $1a, $9c, $00, $81, $00, $00, $00, $00, $00, $00, $00, $61, $00, $00, $00, $00
-	db $00, $00, $00, $51, $00, $00, $00, $00, $00, $00, $00, $41, $00, $00, $00, $00
-	db $00, $00, $00, $31, $00, $00, $00, $00, $00, $00, $00, $31, $00, $00, $00, $00
-	db $00, $00, $28, $00, $ff, $5e, $0e, $5f, $16, $5f, $1e, $5f, $26, $5f, $03, $06
-	db $0c, $18, $30, $60, $12, $24, $48, $6f, $04, $08, $08, $10, $6f, $2e, $5f, $00
-	db $50, $ff, $ff, $10, $5f, $64, $61, $00, $50, $ff, $ff, $18, $5f, $2b, $64, $00
-	db $50, $ff, $ff, $20, $5f, $44, $66, $0a, $50, $ff, $ff, $28, $5f, $9d, $72, $00
-	db $83, $9b, $04, $a2, $4a, $4a, $4a, $a1, $36, $a2, $4a, $4a, $a1, $36, $4a, $36
-	db $a2, $4a, $a2, $48, $48, $48, $a1, $32, $a2, $48, $48, $a1, $32, $48, $32, $a2
-	db $48, $9c, $a2, $4a, $4a, $4a, $a1, $36, $a2, $48, $48, $a1, $36, $48, $36, $a2
-	db $48, $a2, $4e, $4e, $4e, $a1, $3a, $a2, $4a, $4a, $a1, $3a, $4a, $3a, $a2, $4a
-	db $a2, $4a, $4a, $4a, $a1, $36, $a2, $48, $48, $a1, $36, $48, $36, $a2, $48, $a2
-	db $48, $48, $48, $a1, $32, $a2, $46, $46, $a1, $34, $46, $34, $a2, $46, $a2, $4a
-	db $4a, $4a, $a1, $36, $a2, $48, $48, $a1, $36, $48, $36, $a2, $48, $a2, $4e, $4e
-	db $4e, $a1, $3a, $a2, $4a, $4a, $a1, $3a, $4a, $3a, $a2, $4a, $a2, $4a, $4a, $4a
-	db $a1, $36, $a2, $48, $48, $a1, $36, $48, $36, $a2, $48, $a2, $48, $48, $48, $a1
-	db $36, $a2, $46, $46, $a1, $32, $46, $32, $a2, $46, $a2, $4a, $4a, $4a, $a1, $36
-	db $a2, $48, $48, $a1, $36, $48, $36, $a2, $48, $a2, $48, $48, $48, $a1, $32, $a2
-	db $44, $44, $a1, $32, $44, $32, $a2, $44, $a2, $44, $44, $44, $a1, $30, $a2, $42
-	db $42, $a1, $30, $42, $30, $a2, $42, $a2, $40, $40, $40, $a1, $2c, $a2, $40, $40
-	db $a1, $34, $40, $34, $a2, $40, $a2, $4a, $4a, $4a, $a1, $36, $a2, $48, $48, $a1
-	db $36, $48, $36, $a2, $48, $a2, $4e, $4e, $4e, $a1, $3a, $a2, $4c, $4c, $a1, $3a
-	db $4c, $3a, $a2, $4c, $a2, $4a, $4a, $4a, $a1, $36, $a2, $48, $48, $a1, $36, $48
-	db $36, $a2, $48, $9b, $02, $a2, $48, $48, $48, $a1, $32, $a2, $48, $48, $a1, $32
-	db $48, $32, $a2, $48, $a2, $46, $46, $46, $a1, $32, $a2, $46, $46, $a1, $32, $46
-	db $34, $a2, $46, $9c, $a2, $52, $52, $52, $a1, $3c, $a2, $52, $52, $a1, $3c, $52
-	db $3c, $a2, $52, $a2, $4e, $4e, $4e, $a1, $3c, $a2, $4e, $4e, $a1, $3c, $4e, $3c
-	db $a2, $4e, $a2, $4e, $4e, $4e, $a1, $3a, $a2, $4e, $4e, $a1, $3a, $4e, $3a, $a2
-	db $4e, $a2, $4c, $4c, $4c, $a1, $3a, $a2, $4c, $4c, $a1, $3a, $4c, $3a, $a2, $4c
-	db $9b, $02, $a2, $4a, $4a, $4a, $a1, $36, $a2, $4a, $4a, $a1, $36, $4a, $36, $a2
-	db $4a, $a2, $48, $48, $48, $a1, $36, $a2, $48, $48, $a1, $36, $48, $36, $a2, $48
-	db $9c, $9b, $0c, $a2, $4a, $4a, $4a, $a1, $36, $a2, $4a, $4a, $a1, $36, $4a, $36
-	db $a2, $4a, $a2, $48, $48, $48, $a1, $32, $a2, $48, $48, $a1, $32, $48, $32, $a2
-	db $48, $9c, $00, $81, $00, $00, $00, $38, $00, $00, $00, $00, $00, $00, $00, $00
-	db $00, $00, $00, $00, $00, $00, $00, $28
+	db $96, $4d, $96, $4d, $96, $4d, $00, $00
+
+Song6DHeader:
+	db $00, $90, $66, $54, $5d, $66, $5d, $78, $5d, $8a, $5d, $90, $5d, $97, $5d, $97
+	db $5d, $a8, $5d, $97, $5d, $b9, $5d, $c5, $5d, $ff, $ff, $54, $5d, $cd, $5d, $d4
+	db $5d, $d4, $5d, $e9, $5d, $d4, $5d, $fe, $5d, $20, $5e, $ff, $ff, $66, $5d, $3a
+	db $5e, $3f, $5e, $3f, $5e, $59, $5e, $3f, $5e, $73, $5e, $90, $5e, $ff, $ff, $7a
+	db $5d, $aa, $5e, $ff, $ff, $8a, $5d, $9d, $74, $00, $00, $99, $17, $00, $9b, $03
+	db $ab, $01, $01, $01, $3a, $01, $01, $9c, $01, $01, $3a, $01, $01, $01, $00, $9b
+	db $03, $ab, $01, $01, $01, $38, $01, $01, $9c, $01, $01, $38, $01, $01, $01, $00
+	db $9d, $a1, $00, $00, $a3, $01, $3c, $a4, $3c, $a5, $01, $00, $9b, $08, $ab, $28
+	db $28, $28, $9c, $00, $9d, $74, $00, $00, $99, $17, $00, $9b, $03, $ab, $01, $01
+	db $01, $46, $01, $01, $9c, $01, $01, $46, $aa, $44, $01, $46, $01, $40, $01, $00
+	db $9b, $03, $ab, $01, $01, $01, $44, $01, $01, $9c, $01, $01, $44, $aa, $40, $01
+	db $44, $01, $3c, $01, $00, $9d, $83, $00, $00, $ad, $01, $ab, $40, $ad, $48, $ab
+	db $40, $ad, $48, $a2, $40, $01, $ab, $40, $46, $44, $40, $3c, $3a, $a3, $3c, $aa
+	db $40, $3c, $ab, $3a, $ad, $01, $00, $ab, $01, $01, $32, $3a, $01, $32, $3c, $01
+	db $32, $3e, $01, $32, $40, $46, $40, $46, $40, $46, $40, $3c, $3e, $40, $38, $3a
+	db $00, $9d, $ad, $7a, $21, $00, $ab, $32, $01, $01, $01, $01, $32, $3a, $01, $01
+	db $01, $01, $3a, $3c, $01, $01, $01, $01, $3e, $01, $01, $3e, $40, $01, $01, $00
+	db $ab, $3c, $01, $01, $01, $01, $3c, $44, $01, $01, $01, $01, $44, $46, $01, $01
+	db $01, $01, $48, $01, $01, $48, $4a, $01, $01, $00, $ab, $40, $01, $01, $4e, $01
+	db $01, $40, $01, $3e, $01, $01, $3c, $01, $01, $3c, $01, $01, $4a, $ad, $3c, $aa
+	db $40, $3c, $ab, $3a, $01, $01, $00, $ab, $01, $01, $32, $3a, $01, $32, $3c, $01
+	db $32, $3e, $01, $32, $40, $46, $40, $46, $40, $46, $40, $3c, $3e, $40, $38, $3a
+	db $00, $9b, $0b, $a3, $2e, $ad, $29, $ab, $29, $a3, $1a, $ad, $29, $ab, $29, $9c
+	db $9b, $02, $ab, $2e, $1a, $2e, $1a, $2e, $1a, $9c, $00, $81, $00, $00, $00, $00
+	db $00, $00, $00, $61, $00, $00, $00, $00, $00, $00, $00, $51, $00, $00, $00, $00
+	db $00, $00, $00, $41, $00, $00, $00, $00, $00, $00, $00, $31, $00, $00, $00, $00
+	db $00, $00, $00, $31, $00, $00, $00, $00, $00, $00, $28
+
+Song6EHeader:
+	db $00, $ff, $5e, $0e, $5f, $16, $5f, $1e, $5f, $26, $5f, $03, $06, $0c, $18, $30
+	db $60, $12, $24, $48, $6f, $04, $08, $08, $10, $6f, $2e, $5f, $00, $50, $ff, $ff
+	db $10, $5f, $64, $61, $00, $50, $ff, $ff, $18, $5f, $2b, $64, $00, $50, $ff, $ff
+	db $20, $5f, $44, $66, $0a, $50, $ff, $ff, $28, $5f, $9d, $72, $00, $83, $9b, $04
+	db $a2, $4a, $4a, $4a, $a1, $36, $a2, $4a, $4a, $a1, $36, $4a, $36, $a2, $4a, $a2
+	db $48, $48, $48, $a1, $32, $a2, $48, $48, $a1, $32, $48, $32, $a2, $48, $9c, $a2
+	db $4a, $4a, $4a, $a1, $36, $a2, $48, $48, $a1, $36, $48, $36, $a2, $48, $a2, $4e
+	db $4e, $4e, $a1, $3a, $a2, $4a, $4a, $a1, $3a, $4a, $3a, $a2, $4a, $a2, $4a, $4a
+	db $4a, $a1, $36, $a2, $48, $48, $a1, $36, $48, $36, $a2, $48, $a2, $48, $48, $48
+	db $a1, $32, $a2, $46, $46, $a1, $34, $46, $34, $a2, $46, $a2, $4a, $4a, $4a, $a1
+	db $36, $a2, $48, $48, $a1, $36, $48, $36, $a2, $48, $a2, $4e, $4e, $4e, $a1, $3a
+	db $a2, $4a, $4a, $a1, $3a, $4a, $3a, $a2, $4a, $a2, $4a, $4a, $4a, $a1, $36, $a2
+	db $48, $48, $a1, $36, $48, $36, $a2, $48, $a2, $48, $48, $48, $a1, $36, $a2, $46
+	db $46, $a1, $32, $46, $32, $a2, $46, $a2, $4a, $4a, $4a, $a1, $36, $a2, $48, $48
+	db $a1, $36, $48, $36, $a2, $48, $a2, $48, $48, $48, $a1, $32, $a2, $44, $44, $a1
+	db $32, $44, $32, $a2, $44, $a2, $44, $44, $44, $a1, $30, $a2, $42, $42, $a1, $30
+	db $42, $30, $a2, $42, $a2, $40, $40, $40, $a1, $2c, $a2, $40, $40, $a1, $34, $40
+	db $34, $a2, $40, $a2, $4a, $4a, $4a, $a1, $36, $a2, $48, $48, $a1, $36, $48, $36
+	db $a2, $48, $a2, $4e, $4e, $4e, $a1, $3a, $a2, $4c, $4c, $a1, $3a, $4c, $3a, $a2
+	db $4c, $a2, $4a, $4a, $4a, $a1, $36, $a2, $48, $48, $a1, $36, $48, $36, $a2, $48
+	db $9b, $02, $a2, $48, $48, $48, $a1, $32, $a2, $48, $48, $a1, $32, $48, $32, $a2
+	db $48, $a2, $46, $46, $46, $a1, $32, $a2, $46, $46, $a1, $32, $46, $34, $a2, $46
+	db $9c, $a2, $52, $52, $52, $a1, $3c, $a2, $52, $52, $a1, $3c, $52, $3c, $a2, $52
+	db $a2, $4e, $4e, $4e, $a1, $3c, $a2, $4e, $4e, $a1, $3c, $4e, $3c, $a2, $4e, $a2
+	db $4e, $4e, $4e, $a1, $3a, $a2, $4e, $4e, $a1, $3a, $4e, $3a, $a2, $4e, $a2, $4c
+	db $4c, $4c, $a1, $3a, $a2, $4c, $4c, $a1, $3a, $4c, $3a, $a2, $4c, $9b, $02, $a2
+	db $4a, $4a, $4a, $a1, $36, $a2, $4a, $4a, $a1, $36, $4a, $36, $a2, $4a, $a2, $48
+	db $48, $48, $a1, $36, $a2, $48, $48, $a1, $36, $48, $36, $a2, $48, $9c, $9b, $0c
+	db $a2, $4a, $4a, $4a, $a1, $36, $a2, $4a, $4a, $a1, $36, $4a, $36, $a2, $4a, $a2
+	db $48, $48, $48, $a1, $32, $a2, $48, $48, $a1, $32, $48, $32, $a2, $48, $9c, $00
+	db $81, $00, $00, $00, $38, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+	db $00, $00, $00, $00, $28
 	ds 27, $00
 	db $c1, $00, $00, $00, $00, $00, $38
 	ds 40, $00
@@ -2020,10 +2185,12 @@ Data_1d_557f:
 	db $16, $a2, $2e, $ac, $29, $aa, $29, $a2, $1a, $ac, $29, $aa, $29, $9c, $9b, $10
 	db $a2, $2e, $ac, $29, $aa, $29, $a2, $1a, $ac, $29, $aa, $29, $9c, $9b, $2c, $a2
 	db $2e, $ac, $29, $aa, $29, $a2, $1a, $ac, $29, $aa, $29, $9c, $00, $03, $6f, $0f
-	db $1e, $3c, $78, $6f, $6f, $5a, $6f, $05, $0a, $0a, $14, $f0, $00, $90, $66, $aa
-	db $66, $b2, $66, $ba, $66, $c2, $66, $61, $67, $00, $50, $ff, $ff, $ac, $66, $fa
-	db $66, $00, $50, $ff, $ff, $b4, $66, $dd, $67, $00, $50, $ff, $ff, $bc, $66, $02
-	db $68, $0a, $50, $ff, $ff, $c4, $66, $c1, $00, $00, $00, $58
+	db $1e, $3c, $78, $6f, $6f, $5a, $6f, $05, $0a, $0a, $14, $f0
+
+Song6FHeader:
+	db $00, $90, $66, $aa, $66, $b2, $66, $ba, $66, $c2, $66, $61, $67, $00, $50, $ff
+	db $ff, $ac, $66, $fa, $66, $00, $50, $ff, $ff, $b4, $66, $dd, $67, $00, $50, $ff
+	db $ff, $bc, $66, $02, $68, $0a, $50, $ff, $ff, $c4, $66, $c1, $00, $00, $00, $58
 	ds 43, $00
 	db $9d, $ca, $66, $80, $ad, $4a, $aa, $4a, $4a, $ab, $4a, $4a, $4a, $4a, $40, $4a
 	db $52, $4a, $40, $ad, $52, $aa, $52, $52, $ab, $52, $52, $52, $52, $4a, $52, $58
@@ -2045,32 +2212,39 @@ Data_1d_557f:
 	db $ad, $2e, $aa, $29, $29, $ab, $29, $29, $29, $9c, $9b, $03, $ad, $1a, $aa, $29
 	db $29, $ab, $2e, $29, $29, $9c, $9b, $03, $ab, $1a, $aa, $29, $29, $9c, $9b, $0a
 	db $a0, $29, $29, $29, $29, $29, $29, $29, $29, $29, $29, $9c, $a3, $1a, $ad, $29
-	db $ab, $29, $29, $ad, $29, $00, $0e, $4b, $68, $5a, $68, $62, $68, $6a, $68, $00
-	db $00, $04, $07, $0e, $18, $50, $5c, $6f, $6f, $6f, $03, $6f, $6f, $6f, $6f, $6f
-	db $72, $68, $00, $50, $ff, $ff, $5c, $68, $7f, $68, $00, $50, $ff, $ff, $64, $68
-	db $b5, $68, $00, $50, $ff, $ff, $6c, $68, $9d, $58, $00, $80, $a5, $32, $9d, $47
-	db $00, $80, $a3, $32, $00, $9d, $83, $00, $80, $a1, $32, $3a, $40, $44, $9d, $68
-	db $00, $80, $a0, $4e, $44, $4e, $44, $4e, $44, $4e, $9d, $58, $00, $80, $44, $4e
-	db $44, $4e, $9d, $48, $00, $80, $44, $4e, $44, $4e, $9d, $38, $00, $80, $44, $4e
-	db $44, $4e, $9d, $28, $00, $80, $44, $4e, $44, $4e, $00, $9d, $be, $68, $20, $a1
-	db $01, $a5, $52, $00, $55, $55, $55, $55, $55, $55, $55, $55, $00, $00, $00, $00
-	db $00, $00, $00, $00, $00, $d9, $68, $e8, $68, $f0, $68, $f8, $68, $00, $69, $6f
-	db $08, $0d, $1a, $6f, $6f, $05, $12, $6f, $6f, $6f, $6f, $6f, $6f, $6f, $08, $69
-	db $00, $50, $ff, $ff, $ea, $68, $4a, $69, $00, $50, $ff, $ff, $f2, $68, $6c, $69
-	db $00, $50, $ff, $ff, $fa, $68, $85, $69, $0a, $50, $ff, $ff, $02, $69, $9d, $1a
-	db $69, $40, $99, $00, $a3, $40, $42, $a2, $44, $46, $a1, $48, $4a, $a3, $4c, $00
-	db $b7, $00, $00, $27
+	db $ab, $29, $29, $ad, $29, $00
+
+Song70Header:
+	db $0e, $4b, $68, $5a, $68, $62, $68, $6a, $68, $00, $00, $04, $07, $0e, $18, $50
+	db $5c, $6f, $6f, $6f, $03, $6f, $6f, $6f, $6f, $6f, $72, $68, $00, $50, $ff, $ff
+	db $5c, $68, $7f, $68, $00, $50, $ff, $ff, $64, $68, $b5, $68, $00, $50, $ff, $ff
+	db $6c, $68, $9d, $58, $00, $80, $a5, $32, $9d, $47, $00, $80, $a3, $32, $00, $9d
+	db $83, $00, $80, $a1, $32, $3a, $40, $44, $9d, $68, $00, $80, $a0, $4e, $44, $4e
+	db $44, $4e, $44, $4e, $9d, $58, $00, $80, $44, $4e, $44, $4e, $9d, $48, $00, $80
+	db $44, $4e, $44, $4e, $9d, $38, $00, $80, $44, $4e, $44, $4e, $9d, $28, $00, $80
+	db $44, $4e, $44, $4e, $00, $9d, $be, $68, $20, $a1, $01, $a5, $52, $00, $55, $55
+	db $55, $55, $55, $55, $55, $55, $00, $00, $00, $00, $00, $00, $00, $00
+
+Song73Header:
+	db $00, $d9, $68, $e8, $68, $f0, $68, $f8, $68, $00, $69, $6f, $08, $0d, $1a, $6f
+	db $6f, $05, $12, $6f, $6f, $6f, $6f, $6f, $6f, $6f, $08, $69, $00, $50, $ff, $ff
+	db $ea, $68, $4a, $69, $00, $50, $ff, $ff, $f2, $68, $6c, $69, $00, $50, $ff, $ff
+	db $fa, $68, $85, $69, $0a, $50, $ff, $ff, $02, $69, $9d, $1a, $69, $40, $99, $00
+	db $a3, $40, $42, $a2, $44, $46, $a1, $48, $4a, $a3, $4c, $00, $b7, $00, $00, $27
 	ds 44, $00
 	db $9d, $1a, $69, $40, $99, $00, $a3, $4a, $4c, $a2, $4e, $50, $a1, $52, $54, $a3
 	db $56, $00, $ee, $ee, $ee, $ee, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 	db $00, $00, $9d, $5c, $69, $20, $a1, $1a, $a7, $01, $a1, $1c, $a7, $01, $a1, $1e
 	db $a6, $01, $a1, $20, $a6, $01, $a1, $22, $24, $26, $00, $a3, $29, $29, $a2, $29
-	db $29, $a1, $29, $29, $29, $00, $00, $9b, $69, $aa, $69, $b2, $69, $ba, $69, $c2
-	db $69, $6f, $6f, $6f, $15, $2a, $6f, $6f, $6f, $6f, $6f, $6f, $07, $6f, $0e, $6f
-	db $ca, $69, $00, $50, $ff, $ff, $ac, $69, $15, $6a, $00, $50, $ff, $ff, $b4, $69
-	db $4e, $6a, $00, $50, $ff, $ff, $bc, $69, $6a, $6a, $0a, $50, $ff, $ff, $c4, $69
-	db $9d, $b1, $00, $40, $ab, $3e, $01, $01, $3e, $01, $01, $40, $01, $01, $3c, $ab
-	db $3a, $ad, $01, $a4, $01, $ad, $32, $01, $ab, $01, $00, $b1, $00, $00, $00, $38
+	db $29, $a1, $29, $29, $29, $00
+
+Song74Header:
+	db $00, $9b, $69, $aa, $69, $b2, $69, $ba, $69, $c2, $69, $6f, $6f, $6f, $15, $2a
+	db $6f, $6f, $6f, $6f, $6f, $6f, $07, $6f, $0e, $6f, $ca, $69, $00, $50, $ff, $ff
+	db $ac, $69, $15, $6a, $00, $50, $ff, $ff, $b4, $69, $4e, $6a, $00, $50, $ff, $ff
+	db $bc, $69, $6a, $6a, $0a, $50, $ff, $ff, $c4, $69, $9d, $b1, $00, $40, $ab, $3e
+	db $01, $01, $3e, $01, $01, $40, $01, $01, $3c, $ab, $3a, $ad, $01, $a4, $01, $ad
+	db $32, $01, $ab, $01, $00, $b1, $00, $00, $00, $38
 	ds 43, $00
 	db $9d, $e5, $69, $40, $ab, $5c, $ad, $5a, $ab, $5c, $ad, $60, $ab, $5c, $ad, $60
 	db $ab, $58, $ab, $62, $01, $9d, $d1, $00, $80, $22, $24, $26, $28, $1a, $01, $01
@@ -2078,31 +2252,36 @@ Data_1d_557f:
 	db $ee, $70, $00, $00, $00, $00, $00, $00, $00, $9d, $3e, $6a, $20, $ab, $32, $1e
 	db $01, $32, $28, $01, $3c, $28, $01, $36, $32, $01, $01, $01, $01, $01, $01, $01
 	db $01, $1a, $01, $01, $00, $ab, $1a, $2e, $01, $1a, $2e, $01, $1a, $2e, $01, $1a
-	db $a3, $1a, $ab, $29, $29, $29, $a3, $2e, $1a, $00, $e8, $8a, $6a, $99, $6a, $a1
-	db $6a, $a9, $6a, $b1, $6a, $01, $6f, $6f, $15, $2a, $6f, $6f, $6f, $6f, $6f, $6f
-	db $07, $6f, $0e, $6f, $2f, $6b, $34, $6b, $ff, $ff, $9b, $6a, $b7, $6a, $be, $6a
-	db $ff, $ff, $a3, $6a, $85, $6b, $9a, $6b, $ff, $ff, $ab, $6a, $a2, $6b, $ff, $ff
-	db $b1, $6a, $9d, $71, $00, $80, $a0, $01, $00, $ad, $4a, $ab, $52, $ad, $70, $ab
-	db $4a, $ad, $52, $ab, $70, $ad, $4a, $ab, $52, $ad, $6e, $ab, $4a, $ad, $50, $a4
-	db $6e, $ab, $01, $ad, $4a, $ab, $4e, $ad, $6c, $ab, $4a, $ad, $4e, $ab, $6c, $ad
-	db $4a, $ab, $4e, $ad, $6a, $ab, $40, $ad, $4a, $a3, $6a, $ab, $58, $ad, $01, $ab
-	db $58, $ad, $4a, $ab, $52, $ad, $70, $ab, $4a, $ad, $52, $ab, $70, $ad, $4a, $ab
-	db $52, $ad, $6e, $ab, $4a, $ad, $50, $a4, $6e, $ab, $01, $ad, $4a, $ab, $4e, $ad
-	db $6c, $ab, $4a, $ad, $4e, $ab, $6c, $ad, $4a, $ab, $4e, $ad, $6a, $ab, $4a, $ad
-	db $4e, $a3, $4a, $ab, $62, $ad, $01, $ab, $62, $00, $9d, $71, $00, $80, $00, $a3
-	db $01, $ad, $6a, $a3, $01, $ab, $6a, $a3, $01, $ad, $68, $a3, $01, $a4, $68, $ab
-	db $01, $a3, $01, $ad, $66, $a3, $01, $ab, $66, $a3, $01, $ad, $62, $a3, $01, $a3
-	db $62, $ab, $52, $ad, $01, $ab, $52, $a3, $01, $ad, $6a, $a3, $01, $ab, $6a, $a3
-	db $01, $ad, $68, $a3, $01, $a4, $68, $ab, $01, $a3, $01, $ad, $66, $a3, $01, $ab
-	db $66, $a3, $01, $ad, $62, $a3, $01, $a3, $40, $ab, $58, $ad, $01, $ab, $58, $00
-	db $9d, $8a, $6b, $21, $00, $38, $bb, $bb, $bb, $bb, $bb, $bb, $bb, $83, $00, $00
-	db $00, $00, $00, $00, $00, $9b, $20, $ad, $4a, $ab, $01, $9c, $00, $9b, $07, $a3
-	db $2e, $ad, $29, $ab, $29, $9c, $ad, $2e, $ab, $29, $ad, $29, $ab, $29, $00, $00
-	db $bf, $6b, $ce, $6b, $d6, $6b, $de, $6b, $e6, $6b, $6f, $05, $0a, $12, $24, $48
-	db $4d, $18, $22, $17, $03, $06, $06, $0c, $90, $c3, $6c, $00, $50, $ff, $ff, $d0
-	db $6b, $7e, $6c, $00, $50, $ff, $ff, $d8, $6b, $3d, $6d, $00, $50, $ff, $ff, $e0
-	db $6b, $7b, $6d, $0a, $50, $ff, $ff, $e8, $6b, $d1, $00, $00, $00, $00, $00, $00
-	db $00, $48
+	db $a3, $1a, $ab, $29, $29, $29, $a3, $2e, $1a, $00
+
+Song75Header:
+	db $e8, $8a, $6a, $99, $6a, $a1, $6a, $a9, $6a, $b1, $6a, $01, $6f, $6f, $15, $2a
+	db $6f, $6f, $6f, $6f, $6f, $6f, $07, $6f, $0e, $6f, $2f, $6b, $34, $6b, $ff, $ff
+	db $9b, $6a, $b7, $6a, $be, $6a, $ff, $ff, $a3, $6a, $85, $6b, $9a, $6b, $ff, $ff
+	db $ab, $6a, $a2, $6b, $ff, $ff, $b1, $6a, $9d, $71, $00, $80, $a0, $01, $00, $ad
+	db $4a, $ab, $52, $ad, $70, $ab, $4a, $ad, $52, $ab, $70, $ad, $4a, $ab, $52, $ad
+	db $6e, $ab, $4a, $ad, $50, $a4, $6e, $ab, $01, $ad, $4a, $ab, $4e, $ad, $6c, $ab
+	db $4a, $ad, $4e, $ab, $6c, $ad, $4a, $ab, $4e, $ad, $6a, $ab, $40, $ad, $4a, $a3
+	db $6a, $ab, $58, $ad, $01, $ab, $58, $ad, $4a, $ab, $52, $ad, $70, $ab, $4a, $ad
+	db $52, $ab, $70, $ad, $4a, $ab, $52, $ad, $6e, $ab, $4a, $ad, $50, $a4, $6e, $ab
+	db $01, $ad, $4a, $ab, $4e, $ad, $6c, $ab, $4a, $ad, $4e, $ab, $6c, $ad, $4a, $ab
+	db $4e, $ad, $6a, $ab, $4a, $ad, $4e, $a3, $4a, $ab, $62, $ad, $01, $ab, $62, $00
+	db $9d, $71, $00, $80, $00, $a3, $01, $ad, $6a, $a3, $01, $ab, $6a, $a3, $01, $ad
+	db $68, $a3, $01, $a4, $68, $ab, $01, $a3, $01, $ad, $66, $a3, $01, $ab, $66, $a3
+	db $01, $ad, $62, $a3, $01, $a3, $62, $ab, $52, $ad, $01, $ab, $52, $a3, $01, $ad
+	db $6a, $a3, $01, $ab, $6a, $a3, $01, $ad, $68, $a3, $01, $a4, $68, $ab, $01, $a3
+	db $01, $ad, $66, $a3, $01, $ab, $66, $a3, $01, $ad, $62, $a3, $01, $a3, $40, $ab
+	db $58, $ad, $01, $ab, $58, $00, $9d, $8a, $6b, $21, $00, $38, $bb, $bb, $bb, $bb
+	db $bb, $bb, $bb, $83, $00, $00, $00, $00, $00, $00, $00, $9b, $20, $ad, $4a, $ab
+	db $01, $9c, $00, $9b, $07, $a3, $2e, $ad, $29, $ab, $29, $9c, $ad, $2e, $ab, $29
+	db $ad, $29, $ab, $29, $00
+
+Song76Header:
+	db $00, $bf, $6b, $ce, $6b, $d6, $6b, $de, $6b, $e6, $6b, $6f, $05, $0a, $12, $24
+	db $48, $4d, $18, $22, $17, $03, $06, $06, $0c, $90, $c3, $6c, $00, $50, $ff, $ff
+	db $d0, $6b, $7e, $6c, $00, $50, $ff, $ff, $d8, $6b, $3d, $6d, $00, $50, $ff, $ff
+	db $e0, $6b, $7b, $6d, $0a, $50, $ff, $ff, $e8, $6b, $d1, $00, $00, $00, $00, $00
+	db $00, $00, $48
 	ds 39, $00
 	db $91, $00, $00, $00, $00, $00, $00, $00, $38
 	ds 39, $00
@@ -2126,61 +2305,67 @@ Data_1d_557f:
 	db $34, $ad, $01, $ab, $32, $a4, $01, $9d, $2d, $6d, $21, $a6, $4a, $00, $a8, $01
 	db $aa, $29, $29, $9b, $08, $a3, $2e, $ad, $29, $ab, $29, $9c, $a3, $1a, $ab, $29
 	db $29, $29, $ad, $2e, $ab, $29, $ad, $29, $ab, $1a, $a4, $01, $a6, $01, $a1, $29
-	db $29, $a3, $2e, $00, $f6, $ac, $6d, $bb, $6d, $c3, $6d, $cb, $6d, $d3, $6d, $6f
-	db $6f, $6f, $1e, $3c, $78, $6f, $6f, $5a, $6f, $05, $0a, $0a, $14, $6f, $d9, $6d
-	db $de, $6d, $ff, $ff, $bd, $6d, $9c, $6e, $a1, $6e, $ff, $ff, $c5, $6d, $5a, $6f
-	db $6f, $6f, $ff, $ff, $cd, $6d, $32, $70, $ff, $ff, $d3, $6d, $9d, $74, $00, $80
-	db $00, $a3, $01, $01, $01, $ab, $4a, $01, $01, $40, $01, $01, $4a, $01, $01, $40
-	db $01, $01, $48, $01, $01, $40, $01, $01, $48, $01, $01, $3c, $01, $01, $44, $01
-	db $01, $3a, $01, $01, $44, $01, $01, $3a, $01, $40, $ad, $01, $a3, $3c, $ab, $3c
-	db $a3, $3a, $36, $ab, $3c, $01, $01, $32, $01, $01, $44, $01, $01, $32, $01, $01
-	db $3a, $01, $01, $3a, $01, $01, $44, $01, $01, $3a, $01, $01, $4a, $01, $01, $3e
-	db $01, $01, $44, $01, $01, $ad, $3e, $ab, $3c, $ad, $01, $ab, $28, $ad, $01, $ab
-	db $28, $a3, $2c, $30, $ab, $4a, $01, $01, $40, $01, $01, $4a, $01, $01, $40, $01
-	db $01, $48, $01, $01, $40, $01, $01, $48, $01, $ab, $52, $ad, $54, $ab, $5a, $ab
-	db $44, $01, $5c, $3a, $01, $a3, $5c, $ab, $52, $ad, $5c, $a3, $58, $a3, $3c, $ab
-	db $3c, $a3, $3a, $36, $ab, $54, $01, $01, $32, $01, $01, $5c, $01, $01, $32, $01
-	db $01, $4a, $01, $01, $3a, $01, $01, $44, $01, $ab, $40, $ad, $44, $ab, $46, $a3
-	db $3e, $01, $ad, $01, $ab, $36, $ad, $3c, $ab, $3a, $a5, $01, $a3, $01, $00, $9d
-	db $94, $00, $80, $00, $a3, $48, $4a, $4e, $ad, $52, $ab, $50, $ad, $52, $ab, $50
-	db $ad, $52, $ab, $58, $01, $01, $a3, $4e, $ab, $4c, $ad, $4e, $ab, $4c, $ad, $4e
-	db $ab, $58, $a3, $01, $ad, $01, $ab, $4a, $ad, $01, $ab, $4a, $a3, $52, $ad, $4a
-	db $a5, $46, $ab, $01, $a3, $44, $48, $4a, $44, $40, $ad, $52, $4a, $01, $a3, $01
-	db $ad, $4e, $ab, $4c, $ad, $4e, $ab, $4c, $a3, $4e, $ad, $44, $a3, $48, $ab, $30
-	db $01, $01, $30, $a3, $32, $36, $ad, $52, $ab, $50, $ad, $52, $ab, $50, $ad, $52
-	db $ab, $58, $01, $01, $a3, $4e, $ab, $4c, $ad, $4e, $ab, $4c, $ad, $4e, $ab, $5a
-	db $ad, $5c, $ab, $60, $ad, $01, $ab, $62, $ad, $01, $ab, $62, $ad, $62, $ab, $58
-	db $ad, $62, $a5, $5e, $ab, $01, $a3, $5c, $60, $62, $5c, $ad, $58, $ab, $50, $ad
-	db $4e, $a3, $4a, $ab, $30, $ad, $32, $ab, $34, $ad, $4e, $ab, $4c, $ad, $4e, $ab
-	db $4c, $ad, $4e, $ab, $44, $ad, $48, $ad, $4a, $ab, $01, $32, $ad, $2c, $ab, $01
-	db $ad, $28, $ab, $20, $ad, $1e, $ab, $01, $ab, $1a, $ad, $01, $00, $9d, $5f, $6f
-	db $21, $00, $37, $aa, $aa, $aa, $aa, $aa, $aa, $aa, $73, $00, $00, $00, $00, $00
-	db $00, $00, $ad, $40, $ab, $01, $ad, $44, $ab, $01, $ad, $48, $ab, $01, $ad, $4a
-	db $ab, $01, $52, $ad, $01, $40, $ab, $01, $52, $ad, $01, $4e, $ab, $01, $54, $ad
-	db $01, $40, $ab, $01, $a3, $42, $ab, $44, $01, $01, $4a, $ad, $01, $3a, $ab, $01
-	db $4a, $01, $4a, $40, $01, $4e, $01, $01, $4e, $4a, $01, $46, $44, $01, $40, $ad
-	db $3c, $ab, $01, $44, $ad, $01, $32, $ab, $01, $44, $ad, $01, $3a, $ab, $01, $4a
-	db $ad, $01, $a3, $32, $ab, $36, $01, $3a, $ad, $36, $ab, $01, $4e, $ad, $01, $44
-	db $ab, $01, $4e, $01, $40, $a5, $01, $ad, $4a, $ab, $01, $52, $ad, $01, $40, $ab
-	db $01, $52, $ad, $01, $4e, $ab, $01, $54, $ad, $01, $40, $ab, $4e, $ab, $4a, $01
-	db $48, $ad, $44, $ab, $01, $4a, $ad, $01, $3a, $ab, $01, $4a, $ad, $01, $ab, $40
+	db $29, $a3, $2e, $00
+
+Song77Header:
+	db $f6, $ac, $6d, $bb, $6d, $c3, $6d, $cb, $6d, $d3, $6d, $6f, $6f, $6f, $1e, $3c
+	db $78, $6f, $6f, $5a, $6f, $05, $0a, $0a, $14, $6f, $d9, $6d, $de, $6d, $ff, $ff
+	db $bd, $6d, $9c, $6e, $a1, $6e, $ff, $ff, $c5, $6d, $5a, $6f, $6f, $6f, $ff, $ff
+	db $cd, $6d, $32, $70, $ff, $ff, $d3, $6d, $9d, $74, $00, $80, $00, $a3, $01, $01
+	db $01, $ab, $4a, $01, $01, $40, $01, $01, $4a, $01, $01, $40, $01, $01, $48, $01
+	db $01, $40, $01, $01, $48, $01, $01, $3c, $01, $01, $44, $01, $01, $3a, $01, $01
+	db $44, $01, $01, $3a, $01, $40, $ad, $01, $a3, $3c, $ab, $3c, $a3, $3a, $36, $ab
+	db $3c, $01, $01, $32, $01, $01, $44, $01, $01, $32, $01, $01, $3a, $01, $01, $3a
+	db $01, $01, $44, $01, $01, $3a, $01, $01, $4a, $01, $01, $3e, $01, $01, $44, $01
+	db $01, $ad, $3e, $ab, $3c, $ad, $01, $ab, $28, $ad, $01, $ab, $28, $a3, $2c, $30
+	db $ab, $4a, $01, $01, $40, $01, $01, $4a, $01, $01, $40, $01, $01, $48, $01, $01
+	db $40, $01, $01, $48, $01, $ab, $52, $ad, $54, $ab, $5a, $ab, $44, $01, $5c, $3a
+	db $01, $a3, $5c, $ab, $52, $ad, $5c, $a3, $58, $a3, $3c, $ab, $3c, $a3, $3a, $36
+	db $ab, $54, $01, $01, $32, $01, $01, $5c, $01, $01, $32, $01, $01, $4a, $01, $01
+	db $3a, $01, $01, $44, $01, $ab, $40, $ad, $44, $ab, $46, $a3, $3e, $01, $ad, $01
+	db $ab, $36, $ad, $3c, $ab, $3a, $a5, $01, $a3, $01, $00, $9d, $94, $00, $80, $00
+	db $a3, $48, $4a, $4e, $ad, $52, $ab, $50, $ad, $52, $ab, $50, $ad, $52, $ab, $58
+	db $01, $01, $a3, $4e, $ab, $4c, $ad, $4e, $ab, $4c, $ad, $4e, $ab, $58, $a3, $01
+	db $ad, $01, $ab, $4a, $ad, $01, $ab, $4a, $a3, $52, $ad, $4a, $a5, $46, $ab, $01
+	db $a3, $44, $48, $4a, $44, $40, $ad, $52, $4a, $01, $a3, $01, $ad, $4e, $ab, $4c
+	db $ad, $4e, $ab, $4c, $a3, $4e, $ad, $44, $a3, $48, $ab, $30, $01, $01, $30, $a3
+	db $32, $36, $ad, $52, $ab, $50, $ad, $52, $ab, $50, $ad, $52, $ab, $58, $01, $01
+	db $a3, $4e, $ab, $4c, $ad, $4e, $ab, $4c, $ad, $4e, $ab, $5a, $ad, $5c, $ab, $60
+	db $ad, $01, $ab, $62, $ad, $01, $ab, $62, $ad, $62, $ab, $58, $ad, $62, $a5, $5e
+	db $ab, $01, $a3, $5c, $60, $62, $5c, $ad, $58, $ab, $50, $ad, $4e, $a3, $4a, $ab
+	db $30, $ad, $32, $ab, $34, $ad, $4e, $ab, $4c, $ad, $4e, $ab, $4c, $ad, $4e, $ab
+	db $44, $ad, $48, $ad, $4a, $ab, $01, $32, $ad, $2c, $ab, $01, $ad, $28, $ab, $20
+	db $ad, $1e, $ab, $01, $ab, $1a, $ad, $01, $00, $9d, $5f, $6f, $21, $00, $37, $aa
+	db $aa, $aa, $aa, $aa, $aa, $aa, $73, $00, $00, $00, $00, $00, $00, $00, $ad, $40
+	db $ab, $01, $ad, $44, $ab, $01, $ad, $48, $ab, $01, $ad, $4a, $ab, $01, $52, $ad
+	db $01, $40, $ab, $01, $52, $ad, $01, $4e, $ab, $01, $54, $ad, $01, $40, $ab, $01
+	db $a3, $42, $ab, $44, $01, $01, $4a, $ad, $01, $3a, $ab, $01, $4a, $01, $4a, $40
 	db $01, $4e, $01, $01, $4e, $4a, $01, $46, $44, $01, $40, $ad, $3c, $ab, $01, $44
-	db $ad, $01, $32, $ab, $01, $44, $ad, $01, $3a, $ab, $01, $4a, $ad, $01, $32, $ab
-	db $01, $a3, $50, $ab, $4e, $ad, $01, $01, $a3, $01, $ab, $3e, $ad, $40, $ab, $4a
-	db $a5, $01, $a3, $01, $00, $a3, $01, $ad, $01, $ab, $29, $a3, $29, $9b, $03, $a3
-	db $2e, $29, $2e, $29, $9c, $ad, $2e, $a3, $29, $ab, $2e, $ad, $29, $ab, $2e, $a3
-	db $29, $9b, $03, $a3, $2e, $29, $2e, $29, $9c, $ad, $2e, $a3, $29, $ab, $2e, $a3
-	db $29, $ab, $29, $29, $29, $a3, $2e, $29, $2e, $29, $a3, $2e, $29, $ad, $2e, $ab
-	db $29, $29, $01, $29, $a3, $2e, $29, $2e, $29, $ad, $2e, $a3, $29, $ab, $2e, $ad
-	db $29, $ab, $2e, $a3, $29, $a3, $2e, $29, $2e, $29, $2e, $ad, $29, $a3, $2e, $ab
-	db $29, $29, $29, $29, $a3, $1a, $01, $ad, $01, $ab, $29, $ab, $29, $01, $29, $a3
-	db $2e, $29, $2e, $29, $a3, $29, $00, $00, $af, $70, $be, $70, $c6, $70, $ce, $70
-	db $d6, $70, $6f, $6f, $6f, $15, $2a, $6f, $6f, $6f, $6f, $6f, $6f, $07, $6f, $0e
-	db $6f, $dc, $70, $e1, $70, $ff, $ff, $c0, $70, $03, $71, $38, $71, $ff, $ff, $c8
-	db $70, $a3, $71, $b8, $71, $ff, $ff, $d0, $70, $fc, $71, $ff, $ff, $d6, $70, $9d
-	db $91, $00, $40, $00, $9b, $10, $ab, $01, $01, $40, $9c, $9b, $04, $01, $01, $44
-	db $9c, $9b, $04, $01, $01, $40, $9c, $9b, $04, $01, $01, $44, $9c, $ab, $48, $01
-	db $01, $a3, $40, $a4, $3c, $00, $9d, $08, $71, $40, $00, $91, $00, $00, $00, $28
+	db $ad, $01, $32, $ab, $01, $44, $ad, $01, $3a, $ab, $01, $4a, $ad, $01, $a3, $32
+	db $ab, $36, $01, $3a, $ad, $36, $ab, $01, $4e, $ad, $01, $44, $ab, $01, $4e, $01
+	db $40, $a5, $01, $ad, $4a, $ab, $01, $52, $ad, $01, $40, $ab, $01, $52, $ad, $01
+	db $4e, $ab, $01, $54, $ad, $01, $40, $ab, $4e, $ab, $4a, $01, $48, $ad, $44, $ab
+	db $01, $4a, $ad, $01, $3a, $ab, $01, $4a, $ad, $01, $ab, $40, $01, $4e, $01, $01
+	db $4e, $4a, $01, $46, $44, $01, $40, $ad, $3c, $ab, $01, $44, $ad, $01, $32, $ab
+	db $01, $44, $ad, $01, $3a, $ab, $01, $4a, $ad, $01, $32, $ab, $01, $a3, $50, $ab
+	db $4e, $ad, $01, $01, $a3, $01, $ab, $3e, $ad, $40, $ab, $4a, $a5, $01, $a3, $01
+	db $00, $a3, $01, $ad, $01, $ab, $29, $a3, $29, $9b, $03, $a3, $2e, $29, $2e, $29
+	db $9c, $ad, $2e, $a3, $29, $ab, $2e, $ad, $29, $ab, $2e, $a3, $29, $9b, $03, $a3
+	db $2e, $29, $2e, $29, $9c, $ad, $2e, $a3, $29, $ab, $2e, $a3, $29, $ab, $29, $29
+	db $29, $a3, $2e, $29, $2e, $29, $a3, $2e, $29, $ad, $2e, $ab, $29, $29, $01, $29
+	db $a3, $2e, $29, $2e, $29, $ad, $2e, $a3, $29, $ab, $2e, $ad, $29, $ab, $2e, $a3
+	db $29, $a3, $2e, $29, $2e, $29, $2e, $ad, $29, $a3, $2e, $ab, $29, $29, $29, $29
+	db $a3, $1a, $01, $ad, $01, $ab, $29, $ab, $29, $01, $29, $a3, $2e, $29, $2e, $29
+	db $a3, $29, $00
+
+Song78Header:
+	db $00, $af, $70, $be, $70, $c6, $70, $ce, $70, $d6, $70, $6f, $6f, $6f, $15, $2a
+	db $6f, $6f, $6f, $6f, $6f, $6f, $07, $6f, $0e, $6f, $dc, $70, $e1, $70, $ff, $ff
+	db $c0, $70, $03, $71, $38, $71, $ff, $ff, $c8, $70, $a3, $71, $b8, $71, $ff, $ff
+	db $d0, $70, $fc, $71, $ff, $ff, $d6, $70, $9d, $91, $00, $40, $00, $9b, $10, $ab
+	db $01, $01, $40, $9c, $9b, $04, $01, $01, $44, $9c, $9b, $04, $01, $01, $40, $9c
+	db $9b, $04, $01, $01, $44, $9c, $ab, $48, $01, $01, $a3, $40, $a4, $3c, $00, $9d
+	db $08, $71, $40, $00, $91, $00, $00, $00, $28
 	ds 43, $00
 	db $ad, $01, $ab, $52, $ad, $50, $ab, $52, $ad, $58, $ab, $52, $ad, $4a, $ab, $40
 	db $ad, $01, $ab, $40, $ad, $44, $a3, $40, $01, $ab, $01, $ad, $01, $ab, $52, $ad
@@ -2198,26 +2383,31 @@ Data_1d_557f:
 	db $2e, $01, $1a, $2e, $01, $1a, $2e, $01, $1a, $2e, $01, $1a, $ad, $1a, $ab, $2e
 	db $9c, $9b, $02, $2e, $01, $1a, $2e, $01, $1a, $2e, $01, $1a, $ad, $1a, $ab, $2e
 	db $9c, $ab, $2e, $01, $1a, $2e, $01, $1a, $2e, $01, $1a, $2e, $01, $1a, $a3, $1a
-	db $2e, $01, $01, $00, $00, $47, $72, $56, $72, $5e, $72, $66, $72, $00, $00, $05
-	db $6f, $6f, $18, $6f, $6c, $6f, $2e, $6f, $6f, $07, $08, $0e, $10, $6f, $6e, $72
-	db $00, $50, $ff, $ff, $58, $72, $9f, $72, $00, $50, $ff, $ff, $60, $72, $f3, $72
-	db $00, $50, $ff, $ff, $68, $72, $9d, $c3, $72, $80, $aa, $36, $38, $3a, $3c, $3e
-	db $40, $ac, $42, $aa, $01, $ac, $40, $aa, $01, $ac, $3e, $aa, $01, $ac, $3c, $aa
-	db $01, $ab, $3a, $01, $01, $ad, $30, $ab, $01, $ab, $01, $ad, $28, $a0, $2e, $28
-	db $2e, $28, $2e, $28, $a7, $2e, $00, $9d, $c3, $72, $80, $aa, $3c, $3e, $40, $42
-	db $44, $46, $aa, $48, $ac, $01, $aa, $46, $ac, $01, $aa, $44, $ac, $01, $aa, $42
-	db $ac, $01, $ab, $40, $01, $01, $ad, $3c, $a5, $3a, $00, $69, $00, $00, $87
+	db $2e, $01, $01, $00
+
+Song79Header:
+	db $00, $47, $72, $56, $72, $5e, $72, $66, $72, $00, $00, $05, $6f, $6f, $18, $6f
+	db $6c, $6f, $2e, $6f, $6f, $07, $08, $0e, $10, $6f, $6e, $72, $00, $50, $ff, $ff
+	db $58, $72, $9f, $72, $00, $50, $ff, $ff, $60, $72, $f3, $72, $00, $50, $ff, $ff
+	db $68, $72, $9d, $c3, $72, $80, $aa, $36, $38, $3a, $3c, $3e, $40, $ac, $42, $aa
+	db $01, $ac, $40, $aa, $01, $ac, $3e, $aa, $01, $ac, $3c, $aa, $01, $ab, $3a, $01
+	db $01, $ad, $30, $ab, $01, $ab, $01, $ad, $28, $a0, $2e, $28, $2e, $28, $2e, $28
+	db $a7, $2e, $00, $9d, $c3, $72, $80, $aa, $3c, $3e, $40, $42, $44, $46, $aa, $48
+	db $ac, $01, $aa, $46, $ac, $01, $aa, $44, $ac, $01, $aa, $42, $ac, $01, $ab, $40
+	db $01, $01, $ad, $3c, $a5, $3a, $00, $69, $00, $00, $87
 	ds 34, $00
 	db $27, $00, $00, $00, $00, $00, $00, $00, $00, $00, $9d, $18, $73, $21, $aa, $36
 	db $34, $32, $30, $2e, $2c, $aa, $2a, $01, $aa, $40, $ac, $01, $aa, $3e, $ac, $01
 	db $aa, $3c, $ac, $01, $aa, $3a, $ab, $38, $01, $01, $ad, $34, $a5, $32, $00, $48
-	db $cc, $cc, $cc, $cc, $cc, $cc, $cc, $84, $00, $00, $00, $00, $00, $00, $00, $00
-	db $33, $73, $42, $73, $4a, $73, $52, $73, $00, $00, $00, $00, $0f, $1e, $3c, $1e
-	db $00, $00, $32, $00, $05, $0a, $0a, $14, $1e, $b0, $73, $00, $50, $ff, $ff, $44
-	db $73, $62, $73, $00, $50, $ff, $ff, $4c, $73, $ce, $73, $00, $50, $ff, $ff, $54
-	db $73, $fe, $73, $00, $50, $ff, $ff, $5c, $73, $9d, $61, $00, $80, $a3, $01, $58
-	db $ad, $01, $ab, $56, $a3, $58, $ad, $01, $ab, $58, $ad, $01, $ab, $58, $ad, $01
-	db $9d, $80, $73, $80, $ae, $58, $00, $81, $00, $00, $00, $47
+	db $cc, $cc, $cc, $cc, $cc, $cc, $cc, $84, $00, $00, $00, $00, $00, $00, $00
+
+Song7AHeader:
+	db $00, $33, $73, $42, $73, $4a, $73, $52, $73, $00, $00, $00, $00, $0f, $1e, $3c
+	db $1e, $00, $00, $32, $00, $05, $0a, $0a, $14, $1e, $b0, $73, $00, $50, $ff, $ff
+	db $44, $73, $62, $73, $00, $50, $ff, $ff, $4c, $73, $ce, $73, $00, $50, $ff, $ff
+	db $54, $73, $fe, $73, $00, $50, $ff, $ff, $5c, $73, $9d, $61, $00, $80, $a3, $01
+	db $58, $ad, $01, $ab, $56, $a3, $58, $ad, $01, $ab, $58, $ad, $01, $ab, $58, $ad
+	db $01, $9d, $80, $73, $80, $ae, $58, $00, $81, $00, $00, $00, $47
 	ds 43, $00
 	db $9d, $61, $00, $80, $a3, $01, $52, $ad, $01, $ab, $50, $a3, $52, $ad, $01, $ab
 	db $54, $ad, $01, $ab, $54, $a3, $01, $9d, $80, $73, $80, $a5, $52, $00, $9d, $ee
@@ -2225,193 +2415,208 @@ Data_1d_557f:
 	db $3c, $01, $3c, $ab, $40, $01, $40, $4a, $01, $01, $01, $01, $01, $00, $8f, $ff
 	db $ff, $ff, $ff, $ff, $ff, $ff, $70, $00, $00, $00, $00, $00, $00, $00, $a3, $2e
 	db $ad, $29, $ab, $2e, $a4, $2e, $ad, $2e, $ab, $29, $ad, $2e, $ab, $29, $a4, $2e
-	db $00, $00, $1c, $74, $2b, $74, $33, $74, $3b, $74, $43, $74, $03, $06, $0c, $18
-	db $30, $60, $12, $24, $48, $01, $04, $08, $08, $10, $90, $c9, $74, $00, $50, $ff
-	db $ff, $2d, $74, $4b, $74, $00, $50, $ff, $ff, $35, $74, $09, $75, $00, $50, $ff
-	db $ff, $3d, $74, $59, $75, $0a, $50, $ff, $ff, $45, $74, $9d, $68, $00, $80, $a1
-	db $01, $40, $44, $48, $4a, $4e, $52, $54, $9d, $48, $00, $80, $a9, $7e, $7a, $7e
-	db $7a, $7e, $7a, $a1, $01, $a9, $7e, $7a, $7e, $7a, $7e, $7a, $a9, $7e, $7a, $7e
-	db $7a, $7e, $7a, $a9, $74, $70, $74, $70, $74, $70, $a9, $74, $70, $74, $70, $74
-	db $70, $a1, $01, $a9, $7e, $7a, $7e, $7a, $7e, $7a, $a1, $01, $a9, $7e, $7a, $7e
-	db $7a, $7e, $7a, $a1, $01, $a9, $7e, $7a, $7e, $7a, $7e, $7a, $a9, $74, $70, $74
-	db $70, $74, $70, $a1, $01, $a9, $74, $70, $74, $70, $74, $70, $a1, $01, $9d, $72
-	db $00, $40, $a1, $58, $5a, $01, $5c, $01, $5e, $01, $60, $ab, $62, $aa, $01, $a9
-	db $01, $a0, $4a, $01, $4a, $01, $ab, $4a, $00, $9d, $68, $00, $80, $a1, $01, $3a
-	db $3c, $40, $44, $48, $4a, $4e, $9d, $81, $00, $40, $a1, $74, $32, $3a, $28, $a1
-	db $74, $3a, $28, $32, $a1, $74, $28, $32, $74, $a1, $74, $3a, $74, $74, $9d, $72
-	db $00, $40, $a1, $52, $54, $01, $56, $01, $58, $01, $54, $ab, $52, $aa, $01, $a9
-	db $01, $a0, $32, $01, $32, $01, $ab, $32, $00, $9d, $49, $75, $20, $a1, $28, $40
-	db $3c, $36, $32, $30, $2c, $28, $a2, $1a, $a1, $01, $a0, $28, $01, $a2, $28, $a1
-	db $01, $a0, $1a, $01, $a2, $1a, $a1, $01, $a0, $28, $01, $a1, $28, $01, $1a, $01
-	db $a0, $28, $01, $a1, $28, $01, $24, $01, $22, $01, $1e, $ab, $1a, $aa, $01, $a9
-	db $01, $a0, $32, $01, $32, $01, $ab, $32, $00, $4a, $ee, $ee, $ee, $ee, $ee, $ee
-	db $ee, $a4, $00, $00, $00, $00, $00, $00, $00, $a1, $2e, $01, $01, $01, $2e, $01
-	db $29, $29, $29, $29, $1a, $29, $29, $1a, $29, $29, $29, $29, $1a, $29, $29, $1a
-	db $1a, $29, $a1, $2e, $1a, $01, $1a, $01, $1a, $01, $1a, $ab, $1a, $aa, $01, $a9
-	db $01, $a1, $29, $29, $ab, $2e, $00, $00, $92, $75, $a1, $75, $a9, $75, $b1, $75
-	db $b9, $75, $03, $06, $0c, $18, $30, $60, $12, $24, $40, $05, $04, $08, $08, $10
-	db $90, $2f, $76, $45, $76, $ff, $ff, $a3, $75, $c1, $75, $e4, $75, $ff, $ff, $ab
-	db $75, $98, $76, $be, $76, $ff, $ff, $b3, $75, $5f, $77, $72, $77, $ff, $ff, $bb
-	db $75, $9d, $72, $00, $40, $a1, $54, $58, $62, $5e, $01, $58, $01, $54, $01, $52
-	db $54, $52, $46, $4a, $01, $9d, $ff, $75, $80, $a0, $52, $54, $a5, $58, $01, $a4
-	db $62, $a5, $58, $00, $a6, $58, $5a, $a5, $5c, $a2, $01, $a4, $01, $01, $66, $a5
-	db $5c, $a6, $5c, $5a, $a5, $58, $a2, $01, $a4, $01, $01, $62, $a5, $58, $00, $34
-	db $00, $00, $00, $3c, $00, $00, $00, $00, $00, $00, $00, $44, $00, $00, $00, $00
-	db $00, $00, $00, $2c, $00, $00, $00, $00, $00, $00, $00, $34, $00, $00, $00, $00
-	db $00, $00, $00, $1c, $00, $00, $00, $00, $00, $00, $00, $24, $00, $00, $17, $9d
-	db $92, $00, $40, $a1, $3c, $40, $4a, $46, $01, $40, $01, $3c, $01, $3a, $3c, $3a
-	db $2e, $32, $01, $01, $00, $9d, $81, $00, $40, $9b, $03, $a1, $3c, $32, $3c, $32
-	db $3a, $28, $32, $3c, $32, $3c, $32, $3a, $28, $32, $3a, $32, $9c, $3c, $32, $3c
-	db $32, $3a, $28, $32, $3c, $9d, $92, $00, $40, $a6, $3c, $3e, $a2, $40, $9d, $81
-	db $00, $40, $9b, $03, $a1, $40, $36, $40, $36, $3e, $2c, $36, $40, $36, $40, $36
-	db $3e, $2c, $36, $3e, $36, $9c, $40, $36, $40, $36, $3e, $2c, $36, $40, $9d, $92
-	db $00, $40, $a6, $40, $3e, $a2, $3c, $00, $9d, $ae, $76, $20, $a1, $32, $2e, $28
-	db $24, $01, $22, $01, $32, $01, $2e, $32, $2e, $3c, $3a, $01, $01, $00, $fe, $dc
-	db $ba, $98, $76, $54, $32, $10, $00, $00, $00, $00, $00, $00, $00, $00, $a2, $1a
+	db $00
+
+Song7BHeader:
+	db $00, $1c, $74, $2b, $74, $33, $74, $3b, $74, $43, $74, $03, $06, $0c, $18, $30
+	db $60, $12, $24, $48, $01, $04, $08, $08, $10, $90, $c9, $74, $00, $50, $ff, $ff
+	db $2d, $74, $4b, $74, $00, $50, $ff, $ff, $35, $74, $09, $75, $00, $50, $ff, $ff
+	db $3d, $74, $59, $75, $0a, $50, $ff, $ff, $45, $74, $9d, $68, $00, $80, $a1, $01
+	db $40, $44, $48, $4a, $4e, $52, $54, $9d, $48, $00, $80, $a9, $7e, $7a, $7e, $7a
+	db $7e, $7a, $a1, $01, $a9, $7e, $7a, $7e, $7a, $7e, $7a, $a9, $7e, $7a, $7e, $7a
+	db $7e, $7a, $a9, $74, $70, $74, $70, $74, $70, $a9, $74, $70, $74, $70, $74, $70
+	db $a1, $01, $a9, $7e, $7a, $7e, $7a, $7e, $7a, $a1, $01, $a9, $7e, $7a, $7e, $7a
+	db $7e, $7a, $a1, $01, $a9, $7e, $7a, $7e, $7a, $7e, $7a, $a9, $74, $70, $74, $70
+	db $74, $70, $a1, $01, $a9, $74, $70, $74, $70, $74, $70, $a1, $01, $9d, $72, $00
+	db $40, $a1, $58, $5a, $01, $5c, $01, $5e, $01, $60, $ab, $62, $aa, $01, $a9, $01
+	db $a0, $4a, $01, $4a, $01, $ab, $4a, $00, $9d, $68, $00, $80, $a1, $01, $3a, $3c
+	db $40, $44, $48, $4a, $4e, $9d, $81, $00, $40, $a1, $74, $32, $3a, $28, $a1, $74
+	db $3a, $28, $32, $a1, $74, $28, $32, $74, $a1, $74, $3a, $74, $74, $9d, $72, $00
+	db $40, $a1, $52, $54, $01, $56, $01, $58, $01, $54, $ab, $52, $aa, $01, $a9, $01
+	db $a0, $32, $01, $32, $01, $ab, $32, $00, $9d, $49, $75, $20, $a1, $28, $40, $3c
+	db $36, $32, $30, $2c, $28, $a2, $1a, $a1, $01, $a0, $28, $01, $a2, $28, $a1, $01
+	db $a0, $1a, $01, $a2, $1a, $a1, $01, $a0, $28, $01, $a1, $28, $01, $1a, $01, $a0
+	db $28, $01, $a1, $28, $01, $24, $01, $22, $01, $1e, $ab, $1a, $aa, $01, $a9, $01
+	db $a0, $32, $01, $32, $01, $ab, $32, $00, $4a, $ee, $ee, $ee, $ee, $ee, $ee, $ee
+	db $a4, $00, $00, $00, $00, $00, $00, $00, $a1, $2e, $01, $01, $01, $2e, $01, $29
+	db $29, $29, $29, $1a, $29, $29, $1a, $29, $29, $29, $29, $1a, $29, $29, $1a, $1a
+	db $29, $a1, $2e, $1a, $01, $1a, $01, $1a, $01, $1a, $ab, $1a, $aa, $01, $a9, $01
+	db $a1, $29, $29, $ab, $2e, $00
+
+Song7CHeader:
+	db $00, $92, $75, $a1, $75, $a9, $75, $b1, $75, $b9, $75, $03, $06, $0c, $18, $30
+	db $60, $12, $24, $40, $05, $04, $08, $08, $10, $90, $2f, $76, $45, $76, $ff, $ff
+	db $a3, $75, $c1, $75, $e4, $75, $ff, $ff, $ab, $75, $98, $76, $be, $76, $ff, $ff
+	db $b3, $75, $5f, $77, $72, $77, $ff, $ff, $bb, $75, $9d, $72, $00, $40, $a1, $54
+	db $58, $62, $5e, $01, $58, $01, $54, $01, $52, $54, $52, $46, $4a, $01, $9d, $ff
+	db $75, $80, $a0, $52, $54, $a5, $58, $01, $a4, $62, $a5, $58, $00, $a6, $58, $5a
+	db $a5, $5c, $a2, $01, $a4, $01, $01, $66, $a5, $5c, $a6, $5c, $5a, $a5, $58, $a2
+	db $01, $a4, $01, $01, $62, $a5, $58, $00, $34, $00, $00, $00, $3c, $00, $00, $00
+	db $00, $00, $00, $00, $44, $00, $00, $00, $00, $00, $00, $00, $2c, $00, $00, $00
+	db $00, $00, $00, $00, $34, $00, $00, $00, $00, $00, $00, $00, $1c, $00, $00, $00
+	db $00, $00, $00, $00, $24, $00, $00, $17, $9d, $92, $00, $40, $a1, $3c, $40, $4a
+	db $46, $01, $40, $01, $3c, $01, $3a, $3c, $3a, $2e, $32, $01, $01, $00, $9d, $81
+	db $00, $40, $9b, $03, $a1, $3c, $32, $3c, $32, $3a, $28, $32, $3c, $32, $3c, $32
+	db $3a, $28, $32, $3a, $32, $9c, $3c, $32, $3c, $32, $3a, $28, $32, $3c, $9d, $92
+	db $00, $40, $a6, $3c, $3e, $a2, $40, $9d, $81, $00, $40, $9b, $03, $a1, $40, $36
+	db $40, $36, $3e, $2c, $36, $40, $36, $40, $36, $3e, $2c, $36, $3e, $36, $9c, $40
+	db $36, $40, $36, $3e, $2c, $36, $40, $9d, $92, $00, $40, $a6, $40, $3e, $a2, $3c
+	db $00, $9d, $ae, $76, $20, $a1, $32, $2e, $28, $24, $01, $22, $01, $32, $01, $2e
+	db $32, $2e, $3c, $3a, $01, $01, $00, $fe, $dc, $ba, $98, $76, $54, $32, $10, $00
+	db $00, $00, $00, $00, $00, $00, $00, $a2, $1a, $a1, $32, $01, $a2, $1a, $a1, $32
+	db $01, $a2, $1a, $a1, $32, $01, $a2, $1a, $a1, $32, $01, $a2, $1a, $a1, $32, $01
+	db $a2, $1a, $a1, $32, $01, $a2, $1a, $a1, $32, $01, $a1, $1a, $32, $1a, $01, $a2
+	db $1a, $a1, $32, $01, $a2, $1a, $a1, $32, $01, $a2, $1a, $a1, $32, $01, $a2, $1a
 	db $a1, $32, $01, $a2, $1a, $a1, $32, $01, $a2, $1a, $a1, $32, $01, $a2, $1a, $a1
-	db $32, $01, $a2, $1a, $a1, $32, $01, $a2, $1a, $a1, $32, $01, $a2, $1a, $a1, $32
-	db $01, $a1, $1a, $32, $1a, $01, $a2, $1a, $a1, $32, $01, $a2, $1a, $a1, $32, $01
-	db $a2, $1a, $a1, $32, $01, $a2, $1a, $a1, $32, $01, $a2, $1a, $a1, $32, $01, $a2
-	db $1a, $a1, $32, $01, $a2, $1a, $a1, $32, $a2, $1c, $a1, $34, $a2, $1e, $a2, $1e
+	db $32, $a2, $1c, $a1, $34, $a2, $1e, $a2, $1e, $a1, $36, $01, $a2, $1e, $a1, $36
+	db $01, $a2, $1e, $a1, $36, $01, $a2, $1e, $a1, $36, $01, $a2, $1e, $a1, $36, $01
+	db $a2, $1e, $a1, $36, $01, $a2, $1e, $a1, $36, $01, $a1, $1e, $36, $1e, $01, $a2
+	db $1e, $a1, $36, $01, $a2, $1e, $a1, $36, $01, $a2, $1e, $a1, $36, $01, $a2, $1e
 	db $a1, $36, $01, $a2, $1e, $a1, $36, $01, $a2, $1e, $a1, $36, $01, $a2, $1e, $a1
-	db $36, $01, $a2, $1e, $a1, $36, $01, $a2, $1e, $a1, $36, $01, $a2, $1e, $a1, $36
-	db $01, $a1, $1e, $36, $1e, $01, $a2, $1e, $a1, $36, $01, $a2, $1e, $a1, $36, $01
-	db $a2, $1e, $a1, $36, $01, $a2, $1e, $a1, $36, $01, $a2, $1e, $a1, $36, $01, $a2
-	db $1e, $a1, $36, $01, $a2, $1e, $a1, $36, $a2, $1c, $a1, $34, $a2, $1a, $00, $a2
-	db $1a, $a1, $2e, $29, $01, $29, $01, $29, $01, $29, $01, $a6, $1a, $a1, $01, $a0
-	db $2e, $2e, $a2, $29, $29, $a1, $1a, $a2, $01, $2e, $2e, $a1, $01, $a1, $1a, $a6
-	db $01, $a2, $29, $29, $a1, $1a, $a2, $01, $2e, $2e, $a1, $29, $a6, $1a, $a0, $2e
-	db $2e, $a2, $29, $29, $a1, $1a, $a2, $01, $2e, $2e, $a1, $01, $a1, $1a, $a6, $01
-	db $a2, $29, $29, $a1, $1a, $a6, $01, $a1, $1a, $1a, $01, $1a, $1a, $01, $a2, $1a
-	db $a2, $29, $29, $a1, $1a, $a2, $01, $2e, $2e, $a1, $01, $a1, $1a, $a6, $01, $a2
-	db $29, $29, $a1, $1a, $a2, $01, $2e, $2e, $a1, $29, $a6, $1a, $a0, $2e, $2e, $a2
-	db $29, $29, $a1, $1a, $a2, $01, $2e, $2e, $a1, $01, $a1, $1a, $a6, $01, $a2, $29
-	db $29, $a1, $1a, $a6, $01, $a1, $1a, $1a, $01, $1a, $1a, $01, $a2, $1a, $00, $00
-	db $fa, $77, $09, $78, $11, $78, $19, $78, $21, $78, $03, $09, $12, $24, $48, $90
-	db $1b, $36, $6c, $05, $06, $0c, $0c, $18, $90, $29, $78, $38, $78, $ff, $ff, $0b
-	db $78, $b1, $78, $c0, $78, $ff, $ff, $13, $78, $39, $79, $69, $79, $ff, $ff, $1b
-	db $78, $35, $7a, $4b, $7a, $ff, $ff, $23, $78, $9d, $91, $00, $40, $a3, $40, $40
-	db $44, $44, $40, $40, $40, $a2, $40, $00, $9b, $02, $a2, $01, $40, $ac, $01, $a0
-	db $32, $3a, $ac, $40, $aa, $3a, $a2, $01, $44, $01, $44, $a2, $01, $40, $ac, $01
-	db $a0, $30, $36, $ac, $40, $aa, $36, $a2, $01, $40, $01, $40, $9c, $a2, $01, $40
-	db $ac, $01, $a0, $32, $3a, $ac, $40, $aa, $3a, $a2, $01, $44, $01, $44, $a2, $01
-	db $40, $ac, $01, $a0, $30, $36, $ac, $40, $aa, $36, $a2, $40, $40, $48, $48, $9b
-	db $03, $ab, $44, $44, $44, $44, $48, $01, $9c, $a2, $40, $3a, $01, $3a, $a2, $01
+	db $36, $a2, $1c, $a1, $34, $a2, $1a, $00, $a2, $1a, $a1, $2e, $29, $01, $29, $01
+	db $29, $01, $29, $01, $a6, $1a, $a1, $01, $a0, $2e, $2e, $a2, $29, $29, $a1, $1a
+	db $a2, $01, $2e, $2e, $a1, $01, $a1, $1a, $a6, $01, $a2, $29, $29, $a1, $1a, $a2
+	db $01, $2e, $2e, $a1, $29, $a6, $1a, $a0, $2e, $2e, $a2, $29, $29, $a1, $1a, $a2
+	db $01, $2e, $2e, $a1, $01, $a1, $1a, $a6, $01, $a2, $29, $29, $a1, $1a, $a6, $01
+	db $a1, $1a, $1a, $01, $1a, $1a, $01, $a2, $1a, $a2, $29, $29, $a1, $1a, $a2, $01
+	db $2e, $2e, $a1, $01, $a1, $1a, $a6, $01, $a2, $29, $29, $a1, $1a, $a2, $01, $2e
+	db $2e, $a1, $29, $a6, $1a, $a0, $2e, $2e, $a2, $29, $29, $a1, $1a, $a2, $01, $2e
+	db $2e, $a1, $01, $a1, $1a, $a6, $01, $a2, $29, $29, $a1, $1a, $a6, $01, $a1, $1a
+	db $1a, $01, $1a, $1a, $01, $a2, $1a, $00
+
+Song7DHeader:
+	db $00, $fa, $77, $09, $78, $11, $78, $19, $78, $21, $78, $03, $09, $12, $24, $48
+	db $90, $1b, $36, $6c, $05, $06, $0c, $0c, $18, $90, $29, $78, $38, $78, $ff, $ff
+	db $0b, $78, $b1, $78, $c0, $78, $ff, $ff, $13, $78, $39, $79, $69, $79, $ff, $ff
+	db $1b, $78, $35, $7a, $4b, $7a, $ff, $ff, $23, $78, $9d, $91, $00, $40, $a3, $40
+	db $40, $44, $44, $40, $40, $40, $a2, $40, $00, $9b, $02, $a2, $01, $40, $ac, $01
+	db $a0, $32, $3a, $ac, $40, $aa, $3a, $a2, $01, $44, $01, $44, $a2, $01, $40, $ac
+	db $01, $a0, $30, $36, $ac, $40, $aa, $36, $a2, $01, $40, $01, $40, $9c, $a2, $01
 	db $40, $ac, $01, $a0, $32, $3a, $ac, $40, $aa, $3a, $a2, $01, $44, $01, $44, $a2
-	db $01, $40, $ac, $01, $a0, $30, $36, $ac, $40, $aa, $36, $a2, $01, $40, $01, $40
-	db $00, $9d, $91, $00, $40, $a3, $4a, $4a, $4a, $4a, $48, $48, $4a, $a2, $4a, $00
-	db $9b, $02, $a2, $01, $4a, $ac, $01, $a0, $3a, $40, $ac, $4a, $aa, $40, $a2, $01
-	db $4a, $01, $4a, $a2, $01, $48, $ac, $01, $a0, $36, $40, $ac, $48, $aa, $40, $a2
-	db $01, $4a, $01, $4a, $9c, $a2, $01, $4a, $ac, $01, $a0, $3a, $40, $ac, $4a, $aa
-	db $40, $a2, $01, $4a, $01, $4a, $a2, $01, $48, $ac, $01, $a0, $36, $40, $ac, $48
-	db $aa, $40, $a2, $48, $48, $4e, $4e, $9b, $03, $ab, $4a, $4a, $4a, $4a, $36, $01
-	db $9c, $a2, $4a, $40, $01, $40, $a2, $01, $4a, $ac, $01, $a0, $3a, $40, $ac, $4a
+	db $01, $40, $ac, $01, $a0, $30, $36, $ac, $40, $aa, $36, $a2, $40, $40, $48, $48
+	db $9b, $03, $ab, $44, $44, $44, $44, $48, $01, $9c, $a2, $40, $3a, $01, $3a, $a2
+	db $01, $40, $ac, $01, $a0, $32, $3a, $ac, $40, $aa, $3a, $a2, $01, $44, $01, $44
+	db $a2, $01, $40, $ac, $01, $a0, $30, $36, $ac, $40, $aa, $36, $a2, $01, $40, $01
+	db $40, $00, $9d, $91, $00, $40, $a3, $4a, $4a, $4a, $4a, $48, $48, $4a, $a2, $4a
+	db $00, $9b, $02, $a2, $01, $4a, $ac, $01, $a0, $3a, $40, $ac, $4a, $aa, $40, $a2
+	db $01, $4a, $01, $4a, $a2, $01, $48, $ac, $01, $a0, $36, $40, $ac, $48, $aa, $40
+	db $a2, $01, $4a, $01, $4a, $9c, $a2, $01, $4a, $ac, $01, $a0, $3a, $40, $ac, $4a
 	db $aa, $40, $a2, $01, $4a, $01, $4a, $a2, $01, $48, $ac, $01, $a0, $36, $40, $ac
-	db $48, $aa, $40, $a2, $01, $4a, $01, $4a, $00, $9d, $ad, $7a, $20, $aa, $32, $01
-	db $32, $01, $01, $28, $2c, $01, $01, $a1, $3c, $01, $3a, $01, $3c, $a6, $01, $a2
-	db $01, $aa, $40, $01, $40, $01, $01, $40, $3c, $01, $01, $a1, $3a, $01, $32, $01
-	db $aa, $28, $01, $28, $ac, $2c, $aa, $28, $00, $a2, $01, $aa, $32, $01, $32, $01
-	db $01, $28, $2c, $01, $01, $a1, $3c, $01, $3a, $01, $3c, $a6, $01, $a2, $01, $aa
-	db $40, $01, $40, $01, $01, $40, $3c, $01, $01, $a1, $3a, $01, $32, $01, $aa, $32
-	db $01, $40, $ac, $44, $aa, $48, $a2, $01, $aa, $4a, $ac, $01, $01, $a2, $40, $aa
-	db $3a, $a1, $3c, $01, $3a, $01, $3c, $a6, $01, $a2, $01, $aa, $40, $01, $40, $01
-	db $01, $40, $3c, $01, $01, $a1, $3a, $01, $aa, $32, $01, $28, $ac, $01, $aa, $28
-	db $ac, $2c, $aa, $28, $a2, $01, $aa, $32, $01, $32, $01, $01, $28, $2c, $01, $01
-	db $a1, $3c, $01, $3a, $01, $3c, $a6, $01, $a2, $01, $aa, $40, $01, $40, $01, $01
-	db $40, $44, $01, $01, $a1, $40, $01, $40, $01, $3c, $01, $36, $01, $9b, $03, $aa
-	db $24, $01, $3c, $01, $3c, $01, $3c, $01, $40, $01, $01, $01, $9c, $a1, $32, $01
-	db $01, $28, $a2, $2c, $a1, $28, $01, $a2, $01, $aa, $32, $01, $32, $01, $01, $28
-	db $2c, $01, $01, $a1, $3c, $01, $3a, $01, $3c, $a6, $01, $a2, $01, $aa, $40, $01
-	db $40, $01, $01, $40, $3c, $01, $01, $a1, $3a, $01, $32, $01, $aa, $28, $01, $28
-	db $ac, $2c, $aa, $28, $00, $a2, $01, $a3, $01, $01, $01, $a4, $01, $a2, $01, $ac
-	db $01, $a0, $29, $29, $ac, $1a, $a2, $1a, $aa, $1a, $00, $a2, $29, $2e, $29, $2e
-	db $29, $ac, $2e, $aa, $2e, $a2, $29, $2e, $a2, $29, $2e, $29, $2e, $29, $ac, $2e
-	db $aa, $1a, $a2, $1a, $1a, $9b, $03, $a2, $29, $2e, $29, $1a, $29, $ac, $2e, $aa
-	db $2e, $a2, $29, $1a, $9c, $a2, $29, $2e, $29, $1a, $a2, $29, $29, $29, $29, $9b
-	db $02, $ab, $2e, $1a, $1a, $2e, $1a, $2e, $9c, $2e, $1a, $1a, $2e, $1a, $2e, $a2
-	db $2e, $ac, $01, $a0, $29, $29, $ac, $1a, $a2, $1a, $aa, $1a, $9b, $02, $a2, $29
-	db $2e, $29, $2e, $29, $ac, $2e, $aa, $2e, $a2, $29, $2e, $9c, $00, $8f, $ff, $ff
-	db $ff, $ff, $ff, $ff, $ff, $70, $00, $00, $00, $00, $00, $00, $00, $00, $c8, $7a
-	db $d8, $7a, $e0, $7a, $e8, $7a, $f0, $7a, $03, $06, $0c, $18, $30, $60, $12, $24
-	db $48, $03, $04, $08, $0c, $18, $90, $10, $f8, $7a, $20, $7b, $ff, $ff, $da, $7a
-	db $55, $7b, $81, $7b, $ff, $ff, $e2, $7a, $4e, $7c, $84, $7c, $ff, $ff, $ea, $7a
-	db $0b, $7d, $23, $7d, $ff, $ff, $f2, $7a, $9d, $b2, $00, $80, $a1, $3a, $01, $01
-	db $01, $01, $01, $38, $01, $36, $01, $01, $01, $01, $01, $34, $01, $32, $01, $01
-	db $01, $a2, $32, $a1, $30, $01, $9d, $82, $00, $80, $a3, $01, $a2, $32, $30, $00
-	db $9b, $08, $01, $32, $01, $32, $01, $32, $01, $32, $9c, $9b, $03, $01, $40, $01
-	db $40, $01, $40, $01, $40, $01, $a1, $3c, $3a, $a2, $3c, $01, $a1, $3c, $3a, $a2
-	db $3c, $01, $01, $9c, $40, $40, $36, $36, $3c, $3c, $32, $32, $01, $32, $01, $32
-	db $01, $32, $01, $30, $00, $9d, $b1, $00, $40, $a1, $48, $32, $46, $32, $44, $32
-	db $42, $32, $40, $32, $3e, $32, $3c, $32, $3a, $32, $38, $01, $2a, $01, $a2, $38
-	db $a1, $36, $01, $9d, $91, $00, $40, $a1, $01, $28, $30, $1e, $24, $3c, $36, $28
-	db $00, $a2, $3a, $3a, $a1, $32, $3a, $28, $32, $3a, $28, $a2, $32, $3a, $a1, $32
-	db $28, $a2, $3a, $3a, $a1, $32, $3a, $28, $32, $3a, $28, $32, $40, $3a, $28, $36
-	db $28, $a2, $3c, $3c, $a1, $32, $3c, $2c, $32, $3c, $2c, $a2, $32, $3c, $a1, $32
-	db $3c, $a1, $42, $44, $44, $44, $a2, $4a, $a1, $32, $3c, $44, $32, $3c, $2c, $32
-	db $3c, $2c, $32, $a2, $3a, $3a, $a1, $32, $3a, $28, $32, $3a, $28, $a2, $32, $3a
-	db $a1, $32, $28, $a2, $3a, $3a, $a1, $32, $3a, $28, $32, $3a, $28, $32, $40, $3a
-	db $28, $36, $28, $a2, $3c, $3c, $a1, $32, $3c, $2c, $32, $3c, $2c, $a2, $32, $3c
-	db $a1, $32, $3c, $a1, $42, $44, $44, $44, $a2, $4a, $a1, $32, $3c, $44, $32, $3c
-	db $2c, $32, $3c, $44, $4a, $9b, $03, $a1, $46, $48, $48, $46, $48, $48, $46, $48
-	db $48, $46, $48, $48, $4e, $48, $40, $36, $a1, $3c, $44, $a2, $32, $3c, $a1, $32
-	db $3c, $a2, $44, $a1, $32, $3c, $44, $4a, $44, $3c, $9c, $a1, $46, $48, $48, $48
-	db $3e, $40, $40, $40, $42, $44, $44, $44, $3a, $3c, $3c, $3c, $a2, $3a, $3a, $a1
-	db $32, $3a, $2c, $32, $a2, $40, $a1, $36, $40, $46, $48, $40, $36, $00, $9d, $74
-	db $7c, $20, $a1, $32, $01, $01, $01, $01, $01, $30, $01, $2e, $01, $01, $01, $01
-	db $01, $2c, $01, $2a, $01, $01, $01, $2a, $2a, $28, $01, $01, $01, $28, $01, $2c
-	db $01, $30, $01, $00, $49, $dd, $dd, $dd, $dd, $dd, $dd, $dd, $94, $00, $00, $00
-	db $00, $00, $00, $00, $a2, $32, $01, $28, $01, $32, $01, $28, $01, $32, $01, $28
-	db $01, $a1, $32, $01, $32, $01, $36, $01, $3a, $01, $a2, $3c, $01, $32, $01, $3c
-	db $01, $32, $01, $3c, $01, $32, $01, $a1, $3c, $01, $3a, $01, $38, $01, $36, $01
-	db $a2, $32, $01, $28, $01, $32, $01, $28, $01, $32, $01, $28, $01, $a1, $32, $01
-	db $32, $01, $36, $01, $3a, $01, $a2, $3c, $01, $32, $01, $3c, $01, $32, $01, $3c
-	db $01, $32, $01, $a1, $3c, $01, $3a, $01, $3c, $01, $3e, $01, $9b, $03, $a2, $40
-	db $01, $36, $01, $40, $01, $a3, $40, $a1, $3c, $01, $32, $01, $32, $01, $3c, $01
-	db $32, $01, $32, $01, $3c, $01, $32, $01, $9c, $a2, $40, $01, $40, $01, $3c, $01
-	db $3c, $01, $32, $01, $2c, $01, $36, $01, $28, $01, $00, $a2, $29, $01, $01, $29
-	db $29, $01, $01, $29, $29, $01, $1a, $29, $a1, $29, $29, $1a, $01, $a2, $2e, $a1
-	db $29, $29, $00, $9b, $03, $a2, $2e, $29, $1a, $29, $2e, $29, $1a, $29, $9c, $2e
-	db $29, $1a, $29, $2e, $29, $a1, $2e, $2e, $a2, $1a, $9b, $03, $a2, $2e, $29, $1a
-	db $29, $2e, $29, $1a, $29, $9c, $2e, $29, $1a, $29, $a1, $2e, $2e, $a2, $1a, $a1
-	db $2e, $2e, $29, $29, $9b, $03, $a2, $2e, $1a, $2e, $1a, $2e, $1a, $2e, $1a, $2e
-	db $1a, $1a, $2e, $1a, $1a, $2e, $1a, $9c, $2e, $29, $1a, $29, $2e, $29, $1a, $29
-	db $2e, $29, $1a, $29, $2e, $29, $a1, $2e, $2e, $a2, $1a, $00, $0a, $87, $7d, $97
-	db $7d, $9f, $7d, $a7, $7d, $af, $7d, $04, $09, $12, $24, $6f, $6f, $1b, $6f, $6f
-	db $6f, $6f, $6f, $6f, $6f, $6f, $6f, $b7, $7d, $d2, $7d, $ff, $ff, $99, $7d, $d0
-	db $7e, $f0, $7e, $ff, $ff, $a1, $7d, $2d, $7f, $4e, $7f, $ff, $ff, $a9, $7d, $7c
-	db $7f, $89, $7f, $ff, $ff, $b1, $7d, $9d, $71, $00, $80, $a0, $3a, $42, $9d, $81
-	db $00, $80, $a1, $48, $9d, $71, $00, $80, $3a, $42, $48, $9d, $81, $00, $80, $4e
-	db $a6, $4e, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $01, $32, $9d, $51
-	db $00, $80, $a1, $74, $9d, $62, $00, $80, $01, $32, $9d, $51, $00, $80, $a1, $74
-	db $9d, $62, $00, $80, $01, $01, $32, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00
-	db $80, $32, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $36, $38, $3a, $9d
+	db $48, $aa, $40, $a2, $48, $48, $4e, $4e, $9b, $03, $ab, $4a, $4a, $4a, $4a, $36
+	db $01, $9c, $a2, $4a, $40, $01, $40, $a2, $01, $4a, $ac, $01, $a0, $3a, $40, $ac
+	db $4a, $aa, $40, $a2, $01, $4a, $01, $4a, $a2, $01, $48, $ac, $01, $a0, $36, $40
+	db $ac, $48, $aa, $40, $a2, $01, $4a, $01, $4a, $00, $9d, $ad, $7a, $20, $aa, $32
+	db $01, $32, $01, $01, $28, $2c, $01, $01, $a1, $3c, $01, $3a, $01, $3c, $a6, $01
+	db $a2, $01, $aa, $40, $01, $40, $01, $01, $40, $3c, $01, $01, $a1, $3a, $01, $32
+	db $01, $aa, $28, $01, $28, $ac, $2c, $aa, $28, $00, $a2, $01, $aa, $32, $01, $32
+	db $01, $01, $28, $2c, $01, $01, $a1, $3c, $01, $3a, $01, $3c, $a6, $01, $a2, $01
+	db $aa, $40, $01, $40, $01, $01, $40, $3c, $01, $01, $a1, $3a, $01, $32, $01, $aa
+	db $32, $01, $40, $ac, $44, $aa, $48, $a2, $01, $aa, $4a, $ac, $01, $01, $a2, $40
+	db $aa, $3a, $a1, $3c, $01, $3a, $01, $3c, $a6, $01, $a2, $01, $aa, $40, $01, $40
+	db $01, $01, $40, $3c, $01, $01, $a1, $3a, $01, $aa, $32, $01, $28, $ac, $01, $aa
+	db $28, $ac, $2c, $aa, $28, $a2, $01, $aa, $32, $01, $32, $01, $01, $28, $2c, $01
+	db $01, $a1, $3c, $01, $3a, $01, $3c, $a6, $01, $a2, $01, $aa, $40, $01, $40, $01
+	db $01, $40, $44, $01, $01, $a1, $40, $01, $40, $01, $3c, $01, $36, $01, $9b, $03
+	db $aa, $24, $01, $3c, $01, $3c, $01, $3c, $01, $40, $01, $01, $01, $9c, $a1, $32
+	db $01, $01, $28, $a2, $2c, $a1, $28, $01, $a2, $01, $aa, $32, $01, $32, $01, $01
+	db $28, $2c, $01, $01, $a1, $3c, $01, $3a, $01, $3c, $a6, $01, $a2, $01, $aa, $40
+	db $01, $40, $01, $01, $40, $3c, $01, $01, $a1, $3a, $01, $32, $01, $aa, $28, $01
+	db $28, $ac, $2c, $aa, $28, $00, $a2, $01, $a3, $01, $01, $01, $a4, $01, $a2, $01
+	db $ac, $01, $a0, $29, $29, $ac, $1a, $a2, $1a, $aa, $1a, $00, $a2, $29, $2e, $29
+	db $2e, $29, $ac, $2e, $aa, $2e, $a2, $29, $2e, $a2, $29, $2e, $29, $2e, $29, $ac
+	db $2e, $aa, $1a, $a2, $1a, $1a, $9b, $03, $a2, $29, $2e, $29, $1a, $29, $ac, $2e
+	db $aa, $2e, $a2, $29, $1a, $9c, $a2, $29, $2e, $29, $1a, $a2, $29, $29, $29, $29
+	db $9b, $02, $ab, $2e, $1a, $1a, $2e, $1a, $2e, $9c, $2e, $1a, $1a, $2e, $1a, $2e
+	db $a2, $2e, $ac, $01, $a0, $29, $29, $ac, $1a, $a2, $1a, $aa, $1a, $9b, $02, $a2
+	db $29, $2e, $29, $2e, $29, $ac, $2e, $aa, $2e, $a2, $29, $2e, $9c, $00, $8f, $ff
+	db $ff, $ff, $ff, $ff, $ff, $ff, $70, $00, $00, $00, $00, $00, $00, $00
+
+Song7EHeader:
+	db $00, $c8, $7a, $d8, $7a, $e0, $7a, $e8, $7a, $f0, $7a, $03, $06, $0c, $18, $30
+	db $60, $12, $24, $48, $03, $04, $08, $0c, $18, $90, $10, $f8, $7a, $20, $7b, $ff
+	db $ff, $da, $7a, $55, $7b, $81, $7b, $ff, $ff, $e2, $7a, $4e, $7c, $84, $7c, $ff
+	db $ff, $ea, $7a, $0b, $7d, $23, $7d, $ff, $ff, $f2, $7a, $9d, $b2, $00, $80, $a1
+	db $3a, $01, $01, $01, $01, $01, $38, $01, $36, $01, $01, $01, $01, $01, $34, $01
+	db $32, $01, $01, $01, $a2, $32, $a1, $30, $01, $9d, $82, $00, $80, $a3, $01, $a2
+	db $32, $30, $00, $9b, $08, $01, $32, $01, $32, $01, $32, $01, $32, $9c, $9b, $03
+	db $01, $40, $01, $40, $01, $40, $01, $40, $01, $a1, $3c, $3a, $a2, $3c, $01, $a1
+	db $3c, $3a, $a2, $3c, $01, $01, $9c, $40, $40, $36, $36, $3c, $3c, $32, $32, $01
+	db $32, $01, $32, $01, $32, $01, $30, $00, $9d, $b1, $00, $40, $a1, $48, $32, $46
+	db $32, $44, $32, $42, $32, $40, $32, $3e, $32, $3c, $32, $3a, $32, $38, $01, $2a
+	db $01, $a2, $38, $a1, $36, $01, $9d, $91, $00, $40, $a1, $01, $28, $30, $1e, $24
+	db $3c, $36, $28, $00, $a2, $3a, $3a, $a1, $32, $3a, $28, $32, $3a, $28, $a2, $32
+	db $3a, $a1, $32, $28, $a2, $3a, $3a, $a1, $32, $3a, $28, $32, $3a, $28, $32, $40
+	db $3a, $28, $36, $28, $a2, $3c, $3c, $a1, $32, $3c, $2c, $32, $3c, $2c, $a2, $32
+	db $3c, $a1, $32, $3c, $a1, $42, $44, $44, $44, $a2, $4a, $a1, $32, $3c, $44, $32
+	db $3c, $2c, $32, $3c, $2c, $32, $a2, $3a, $3a, $a1, $32, $3a, $28, $32, $3a, $28
+	db $a2, $32, $3a, $a1, $32, $28, $a2, $3a, $3a, $a1, $32, $3a, $28, $32, $3a, $28
+	db $32, $40, $3a, $28, $36, $28, $a2, $3c, $3c, $a1, $32, $3c, $2c, $32, $3c, $2c
+	db $a2, $32, $3c, $a1, $32, $3c, $a1, $42, $44, $44, $44, $a2, $4a, $a1, $32, $3c
+	db $44, $32, $3c, $2c, $32, $3c, $44, $4a, $9b, $03, $a1, $46, $48, $48, $46, $48
+	db $48, $46, $48, $48, $46, $48, $48, $4e, $48, $40, $36, $a1, $3c, $44, $a2, $32
+	db $3c, $a1, $32, $3c, $a2, $44, $a1, $32, $3c, $44, $4a, $44, $3c, $9c, $a1, $46
+	db $48, $48, $48, $3e, $40, $40, $40, $42, $44, $44, $44, $3a, $3c, $3c, $3c, $a2
+	db $3a, $3a, $a1, $32, $3a, $2c, $32, $a2, $40, $a1, $36, $40, $46, $48, $40, $36
+	db $00, $9d, $74, $7c, $20, $a1, $32, $01, $01, $01, $01, $01, $30, $01, $2e, $01
+	db $01, $01, $01, $01, $2c, $01, $2a, $01, $01, $01, $2a, $2a, $28, $01, $01, $01
+	db $28, $01, $2c, $01, $30, $01, $00, $49, $dd, $dd, $dd, $dd, $dd, $dd, $dd, $94
+	db $00, $00, $00, $00, $00, $00, $00, $a2, $32, $01, $28, $01, $32, $01, $28, $01
+	db $32, $01, $28, $01, $a1, $32, $01, $32, $01, $36, $01, $3a, $01, $a2, $3c, $01
+	db $32, $01, $3c, $01, $32, $01, $3c, $01, $32, $01, $a1, $3c, $01, $3a, $01, $38
+	db $01, $36, $01, $a2, $32, $01, $28, $01, $32, $01, $28, $01, $32, $01, $28, $01
+	db $a1, $32, $01, $32, $01, $36, $01, $3a, $01, $a2, $3c, $01, $32, $01, $3c, $01
+	db $32, $01, $3c, $01, $32, $01, $a1, $3c, $01, $3a, $01, $3c, $01, $3e, $01, $9b
+	db $03, $a2, $40, $01, $36, $01, $40, $01, $a3, $40, $a1, $3c, $01, $32, $01, $32
+	db $01, $3c, $01, $32, $01, $32, $01, $3c, $01, $32, $01, $9c, $a2, $40, $01, $40
+	db $01, $3c, $01, $3c, $01, $32, $01, $2c, $01, $36, $01, $28, $01, $00, $a2, $29
+	db $01, $01, $29, $29, $01, $01, $29, $29, $01, $1a, $29, $a1, $29, $29, $1a, $01
+	db $a2, $2e, $a1, $29, $29, $00, $9b, $03, $a2, $2e, $29, $1a, $29, $2e, $29, $1a
+	db $29, $9c, $2e, $29, $1a, $29, $2e, $29, $a1, $2e, $2e, $a2, $1a, $9b, $03, $a2
+	db $2e, $29, $1a, $29, $2e, $29, $1a, $29, $9c, $2e, $29, $1a, $29, $a1, $2e, $2e
+	db $a2, $1a, $a1, $2e, $2e, $29, $29, $9b, $03, $a2, $2e, $1a, $2e, $1a, $2e, $1a
+	db $2e, $1a, $2e, $1a, $1a, $2e, $1a, $1a, $2e, $1a, $9c, $2e, $29, $1a, $29, $2e
+	db $29, $1a, $29, $2e, $29, $1a, $29, $2e, $29, $a1, $2e, $2e, $a2, $1a, $00
+
+Song7FHeader:
+	db $0a, $87, $7d, $97, $7d, $9f, $7d, $a7, $7d, $af, $7d, $04, $09, $12, $24, $6f
+	db $6f, $1b, $6f, $6f, $6f, $6f, $6f, $6f, $6f, $6f, $6f, $b7, $7d, $d2, $7d, $ff
+	db $ff, $99, $7d, $d0, $7e, $f0, $7e, $ff, $ff, $a1, $7d, $2d, $7f, $4e, $7f, $ff
+	db $ff, $a9, $7d, $7c, $7f, $89, $7f, $ff, $ff, $b1, $7d, $9d, $71, $00, $80, $a0
+	db $3a, $42, $9d, $81, $00, $80, $a1, $48, $9d, $71, $00, $80, $3a, $42, $48, $9d
+	db $81, $00, $80, $4e, $a6, $4e, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80
+	db $01, $32, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $01, $32, $9d, $51
+	db $00, $80, $a1, $74, $9d, $62, $00, $80, $01, $01, $32, $9d, $51, $00, $80, $a1
+	db $74, $9d, $62, $00, $80, $32, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80
+	db $36, $38, $3a, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $01, $32, $9d
 	db $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $01, $32, $9d, $51, $00, $80, $a1
-	db $74, $9d, $62, $00, $80, $01, $32, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00
-	db $80, $01, $01, $32, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $32, $9d
-	db $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $30, $38, $36, $9d, $51, $00, $80
+	db $74, $9d, $62, $00, $80, $01, $01, $32, $9d, $51, $00, $80, $a1, $74, $9d, $62
+	db $00, $80, $32, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $30, $38, $36
+	db $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $01, $30, $9d, $51, $00, $80
 	db $a1, $74, $9d, $62, $00, $80, $01, $30, $9d, $51, $00, $80, $a1, $74, $9d, $62
-	db $00, $80, $01, $30, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $01, $01
-	db $30, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $30, $9d, $51, $00, $80
-	db $a1, $74, $9d, $62, $00, $80, $32, $34, $36, $9d, $51, $00, $80, $a1, $74, $9d
-	db $62, $00, $80, $01, $30, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $01
-	db $30, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $01, $01, $9d, $51, $00
+	db $00, $80, $01, $01, $30, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $30
+	db $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $32, $34, $36, $9d, $51, $00
 	db $80, $a1, $74, $9d, $62, $00, $80, $01, $30, $9d, $51, $00, $80, $a1, $74, $9d
-	db $62, $00, $80, $32, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $3a, $00
-	db $9d, $71, $00, $80, $a0, $48, $4e, $9d, $81, $00, $80, $a1, $52, $9d, $71, $00
-	db $80, $48, $4e, $52, $9d, $81, $00, $80, $5a, $a6, $5a, $9d, $62, $00, $80, $00
-	db $a2, $44, $a1, $4a, $a2, $40, $4a, $3e, $4a, $a2, $3a, $a1, $3e, $40, $42, $a2
-	db $44, $a1, $4a, $a2, $40, $4a, $3e, $4a, $a2, $3a, $a1, $38, $3a, $3e, $a2, $40
-	db $a1, $48, $a2, $3e, $48, $3a, $48, $a2, $36, $a1, $3a, $3c, $3e, $a2, $40, $a1
-	db $48, $a2, $3e, $48, $3a, $48, $a2, $36, $a1, $3a, $3e, $42, $00, $9d, $3e, $7f
-	db $21, $a0, $01, $01, $a1, $48, $a6, $01, $a2, $3a, $a1, $01, $3a, $00, $12, $47
-	db $9a, $bb, $bb, $bb, $bb, $bb, $a9, $74, $21, $00, $00, $00, $00, $00, $a6, $2c
-	db $3a, $a3, $44, $a1, $44, $a6, $3a, $a2, $44, $a6, $2c, $3a, $a3, $44, $a1, $44
-	db $a6, $3a, $a2, $44, $a6, $28, $36, $a3, $40, $a1, $40, $a6, $36, $a2, $40, $a6
-	db $28, $36, $40, $a1, $28, $01, $36, $40, $01, $36, $01, $00, $a0, $29, $29, $a1
-	db $1a, $01, $01, $29, $1a, $1a, $a2, $01, $00, $9b, $07, $a1, $2e, $29, $2e, $29
-	db $29, $2e, $29, $29, $9c, $2e, $29, $2e, $29, $2e, $29, $29, $2e, $00, $6a, $04
-	db $ad, $00, $a5, $00, $ac, $00, $81, $01, $93, $00, $e9, $00, $6f, $00, $8b, $00
-	db $be, $00, $3c, $00, $7b, $01, $9c, $07, $a1, $01, $8e, $00, $80, $00, $91, $00
-	db $c2, $00, $ef, $00, $35, $01, $ed, $01, $03, $03, $98, $01, $ec, $00, $e9, $00
-	db $76, $01, $68, $02, $ce, $02, $bf, $02, $22, $02
+	db $62, $00, $80, $01, $30, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $01
+	db $01, $9d, $51, $00, $80, $a1, $74, $9d, $62, $00, $80, $01, $30, $9d, $51, $00
+	db $80, $a1, $74, $9d, $62, $00, $80, $32, $9d, $51, $00, $80, $a1, $74, $9d, $62
+	db $00, $80, $3a, $00, $9d, $71, $00, $80, $a0, $48, $4e, $9d, $81, $00, $80, $a1
+	db $52, $9d, $71, $00, $80, $48, $4e, $52, $9d, $81, $00, $80, $5a, $a6, $5a, $9d
+	db $62, $00, $80, $00, $a2, $44, $a1, $4a, $a2, $40, $4a, $3e, $4a, $a2, $3a, $a1
+	db $3e, $40, $42, $a2, $44, $a1, $4a, $a2, $40, $4a, $3e, $4a, $a2, $3a, $a1, $38
+	db $3a, $3e, $a2, $40, $a1, $48, $a2, $3e, $48, $3a, $48, $a2, $36, $a1, $3a, $3c
+	db $3e, $a2, $40, $a1, $48, $a2, $3e, $48, $3a, $48, $a2, $36, $a1, $3a, $3e, $42
+	db $00, $9d, $3e, $7f, $21, $a0, $01, $01, $a1, $48, $a6, $01, $a2, $3a, $a1, $01
+	db $3a, $00, $12, $47, $9a, $bb, $bb, $bb, $bb, $bb, $a9, $74, $21, $00, $00, $00
+	db $00, $00, $a6, $2c, $3a, $a3, $44, $a1, $44, $a6, $3a, $a2, $44, $a6, $2c, $3a
+	db $a3, $44, $a1, $44, $a6, $3a, $a2, $44, $a6, $28, $36, $a3, $40, $a1, $40, $a6
+	db $36, $a2, $40, $a6, $28, $36, $40, $a1, $28, $01, $36, $40, $01, $36, $01, $00
+	db $a0, $29, $29, $a1, $1a, $01, $01, $29, $1a, $1a, $a2, $01, $00, $9b, $07, $a1
+	db $2e, $29, $2e, $29, $29, $2e, $29, $29, $9c, $2e, $29, $2e, $29, $2e, $29, $29
+	db $2e, $00
+
+MusicSongSizes:
+	db $6a, $04, $ad, $00, $a5, $00, $ac, $00, $81, $01, $93, $00, $e9, $00, $6f, $00
+	db $8b, $00, $be, $00, $3c, $00, $7b, $01, $9c, $07, $a1, $01, $8e, $00, $80, $00
+	db $91, $00, $c2, $00, $ef, $00, $35, $01, $ed, $01, $03, $03, $98, $01, $ec, $00
+	db $e9, $00, $76, $01, $68, $02, $ce, $02, $bf, $02, $22, $02
 	ds 38, $00

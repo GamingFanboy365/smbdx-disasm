@@ -56,6 +56,14 @@ JUMP_TABLE_LENGTHS = {
 # Code nothing reaches (unused routines) that would otherwise be read as data
 CODE_ENTRIES = [
     (0x15, 0x5f14),         # PrinterTrySendEmptyData
+    (0x1d, 0x4009),         # MusicInitUnused (vector at 1d:4000)
+    (0x1d, 0x4058),         # MusicDisableUpdates
+    (0x1d, 0x4198),         # StartMusicOldIdRanges (jumped over)
+    (0x1d, 0x46c4),         # music command handlers the dispatcher no longer knows
+    (0x1d, 0x4acc),
+    (0x1d, 0x4acf),
+    (0x1d, 0x4ada),
+    (0x1d, 0x4bfa),
 ]
 
 # Tables of near pointers (dw address, same bank) to code, reached the same way.

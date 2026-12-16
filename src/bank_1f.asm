@@ -67,16 +67,17 @@ SetSquare1RegsSkipZero:
 	ld b, $05
 	ld c, $10
 	ld de, wSFX1Timer
-	jr Jump_1f_41b6
+	jr WriteSoundRegSkipZero
 
 SetSquare2RegsSkipZero:
 	ld b, $04
 	ld c, $16
 	ld de, wSFX2Timer
-	jr Jump_1f_41b6
+	jr WriteSoundRegSkipZero
 	db $06, $05, $0e, $1a, $11, $93, $de, $18, $09, $06, $04, $0e, $20, $11, $93, $de
 	db $18, $00
-Jump_1f_41b6:
+
+WriteSoundRegSkipZero:
 	ld a, [hli]
 	and a
 	jr z, Jump_1f_41bb
@@ -84,7 +85,7 @@ Jump_1f_41b6:
 Jump_1f_41bb:
 	inc c
 	dec b
-	jr nz, Jump_1f_41b6
+	jr nz, WriteSoundRegSkipZero
 	ld a, [hl]
 	ld [de], a
 	ret
@@ -339,11 +340,11 @@ UpdateSquare1SFX:
 	and a
 	jr z, Jump_1f_43f9
 	cp $80
-	jp nc, Jump_1f_67f1
+	jp nc, PlaySFXNoteRequest
 	cp $42
-	jp c, Jump_1f_4485
+	jp c, DropSquare1Request
 	cp $79
-	jp nc, Jump_1f_4485
+	jp nc, DropSquare1Request
 	ld a, [wSFX1Priority]
 	and a
 	jr z, Jump_1f_43f3
@@ -357,9 +358,9 @@ UpdateSquare1SFX:
 	cp $56
 	jr z, Jump_1f_43f3
 	cp $5b
-	jp c, Jump_1f_4485
+	jp c, DropSquare1Request
 	cp $5f
-	jp nc, Jump_1f_4485
+	jp nc, DropSquare1Request
 	jr Jump_1f_43f3
 Jump_1f_43db:
 	ld a, [hl]
@@ -368,11 +369,11 @@ Jump_1f_43db:
 	cp $4e
 	jr z, Jump_1f_43f3
 	cp $53
-	jp c, Jump_1f_4485
+	jp c, DropSquare1Request
 	cp $5f
-	jp nc, Jump_1f_4485
+	jp nc, DropSquare1Request
 	cp $57
-	jp z, Jump_1f_4485
+	jp z, DropSquare1Request
 Jump_1f_43f3:
 	ld a, [hl]
 	ld hl, SFX1StartPointers
@@ -388,7 +389,8 @@ Jump_1f_4400:
 	ld de, wSFX1Timer
 	ld bc, wSFX1Step
 	jp hl
-Jump_1f_440a:
+
+StartSquare1SFXPriority2:
 	ld a, $02
 	jr Jump_1f_4415
 	db $3e, $01, $ea, $a0, $de
@@ -397,7 +399,8 @@ StartSquare1SFXPriority:
 	ld a, $01
 Jump_1f_4415:
 	ld [wSFX1Priority], a
-Jump_1f_4418:
+
+StartSquare1SFX:
 	ld a, [wSFXQueue1]
 	ld [wSFXPlaying1], a
 	xor a
@@ -417,12 +420,13 @@ StopSquare1SFX:
 	ldh [rNR12], a
 	ld a, $80
 	ldh [rNR14], a
-	jr Jump_1f_444b
+	jr ClearSquare1SFX
 
 EndSquare1SFX:
 	ld hl, Square1RestoreRegs
 	call SetSquare1Regs
-Jump_1f_444b:
+
+ClearSquare1SFX:
 	xor a
 	ld [wSFXPlaying1], a
 	ld [wSFX1Timer], a
@@ -439,18 +443,20 @@ Jump_1f_444b:
 
 Square1RestoreRegs:
 	db $08, $3f, $08, $00, $c1, $01
-Jump_1f_4471:
+
+SetSquare1FreqRegs:
 	ld b, $02
 	ld c, $13
 	ld de, wSFX1Timer
-	jp Jump_1f_6871
+	jp WriteSoundRegs
 
 SetSquare2FreqRegs:
 	ld b, $02
 	ld c, $18
 	ld de, wSFX2Timer
-	jp Jump_1f_6871
-Jump_1f_4485:
+	jp WriteSoundRegs
+
+DropSquare1Request:
 	xor a
 	ld [wSFXQueue1], a
 	jp UpdateSquare1SFX
@@ -463,9 +469,9 @@ UpdateSquare2SFX:
 	cp $05
 	jr c, Jump_1f_44a1
 	cp $24
-	jp c, Jump_1f_4610
+	jp c, DropSquare2Request
 	cp $3e
-	jp nc, Jump_1f_4610
+	jp nc, DropSquare2Request
 Jump_1f_44a1:
 	ld a, [wSFX2Priority]
 	and a
@@ -476,25 +482,25 @@ Jump_1f_44a1:
 	jr z, Jump_1f_44bd
 	ld a, [hl]
 	cp $2d
-	jp c, Jump_1f_4610
+	jp c, DropSquare2Request
 	cp $2f
-	jp nc, Jump_1f_4610
+	jp nc, DropSquare2Request
 	jr Jump_1f_44ed
 Jump_1f_44bd:
 	ld a, [hl]
 	cp $2c
-	jp c, Jump_1f_4610
+	jp c, DropSquare2Request
 	cp $2f
-	jp nc, Jump_1f_4610
+	jp nc, DropSquare2Request
 	jr Jump_1f_44ed
 Jump_1f_44ca:
 	ld a, [hl]
 	cp $25
 	jp z, Jump_1f_44ed
 	cp $2b
-	jp c, Jump_1f_4610
+	jp c, DropSquare2Request
 	cp $2f
-	jp nc, Jump_1f_4610
+	jp nc, DropSquare2Request
 Jump_1f_44da:
 	ld a, [hl]
 	cp $24
@@ -504,7 +510,7 @@ Jump_1f_44da:
 	jr c, Jump_1f_44ed
 	cp $3d
 	jr nc, Jump_1f_44ed
-	jp Jump_1f_4610
+	jp DropSquare2Request
 Jump_1f_44ed:
 	ld a, [hl]
 	ld hl, SFX2StartPointers
@@ -666,7 +672,8 @@ LoadWavePatternSilenced:
 	xor a
 	ldh [rNR30], a
 	jp Jump_1f_45fd
-Jump_1f_4610:
+
+DropSquare2Request:
 	xor a
 	ld [wSFXQueue2], a
 	jp UpdateSquare2SFX
@@ -825,22 +832,22 @@ UpdateNoiseWaveSFX:
 	and a
 	jr z, Jump_1f_4761
 	cp $3e
-	jp c, Jump_1f_47bd
+	jp c, DropSFX3Request
 	cp $49
-	jp nc, Jump_1f_47bd
+	jp nc, DropSFX3Request
 	ld a, [wSFX3Priority]
 	and a
 	jp z, Jump_1f_4755
 	ld a, [hl]
 	cp $45
-	jp nz, Jump_1f_47bd
+	jp nz, DropSFX3Request
 Jump_1f_4755:
 	ld a, [hl]
 	ld hl, SFX3StartPointers
 	jr Jump_1f_4768
 
 UpdateSFX3Unused:
-	jp Jump_1f_4795
+	jp ClearNoiseSFX
 
 RunSFX3Update:
 	ld hl, wSFXQueue3
@@ -871,7 +878,8 @@ StartNoiseSFX:
 EndNoiseSFX:
 	ld hl, NoiseRestoreRegs
 	call SetNoiseRegs
-Jump_1f_4795:
+
+ClearNoiseSFX:
 	xor a
 	ld [wSFXPlaying3], a
 	ld [wSFX3Timer], a
@@ -885,11 +893,13 @@ Jump_1f_4795:
 
 NoiseRestoreRegs:
 	db $00, $08, $00, $80, $01, $06, $02, $0e, $22, $11, $93, $de, $c3, $71, $68
-Jump_1f_47bd:
+
+DropSFX3Request:
 	xor a
 	ld [wSFXQueue3], a
 	jp UpdateNoiseWaveSFX
-Jump_1f_47c4:
+
+StartSquare2SFXPriority2:
 	ld a, $02
 	jr Jump_1f_47d2
 Jump_1f_47c8:
@@ -903,7 +913,8 @@ StartSquare2SFXPriority:
 	ld a, $01
 Jump_1f_47d2:
 	ld [wSFX2Priority], a
-Jump_1f_47d5:
+
+StartSquare2SFX:
 	ld a, [wSFXQueue2]
 	ld [wSFXPlaying2], a
 	ld a, [wMusicCh2Flags]
@@ -920,7 +931,8 @@ Jump_1f_47d5:
 EndSquare2SFX:
 	ld hl, Square2RestoreRegs
 	call SetSquare2Regs
-Jump_1f_47fb:
+
+ClearSquare2SFX:
 	xor a
 	ld [wSFX2Timer], a
 	ld [wSFX2Step], a
@@ -952,10 +964,12 @@ ClaimWaveChannelForSFX:
 	set 7, [hl]
 	pop hl
 	ret
-Data_1f_4833:
+
+WaveSFXEndRegs:
 	db $00, $00, $00, $00, $00, $01
-Jump_1f_4839:
-	ld hl, Data_1f_4833
+
+EndWaveSFX:
+	ld hl, WaveSFXEndRegs
 	call SetWaveRegs
 	xor a
 	ld [wSFXPlaying3], a
@@ -971,7 +985,7 @@ Jump_1f_4839:
 
 StartSFX32Arpeggio:
 	ld hl, Data_1f_48b0
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateSFX32Arpeggio:
 	call SoundDecrementDE
@@ -1007,11 +1021,11 @@ Data_1f_48b0:
 
 StartSFX33Wobble:
 	ld hl, Data_1f_4903
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateSFX33Wobble:
 	call SoundDecrementDE
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	cpl
 	add a, $1f
 	ld d, $00
@@ -1042,14 +1056,14 @@ Data_1f_4903:
 
 StartSFX5FTrill:
 	ld hl, Data_1f_492d
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX5FTrill:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $06
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_4923
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1060,14 +1074,14 @@ Data_1f_492d:
 
 StartSmallJumpSFX:
 	ld hl, Data_1f_4951
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSmallJumpSFX:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $02
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_4957
 	jp SetSquare1Regs
 Data_1f_4951:
@@ -1077,7 +1091,7 @@ Data_1f_4957:
 
 StartSFX43Thud:
 	ld hl, Data_1f_498b
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX43Thud:
 	call SoundDecrementDE
@@ -1099,7 +1113,7 @@ Data_1f_498b:
 
 StartSelectSFX:
 	ld hl, Data_1f_49b0
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSelectSFX:
 	call SoundDecrementDE
@@ -1118,14 +1132,14 @@ Data_1f_49b0:
 
 StartKickSFX:
 	ld hl, Data_1f_49da
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateKickSFX:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $02
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_49e0
 	jp SetSquare1Regs
 Data_1f_49da:
@@ -1136,7 +1150,7 @@ Data_1f_49e0:
 StartSFX46LongSweep:
 	call StopMusicAndSFX
 	ld hl, Data_1f_49f6
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX46LongSweep:
 	call SoundDecrementDE
@@ -1147,12 +1161,12 @@ Data_1f_49f6:
 
 StartSFX47Beep:
 	ld hl, Data_1f_4a09
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX47Beep:
 	call SoundDecrementDE
 	ret nz
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 Data_1f_4a09:
 	ld [$9180], sp
 	ld a, e
@@ -1161,7 +1175,7 @@ Data_1f_4a09:
 
 StartSFX48OctaveRun:
 	ld hl, Data_1f_4a30
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX48OctaveRun:
 	call SoundDecrementDE
@@ -1181,7 +1195,7 @@ Data_1f_4a30:
 StartSFX49FallingTrill:
 	call StopMusicAndSFX
 	ld hl, Data_1f_4a6c
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX49FallingTrill:
 	call SoundDecrementDE
@@ -1200,7 +1214,7 @@ Data_1f_4a6c:
 
 StartSFX4ASweepNote:
 	ld hl, Data_1f_4a91
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX4ASweepNote:
 	call SoundDecrementDE
@@ -1212,7 +1226,7 @@ Data_1f_4a91:
 StartBulletBillSFX:
 	ld hl, Data_1f_4ad4
 	call LoadSFXSlideFreq
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateBulletBillSFX:
 	call SoundDecrementDE
@@ -1247,14 +1261,14 @@ Data_1f_4ada:
 
 StartBigJumpSFX:
 	ld hl, Data_1f_4af8
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateBigJumpSFX:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $02
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_4afe
 	jp SetSquare1Regs
 Data_1f_4af8:
@@ -1277,7 +1291,7 @@ Jump_1f_4b13:
 	jp StopSquare1SFX
 
 UpdatePauseSFX:
-	jp Jump_1f_444b
+	jp ClearSquare1SFX
 
 StartUnpauseSFX:
 	ld a, [wPausedMusic]
@@ -1286,18 +1300,18 @@ StartUnpauseSFX:
 	ld [wMusicPlaying], a
 
 UpdateUnpauseSFX:
-	jp Jump_1f_444b
+	jp ClearSquare1SFX
 
 StartSFX60BlipEcho:
 	ld hl, Data_1f_4b57
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX60BlipEcho:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $08
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_4b49
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1333,7 +1347,7 @@ UpdateSFX61Jingle:
 	jr nz, Jump_1f_4be2
 	call SoundIncrementBC
 	cp $13
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_4c44
 	call SoundTablePointer
 	call SetSquare1Regs
@@ -1386,7 +1400,7 @@ UpdateSFX62Trill:
 	ret nz
 	call SoundIncrementBC
 	cp $0a
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_4ce8
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1399,14 +1413,14 @@ Data_1f_4cfa:
 
 StartSFX01Trill:
 	ld hl, Data_1f_4d45
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateSFX01Trill:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $0a
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	ld hl, Data_1f_4d33
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -1419,7 +1433,7 @@ Data_1f_4d45:
 
 StartSFX63FallingBlip:
 	ld hl, Data_1f_4d7d
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX63FallingBlip:
 	call SoundDecrementDE
@@ -1438,14 +1452,14 @@ Data_1f_4d7d:
 
 StartCountdownBeepSFX:
 	ld hl, Data_1f_4da7
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateCountdownBeepSFX:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $02
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_4dad
 	jp SetSquare1Regs
 Data_1f_4da7:
@@ -1455,14 +1469,14 @@ Data_1f_4dad:
 
 StartCountdownGoSFX:
 	ld hl, Data_1f_4dcb
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateCountdownGoSFX:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $02
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_4dd1
 	jp SetSquare1Regs
 Data_1f_4dcb:
@@ -1474,14 +1488,14 @@ StartSFX66Trill:
 	ld a, $02
 	ld [wSFXQueue2], a
 	ld hl, Data_1f_4e09
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX66Trill:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $0a
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_4df7
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1495,14 +1509,14 @@ Data_1f_4e09:
 
 StartSFX02Trill:
 	ld hl, Data_1f_4e5a
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateSFX02Trill:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $0a
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	ld hl, Data_1f_4e48
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -1515,14 +1529,14 @@ Data_1f_4e5a:
 
 StartSFX67Arpeggio:
 	ld hl, Data_1f_4eb1
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX67Arpeggio:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $10
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_4e93
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1536,14 +1550,14 @@ Data_1f_4eb1:
 
 StartSmallSpringLongSFX:
 	ld hl, Data_1f_4f0c
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSmallSpringLongSFX:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $09
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_4efc
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1557,14 +1571,14 @@ Data_1f_4f0c:
 
 StartSmallSpringSFX:
 	ld hl, Data_1f_4f67
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSmallSpringSFX:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $06
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_4f5d
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1577,14 +1591,14 @@ Data_1f_4f67:
 
 StartBigSpringLongSFX:
 	ld hl, Data_1f_4fb6
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateBigSpringLongSFX:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $09
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_4fa6
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1598,14 +1612,14 @@ Data_1f_4fb6:
 
 StartBigSpringSFX:
 	ld hl, Data_1f_5011
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateBigSpringSFX:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $06
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_5007
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1618,14 +1632,14 @@ Data_1f_5011:
 
 StartSFX6CRisingFade:
 	ld hl, Data_1f_5058
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX6CRisingFade:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $05
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_5050
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1640,14 +1654,14 @@ StartSFX6DTick:
 	cp $22
 	ret z
 	ld hl, Data_1f_5094
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX6DTick:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $02
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_509a
 	jp SetSquare1Regs
 Data_1f_5094:
@@ -1666,7 +1680,7 @@ UpdateSFX6ESparkle:
 	ret nz
 	call SoundIncrementBC
 	cp $0a
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_50c0
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1681,14 +1695,14 @@ Data_1f_50d2:
 
 StartSFX03Sparkle:
 	ld hl, Data_1f_513b
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateSFX03Sparkle:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $0a
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	ld hl, Data_1f_5129
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -1705,14 +1719,14 @@ StartSFX6FMelody:
 	ld a, $40
 	ld [wSFXQueue3], a
 	ld hl, Data_1f_51a7
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX6FMelody:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $0e
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_518d
 	call SoundTablePointer
 	jp SetSquare1RegsSkipZero
@@ -1734,7 +1748,7 @@ StartNoise40Hit:
 UpdateNoise40Hit:
 	call SoundDecrementDE
 	ret nz
-	jp Jump_1f_4795
+	jp ClearNoiseSFX
 Data_1f_5208:
 	db $38, $99, $27, $c0, $05
 
@@ -1742,14 +1756,14 @@ StartSFX70Chime:
 	ld a, $3e
 	ld [wSFXQueue3], a
 	ld hl, Data_1f_4c86
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX70Chime:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $0b
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_4c54
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1763,7 +1777,7 @@ UpdateNoise3EHit:
 	ret nz
 	call SoundIncrementBC
 	cp $02
-	jp z, Jump_1f_4795
+	jp z, ClearNoiseSFX
 	ld hl, Data_1f_524a
 	jp SetNoiseRegs
 Data_1f_5245:
@@ -1774,14 +1788,14 @@ Data_1f_524a:
 StartSFX71FallingWobble:
 	call StopMusicAndSFX
 	ld hl, Data_1f_5293
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX71FallingWobble:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $14
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_526d
 	call SoundTablePointer
 	jp SetSquare1RegsSkipZero
@@ -1801,14 +1815,14 @@ Data_1f_5293:
 
 StartSFX72RisingTriad:
 	ld hl, Data_1f_532c
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX72RisingTriad:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $04
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_5326
 	call SoundTablePointer
 	jp SetSquare1RegsSkipZero
@@ -1820,14 +1834,14 @@ Data_1f_532c:
 
 StartSFX73Warble:
 	ld hl, Data_1f_537f
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX73Warble:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $11
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_535f
 	call SoundTablePointer
 	jp SetSquare1RegsSkipZero
@@ -1843,7 +1857,7 @@ Data_1f_537f:
 
 StartSmallSkidSFX:
 	ld hl, Data_1f_53ea
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSmallSkidSFX:
 	call SoundDecrementDE
@@ -1862,7 +1876,7 @@ Data_1f_53ea:
 
 StartBigSkidSFX:
 	ld hl, Data_1f_542b
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateBigSkidSFX:
 	call SoundDecrementDE
@@ -1891,7 +1905,7 @@ UpdateSFX76Arpeggio:
 	ret nz
 	call SoundIncrementBC
 	cp $1d
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_546c
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1915,14 +1929,14 @@ Data_1f_54a4:
 
 StartSFX04Arpeggio:
 	ld hl, Data_1f_55a5
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateSFX04Arpeggio:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $1d
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	ld hl, Data_1f_556d
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -1946,10 +1960,10 @@ Data_1f_55a5:
 StartSFX77RisingSlide:
 	ld a, [wSFXQueue2]
 	cp $25
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_566d
 	call LoadSFXSlideFreq
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX77RisingSlide:
 	call SoundDecrementDE
@@ -1975,14 +1989,14 @@ Data_1f_566d:
 
 StartSFX78Melody:
 	ld hl, Data_1f_56d2
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX78Melody:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $1d
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_569a
 	call SoundTablePointer
 	jp SetSquare1RegsSkipZero
@@ -1993,14 +2007,14 @@ Data_1f_56d2:
 
 StartCoinSFX:
 	ld hl, Data_1f_577a
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateCoinSFX:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $02
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	ld hl, Data_1f_577f
 	jp SetSquare2FreqRegs
 Data_1f_577a:
@@ -2013,7 +2027,7 @@ StartPipeSFX:
 	cp $77
 	call z, StopSquare1SFX
 	ld hl, Data_1f_57ef
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdatePipeSFX:
 	call SoundDecrementDE
@@ -2037,7 +2051,7 @@ Data_1f_57ef:
 
 StartSFX26RisingFifths:
 	ld hl, Data_1f_585a
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateSFX26RisingFifths:
 	call SoundDecrementDE
@@ -2062,7 +2076,7 @@ Data_1f_585a:
 
 StartSFX27LongRisingFifths:
 	ld hl, Data_1f_585a
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateSFX27LongRisingFifths:
 	call SoundDecrementDE
@@ -2081,7 +2095,7 @@ Data_1f_58ca:
 
 StartPowerUpSFX:
 	ld hl, Data_1f_595f
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdatePowerUpSFX:
 	call SoundDecrementDE
@@ -2116,7 +2130,7 @@ UpdateOneUpSFX:
 	ret nz
 	call SoundIncrementBC
 	cp $06
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	ld hl, Data_1f_597f
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -2128,14 +2142,14 @@ Data_1f_5989:
 
 StartMazeChimeSFX:
 	ld hl, Data_1f_59cc
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateMazeChimeSFX:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $06
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	ld hl, Data_1f_59c2
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -2147,7 +2161,7 @@ Data_1f_59cc:
 
 StartBuzzerSFX:
 	ld hl, Data_1f_5a18
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateBuzzerSFX:
 	call SoundDecrementDE
@@ -2175,14 +2189,14 @@ Data_1f_5a18:
 
 StartSFX31DoubleChime:
 	ld hl, Data_1f_5a48
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateSFX31DoubleChime:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $04
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	ld hl, Data_1f_5a42
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -2236,25 +2250,25 @@ Data_1f_5b09:
 
 StartSFX4FFallingSweep:
 	ld hl, Data_1f_5b25
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX4FFallingSweep:
 	call SoundDecrementDE
 	ret nz
-	jp Jump_1f_444b
+	jp ClearSquare1SFX
 Data_1f_5b25:
 	db $3f, $40, $b2, $d6, $86, $14
 
 StartSFX50RisingSteps:
 	ld hl, Data_1f_5b58
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX50RisingSteps:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $0a
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_5b46
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -2269,7 +2283,7 @@ Data_1f_5b58:
 
 StartSFX51Warble:
 	ld hl, Data_1f_5bf5
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX51Warble:
 	call SoundDecrementDE
@@ -2279,7 +2293,7 @@ UpdateSFX51Warble:
 	jp z, EndSquare1SFX
 	ld hl, Data_1f_5baf
 	call SoundTablePointer
-	jp Jump_1f_4471
+	jp SetSquare1FreqRegs
 Data_1f_5baf:
 	db $fe, $5b, $01, $5c, $04, $5c, $07, $5c, $0a, $5c, $fb, $5b, $fe, $5b, $01, $5c
 	db $04, $5c, $07, $5c, $0a, $5c, $fb, $5b, $fe, $5b, $01, $5c, $04, $5c, $07, $5c
@@ -2292,11 +2306,11 @@ Data_1f_5bf5:
 
 StartSFX52RisingTone:
 	ld hl, Data_1f_5c20
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX52RisingTone:
 	call SoundDecrementDE
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	cpl
 	inc a
 	add a, $64
@@ -2314,7 +2328,7 @@ UpdateSFX53LowPulse:
 	ret nz
 	call SoundIncrementBC
 	cp $0e
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	push af
 	ld hl, Data_1f_5c66
 	call SoundTablePointer
@@ -2323,7 +2337,7 @@ UpdateSFX53LowPulse:
 	pop af
 	ld hl, Data_1f_5c4c
 	call SoundTablePointer
-	jp Jump_1f_4471
+	jp SetSquare1FreqRegs
 Data_1f_5c4c:
 	db $86, $5c, $89, $5c, $8c, $5c, $89, $5c, $8c, $5c, $89, $5c, $8c, $5c, $89, $5c
 	db $8c, $5c, $89, $5c, $8c, $5c, $89, $5c, $8c, $5c
@@ -2345,7 +2359,7 @@ UpdateSFX54RisingRun:
 	jp z, StopSquare1SFX
 	ld hl, Data_1f_5caa
 	call SoundTablePointer
-	jp Jump_1f_4471
+	jp SetSquare1FreqRegs
 Data_1f_5caa:
 	db $ce, $5c, $d1, $5c, $d4, $5c, $d7, $5c, $da, $5c, $dd, $5c, $e0, $5c, $e3, $5c
 	db $e6, $5c, $e9, $5c, $ec, $5c, $ef, $5c, $f2, $5c, $f5, $5c, $f8, $5c
@@ -2390,7 +2404,7 @@ Data_1f_5d5e:
 
 StartSFX56DiveAndRise:
 	ld hl, Data_1f_5e5f
-	jp Jump_1f_440a
+	jp StartSquare1SFXPriority2
 
 UpdateSFX56DiveAndRise:
 	call SoundDecrementDE
@@ -2420,14 +2434,14 @@ Data_1f_5e5f:
 
 StartSFX57Sequence:
 	ld hl, Data_1f_5e7d
-	jp Jump_1f_4418
+	jp StartSquare1SFX
 
 UpdateSFX57Sequence:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $02
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_5e83
 	jp SetSquare1Regs
 Data_1f_5e7d:
@@ -2503,7 +2517,7 @@ StartSFX5AShortNote:
 UpdateSFX5AShortNote:
 	call SoundDecrementDE
 	ret nz
-	jp Jump_1f_444b
+	jp ClearSquare1SFX
 Data_1f_5fb1:
 	db $08, $80, $a3, $b2, $86, $1c
 
@@ -2519,7 +2533,7 @@ StartSFX5BSilenceAll:
 	jp StopSquare1SFX
 
 UpdateSFX5BSilenceAll:
-	jp Jump_1f_444b
+	jp ClearSquare1SFX
 	db $08
 Data_1f_5fd3:
 	db $80, $b3, $83, $87, $05, $08, $80, $b3, $59, $87, $05, $08, $80, $b3, $59, $87
@@ -2528,14 +2542,14 @@ Data_1f_5fd3:
 StartSFX5CResumeMusic:
 	ld a, [wPausedMusic]
 	ld [wMusicPlaying], a
-	jp Jump_1f_444b
+	jp ClearSquare1SFX
 
 UpdateSFX5CResumeMusic:
-	jp Jump_1f_444b
+	jp ClearSquare1SFX
 
 StartSFX5DRisingSparkle:
 	ld hl, Data_1f_604d
-	jp Jump_1f_440a
+	jp StartSquare1SFXPriority2
 
 UpdateSFX5DRisingSparkle:
 	call SoundDecrementDE
@@ -2569,14 +2583,14 @@ Data_1f_604d:
 
 StartSFX5EFallingScale:
 	ld hl, Data_1f_6088
-	jp Jump_1f_440a
+	jp StartSquare1SFXPriority2
 
 UpdateSFX5EFallingScale:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $0e
-	jp z, Jump_1f_444b
+	jp z, ClearSquare1SFX
 	ld hl, Data_1f_606e
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -2602,14 +2616,14 @@ StartSFX2ANoteSequence:
 	inc a
 	ld hl, Data_1f_60f5
 	call SoundTablePointer
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 Data_1f_60f5:
 	db $0c, $61, $11, $61, $0c, $61, $11, $61, $0c, $61, $11, $61, $16, $61, $11, $61
 
 UpdateSFX2ANoteSequence:
 	call SoundDecrementDE
 	ret nz
-	jp Jump_1f_47fb
+	jp ClearSquare2SFX
 	db $b8, $52, $b2, $c6, $03, $b8, $52, $72, $c6, $03, $b8, $52, $0a, $c6, $03
 
 StartSFX2BBlip:
@@ -2635,7 +2649,7 @@ Data_1f_613f:
 
 StartSFX2CRisingScale:
 	ld hl, Data_1f_619f
-	jp Jump_1f_47c4
+	jp StartSquare2SFXPriority2
 
 UpdateSFX2CRisingScale:
 	call SoundDecrementDE
@@ -2707,7 +2721,7 @@ UpdateSFX2EAlternating:
 	ret nz
 	call SoundIncrementBC
 	cp $08
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	ld hl, Data_1f_623f
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -2729,14 +2743,14 @@ UpdateSFX35Alias:
 
 StartSFX36RisingArpeggio:
 	ld hl, Data_1f_6281
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateSFX36RisingArpeggio:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $07
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	ld hl, Data_1f_6275
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -2750,11 +2764,11 @@ Data_1f_6281:
 StartSFX37Trill:
 	call StopMusicAndSFX
 	ld hl, Data_1f_62f7
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateSFX37Trill:
 	call SoundDecrementDE
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	ld d, $00
 	cpl
 	add a, $2d
@@ -2861,13 +2875,13 @@ Data_1f_63fd:
 	db $02, $80, $f1, $90, $87, $03, $80, $51, $90, $87, $02, $80, $f1, $74, $87, $03
 	db $80, $51, $74, $87, $02, $80, $f1, $83, $87, $04, $80, $84, $83, $87, $20
 Jump_1f_643c:
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 Jump_1f_643f:
 	call SoundDecrementDE
 	jr nz, Jump_1f_6452
 	call SoundIncrementBC
 	cp $0a
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	call SoundTablePointer
 	jp SetSquare2Regs
 Jump_1f_6452:
@@ -2888,7 +2902,7 @@ Jump_1f_6462:
 
 StartSFX3CFanfare:
 	ld hl, Data_1f_646d
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 Data_1f_646d:
 	db $80, $f1, $59, $87, $03
 
@@ -2897,7 +2911,7 @@ UpdateSFX3CFanfare:
 	jr nz, Jump_1f_6488
 	call SoundIncrementBC
 	cp $10
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	ld hl, Data_1f_649d
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -2929,14 +2943,14 @@ StartSFX3DTicking:
 	ld a, $3f
 	ld [wSFXQueue3], a
 	ld hl, Data_1f_6552
-	jp Jump_1f_47d5
+	jp StartSquare2SFX
 
 UpdateSFX3DTicking:
 	call SoundDecrementDE
 	ret nz
 	call SoundIncrementBC
 	cp $25
-	jp z, Jump_1f_47fb
+	jp z, ClearSquare2SFX
 	cp $10
 	call nc, GetSFX3DLoopStep
 	ld hl, Data_1f_6530
@@ -2964,7 +2978,7 @@ UpdateNoise3FTick:
 	ret nz
 	call SoundIncrementBC
 	cp $02
-	jp z, Jump_1f_4795
+	jp z, ClearNoiseSFX
 	ld hl, Data_1f_6588
 	jp SetNoiseRegs
 Data_1f_6588:
@@ -2992,7 +3006,7 @@ UpdateWave43Bass:
 	xor a
 	ldh [rNR31], a
 	call SoundDecrementDE
-	jp z, Jump_1f_4839
+	jp z, EndWaveSFX
 	cpl
 	add a, $12
 	ld d, a
@@ -3041,7 +3055,7 @@ StartWave44SFX:
 UpdateWave44SFX:
 	call SoundDecrementDE
 	ret nz
-	jp Jump_1f_4839
+	jp EndWaveSFX
 Data_1f_6626:
 	db $80, $00, $20, $c2, $c7, $02, $00, $00, $00, $00, $00, $03, $69, $cf, $ff, $ff
 	db $ff, $ff, $ff, $fc, $96, $30
@@ -3059,7 +3073,7 @@ UpdateWave45Melody:
 	ret nz
 	call SoundIncrementBC
 	cp $16
-	jp z, Jump_1f_4839
+	jp z, EndWaveSFX
 	dec a
 	sla a
 	inc a
@@ -3152,7 +3166,7 @@ Data_1f_6762:
 
 UpdateNoise47Stepped:
 	call SoundDecrementDE
-	jp z, Jump_1f_4795
+	jp z, ClearNoiseSFX
 	ret
 
 StartNoise48Burst:
@@ -3164,7 +3178,7 @@ UpdateNoise48Burst:
 	ret nz
 	call SoundIncrementBC
 	cp $03
-	jp z, Jump_1f_4795
+	jp z, ClearNoiseSFX
 	ld hl, Data_1f_67de
 	call SoundTablePointer
 	jp SetNoiseRegs
@@ -3172,7 +3186,8 @@ Data_1f_67de:
 	db $e7, $67, $ec, $67
 Data_1f_67e2:
 	db $3c, $a9, $02, $c0, $01, $3c, $f1, $27, $c0, $06, $3c, $a9, $02, $c0, $02
-Jump_1f_67f1:
+
+PlaySFXNoteRequest:
 	cp $a7
 	jr nc, Jump_1f_6830
 	ld a, [wSFXQueue1]
@@ -3245,31 +3260,32 @@ SetSquare1Regs:
 	ld b, $05
 	ld c, $10
 	ld de, wSFX1Timer
-	jr Jump_1f_6871
+	jr WriteSoundRegs
 
 SetSquare2Regs:
 	ld b, $04
 	ld c, $16
 	ld de, wSFX2Timer
-	jr Jump_1f_6871
+	jr WriteSoundRegs
 
 SetWaveRegs:
 	ld b, $05
 	ld c, $1a
 	ld de, wSFX3Timer
-	jr Jump_1f_6871
+	jr WriteSoundRegs
 
 SetNoiseRegs:
 	ld b, $04
 	ld c, $20
 	ld de, wSFX3Timer
-	jr Jump_1f_6871
-Jump_1f_6871:
+	jr WriteSoundRegs
+
+WriteSoundRegs:
 	ld a, [hli]
 	ldh [c], a
 	inc c
 	dec b
-	jr nz, Jump_1f_6871
+	jr nz, WriteSoundRegs
 	ld a, [hl]
 	ld [de], a
 	ret
