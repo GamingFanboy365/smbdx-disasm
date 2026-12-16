@@ -5,7 +5,7 @@ usage: merge.py KIND OUT.gz IN...
   KIND = cdl | gfx   byte maps, OR-ed together
   KIND = pal         palette observations, counts summed
   KIND = spr         sprite groups (TRACER_SPRITES text), counts summed
-  KIND = scr         screens (TRACER_SCREENS text), counts summed, the 24 most
+  KIND = scr         screens (TRACER_SCREENS text), counts summed, the most
                      frequent per game state kept
   KIND = rd          data-read map (TRACER_READS: reader and caller, int32
                      each, per ROM byte): the first input with a reader wins
@@ -14,6 +14,9 @@ import gzip
 import struct
 import sys
 from collections import Counter
+
+# screens kept per game state (as tools/tracer/tracer.c scrKeep)
+KEEP = {0x41: 160, 0x2c: 96, 0x20: 48, 0x21: 48, 0x25: 48, 0x26: 48}
 
 
 def read(path):
@@ -64,7 +67,7 @@ def main():
             by_state.setdefault(st, []).append((n, body))
         lines = []
         for st in sorted(by_state):
-            for n, body in sorted(by_state[st], key=lambda t: (-t[0], t[1]))[:24]:
+            for n, body in sorted(by_state[st], key=lambda t: (-t[0], t[1]))[:KEEP.get(st, 24)]:
                 x, y = scroll[(st, body)]
                 lines.append('{:02x} {} {} {} {}\n'.format(st, n, x, y, body))
         data = ''.join(lines).encode()

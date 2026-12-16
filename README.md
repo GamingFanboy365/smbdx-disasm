@@ -58,7 +58,7 @@ hand edits to `src/` are lost unless they are carried back into the tools.
 | `gfx/`, `data/` | *Extracted from your ROM, not committed:* graphics (PNG) and bulk data (binary) |
 | `include/hardware.inc` | Hardware register names (`rLCDC`, `rROMB`, …) |
 | `include/macros.inc` | `dwb` (a 3-byte far pointer: `dw addr` + `db BANK(addr)`) |
-| `tools/` | The disassembler, extractor, graphics, sprite, level-map and screen exporters, level, text, music, palette and data-map readers, emulator tracer and probe, and save forger |
+| `tools/` | The disassembler, extractor, graphics, sprite, level-map, screen and picture exporters, level, text, music, palette and data-map readers, emulator tracer and probe, and save forger |
 | `docs/levels.md` | The level format: areas, warps, objects, Challenge overlays, enemy lists |
 | `docs/text.md` | The fonts, text formats and where every piece of text is |
 | `docs/music.md` | The music format, the sound engine and the sound effects |
@@ -150,8 +150,8 @@ the names in `tools/symbols.txt` and the data map in `tools/datamap.txt`:
   `ld de, $7750` / `call LoadPalettes`). The disassembler follows that, so such operands name
   the label in the bank that is really read, not a same-address label in the caller's bank.
 
-A good next step is decoding the remaining data: the tilemaps and the graphics the tracer
-never saw loaded.
+A good next step is the wiki pages, including one on the unused content found along the
+way.
 
 ## How the code was found
 
@@ -226,8 +226,13 @@ make graphics
 That writes `graphics/` and the same thing zipped as `graphics.zip`, both from your ROM (and,
 for the sheets and sprites, the traces in `tools/trace/`). Neither is committed.
 
-* **`graphics/sheets/`:** the tile sheets, each tile in the palette the game was seen drawing
-  it with (`tools/gfx.py`).
+* **`graphics/sheets/`:** the tile sheets, each tile in the palette the game draws it with
+  (`tools/gfx.py`). `index.txt` says, per sheet, how many tiles have a known palette.
+* **`graphics/pictures/`:** the full-screen pictures drawn straight from the ROM, the way their
+  loaders build them (`tools/pictures.py`): the Album pictures (`album/`), the ending
+  backgrounds for Mario and Luigi, whole (`ending/`), and the 32 Roulette course previews
+  (`roulette/`). Each kind was checked against the game in an emulator and matches it pixel
+  for pixel, apart from the sprites drawn on top. These need no traces.
 * **`graphics/sprites/`:** every sprite frame the game was seen drawing, put together from its
   pieces with each piece's position, flips and palette (`tools/sprites.py`). There is one
   folder per owner:
@@ -247,7 +252,9 @@ for the sheets and sprites, the traces in `tools/trace/`). Neither is committed.
   VS and other screens, one folder per game state (`tools/screens.py`). Each screen comes as
   what was on the display (`NNN.png`, 160x144), the whole background map (`NNN_map.png`)
   and, when one was shown, the whole window map (`NNN_win.png`). Sprites aren't drawn on
-  them (they are in `sprites/screens/`).
+  them (they are in `sprites/screens/`). Most states show their 8 most frequent screens. The
+  picture galleries show every picture that was seen, once each: every Mystery Room item and
+  design, the Album, and the VS and Challenge results.
 
 **How the colours and frames are found:**
 * **Which bytes are graphics:** `tools/trace/gfx.map.gz` records the ROM bytes that were seen
@@ -258,8 +265,15 @@ for the sheets and sprites, the traces in `tools/trace/`). Neither is committed.
 * **Tile colours:** GBC tiles carry no palette; the game chooses one each time a tile is
   drawn. `tools/trace/tiles.pal.gz` records which CGB palette every visible background,
   window and sprite tile was drawn with (`TRACER_PALS=...`). Each tile is drawn with its most
-  frequent real palette, and sprite colour 0 is transparent. Tiles never seen on screen stay
-  grayscale; no palette is guessed.
+  frequent real palette, and sprite colour 0 is transparent. `tools/pictures.py` adds the
+  palettes of the pictures it draws (the ending backgrounds are never reached by the traces).
+  Two kinds of tile are only ever gray, and are drawn in the four grays as their real look:
+  * **Game Boy Printer tile sets:** the Album prints, fortune card prints and Mystery Room
+    print tiles. The game prints them with palette `$e4`.
+  * **The "Game Boy Color only" warning:** it is only shown on a monochrome Game Boy.
+
+  The tiles still gray otherwise are ones the game loads as part of a set but was never seen
+  showing, such as unused font letters and placeholder tiles. No palette is guessed for them.
 * **Sprite frames:** `tools/trace/sprites.txt.gz` records, frame by frame, each group of
   sprites one owner drew: every piece's position, OAM attribute, OBJ palette and the ROM
   offset of its tile (`TRACER_SPRITES=...`). It holds no pixels; `sprites.py` reads those from
@@ -270,11 +284,16 @@ for the sheets and sprites, the traces in `tools/trace/`). Neither is committed.
 * **Screens:** `tools/trace/screens.txt.gz` records, per game state, the background and window
   maps: each cell's attribute and the ROM offset of its tile (checked byte for byte like sprite
   tiles), plus the BG palettes and the scroll and window positions (`TRACER_SCREENS=...`).
-  It holds no pixels either. The 24 most frequent screens per game state are kept.
+  It holds no pixels either. The 24 most frequent screens per game state are kept, and more
+  for the picture galleries.
+* **Reaching the screens:** the random player seldom gets far into menus, so the picture
+  screens were traced from save states made just before each one loads (every Mystery Room
+  item and design, every Album picture, every VS and Challenge result, the ending and the
+  congratulations screens). After loading a state the tracer forgets where any tile whose
+  bytes changed came from, so no tile is credited with another tile's origin.
 
-**Coverage:** the export only shows what the traces have seen. More tracing, and more
-decoding (the remaining tilemaps and the graphics the tracer never saw loaded), will fill it
-in. Re-run `make graphics` after either.
+**Coverage:** the sheets, sprites and screens only show what the traces have seen, so more
+tracing fills them in. Re-run `make graphics` after it.
 
 **Grayscale export:** without `--pals`, `tools/gfx.py` writes plain 2-bit grayscale (colour 0
 white), ready for `rgbgfx`. Each PNG is checked to decode back to the exact ROM bytes. Adding

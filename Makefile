@@ -58,13 +58,15 @@ compare: $(ROM)
 # ---- colour graphics export (view only; never committed) -----------------
 # Tile sheets in the palettes the game was seen using, every sprite frame
 # assembled from its pieces, every level area drawn whole, and the title,
-# menu and other screens, built from your ROM and the traces in tools/trace/.  Output: graphics/ and graphics.zip.  Re-run it after the
+# menu and other screens, and the full-screen pictures, built from your ROM and the traces in tools/trace/.  Output: graphics/ and graphics.zip.  Re-run it after the
 # traces or decoders improve: the output only gets more complete.
 graphics: $(BASEROM)
 	@echo "$(SHA1)  $(BASEROM)" | sha1sum -c --quiet -
 	rm -rf graphics graphics.zip
+	$(PYTHON) tools/pictures.py $(BASEROM) graphics/pictures --pals graphics/.pictures.pal
 	$(PYTHON) tools/gfx.py $(BASEROM) graphics/sheets tools/trace/gfx.map.gz \
-		--code tools/trace/smbdx.cdl.gz --pals tools/trace/tiles.pal.gz
+		--code tools/trace/smbdx.cdl.gz --pals tools/trace/tiles.pal.gz graphics/.pictures.pal
+	rm -f graphics/.pictures.pal
 	$(PYTHON) tools/sprites.py $(BASEROM) graphics/sprites tools/trace/sprites.txt.gz
 	$(PYTHON) tools/levelmaps.py $(BASEROM) graphics/levels
 	$(PYTHON) tools/screens.py $(BASEROM) graphics/screens tools/trace/screens.txt.gz

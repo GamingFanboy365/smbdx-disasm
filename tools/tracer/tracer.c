@@ -364,6 +364,21 @@ static int32_t romFind(const uint8_t* b) {
 	}
 	return -1;
 }
+/* VRAM provenance is not part of a save state: after loading one, drop the
+ * origin of every tile whose bytes no longer match the ROM there, so a tile
+ * is never credited to where an earlier run's tile came from. */
+static void forgetStaleVram(void) {
+	const uint8_t* vram = (const uint8_t*) gGB->video.vram;
+	for (int bank = 0; bank < 2; ++bank)
+		for (int t = 0; t < 384; ++t) {
+			int32_t* v = &gVramProv[bank * 0x2000 + t * 16];
+			int ok = 1;
+			for (int i = 0; i < 16 && ok; ++i)
+				if (v[i] >= 0 && ((size_t) v[i] >= gRomSize || gGB->memory.rom[v[i]] != vram[bank * 0x2000 + t * 16 + i])) ok = 0;
+			if (!ok) for (int i = 0; i < 16; ++i) v[i] = -1;
+		}
+}
+
 static int32_t spriteTile(int bank, uint16_t addr) {
 	const uint8_t* v = (const uint8_t*) gGB->video.vram + bank * 0x2000 + (addr - 0x8000);
 	int32_t o = tileOrigin(bank, addr);
@@ -421,8 +436,18 @@ static void observeSprites(void) {
  *   state count scx scy lcdc wx wy|pal0,...,pal7|bg cells|window cells
  * with cells "offset.attr" separated by spaces. */
 #define SCR_SLOTS (1 << 14)
-#define SCR_PER_STATE 128
-#define SCR_KEEP 24          /* most frequent screens kept per state */
+/* most frequent screens kept per state: 24, more for the picture galleries
+ * (Mystery Room, Album, VS and Challenge results), where every picture is a
+ * different screen; up to 4 times as many are tracked while recording */
+static int scrKeep(int state) {
+	switch (state) {
+	case 0x41: return 160;
+	case 0x2c: return 96;
+	case 0x20: case 0x21: case 0x25: case 0x26: return 48;
+	default: return 24;
+	}
+}
+#define SCR_PER_STATE(st) (scrKeep(st) < 32 ? 128 : 4 * scrKeep(st))
 struct ScrEntry { uint64_t hash; char* text; uint32_t count; int32_t iter; int dead; int state, scx, scy; };
 static struct ScrEntry* gScr;
 static int gScrPerState[256];
@@ -444,7 +469,7 @@ static void scrRecord(int state, int scx, int scy, const char* text, uint32_t co
 		}
 		i = (i + 1) & (SCR_SLOTS - 1);
 	}
-	if (gScrPerState[state & 255] >= SCR_PER_STATE) return;
+	if (gScrPerState[state & 255] >= SCR_PER_STATE(state & 255)) return;
 	++gScrPerState[state & 255];
 	gScr[i].hash = h; gScr[i].text = strdup(text); gScr[i].count = count;
 	gScr[i].iter = gIter; gScr[i].dead = 0; gScr[i].state = state; gScr[i].scx = scx; gScr[i].scy = scy;
@@ -505,7 +530,7 @@ static void saveScreens(const char* path) {
 	int last = -1, kept = 0;
 	for (int i = 0; i < n; ++i) {
 		if (list[i]->state != last) { last = list[i]->state; kept = 0; }
-		if (kept++ >= SCR_KEEP) continue;
+		if (kept++ >= scrKeep(list[i]->state)) continue;
 		fprintf(f, "%02x %u %d %d %s\n", list[i]->state, list[i]->count, list[i]->scx, list[i]->scy, list[i]->text);
 	}
 	fclose(f);
@@ -804,6 +829,7 @@ int main(int argc, char** argv) {
 		/* pick a state, biased toward recent productive ones */
 		int pick = (rnd() % 3 == 0) ? (int) (rnd() % nstates) : nstates - 1 - (int) (rnd() % (nstates < 8 ? nstates : 8));
 		core->loadState(core, pool[pick].data);
+		forgetStaleVram();
 		gIter = it;
 		gCrash = 0;
 		memcpy(cdlSnap, gCdl, gRomSize);

@@ -22,13 +22,19 @@ are blank; the tile count is in index.txt (`rgbgfx -x N` drops them).
 
 With --pals (from the tracer's TRACER_PALS), every tile is drawn with the CGB
 palette the game was actually seen drawing that exact ROM tile with (the most
-frequent one if several); sprite colour 0 is transparent.  Tiles never seen on
-screen stay grayscale -- no palette is guessed.  Sheets with no observed
-palette at all are skipped unless --all is given.
+frequent one if several); sprite colour 0 is transparent.  Several --pals
+files can be given (tools/pictures.py writes one for the pictures it draws).
+Two kinds of tiles are never on a colour screen and are drawn in four grays,
+which is their real look: the Game Boy Printer tile sets (sent to the printer
+with palette $e4, see PRINTED) and the warning shown on a monochrome Game Boy
+(MONOCHROME).  Other tiles never seen on screen stay grayscale too -- no
+palette is guessed.  Sheets with no known palette at all are skipped unless
+--all is given.
 """
 import collections
 import gzip
 import os
+import re
 import struct
 import sys
 import zlib
@@ -142,6 +148,17 @@ def load_pals(paths):
         for tile, obj, pal, count, _ in struct.iter_unpack('<iIQII', d):
             obs[tile][(pal, obj)] += count
     return obs
+
+
+# Tile sets that only go to the Game Boy Printer (tools/datamap.txt names):
+# the Album print sets, the fortune card prints and the Mystery Room items
+# whose tiles are copied to the print buffer in WRAM and then overwritten on
+# screen by their preview tiles (MysteryRoomLoadItemScreen 15:6aec).  The game
+# prints with palette $e4 (15:5fff, wPrinterPalette), so white, light gray,
+# dark gray and black are their real colours.
+PRINTED = re.compile(r'Print|^MysteryRoomItem5Design[01]Tiles$')
+# shown only on a monochrome Game Boy (BGP $e4), never in colour
+MONOCHROME = {'CGBOnlyTiles'}
 
 
 def tile_colours(obs, off):
@@ -261,9 +278,16 @@ def main():
     # tiles that tools/datamap.txt lists (loaded through pointer tables the
     # trace didn't reach) are graphics too; its other regions are not
     notgfx = bytearray(len(rom))
+    gray_kind = {}      # tile offset -> 'printer' / 'monochrome'
     try:
         import datamap
         for r in datamap.load():
+            if r['format'] == 'tiles':
+                kind = ('printer' if PRINTED.search(r['name']) else
+                        'monochrome' if r['name'] in MONOCHROME else None)
+                if kind:
+                    for t in range(r['start'], r['end'] - TILE + 1, TILE):
+                        gray_kind[t] = kind
             for k in range(r['start'], r['end']):
                 if r['format'] == 'tiles':
                     gmap[k] |= 1
@@ -311,10 +335,15 @@ def main():
         px = tiles_to_pixels(data)
         assert pixels_to_tiles(px, ntiles) == data
         seen = 0
+        kinds = collections.Counter()
         if obs is not None:
             cols = [tile_colours(obs, a + t * TILE) for t in range(ntiles)]
             seen = sum(1 for c in cols if c)
-            if not seen and not keep_all:
+            for t in range(ntiles):
+                if not cols[t] and a + t * TILE in gray_kind:
+                    cols[t] = GRAY
+                    kinds[gray_kind[a + t * TILE]] += 1
+            if not seen and not kinds and not keep_all:
                 return
         os.makedirs(os.path.join(outdir, sub), exist_ok=True)
         path = os.path.join(outdir, sub, name(a) + '.png')
@@ -333,6 +362,8 @@ def main():
                 rows.append(row)
             write_png_rgba(path, rows)
             extra = ', {} with observed palette'.format(seen)
+            for kind, n in sorted(kinds.items()):
+                extra += ', {} {} tiles (grays)'.format(n, kind)
         index.append('{}/{}.png  rom ${:06x}-${:06x}  {} tiles{}'.format(
             sub, name(a), a, a + ntiles * TILE - 1, ntiles, extra))
 
