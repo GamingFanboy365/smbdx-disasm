@@ -791,10 +791,16 @@ Jump_11_45b8:
 	add a, $0b
 	ld [hl], a
 	ret
-	db $9a, $62, $44, $08, $f4, $00, $9a, $68, $44, $08, $f4, $00, $9a, $6e, $44, $08
-	db $f4, $00
+Data_11_45e5:
+	db $9a, $62, $44, $08, $f4, $00
+Data_11_45eb:
+	db $9a, $68, $44, $08, $f4, $00
+Data_11_45f1:
+	db $9a, $6e, $44, $08, $f4, $00
 Data_11_45f7:
-	db $e5, $45, $eb, $45, $f1, $45
+	dw Data_11_45e5
+	dw Data_11_45eb
+	dw Data_11_45f1
 
 AppendFileLabelBlank:
 	ld a, [wSaveFile]
@@ -959,7 +965,15 @@ FileCopyClearStrips:
 Data_11_46ea:
 	INCBIN "data/bank_11_46e5.bin", $5, $18
 Data_11_4702:
-	INCBIN "data/bank_11_46e5.bin", $1d, $6e
+	INCBIN "data/bank_11_46e5.bin", $1d, $8
+Data_11_470a:
+	INCBIN "data/bank_11_46e5.bin", $25, $13
+Data_11_471d:
+	INCBIN "data/bank_11_46e5.bin", $38, $15
+Data_11_4732:
+	INCBIN "data/bank_11_46e5.bin", $4d, $21
+Data_11_4753:
+	INCBIN "data/bank_11_46e5.bin", $6e, $1d
 Jump_11_4770:
 	ldh a, [hGameSubState]
 	rst $00
@@ -2141,12 +2155,20 @@ Jump_11_500f:
 	ret
 Data_11_5010:
 	db $79, $1c, $10, $00, $79, $24, $12, $00, $79, $2c, $10, $20, $89, $1c, $14, $00
-	db $89, $24, $16, $00, $89, $2c, $14, $20, $ff, $79, $20, $18, $00, $79, $28, $1a
-	db $00, $89, $20, $1c, $00, $89, $28, $1e, $00, $ff, $79, $24, $20, $00, $89, $24
-	db $22, $00, $ff, $79, $20, $1a, $20, $79, $28, $18, $20, $89, $20, $1e, $20, $89
-	db $28, $1c, $20, $ff
+	db $89, $24, $16, $00, $89, $2c, $14, $20, $ff
+Data_11_5029:
+	db $79, $20, $18, $00, $79, $28, $1a, $00, $89, $20, $1c, $00, $89, $28, $1e, $00
+	db $ff
+Data_11_503a:
+	db $79, $24, $20, $00, $89, $24, $22, $00, $ff
+Data_11_5043:
+	db $79, $20, $1a, $20, $79, $28, $18, $20, $89, $20, $1e, $20, $89, $28, $1c, $20
+	db $ff
 Data_11_5054:
-	db $43, $50, $3a, $50, $29, $50, $10, $50
+	dw Data_11_5043
+	dw Data_11_503a
+	dw Data_11_5029
+	dw Data_11_5010
 Data_11_505c:
 	db $77, $4d, $40, $01, $77, $55, $42, $01, $77, $5d, $44, $01, $87, $4d, $46, $01
 	db $87, $55, $48, $01, $87, $5d, $4a, $01, $ff
@@ -2179,7 +2201,18 @@ CopyUntilFF:
 	ld [hli], a
 	inc de
 	jr CopyUntilFF
-	INCBIN "data/bank_11_50e4.bin", $0, $15a
+Data_11_50e4:
+	INCBIN "data/bank_11_50e4.bin", $0, $3f
+Data_11_5123:
+	INCBIN "data/bank_11_50e4.bin", $3f, $3f
+Data_11_5162:
+	INCBIN "data/bank_11_50e4.bin", $7e, $3f
+Data_11_51a1:
+	INCBIN "data/bank_11_50e4.bin", $bd, $3f
+Data_11_51e0:
+	INCBIN "data/bank_11_50e4.bin", $fc, $2f
+Data_11_520f:
+	INCBIN "data/bank_11_50e4.bin", $12b, $2f
 Data_11_523e:
 	INCBIN "data/bank_11_50e4.bin", $15a, $80
 Data_11_52be:
@@ -5496,15 +5529,22 @@ Jump_11_6d8f:
 	inc hl
 	ld [hl], $00
 	ret
-	db $99, $ec, $02, $06, $80, $06, $81, $9a, $0c, $02, $06, $90, $06, $91, $00, $99
-	db $ee, $02, $00, $82, $00, $83, $9a, $0e, $02, $00, $92, $00, $93, $00, $99, $f0
-	db $02, $07, $84, $07, $85, $9a, $10, $02, $07, $94, $07, $95, $00
+Data_11_6dbe:
+	db $99, $ec, $02, $06, $80, $06, $81, $9a, $0c, $02, $06, $90, $06, $91, $00
+Data_11_6dcd:
+	db $99, $ee, $02, $00, $82, $00, $83, $9a, $0e, $02, $00, $92, $00, $93, $00
+Data_11_6ddc:
+	db $99, $f0, $02, $07, $84, $07, $85, $9a, $10, $02, $07, $94, $07, $95, $00
 
 ResultsGoalBanners:
-	db $d5, $66, $e4, $66, $f3, $66
+	dw Data_11_66d5
+	dw Data_11_66e4
+	dw Data_11_66f3
 
 ResultsGoalBannersAlt:
-	db $be, $6d, $cd, $6d, $dc, $6d
+	dw Data_11_6dbe
+	dw Data_11_6dcd
+	dw Data_11_6ddc
 
 BlinkResultsGoalBanner:
 	ld a, [wNameEntryCharPos]

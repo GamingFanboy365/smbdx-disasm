@@ -2656,10 +2656,25 @@ CopyBytes:
 	ret
 
 VRAMStripLists:
-	db $01, $df, $00, $47, $46, $09, $da, $55, $09, $b2, $4a, $04, $ea, $46, $11, $0a
-	db $47, $11, $1d, $47, $11, $53, $47, $11, $32, $47, $11, $e5, $46, $11, $00, $40
-	db $11, $79, $4a, $06, $e4, $50, $11, $62, $51, $11, $e0, $51, $11, $23, $51, $11
-	db $a1, $51, $11, $0f, $52, $11
+	dw wVRAMBuffer
+	db $00
+	dwb GameOverStrips
+	dwb Data_09_55da
+	dwb Data_04_4ab2
+	dwb Data_11_46ea
+	dwb Data_11_470a
+	dwb Data_11_471d
+	dwb Data_11_4753
+	dwb Data_11_4732
+	dwb FileCopyClearStrips
+	dwb ContinueQuestionStrips
+	dwb LinkErrorScreenStrips
+	dwb Data_11_50e4
+	dwb Data_11_5162
+	dwb Data_11_51e0
+	dwb Data_11_5123
+	dwb Data_11_51a1
+	dwb Data_11_520f
 
 DrawVRAMStripsThenBankswitch:
 	push af

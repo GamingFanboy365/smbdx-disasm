@@ -2812,7 +2812,7 @@
 1d:500a MusicSilentSection2       ; same
 1d:5132 Song62ResumeLists         ; song $62's square 2 list + 2 (base for ResumeSong62AfterHurry)
 1d:557f WavePatternStandard       ; 48 cc.. 84 00..: wave pattern of 14 songs
-1d:5c7e MusicEnvelope5c7e         ; 48-byte NR12/NR22 envelope tables follow: 5cae 5cde 5d0e 5ec4 60d4 6104 6134 66ca 691a 69e5 6bee 6c1e 6c4e 7108 72c3 7380 75ff
+1d:5c7e MusicEnvelope_5c7e        ; 48-byte NR12/NR22 envelope tables follow: 5cae 5cde 5d0e 5ec4 60d4 6104 6134 66ca 691a 69e5 6bee 6c1e 6c4e 7108 72c3 7380 75ff
 1d:7f9e MusicSongSizes            ; word per song $62-$7f = size of its data block (not read)
 1d:5125 Song62Header              ; overworld
 1d:558f Song63Header              ; underground

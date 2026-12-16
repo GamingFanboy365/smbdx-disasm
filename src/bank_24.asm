@@ -4,15 +4,25 @@
 SECTION "ROM Bank $24", ROMX[$4000], BANK[$24]
 
 	INCBIN "gfx/bank_24_4000.2bpp"
-	INCBIN "data/bank_24_5800.bin"
+	INCBIN "data/bank_24_5800.bin", $0, $600
+Data_24_5e00:
+	INCBIN "data/bank_24_5800.bin", $600, $5a0
+Data_24_63a0:
+	INCBIN "data/bank_24_5800.bin", $ba0, $80a
 	ds 102, $00
+Data_24_6c10:
 	INCBIN "data/bank_24_6c10.bin"
 	ds 360, $00
+Data_24_6ee0:
 	INCBIN "data/bank_24_6ee0.bin"
 	ds 360, $00
+Data_24_71b0:
 	INCBIN "data/bank_24_71b0.bin"
 	ds 360, $00
+Data_24_7480:
 	INCBIN "data/bank_24_7480.bin"
-	ds 392, $00
+	ds 360, $00
+Data_24_7750:
+	ds 32, $00
 	INCBIN "data/bank_24_7770.bin"
 	ds 609, $00

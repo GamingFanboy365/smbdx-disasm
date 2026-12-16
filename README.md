@@ -86,7 +86,7 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 
 | Measure | Progress | | Detail |
 | --- | --- | ---: | --- |
-| Labelled | `#############.......` | 64.7% | 678,385 of 1,048,576 ROM bytes have a known role |
+| Labelled | `#############.......` | 64.8% | 679,293 of 1,048,576 ROM bytes have a known role |
 | Named | `####################` | 100.0% | 1,160 of 1,160 routines have real names |
 | RAM named | `####################` | 100.0% | 1,217 of 1,217 RAM addresses the code uses have real names |
 | Decoded | `#########...........` | 46.5% | 325,213 of 698,640 data bytes are in a documented format |
@@ -128,9 +128,14 @@ The generated disassembly is an **automatic first pass**:
   [docs/levels.md](docs/levels.md), [docs/text.md](docs/text.md) and
   [docs/music.md](docs/music.md). Graphics the tracer
   never saw loaded are still undecoded.
+* Pointers inside the data in the sources are written as `dw Label` / `dwb Label` (about
+  1,500 of them): the song and sound effect pointers that `tools/music.py` finds, and the
+  tables listed in `DATA_POINTER_TABLES` in `tools/disasm.py`, each one found by reading the
+  code that indexes it. Music data labels are named after the song, channel and section
+  (`Song62Square1Section3`); sound effect step blocks after the effect (`CoinSFXStep2`).
+  Pointers inside data that is extracted rather than committed stay in the binary files.
 
-Good next steps are decoding the other data (palettes first), and turning raw pointers
-inside data into labels.
+A good next step is decoding the other data, palettes first.
 
 ## How the code was found
 

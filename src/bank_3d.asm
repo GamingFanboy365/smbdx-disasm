@@ -3,6 +3,7 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $3d", ROMX[$4000], BANK[$3d]
 
+Data_3d_4000:
 	ds 47, $00
 	INCBIN "data/bank_3d_402f.bin"
 	INCBIN "gfx/bank_3d_45e0.2bpp"

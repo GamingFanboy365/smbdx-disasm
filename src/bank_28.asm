@@ -3,11 +3,33 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $28", ROMX[$4000], BANK[$28]
 
-	INCBIN "data/bank_28_4000.bin"
+Data_28_4000:
+	INCBIN "data/bank_28_4000.bin", $0, $2d0
+Data_28_42d0:
+	INCBIN "data/bank_28_4000.bin", $2d0, $2d0
+Data_28_45a0:
+	INCBIN "data/bank_28_4000.bin", $5a0, $2d0
+Data_28_4870:
+	INCBIN "data/bank_28_4000.bin", $870, $2d0
+Data_28_4b40:
+	INCBIN "data/bank_28_4000.bin", $b40, $2d0
+Data_28_4e10:
+	INCBIN "data/bank_28_4000.bin", $e10, $2d0
+Data_28_50e0:
+	INCBIN "data/bank_28_4000.bin", $10e0, $2d0
+Data_28_53b0:
+	INCBIN "data/bank_28_4000.bin", $13b0, $2d0
+Data_28_5680:
+	INCBIN "data/bank_28_4000.bin", $1680, $2d0
+Data_28_5950:
+	INCBIN "data/bank_28_4000.bin", $1950, $168
 	ds 209, $00
 	INCBIN "data/bank_28_5b89.bin"
 	ds 65, $00
-	INCBIN "data/bank_28_5c20.bin"
+Data_28_5c20:
+	INCBIN "data/bank_28_5c20.bin", $0, $2d0
+Data_28_5ef0:
+	INCBIN "data/bank_28_5c20.bin", $2d0, $eb0
 	ds 80, $00
 	INCBIN "data/bank_28_6df0.bin"
 	ds 96, $00

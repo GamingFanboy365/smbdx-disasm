@@ -3,20 +3,37 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $30", ROMX[$4000], BANK[$30]
 
+Data_30_4000:
 	ds 46, $00
-	INCBIN "data/bank_30_402e.bin"
+	INCBIN "data/bank_30_402e.bin", $0, $962
+Data_30_4990:
+	INCBIN "data/bank_30_402e.bin", $962, $740
+Data_30_50d0:
+	INCBIN "data/bank_30_402e.bin", $10a2, $8a0
+Data_30_5970:
+	INCBIN "data/bank_30_402e.bin", $1942, $640
+Data_30_5fb0:
+	INCBIN "data/bank_30_402e.bin", $1f82, $719
 	ds 343, $00
+Data_30_6820:
 	INCBIN "data/bank_30_6820.bin"
 	ds 230, $00
+Data_30_7090:
 	INCBIN "data/bank_30_7090.bin"
 	ds 199, $00
 	INCBIN "data/bank_30_72bf.bin"
 	ds 151, $00
-	INCBIN "data/bank_30_7357.bin"
+	INCBIN "data/bank_30_7357.bin", $0, $9
+Data_30_7360:
+	INCBIN "data/bank_30_7357.bin", $9, $2d0
+Data_30_7630:
+	INCBIN "data/bank_30_7357.bin", $2d9, $168
 	ds 65, $00
 	INCBIN "data/bank_30_77d9.bin"
 	ds 205, $00
-	INCBIN "data/bank_30_78a7.bin"
+	INCBIN "data/bank_30_78a7.bin", $0, $59
+Data_30_7900:
+	INCBIN "data/bank_30_78a7.bin", $59, $193
 	ds 258, $00
 	INCBIN "data/bank_30_7b95.bin"
 	ds 1130, $00

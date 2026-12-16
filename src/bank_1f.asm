@@ -1055,7 +1055,7 @@ Data_1f_4903:
 	db $80, $a9, $72, $86, $1e
 
 StartSFX5FTrill:
-	ld hl, Data_1f_492d
+	ld hl, SFX5FTrillStep2
 	jp StartSquare1SFX
 
 UpdateSFX5FTrill:
@@ -1064,13 +1064,19 @@ UpdateSFX5FTrill:
 	call SoundIncrementBC
 	cp $06
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_4923
+	ld hl, SFX5FTrillSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_4923:
-	db $33, $49, $2d, $49, $33, $49, $2d, $49, $33, $49
-Data_1f_492d:
-	db $17, $b8, $81, $39, $c7, $04, $17, $b8, $81, $06, $c7, $04
+SFX5FTrillSteps:
+	dw SFX5FTrillStep1
+	dw SFX5FTrillStep2
+	dw SFX5FTrillStep1
+	dw SFX5FTrillStep2
+	dw SFX5FTrillStep1
+SFX5FTrillStep2:
+	db $17, $b8, $81, $39, $c7, $04
+SFX5FTrillStep1:
+	db $17, $b8, $81, $06, $c7, $04
 
 StartSmallJumpSFX:
 	ld hl, Data_1f_4951
@@ -1121,14 +1127,18 @@ UpdateSelectSFX:
 	call SoundIncrementBC
 	cp $03
 	jp z, StopSquare1SFX
-	ld hl, Data_1f_49ac
+	ld hl, SelectSFXSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_49ac:
-	db $b6, $49, $bc, $49
+SelectSFXSteps:
+	dw SelectSFXStep1
+	dw SelectSFXStep2
 Data_1f_49b0:
-	db $27, $a8, $49, $d6, $c6, $05, $27, $a8, $11, $d6, $c6, $02, $27, $a8, $49, $21
-	db $c7, $06
+	db $27, $a8, $49, $d6, $c6, $05
+SelectSFXStep1:
+	db $27, $a8, $11, $d6, $c6, $02
+SelectSFXStep2:
+	db $27, $a8, $49, $21, $c7, $06
 
 StartKickSFX:
 	ld hl, Data_1f_49da
@@ -1183,14 +1193,21 @@ UpdateSFX48OctaveRun:
 	call SoundIncrementBC
 	cp $04
 	jp z, StopSquare1SFX
-	ld hl, Data_1f_4a2a
+	ld hl, SFX48OctaveRunSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_4a2a:
-	db $36, $4a, $3c, $4a, $42, $4a
+SFX48OctaveRunSteps:
+	dw SFX48OctaveRunStep1
+	dw SFX48OctaveRunStep2
+	dw SFX48OctaveRunStep3
 Data_1f_4a30:
-	db $08, $ba, $d8, $63, $c5, $01, $08, $ba, $d8, $b2, $c6, $01, $08, $ba, $d8, $59
-	db $c7, $01, $08, $ba, $d8, $ac, $c7, $01
+	db $08, $ba, $d8, $63, $c5, $01
+SFX48OctaveRunStep1:
+	db $08, $ba, $d8, $b2, $c6, $01
+SFX48OctaveRunStep2:
+	db $08, $ba, $d8, $59, $c7, $01
+SFX48OctaveRunStep3:
+	db $08, $ba, $d8, $ac, $c7, $01
 
 StartSFX49FallingTrill:
 	call StopMusicAndSFX
@@ -1203,14 +1220,21 @@ UpdateSFX49FallingTrill:
 	call SoundIncrementBC
 	cp $04
 	jp z, EndSquare1SFX
-	ld hl, Data_1f_4a66
+	ld hl, SFX49FallingTrillSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_4a66:
-	db $72, $4a, $78, $4a, $7e, $4a
+SFX49FallingTrillSteps:
+	dw SFX49FallingTrillStep1
+	dw SFX49FallingTrillStep2
+	dw SFX49FallingTrillStep3
 Data_1f_4a6c:
-	db $1f, $b0, $f1, $d6, $c6, $03, $1f, $b0, $f1, $e7, $c6, $03, $1f, $b0, $f1, $f7
-	db $c6, $03, $1f, $b0, $f1, $c4, $c6, $03
+	db $1f, $b0, $f1, $d6, $c6, $03
+SFX49FallingTrillStep1:
+	db $1f, $b0, $f1, $e7, $c6, $03
+SFX49FallingTrillStep2:
+	db $1f, $b0, $f1, $f7, $c6, $03
+SFX49FallingTrillStep3:
+	db $1f, $b0, $f1, $c4, $c6, $03
 
 StartSFX4ASweepNote:
 	ld hl, Data_1f_4a91
@@ -1312,15 +1336,33 @@ UpdateSFX60BlipEcho:
 	call SoundIncrementBC
 	cp $08
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_4b49
+	ld hl, SFX60BlipEchoSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_4b49:
-	db $5d, $4b, $63, $4b, $69, $4b, $6f, $4b, $75, $4b, $7b, $4b, $81, $4b
+SFX60BlipEchoSteps:
+	dw SFX60BlipEchoStep1
+	dw SFX60BlipEchoStep2
+	dw SFX60BlipEchoStep3
+	dw SFX60BlipEchoStep4
+	dw SFX60BlipEchoStep5
+	dw SFX60BlipEchoStep6
+	dw SFX60BlipEchoStep7
 Data_1f_4b57:
-	db $1c, $80, $f7, $ac, $85, $04, $1c, $80, $11, $d6, $86, $01, $1c, $80, $f7, $ac
-	db $85, $05, $17, $80, $c2, $06, $87, $03, $17, $80, $a2, $06, $87, $03, $17, $80
-	db $72, $06, $87, $03, $17, $80, $42, $06, $87, $03, $17, $80, $22, $06, $87, $03
+	db $1c, $80, $f7, $ac, $85, $04
+SFX60BlipEchoStep1:
+	db $1c, $80, $11, $d6, $86, $01
+SFX60BlipEchoStep2:
+	db $1c, $80, $f7, $ac, $85, $05
+SFX60BlipEchoStep3:
+	db $17, $80, $c2, $06, $87, $03
+SFX60BlipEchoStep4:
+	db $17, $80, $a2, $06, $87, $03
+SFX60BlipEchoStep5:
+	db $17, $80, $72, $06, $87, $03
+SFX60BlipEchoStep6:
+	db $17, $80, $42, $06, $87, $03
+SFX60BlipEchoStep7:
+	db $17, $80, $22, $06, $87, $03
 
 StartSFX61Jingle:
 	call StopMusicAndSFX
@@ -1348,7 +1390,7 @@ UpdateSFX61Jingle:
 	call SoundIncrementBC
 	cp $13
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_4c44
+	ld hl, SFX61JingleStepsC
 	call SoundTablePointer
 	call SetSquare1Regs
 Jump_1f_4be2:
@@ -1357,7 +1399,7 @@ Jump_1f_4be2:
 	jr nz, Jump_1f_4bf9
 	ld bc, wSFX1Step2
 	call SoundIncrementBC
-	ld hl, Data_1f_4c0f
+	ld hl, SFX61JingleStepsA
 	call SoundTablePointer
 	call SetSquare2Regs
 Jump_1f_4bf9:
@@ -1366,33 +1408,91 @@ Jump_1f_4bf9:
 	ret nz
 	ld bc, wSFX3Step
 	call SoundIncrementBC
-	ld hl, Data_1f_4c36
+	ld hl, SFX61JingleStepsB
 	call SoundTablePointer
 	jp SetNoiseRegs
-Data_1f_4c0f:
-	db $22, $4c, $1d, $4c, $27, $4c, $1d, $4c, $2c, $4c, $1d, $4c, $31, $4c, $40, $11
-	db $2d, $87, $06, $40, $c2, $39, $87, $06, $40, $c2, $44, $87, $06, $40, $c2, $4f
-	db $87, $06, $40, $c2, $59, $87, $ff
-Data_1f_4c36:
-	db $3a, $4c, $3f, $4c, $00, $71, $51, $80, $10, $00, $71, $51, $80, $ff
-Data_1f_4c44:
-	db $6e, $4c, $68, $4c, $74, $4c, $68, $4c, $7a, $4c, $68, $4c, $80, $4c, $86, $4c
-Data_1f_4c54:
-	db $8c, $4c, $92, $4c, $98, $4c, $9e, $4c, $a4, $4c, $aa, $4c, $b0, $4c, $b6, $4c
-	db $bc, $4c, $c2, $4c, $08, $40, $11, $59, $87, $06, $08, $40, $c2, $62, $87, $06
-	db $08, $40, $c2, $6b, $87, $06, $08, $40, $c2, $74, $87, $06, $08, $40, $c2, $7b
-	db $87, $10
-Data_1f_4c86:
-	db $17, $00, $f8, $44, $87, $07, $08, $00, $08, $00, $8f, $09, $08, $00, $f8, $62
-	db $87, $01, $08, $00, $e8, $5f, $87, $01, $08, $00, $d8, $5c, $87, $01, $08, $00
-	db $c8, $59, $87, $01, $08, $00, $b8, $56, $87, $01, $08, $00, $a8, $53, $87, $01
-	db $08, $00, $98, $50, $87, $01, $08, $00, $88, $4d, $87, $01, $08, $00, $11, $4d
-	db $87, $03
+SFX61JingleStepsA:
+	dw SFX61JingleAStep1
+	dw SFX61JingleAStep2
+	dw SFX61JingleAStep3
+	dw SFX61JingleAStep2
+	dw SFX61JingleAStep5
+	dw SFX61JingleAStep2
+	dw SFX61JingleAStep7
+SFX61JingleAStep2:
+	db $40, $11, $2d, $87, $06
+SFX61JingleAStep1:
+	db $40, $c2, $39, $87, $06
+SFX61JingleAStep3:
+	db $40, $c2, $44, $87, $06
+SFX61JingleAStep5:
+	db $40, $c2, $4f, $87, $06
+SFX61JingleAStep7:
+	db $40, $c2, $59, $87, $ff
+SFX61JingleStepsB:
+	dw SFX61JingleBStep1
+	dw SFX61JingleBStep2
+SFX61JingleBStep1:
+	db $00, $71, $51, $80, $10
+SFX61JingleBStep2:
+	db $00, $71, $51, $80, $ff
+SFX61JingleStepsC:
+	dw SFX61JingleCStep1
+	dw SFX61JingleCStep2
+	dw SFX61JingleCStep3
+	dw SFX61JingleCStep2
+	dw SFX61JingleCStep5
+	dw SFX61JingleCStep2
+	dw SFX61JingleCStep7
+	dw SFX61JingleCStep8
+SFX70ChimeSteps:
+	dw SFX61JingleCStep9
+	dw SFX61JingleCStep10
+	dw SFX61JingleCStep11
+	dw SFX61JingleCStep12
+	dw SFX61JingleCStep13
+	dw SFX61JingleCStep14
+	dw SFX61JingleCStep15
+	dw SFX61JingleCStep16
+	dw SFX61JingleCStep17
+	dw SFX61JingleCStep18
+SFX61JingleCStep2:
+	db $08, $40, $11, $59, $87, $06
+SFX61JingleCStep1:
+	db $08, $40, $c2, $62, $87, $06
+SFX61JingleCStep3:
+	db $08, $40, $c2, $6b, $87, $06
+SFX61JingleCStep5:
+	db $08, $40, $c2, $74, $87, $06
+SFX61JingleCStep7:
+	db $08, $40, $c2, $7b, $87, $10
+SFX61JingleCStep8:
+	db $17, $00, $f8, $44, $87, $07
+SFX61JingleCStep9:
+	db $08, $00, $08, $00, $8f, $09
+SFX61JingleCStep10:
+	db $08, $00, $f8, $62, $87, $01
+SFX61JingleCStep11:
+	db $08, $00, $e8, $5f, $87, $01
+SFX61JingleCStep12:
+	db $08, $00, $d8, $5c, $87, $01
+SFX61JingleCStep13:
+	db $08, $00, $c8, $59, $87, $01
+SFX61JingleCStep14:
+	db $08, $00, $b8, $56, $87, $01
+SFX61JingleCStep15:
+	db $08, $00, $a8, $53, $87, $01
+SFX61JingleCStep16:
+	db $08, $00, $98, $50, $87, $01
+SFX61JingleCStep17:
+	db $08, $00, $88, $4d, $87, $01
+SFX61JingleCStep18:
+	db $08, $00, $11, $4d, $87, $03
 
 StartSFX62Trill:
 	ld a, $01
 	ld [wSFXQueue2], a
-	ld hl, Data_1f_4cfa
+	ld hl, SFX62TrillAStep4
 	jp StartSquare1SFXPriority
 
 UpdateSFX62Trill:
@@ -1401,18 +1501,32 @@ UpdateSFX62Trill:
 	call SoundIncrementBC
 	cp $0a
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_4ce8
+	ld hl, SFX62TrillStepsA
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_4ce8:
-	db $00, $4d, $06, $4d, $0c, $4d, $fa, $4c, $00, $4d, $06, $4d, $0c, $4d, $fa, $4c
-	db $12, $4d
-Data_1f_4cfa:
-	db $08, $80, $d1, $ac, $87, $01, $08, $80, $72, $ac, $87, $05, $08, $80, $c1, $a7
-	db $87, $01, $08, $80, $72, $a7, $87, $05, $08, $80, $72, $ac, $87, $0e
+SFX62TrillStepsA:
+	dw SFX62TrillAStep1
+	dw SFX62TrillAStep2
+	dw SFX62TrillAStep3
+	dw SFX62TrillAStep4
+	dw SFX62TrillAStep1
+	dw SFX62TrillAStep2
+	dw SFX62TrillAStep3
+	dw SFX62TrillAStep4
+	dw SFX62TrillAStep9
+SFX62TrillAStep4:
+	db $08, $80, $d1, $ac, $87, $01
+SFX62TrillAStep1:
+	db $08, $80, $72, $ac, $87, $05
+SFX62TrillAStep2:
+	db $08, $80, $c1, $a7, $87, $01
+SFX62TrillAStep3:
+	db $08, $80, $72, $a7, $87, $05
+SFX62TrillAStep9:
+	db $08, $80, $72, $ac, $87, $0e
 
 StartSFX01Trill:
-	ld hl, Data_1f_4d45
+	ld hl, SFX62TrillBStep4
 	jp StartSquare2SFX
 
 UpdateSFX01Trill:
@@ -1421,15 +1535,29 @@ UpdateSFX01Trill:
 	call SoundIncrementBC
 	cp $0a
 	jp z, ClearSquare2SFX
-	ld hl, Data_1f_4d33
+	ld hl, SFX62TrillStepsB
 	call SoundTablePointer
 	jp SetSquare2Regs
-Data_1f_4d33:
-	db $4a, $4d, $4f, $4d, $54, $4d, $45, $4d, $4a, $4d, $4f, $4d, $54, $4d, $45, $4d
-	db $59, $4d
-Data_1f_4d45:
-	db $80, $d1, $9d, $87, $01, $80, $72, $9d, $87, $05, $80, $f1, $97, $87, $01, $80
-	db $72, $97, $87, $05, $80, $72, $9d, $87, $0e
+SFX62TrillStepsB:
+	dw SFX62TrillBStep1
+	dw SFX62TrillBStep2
+	dw SFX62TrillBStep3
+	dw SFX62TrillBStep4
+	dw SFX62TrillBStep1
+	dw SFX62TrillBStep2
+	dw SFX62TrillBStep3
+	dw SFX62TrillBStep4
+	dw SFX62TrillBStep9
+SFX62TrillBStep4:
+	db $80, $d1, $9d, $87, $01
+SFX62TrillBStep1:
+	db $80, $72, $9d, $87, $05
+SFX62TrillBStep2:
+	db $80, $f1, $97, $87, $01
+SFX62TrillBStep3:
+	db $80, $72, $97, $87, $05
+SFX62TrillBStep9:
+	db $80, $72, $9d, $87, $0e
 
 StartSFX63FallingBlip:
 	ld hl, Data_1f_4d7d
@@ -1441,14 +1569,18 @@ UpdateSFX63FallingBlip:
 	call SoundIncrementBC
 	cp $03
 	jp z, StopSquare1SFX
-	ld hl, Data_1f_4d79
+	ld hl, SFX63FallingBlipSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_4d79:
-	db $83, $4d, $89, $4d
+SFX63FallingBlipSteps:
+	dw SFX63FallingBlipStep1
+	dw SFX63FallingBlipStep2
 Data_1f_4d7d:
-	db $2f, $a8, $49, $74, $c7, $05, $2f, $a8, $11, $74, $c7, $02, $2f, $a8, $49, $14
-	db $c7, $06
+	db $2f, $a8, $49, $74, $c7, $05
+SFX63FallingBlipStep1:
+	db $2f, $a8, $11, $74, $c7, $02
+SFX63FallingBlipStep2:
+	db $2f, $a8, $49, $14, $c7, $06
 
 StartCountdownBeepSFX:
 	ld hl, Data_1f_4da7
@@ -1487,7 +1619,7 @@ Data_1f_4dd1:
 StartSFX66Trill:
 	ld a, $02
 	ld [wSFXQueue2], a
-	ld hl, Data_1f_4e09
+	ld hl, SFX66TrillAStep4
 	jp StartSquare1SFX
 
 UpdateSFX66Trill:
@@ -1496,19 +1628,34 @@ UpdateSFX66Trill:
 	call SoundIncrementBC
 	cp $0a
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_4df7
+	ld hl, SFX66TrillStepsA
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_4df7:
-	db $0f, $4e, $15, $4e, $1b, $4e, $09, $4e, $0f, $4e, $15, $4e, $1b, $4e, $21, $4e
-	db $27, $4e
-Data_1f_4e09:
-	db $08, $80, $b1, $a2, $87, $01, $08, $80, $72, $a2, $87, $05, $08, $80, $b1, $ac
-	db $87, $01, $08, $80, $72, $ac, $87, $05, $08, $80, $b1, $c1, $87, $01, $08, $80
-	db $72, $c1, $87, $0e
+SFX66TrillStepsA:
+	dw SFX66TrillAStep1
+	dw SFX66TrillAStep2
+	dw SFX66TrillAStep3
+	dw SFX66TrillAStep4
+	dw SFX66TrillAStep1
+	dw SFX66TrillAStep2
+	dw SFX66TrillAStep3
+	dw SFX66TrillAStep8
+	dw SFX66TrillAStep9
+SFX66TrillAStep4:
+	db $08, $80, $b1, $a2, $87, $01
+SFX66TrillAStep1:
+	db $08, $80, $72, $a2, $87, $05
+SFX66TrillAStep2:
+	db $08, $80, $b1, $ac, $87, $01
+SFX66TrillAStep3:
+	db $08, $80, $72, $ac, $87, $05
+SFX66TrillAStep8:
+	db $08, $80, $b1, $c1, $87, $01
+SFX66TrillAStep9:
+	db $08, $80, $72, $c1, $87, $0e
 
 StartSFX02Trill:
-	ld hl, Data_1f_4e5a
+	ld hl, SFX66TrillBStep4
 	jp StartSquare2SFX
 
 UpdateSFX02Trill:
@@ -1517,15 +1664,31 @@ UpdateSFX02Trill:
 	call SoundIncrementBC
 	cp $0a
 	jp z, ClearSquare2SFX
-	ld hl, Data_1f_4e48
+	ld hl, SFX66TrillStepsB
 	call SoundTablePointer
 	jp SetSquare2Regs
-Data_1f_4e48:
-	db $5f, $4e, $64, $4e, $69, $4e, $5a, $4e, $5f, $4e, $64, $4e, $69, $4e, $6e, $4e
-	db $73, $4e
-Data_1f_4e5a:
-	db $80, $b1, $90, $87, $01, $80, $72, $90, $87, $05, $80, $b1, $9d, $87, $01, $80
-	db $72, $9d, $87, $05, $80, $b1, $ac, $87, $01, $80, $72, $ac, $87, $0e
+SFX66TrillStepsB:
+	dw SFX66TrillBStep1
+	dw SFX66TrillBStep2
+	dw SFX66TrillBStep3
+	dw SFX66TrillBStep4
+	dw SFX66TrillBStep1
+	dw SFX66TrillBStep2
+	dw SFX66TrillBStep3
+	dw SFX66TrillBStep8
+	dw SFX66TrillBStep9
+SFX66TrillBStep4:
+	db $80, $b1, $90, $87, $01
+SFX66TrillBStep1:
+	db $80, $72, $90, $87, $05
+SFX66TrillBStep2:
+	db $80, $b1, $9d, $87, $01
+SFX66TrillBStep3:
+	db $80, $72, $9d, $87, $05
+SFX66TrillBStep8:
+	db $80, $b1, $ac, $87, $01
+SFX66TrillBStep9:
+	db $80, $72, $ac, $87, $0e
 
 StartSFX67Arpeggio:
 	ld hl, Data_1f_4eb1
@@ -1537,16 +1700,41 @@ UpdateSFX67Arpeggio:
 	call SoundIncrementBC
 	cp $10
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_4e93
+	ld hl, SFX67ArpeggioSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_4e93:
-	db $b7, $4e, $bd, $4e, $c3, $4e, $c9, $4e, $b7, $4e, $bd, $4e, $c3, $4e, $c9, $4e
-	db $cf, $4e, $bd, $4e, $c3, $4e, $c9, $4e, $cf, $4e, $d5, $4e, $db, $4e
+SFX67ArpeggioSteps:
+	dw SFX67ArpeggioStep1
+	dw SFX67ArpeggioStep2
+	dw SFX67ArpeggioStep3
+	dw SFX67ArpeggioStep4
+	dw SFX67ArpeggioStep1
+	dw SFX67ArpeggioStep2
+	dw SFX67ArpeggioStep3
+	dw SFX67ArpeggioStep4
+	dw SFX67ArpeggioStep9
+	dw SFX67ArpeggioStep2
+	dw SFX67ArpeggioStep3
+	dw SFX67ArpeggioStep4
+	dw SFX67ArpeggioStep9
+	dw SFX67ArpeggioStep14
+	dw SFX67ArpeggioStep15
 Data_1f_4eb1:
-	db $08, $bc, $c8, $59, $c7, $02, $08, $bc, $c8, $6b, $c7, $02, $08, $bc, $c8, $7b
-	db $c7, $02, $08, $bc, $c8, $83, $c7, $02, $08, $bc, $c8, $90, $c7, $02, $08, $bc
-	db $c8, $9d, $c7, $02, $08, $bc, $c8, $a2, $c7, $02, $08, $80, $c1, $ac, $87, $0f
+	db $08, $bc, $c8, $59, $c7, $02
+SFX67ArpeggioStep1:
+	db $08, $bc, $c8, $6b, $c7, $02
+SFX67ArpeggioStep2:
+	db $08, $bc, $c8, $7b, $c7, $02
+SFX67ArpeggioStep3:
+	db $08, $bc, $c8, $83, $c7, $02
+SFX67ArpeggioStep4:
+	db $08, $bc, $c8, $90, $c7, $02
+SFX67ArpeggioStep9:
+	db $08, $bc, $c8, $9d, $c7, $02
+SFX67ArpeggioStep14:
+	db $08, $bc, $c8, $a2, $c7, $02
+SFX67ArpeggioStep15:
+	db $08, $80, $c1, $ac, $87, $0f
 
 StartSmallSpringLongSFX:
 	ld hl, Data_1f_4f0c
@@ -1558,15 +1746,35 @@ UpdateSmallSpringLongSFX:
 	call SoundIncrementBC
 	cp $09
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_4efc
+	ld hl, SmallSpringLongSFXSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_4efc:
-	db $12, $4f, $18, $4f, $1e, $4f, $24, $4f, $2a, $4f, $30, $4f, $36, $4f, $3c, $4f
+SmallSpringLongSFXSteps:
+	dw SmallSpringLongSFXStep1
+	dw SmallSpringLongSFXStep2
+	dw SmallSpringLongSFXStep3
+	dw SmallSpringLongSFXStep4
+	dw SmallSpringLongSFXStep5
+	dw SmallSpringLongSFXStep6
+	dw SmallSpringLongSFXStep7
+	dw SmallSpringLongSFXStep8
 Data_1f_4f0c:
-	db $37, $a8, $d8, $d6, $c6, $02, $37, $70, $d8, $d6, $c6, $06, $2f, $74, $c2, $44
-	db $c7, $06, $2f, $74, $a2, $44, $c7, $06, $2f, $74, $82, $44, $c7, $06, $2f, $74
-	db $62, $44, $c7, $06, $2f, $74, $52, $44, $c7, $06, $2f, $74, $42, $44, $c7, $06
+	db $37, $a8, $d8, $d6, $c6, $02
+SmallSpringLongSFXStep1:
+	db $37, $70, $d8, $d6, $c6, $06
+SmallSpringLongSFXStep2:
+	db $2f, $74, $c2, $44, $c7, $06
+SmallSpringLongSFXStep3:
+	db $2f, $74, $a2, $44, $c7, $06
+SmallSpringLongSFXStep4:
+	db $2f, $74, $82, $44, $c7, $06
+SmallSpringLongSFXStep5:
+	db $2f, $74, $62, $44, $c7, $06
+SmallSpringLongSFXStep6:
+	db $2f, $74, $52, $44, $c7, $06
+SmallSpringLongSFXStep7:
+	db $2f, $74, $42, $44, $c7, $06
+SmallSpringLongSFXStep8:
 	db $2f, $74, $22, $44, $c7, $06
 
 StartSmallSpringSFX:
@@ -1579,15 +1787,27 @@ UpdateSmallSpringSFX:
 	call SoundIncrementBC
 	cp $06
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_4f5d
+	ld hl, SmallSpringSFXSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_4f5d:
-	db $6d, $4f, $73, $4f, $79, $4f, $7f, $4f, $85, $4f
+SmallSpringSFXSteps:
+	dw SmallSpringSFXStep1
+	dw SmallSpringSFXStep2
+	dw SmallSpringSFXStep3
+	dw SmallSpringSFXStep4
+	dw SmallSpringSFXStep5
 Data_1f_4f67:
-	db $37, $a8, $98, $d6, $c6, $02, $37, $74, $98, $d6, $c6, $05, $2f, $74, $82, $39
-	db $c7, $06, $2f, $74, $62, $39, $c7, $06, $2f, $74, $42, $39, $c7, $06, $2f, $74
-	db $22, $39, $c7, $06
+	db $37, $a8, $98, $d6, $c6, $02
+SmallSpringSFXStep1:
+	db $37, $74, $98, $d6, $c6, $05
+SmallSpringSFXStep2:
+	db $2f, $74, $82, $39, $c7, $06
+SmallSpringSFXStep3:
+	db $2f, $74, $62, $39, $c7, $06
+SmallSpringSFXStep4:
+	db $2f, $74, $42, $39, $c7, $06
+SmallSpringSFXStep5:
+	db $2f, $74, $22, $39, $c7, $06
 
 StartBigSpringLongSFX:
 	ld hl, Data_1f_4fb6
@@ -1599,15 +1819,35 @@ UpdateBigSpringLongSFX:
 	call SoundIncrementBC
 	cp $09
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_4fa6
+	ld hl, BigSpringLongSFXSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_4fa6:
-	db $bc, $4f, $c2, $4f, $c8, $4f, $ce, $4f, $d4, $4f, $da, $4f, $e0, $4f, $e6, $4f
+BigSpringLongSFXSteps:
+	dw BigSpringLongSFXStep1
+	dw BigSpringLongSFXStep2
+	dw BigSpringLongSFXStep3
+	dw BigSpringLongSFXStep4
+	dw BigSpringLongSFXStep5
+	dw BigSpringLongSFXStep6
+	dw BigSpringLongSFXStep7
+	dw BigSpringLongSFXStep8
 Data_1f_4fb6:
-	db $36, $a8, $f8, $42, $c6, $02, $36, $70, $f8, $42, $c6, $06, $2e, $74, $e2, $e7
-	db $c6, $06, $2e, $74, $c2, $e7, $c6, $06, $2e, $74, $a2, $e7, $c6, $06, $2e, $74
-	db $82, $e7, $c6, $06, $2e, $74, $62, $e7, $c6, $06, $2e, $74, $52, $e7, $c6, $06
+	db $36, $a8, $f8, $42, $c6, $02
+BigSpringLongSFXStep1:
+	db $36, $70, $f8, $42, $c6, $06
+BigSpringLongSFXStep2:
+	db $2e, $74, $e2, $e7, $c6, $06
+BigSpringLongSFXStep3:
+	db $2e, $74, $c2, $e7, $c6, $06
+BigSpringLongSFXStep4:
+	db $2e, $74, $a2, $e7, $c6, $06
+BigSpringLongSFXStep5:
+	db $2e, $74, $82, $e7, $c6, $06
+BigSpringLongSFXStep6:
+	db $2e, $74, $62, $e7, $c6, $06
+BigSpringLongSFXStep7:
+	db $2e, $74, $52, $e7, $c6, $06
+BigSpringLongSFXStep8:
 	db $2e, $74, $22, $e7, $c6, $06
 
 StartBigSpringSFX:
@@ -1620,15 +1860,27 @@ UpdateBigSpringSFX:
 	call SoundIncrementBC
 	cp $06
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_5007
+	ld hl, BigSpringSFXSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_5007:
-	db $17, $50, $1d, $50, $23, $50, $29, $50, $2f, $50
+BigSpringSFXSteps:
+	dw BigSpringSFXStep1
+	dw BigSpringSFXStep2
+	dw BigSpringSFXStep3
+	dw BigSpringSFXStep4
+	dw BigSpringSFXStep5
 Data_1f_5011:
-	db $36, $a8, $b8, $42, $c6, $02, $36, $74, $b8, $42, $c6, $05, $2e, $74, $a2, $d6
-	db $c6, $06, $2e, $74, $82, $d6, $c6, $06, $2e, $74, $62, $d6, $c6, $06, $2e, $74
-	db $42, $d6, $c6, $06
+	db $36, $a8, $b8, $42, $c6, $02
+BigSpringSFXStep1:
+	db $36, $74, $b8, $42, $c6, $05
+BigSpringSFXStep2:
+	db $2e, $74, $a2, $d6, $c6, $06
+BigSpringSFXStep3:
+	db $2e, $74, $82, $d6, $c6, $06
+BigSpringSFXStep4:
+	db $2e, $74, $62, $d6, $c6, $06
+BigSpringSFXStep5:
+	db $2e, $74, $42, $d6, $c6, $06
 
 StartSFX6CRisingFade:
 	ld hl, Data_1f_5058
@@ -1640,14 +1892,24 @@ UpdateSFX6CRisingFade:
 	call SoundIncrementBC
 	cp $05
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_5050
+	ld hl, SFX6CRisingFadeSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_5050:
-	db $5e, $50, $64, $50, $6a, $50, $70, $50
+SFX6CRisingFadeSteps:
+	dw SFX6CRisingFadeStep1
+	dw SFX6CRisingFadeStep2
+	dw SFX6CRisingFadeStep3
+	dw SFX6CRisingFadeStep4
 Data_1f_5058:
-	db $36, $a8, $f8, $63, $c4, $02, $36, $74, $c8, $42, $c6, $04, $2e, $74, $b2, $d6
-	db $c6, $05, $2e, $74, $92, $d6, $c6, $05, $2e, $74, $72, $d6, $c6, $05
+	db $36, $a8, $f8, $63, $c4, $02
+SFX6CRisingFadeStep1:
+	db $36, $74, $c8, $42, $c6, $04
+SFX6CRisingFadeStep2:
+	db $2e, $74, $b2, $d6, $c6, $05
+SFX6CRisingFadeStep3:
+	db $2e, $74, $92, $d6, $c6, $05
+SFX6CRisingFadeStep4:
+	db $2e, $74, $72, $d6, $c6, $05
 
 StartSFX6DTick:
 	ld a, [wMusicPlaying]
@@ -1681,17 +1943,39 @@ UpdateSFX6ESparkle:
 	call SoundIncrementBC
 	cp $0a
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_50c0
+	ld hl, SFX6ESparkleStepsA
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_50c0:
-	db $d8, $50, $de, $50, $e4, $50, $ea, $50, $f0, $50, $f6, $50, $fc, $50, $02, $51
-	db $08, $51
+SFX6ESparkleStepsA:
+	dw SFX6ESparkleAStep1
+	dw SFX6ESparkleAStep2
+	dw SFX6ESparkleAStep3
+	dw SFX6ESparkleAStep4
+	dw SFX6ESparkleAStep5
+	dw SFX6ESparkleAStep6
+	dw SFX6ESparkleAStep7
+	dw SFX6ESparkleAStep8
+	dw SFX6ESparkleAStep9
 Data_1f_50d2:
-	db $08, $b8, $a1, $83, $c7, $03, $08, $b8, $91, $ac, $c7, $03, $08, $b8, $a1, $9d
-	db $c7, $03, $08, $b8, $b1, $be, $c7, $03, $08, $b8, $c1, $ac, $c7, $03, $08, $b8
-	db $a1, $c8, $c7, $03, $08, $b8, $91, $be, $c7, $03, $08, $b8, $81, $d4, $c7, $03
-	db $08, $b8, $61, $cb, $c7, $03, $08, $b8, $41, $db, $c7, $03
+	db $08, $b8, $a1, $83, $c7, $03
+SFX6ESparkleAStep1:
+	db $08, $b8, $91, $ac, $c7, $03
+SFX6ESparkleAStep2:
+	db $08, $b8, $a1, $9d, $c7, $03
+SFX6ESparkleAStep3:
+	db $08, $b8, $b1, $be, $c7, $03
+SFX6ESparkleAStep4:
+	db $08, $b8, $c1, $ac, $c7, $03
+SFX6ESparkleAStep5:
+	db $08, $b8, $a1, $c8, $c7, $03
+SFX6ESparkleAStep6:
+	db $08, $b8, $91, $be, $c7, $03
+SFX6ESparkleAStep7:
+	db $08, $b8, $81, $d4, $c7, $03
+SFX6ESparkleAStep8:
+	db $08, $b8, $61, $cb, $c7, $03
+SFX6ESparkleAStep9:
+	db $08, $b8, $41, $db, $c7, $03
 
 StartSFX03Sparkle:
 	ld hl, Data_1f_513b
@@ -1703,17 +1987,39 @@ UpdateSFX03Sparkle:
 	call SoundIncrementBC
 	cp $0a
 	jp z, ClearSquare2SFX
-	ld hl, Data_1f_5129
+	ld hl, SFX6ESparkleStepsB
 	call SoundTablePointer
 	jp SetSquare2Regs
-Data_1f_5129:
-	db $40, $51, $45, $51, $4a, $51, $4f, $51, $54, $51, $59, $51, $5e, $51, $63, $51
-	db $68, $51
+SFX6ESparkleStepsB:
+	dw SFX6ESparkleBStep1
+	dw SFX6ESparkleBStep2
+	dw SFX6ESparkleBStep3
+	dw SFX6ESparkleBStep4
+	dw SFX6ESparkleBStep5
+	dw SFX6ESparkleBStep6
+	dw SFX6ESparkleBStep7
+	dw SFX6ESparkleBStep8
+	dw SFX6ESparkleBStep9
 Data_1f_513b:
-	db $90, $47, $83, $c7, $08, $a0, $38, $ac, $c7, $03, $a0, $48, $9d, $c7, $03, $a0
-	db $58, $be, $c7, $03, $a0, $68, $ac, $c7, $03, $a0, $58, $c8, $c7, $03, $a0, $48
-	db $be, $c7, $03, $a0, $38, $d4, $c7, $03, $a0, $28, $c8, $c7, $03, $a0, $18, $db
-	db $c7, $03
+	db $90, $47, $83, $c7, $08
+SFX6ESparkleBStep1:
+	db $a0, $38, $ac, $c7, $03
+SFX6ESparkleBStep2:
+	db $a0, $48, $9d, $c7, $03
+SFX6ESparkleBStep3:
+	db $a0, $58, $be, $c7, $03
+SFX6ESparkleBStep4:
+	db $a0, $68, $ac, $c7, $03
+SFX6ESparkleBStep5:
+	db $a0, $58, $c8, $c7, $03
+SFX6ESparkleBStep6:
+	db $a0, $48, $be, $c7, $03
+SFX6ESparkleBStep7:
+	db $a0, $38, $d4, $c7, $03
+SFX6ESparkleBStep8:
+	db $a0, $28, $c8, $c7, $03
+SFX6ESparkleBStep9:
+	db $a0, $18, $db, $c7, $03
 
 StartSFX6FMelody:
 	ld a, $40
@@ -1727,19 +2033,51 @@ UpdateSFX6FMelody:
 	call SoundIncrementBC
 	cp $0e
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_518d
+	ld hl, SFX6FMelodySteps
 	call SoundTablePointer
 	jp SetSquare1RegsSkipZero
-Data_1f_518d:
-	db $ad, $51, $b3, $51, $b9, $51, $bf, $51, $c5, $51, $cb, $51, $d1, $51, $d7, $51
-	db $dd, $51, $e3, $51, $e9, $51, $ef, $51, $f5, $51
+SFX6FMelodySteps:
+	dw SFX6FMelodyStep1
+	dw SFX6FMelodyStep2
+	dw SFX6FMelodyStep3
+	dw SFX6FMelodyStep4
+	dw SFX6FMelodyStep5
+	dw SFX6FMelodyStep6
+	dw SFX6FMelodyStep7
+	dw SFX6FMelodyStep8
+	dw SFX6FMelodyStep9
+	dw SFX6FMelodyStep10
+	dw SFX6FMelodyStep11
+	dw SFX6FMelodyStep12
+	dw SFX6FMelodyStep13
 Data_1f_51a7:
-	db $08, $80, $08, $2c, $80, $04, $1f, $a8, $a9, $59, $c7, $03, $08, $80, $77, $06
-	db $87, $02, $00, $00, $00, $39, $07, $02, $00, $00, $00, $7b, $07, $02, $00, $00
-	db $00, $59, $07, $02, $00, $00, $00, $39, $07, $02, $00, $00, $00, $59, $07, $02
-	db $00, $00, $00, $90, $07, $02, $00, $00, $00, $7b, $07, $02, $00, $00, $00, $59
-	db $07, $02, $00, $00, $00, $7b, $07, $02, $00, $00, $00, $90, $07, $02, $00, $00
-	db $11, $90, $87, $01
+	db $08, $80, $08, $2c, $80, $04
+SFX6FMelodyStep1:
+	db $1f, $a8, $a9, $59, $c7, $03
+SFX6FMelodyStep2:
+	db $08, $80, $77, $06, $87, $02
+SFX6FMelodyStep3:
+	db $00, $00, $00, $39, $07, $02
+SFX6FMelodyStep4:
+	db $00, $00, $00, $7b, $07, $02
+SFX6FMelodyStep5:
+	db $00, $00, $00, $59, $07, $02
+SFX6FMelodyStep6:
+	db $00, $00, $00, $39, $07, $02
+SFX6FMelodyStep7:
+	db $00, $00, $00, $59, $07, $02
+SFX6FMelodyStep8:
+	db $00, $00, $00, $90, $07, $02
+SFX6FMelodyStep9:
+	db $00, $00, $00, $7b, $07, $02
+SFX6FMelodyStep10:
+	db $00, $00, $00, $59, $07, $02
+SFX6FMelodyStep11:
+	db $00, $00, $00, $7b, $07, $02
+SFX6FMelodyStep12:
+	db $00, $00, $00, $90, $07, $02
+SFX6FMelodyStep13:
+	db $00, $00, $11, $90, $87, $01
 
 StartNoise40Hit:
 	ld hl, Data_1f_5208
@@ -1755,7 +2093,7 @@ Data_1f_5208:
 StartSFX70Chime:
 	ld a, $3e
 	ld [wSFXQueue3], a
-	ld hl, Data_1f_4c86
+	ld hl, SFX61JingleCStep8
 	jp StartSquare1SFX
 
 UpdateSFX70Chime:
@@ -1764,7 +2102,7 @@ UpdateSFX70Chime:
 	call SoundIncrementBC
 	cp $0b
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_4c54
+	ld hl, SFX70ChimeSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
 
@@ -1796,22 +2134,69 @@ UpdateSFX71FallingWobble:
 	call SoundIncrementBC
 	cp $14
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_526d
+	ld hl, SFX71FallingWobbleSteps
 	call SoundTablePointer
 	jp SetSquare1RegsSkipZero
-Data_1f_526d:
-	db $99, $52, $9f, $52, $a5, $52, $ab, $52, $b1, $52, $b7, $52, $bd, $52, $c3, $52
-	db $c9, $52, $cf, $52, $d5, $52, $db, $52, $e1, $52, $e7, $52, $ed, $52, $f3, $52
-	db $f9, $52, $ff, $52, $05, $53
+SFX71FallingWobbleSteps:
+	dw SFX71FallingWobbleStep1
+	dw SFX71FallingWobbleStep2
+	dw SFX71FallingWobbleStep3
+	dw SFX71FallingWobbleStep4
+	dw SFX71FallingWobbleStep5
+	dw SFX71FallingWobbleStep6
+	dw SFX71FallingWobbleStep7
+	dw SFX71FallingWobbleStep8
+	dw SFX71FallingWobbleStep9
+	dw SFX71FallingWobbleStep10
+	dw SFX71FallingWobbleStep11
+	dw SFX71FallingWobbleStep12
+	dw SFX71FallingWobbleStep13
+	dw SFX71FallingWobbleStep14
+	dw SFX71FallingWobbleStep15
+	dw SFX71FallingWobbleStep16
+	dw SFX71FallingWobbleStep17
+	dw SFX71FallingWobbleStep18
+	dw SFX71FallingWobbleStep19
 Data_1f_5293:
-	db $17, $a0, $d2, $ed, $c5, $0c, $17, $a0, $d2, $ce, $c5, $0d, $17, $a0, $d2, $ac
-	db $c5, $0e, $17, $a0, $d2, $89, $c5, $0f, $57, $80, $d6, $63, $c5, $0e, $1f, $a4
-	db $a6, $ac, $c5, $06, $16, $a4, $a6, $63, $c5, $06, $1e, $a4, $96, $0a, $c6, $06
-	db $16, $a4, $96, $63, $c5, $06, $1e, $a4, $86, $0a, $c6, $06, $16, $a4, $86, $63
-	db $c5, $06, $1e, $a4, $76, $0a, $c6, $06, $16, $a4, $76, $63, $c5, $06, $1e, $a4
-	db $66, $0a, $c6, $06, $16, $a4, $66, $63, $c5, $06, $1e, $a4, $56, $0a, $c6, $06
-	db $16, $a4, $46, $63, $c5, $06, $1e, $a4, $36, $0a, $c6, $06, $16, $a4, $26, $63
-	db $c5, $06, $1e, $a4, $16, $0a, $c6, $06
+	db $17, $a0, $d2, $ed, $c5, $0c
+SFX71FallingWobbleStep1:
+	db $17, $a0, $d2, $ce, $c5, $0d
+SFX71FallingWobbleStep2:
+	db $17, $a0, $d2, $ac, $c5, $0e
+SFX71FallingWobbleStep3:
+	db $17, $a0, $d2, $89, $c5, $0f
+SFX71FallingWobbleStep4:
+	db $57, $80, $d6, $63, $c5, $0e
+SFX71FallingWobbleStep5:
+	db $1f, $a4, $a6, $ac, $c5, $06
+SFX71FallingWobbleStep6:
+	db $16, $a4, $a6, $63, $c5, $06
+SFX71FallingWobbleStep7:
+	db $1e, $a4, $96, $0a, $c6, $06
+SFX71FallingWobbleStep8:
+	db $16, $a4, $96, $63, $c5, $06
+SFX71FallingWobbleStep9:
+	db $1e, $a4, $86, $0a, $c6, $06
+SFX71FallingWobbleStep10:
+	db $16, $a4, $86, $63, $c5, $06
+SFX71FallingWobbleStep11:
+	db $1e, $a4, $76, $0a, $c6, $06
+SFX71FallingWobbleStep12:
+	db $16, $a4, $76, $63, $c5, $06
+SFX71FallingWobbleStep13:
+	db $1e, $a4, $66, $0a, $c6, $06
+SFX71FallingWobbleStep14:
+	db $16, $a4, $66, $63, $c5, $06
+SFX71FallingWobbleStep15:
+	db $1e, $a4, $56, $0a, $c6, $06
+SFX71FallingWobbleStep16:
+	db $16, $a4, $46, $63, $c5, $06
+SFX71FallingWobbleStep17:
+	db $1e, $a4, $36, $0a, $c6, $06
+SFX71FallingWobbleStep18:
+	db $16, $a4, $26, $63, $c5, $06
+SFX71FallingWobbleStep19:
+	db $1e, $a4, $16, $0a, $c6, $06
 
 StartSFX72RisingTriad:
 	ld hl, Data_1f_532c
@@ -1823,17 +2208,24 @@ UpdateSFX72RisingTriad:
 	call SoundIncrementBC
 	cp $04
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_5326
+	ld hl, SFX72RisingTriadSteps
 	call SoundTablePointer
 	jp SetSquare1RegsSkipZero
-Data_1f_5326:
-	db $32, $53, $38, $53, $3e, $53
+SFX72RisingTriadSteps:
+	dw SFX72RisingTriadStep1
+	dw SFX72RisingTriadStep2
+	dw SFX72RisingTriadStep3
 Data_1f_532c:
-	db $08, $bd, $a1, $83, $c7, $02, $08, $80, $55, $83, $87, $01, $00, $80, $00, $9d
-	db $07, $01, $00, $80, $00, $ac, $07, $1e
+	db $08, $bd, $a1, $83, $c7, $02
+SFX72RisingTriadStep1:
+	db $08, $80, $55, $83, $87, $01
+SFX72RisingTriadStep2:
+	db $00, $80, $00, $9d, $07, $01
+SFX72RisingTriadStep3:
+	db $00, $80, $00, $ac, $07, $1e
 
 StartSFX73Warble:
-	ld hl, Data_1f_537f
+	ld hl, SFX73WarbleStep5
 	jp StartSquare1SFX
 
 UpdateSFX73Warble:
@@ -1842,18 +2234,50 @@ UpdateSFX73Warble:
 	call SoundIncrementBC
 	cp $11
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_535f
+	ld hl, SFX73WarbleSteps
 	call SoundTablePointer
 	jp SetSquare1RegsSkipZero
-Data_1f_535f:
-	db $85, $53, $8b, $53, $91, $53, $97, $53, $7f, $53, $85, $53, $8b, $53, $91, $53
-	db $97, $53, $9d, $53, $a3, $53, $a9, $53, $af, $53, $b5, $53, $bb, $53, $c1, $53
-Data_1f_537f:
-	db $1e, $38, $99, $a2, $c7, $04, $1e, $38, $f9, $a4, $c7, $04, $1e, $38, $d9, $a2
-	db $c7, $04, $1e, $38, $f9, $9d, $c7, $04, $1e, $38, $99, $97, $c7, $04, $1e, $38
-	db $89, $90, $c7, $04, $1e, $38, $79, $59, $c7, $04, $1e, $38, $49, $59, $c7, $04
-	db $1e, $38, $39, $59, $c7, $04, $1e, $38, $29, $59, $c7, $04, $1e, $38, $19, $59
-	db $c7, $04, $1e, $3c, $19, $59, $c7, $04
+SFX73WarbleSteps:
+	dw SFX73WarbleStep1
+	dw SFX73WarbleStep2
+	dw SFX73WarbleStep3
+	dw SFX73WarbleStep4
+	dw SFX73WarbleStep5
+	dw SFX73WarbleStep1
+	dw SFX73WarbleStep2
+	dw SFX73WarbleStep3
+	dw SFX73WarbleStep4
+	dw SFX73WarbleStep10
+	dw SFX73WarbleStep11
+	dw SFX73WarbleStep12
+	dw SFX73WarbleStep13
+	dw SFX73WarbleStep14
+	dw SFX73WarbleStep15
+	dw SFX73WarbleStep16
+SFX73WarbleStep5:
+	db $1e, $38, $99, $a2, $c7, $04
+SFX73WarbleStep1:
+	db $1e, $38, $f9, $a4, $c7, $04
+SFX73WarbleStep2:
+	db $1e, $38, $d9, $a2, $c7, $04
+SFX73WarbleStep3:
+	db $1e, $38, $f9, $9d, $c7, $04
+SFX73WarbleStep4:
+	db $1e, $38, $99, $97, $c7, $04
+SFX73WarbleStep10:
+	db $1e, $38, $89, $90, $c7, $04
+SFX73WarbleStep11:
+	db $1e, $38, $79, $59, $c7, $04
+SFX73WarbleStep12:
+	db $1e, $38, $49, $59, $c7, $04
+SFX73WarbleStep13:
+	db $1e, $38, $39, $59, $c7, $04
+SFX73WarbleStep14:
+	db $1e, $38, $29, $59, $c7, $04
+SFX73WarbleStep15:
+	db $1e, $38, $19, $59, $c7, $04
+SFX73WarbleStep16:
+	db $1e, $3c, $19, $59, $c7, $04
 
 StartSmallSkidSFX:
 	ld hl, Data_1f_53ea
@@ -1865,14 +2289,24 @@ UpdateSmallSkidSFX:
 	call SoundIncrementBC
 	cp $05
 	jp z, EndSquare1SFX
-	ld hl, Data_1f_53e2
+	ld hl, SmallSkidSFXSteps
 	call SoundTablePointer
 	jp SetSquare1RegsSkipZero
-Data_1f_53e2:
-	db $f0, $53, $f6, $53, $fc, $53, $02, $54
+SmallSkidSFXSteps:
+	dw SmallSkidSFXStep1
+	dw SmallSkidSFXStep2
+	dw SmallSkidSFXStep3
+	dw SmallSkidSFXStep4
 Data_1f_53ea:
-	db $08, $80, $44, $83, $87, $01, $00, $00, $00, $74, $07, $01, $00, $00, $00, $6b
-	db $07, $01, $00, $00, $00, $be, $07, $01, $00, $00, $00, $8a, $07, $01
+	db $08, $80, $44, $83, $87, $01
+SmallSkidSFXStep1:
+	db $00, $00, $00, $74, $07, $01
+SmallSkidSFXStep2:
+	db $00, $00, $00, $6b, $07, $01
+SmallSkidSFXStep3:
+	db $00, $00, $00, $be, $07, $01
+SmallSkidSFXStep4:
+	db $00, $00, $00, $8a, $07, $01
 
 StartBigSkidSFX:
 	ld hl, Data_1f_542b
@@ -1884,14 +2318,24 @@ UpdateBigSkidSFX:
 	call SoundIncrementBC
 	cp $05
 	jp z, EndSquare1SFX
-	ld hl, Data_1f_5423
+	ld hl, BigSkidSFXSteps
 	call SoundTablePointer
 	jp SetSquare1RegsSkipZero
-Data_1f_5423:
-	db $31, $54, $37, $54, $3d, $54, $43, $54
+BigSkidSFXSteps:
+	dw BigSkidSFXStep1
+	dw BigSkidSFXStep2
+	dw BigSkidSFXStep3
+	dw BigSkidSFXStep4
 Data_1f_542b:
-	db $08, $80, $44, $44, $87, $01, $00, $00, $00, $2d, $07, $01, $00, $00, $00, $21
-	db $07, $01, $00, $00, $00, $39, $07, $01, $00, $00, $00, $4f, $07, $01
+	db $08, $80, $44, $44, $87, $01
+BigSkidSFXStep1:
+	db $00, $00, $00, $2d, $07, $01
+BigSkidSFXStep2:
+	db $00, $00, $00, $21, $07, $01
+BigSkidSFXStep3:
+	db $00, $00, $00, $39, $07, $01
+BigSkidSFXStep4:
+	db $00, $00, $00, $4f, $07, $01
 
 StartSFX76Arpeggio:
 	call StopMusicAndSFX
@@ -1906,26 +2350,96 @@ UpdateSFX76Arpeggio:
 	call SoundIncrementBC
 	cp $1d
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_546c
+	ld hl, SFX76ArpeggioStepsA
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_546c:
-	db $aa, $54, $b0, $54, $b6, $54, $bc, $54, $c2, $54, $c8, $54, $ce, $54, $d4, $54
-	db $da, $54, $e0, $54, $e6, $54, $ec, $54, $f2, $54, $f8, $54, $fe, $54, $04, $55
-	db $0a, $55, $10, $55, $16, $55, $1c, $55, $22, $55, $28, $55, $2e, $55, $34, $55
-	db $3a, $55, $40, $55, $46, $55, $4c, $55
+SFX76ArpeggioStepsA:
+	dw SFX76ArpeggioAStep1
+	dw SFX76ArpeggioAStep2
+	dw SFX76ArpeggioAStep3
+	dw SFX76ArpeggioAStep4
+	dw SFX76ArpeggioAStep5
+	dw SFX76ArpeggioAStep6
+	dw SFX76ArpeggioAStep7
+	dw SFX76ArpeggioAStep8
+	dw SFX76ArpeggioAStep9
+	dw SFX76ArpeggioAStep10
+	dw SFX76ArpeggioAStep11
+	dw SFX76ArpeggioAStep12
+	dw SFX76ArpeggioAStep13
+	dw SFX76ArpeggioAStep14
+	dw SFX76ArpeggioAStep15
+	dw SFX76ArpeggioAStep16
+	dw SFX76ArpeggioAStep17
+	dw SFX76ArpeggioAStep18
+	dw SFX76ArpeggioAStep19
+	dw SFX76ArpeggioAStep20
+	dw SFX76ArpeggioAStep21
+	dw SFX76ArpeggioAStep22
+	dw SFX76ArpeggioAStep23
+	dw SFX76ArpeggioAStep24
+	dw SFX76ArpeggioAStep25
+	dw SFX76ArpeggioAStep26
+	dw SFX76ArpeggioAStep27
+	dw SFX76ArpeggioAStep28
 Data_1f_54a4:
-	db $08, $b4, $b1, $59, $c7, $02, $08, $b4, $b1, $7b, $c7, $02, $08, $b4, $b1, $90
-	db $c7, $02, $08, $b4, $b1, $a2, $c7, $02, $08, $b4, $b1, $7b, $c7, $02, $08, $b4
-	db $b1, $90, $c7, $02, $08, $b4, $b1, $a2, $c7, $02, $08, $b4, $b1, $b6, $c7, $02
-	db $08, $b4, $b1, $90, $c7, $02, $08, $b4, $b1, $a2, $c7, $02, $08, $b4, $b1, $b6
-	db $c7, $02, $08, $b4, $b1, $c1, $c7, $02, $08, $b4, $b1, $ce, $c7, $02, $08, $b4
-	db $81, $a2, $c7, $02, $08, $b4, $81, $b6, $c7, $02, $08, $b4, $81, $c1, $c7, $02
-	db $08, $b4, $81, $ce, $c7, $02, $08, $b4, $61, $a2, $c7, $02, $08, $b4, $61, $b6
-	db $c7, $02, $08, $b4, $61, $c1, $c7, $02, $08, $b4, $61, $ce, $c7, $02, $08, $b4
-	db $41, $a2, $c7, $02, $08, $b4, $41, $b6, $c7, $02, $08, $b4, $41, $c1, $c7, $02
-	db $08, $b4, $41, $ce, $c7, $02, $08, $b4, $21, $a2, $c7, $02, $08, $b4, $21, $b6
-	db $c7, $02, $08, $b4, $21, $c1, $c7, $02, $08, $b4, $21, $ce, $c7, $02
+	db $08, $b4, $b1, $59, $c7, $02
+SFX76ArpeggioAStep1:
+	db $08, $b4, $b1, $7b, $c7, $02
+SFX76ArpeggioAStep2:
+	db $08, $b4, $b1, $90, $c7, $02
+SFX76ArpeggioAStep3:
+	db $08, $b4, $b1, $a2, $c7, $02
+SFX76ArpeggioAStep4:
+	db $08, $b4, $b1, $7b, $c7, $02
+SFX76ArpeggioAStep5:
+	db $08, $b4, $b1, $90, $c7, $02
+SFX76ArpeggioAStep6:
+	db $08, $b4, $b1, $a2, $c7, $02
+SFX76ArpeggioAStep7:
+	db $08, $b4, $b1, $b6, $c7, $02
+SFX76ArpeggioAStep8:
+	db $08, $b4, $b1, $90, $c7, $02
+SFX76ArpeggioAStep9:
+	db $08, $b4, $b1, $a2, $c7, $02
+SFX76ArpeggioAStep10:
+	db $08, $b4, $b1, $b6, $c7, $02
+SFX76ArpeggioAStep11:
+	db $08, $b4, $b1, $c1, $c7, $02
+SFX76ArpeggioAStep12:
+	db $08, $b4, $b1, $ce, $c7, $02
+SFX76ArpeggioAStep13:
+	db $08, $b4, $81, $a2, $c7, $02
+SFX76ArpeggioAStep14:
+	db $08, $b4, $81, $b6, $c7, $02
+SFX76ArpeggioAStep15:
+	db $08, $b4, $81, $c1, $c7, $02
+SFX76ArpeggioAStep16:
+	db $08, $b4, $81, $ce, $c7, $02
+SFX76ArpeggioAStep17:
+	db $08, $b4, $61, $a2, $c7, $02
+SFX76ArpeggioAStep18:
+	db $08, $b4, $61, $b6, $c7, $02
+SFX76ArpeggioAStep19:
+	db $08, $b4, $61, $c1, $c7, $02
+SFX76ArpeggioAStep20:
+	db $08, $b4, $61, $ce, $c7, $02
+SFX76ArpeggioAStep21:
+	db $08, $b4, $41, $a2, $c7, $02
+SFX76ArpeggioAStep22:
+	db $08, $b4, $41, $b6, $c7, $02
+SFX76ArpeggioAStep23:
+	db $08, $b4, $41, $c1, $c7, $02
+SFX76ArpeggioAStep24:
+	db $08, $b4, $41, $ce, $c7, $02
+SFX76ArpeggioAStep25:
+	db $08, $b4, $21, $a2, $c7, $02
+SFX76ArpeggioAStep26:
+	db $08, $b4, $21, $b6, $c7, $02
+SFX76ArpeggioAStep27:
+	db $08, $b4, $21, $c1, $c7, $02
+SFX76ArpeggioAStep28:
+	db $08, $b4, $21, $ce, $c7, $02
 
 StartSFX04Arpeggio:
 	ld hl, Data_1f_55a5
@@ -1937,25 +2451,96 @@ UpdateSFX04Arpeggio:
 	call SoundIncrementBC
 	cp $1d
 	jp z, ClearSquare2SFX
-	ld hl, Data_1f_556d
+	ld hl, SFX76ArpeggioStepsB
 	call SoundTablePointer
 	jp SetSquare2Regs
-Data_1f_556d:
-	db $aa, $55, $af, $55, $b4, $55, $b9, $55, $be, $55, $c3, $55, $c8, $55, $cd, $55
-	db $d2, $55, $d7, $55, $dc, $55, $e1, $55, $e6, $55, $eb, $55, $f0, $55, $f5, $55
-	db $fa, $55, $ff, $55, $04, $56, $09, $56, $0e, $56, $13, $56, $18, $56, $1d, $56
-	db $22, $56, $27, $56, $2c, $56, $31, $56
+SFX76ArpeggioStepsB:
+	dw SFX76ArpeggioBStep1
+	dw SFX76ArpeggioBStep2
+	dw SFX76ArpeggioBStep3
+	dw SFX76ArpeggioBStep4
+	dw SFX76ArpeggioBStep5
+	dw SFX76ArpeggioBStep6
+	dw SFX76ArpeggioBStep7
+	dw SFX76ArpeggioBStep8
+	dw SFX76ArpeggioBStep9
+	dw SFX76ArpeggioBStep10
+	dw SFX76ArpeggioBStep11
+	dw SFX76ArpeggioBStep12
+	dw SFX76ArpeggioBStep13
+	dw SFX76ArpeggioBStep14
+	dw SFX76ArpeggioBStep15
+	dw SFX76ArpeggioBStep16
+	dw SFX76ArpeggioBStep17
+	dw SFX76ArpeggioBStep18
+	dw SFX76ArpeggioBStep19
+	dw SFX76ArpeggioBStep20
+	dw SFX76ArpeggioBStep21
+	dw SFX76ArpeggioBStep22
+	dw SFX76ArpeggioBStep23
+	dw SFX76ArpeggioBStep24
+	dw SFX76ArpeggioBStep25
+	dw SFX76ArpeggioBStep26
+	dw SFX76ArpeggioBStep27
+	dw SFX76ArpeggioBStep28
 Data_1f_55a5:
-	db $b4, $59, $59, $c7, $03, $b4, $59, $7b, $c7, $02, $b4, $59, $90, $c7, $02, $b4
-	db $59, $a2, $c7, $02, $b4, $59, $7b, $c7, $02, $b4, $59, $90, $c7, $02, $b4, $59
-	db $a2, $c7, $02, $b4, $59, $b6, $c7, $02, $b4, $59, $90, $c7, $02, $b4, $59, $a2
-	db $c7, $02, $b4, $59, $b6, $c7, $02, $b4, $59, $c1, $c7, $02, $b4, $59, $ce, $c7
-	db $02, $b4, $39, $a2, $c7, $02, $b4, $39, $b6, $c7, $02, $b4, $39, $c1, $c7, $02
-	db $b4, $39, $ce, $c7, $02, $b4, $29, $a2, $c7, $02, $b4, $29, $b6, $c7, $02, $b4
-	db $29, $c1, $c7, $02, $b4, $29, $ce, $c7, $02, $b4, $19, $a2, $c7, $02, $b4, $19
-	db $b6, $c7, $02, $b4, $19, $c1, $c7, $02, $b4, $19, $ce, $c7, $02, $b4, $09, $a2
-	db $c7, $02, $b4, $09, $b6, $c7, $02, $b4, $09, $c1, $c7, $02, $b4, $09, $ce, $c7
-	db $02
+	db $b4, $59, $59, $c7, $03
+SFX76ArpeggioBStep1:
+	db $b4, $59, $7b, $c7, $02
+SFX76ArpeggioBStep2:
+	db $b4, $59, $90, $c7, $02
+SFX76ArpeggioBStep3:
+	db $b4, $59, $a2, $c7, $02
+SFX76ArpeggioBStep4:
+	db $b4, $59, $7b, $c7, $02
+SFX76ArpeggioBStep5:
+	db $b4, $59, $90, $c7, $02
+SFX76ArpeggioBStep6:
+	db $b4, $59, $a2, $c7, $02
+SFX76ArpeggioBStep7:
+	db $b4, $59, $b6, $c7, $02
+SFX76ArpeggioBStep8:
+	db $b4, $59, $90, $c7, $02
+SFX76ArpeggioBStep9:
+	db $b4, $59, $a2, $c7, $02
+SFX76ArpeggioBStep10:
+	db $b4, $59, $b6, $c7, $02
+SFX76ArpeggioBStep11:
+	db $b4, $59, $c1, $c7, $02
+SFX76ArpeggioBStep12:
+	db $b4, $59, $ce, $c7, $02
+SFX76ArpeggioBStep13:
+	db $b4, $39, $a2, $c7, $02
+SFX76ArpeggioBStep14:
+	db $b4, $39, $b6, $c7, $02
+SFX76ArpeggioBStep15:
+	db $b4, $39, $c1, $c7, $02
+SFX76ArpeggioBStep16:
+	db $b4, $39, $ce, $c7, $02
+SFX76ArpeggioBStep17:
+	db $b4, $29, $a2, $c7, $02
+SFX76ArpeggioBStep18:
+	db $b4, $29, $b6, $c7, $02
+SFX76ArpeggioBStep19:
+	db $b4, $29, $c1, $c7, $02
+SFX76ArpeggioBStep20:
+	db $b4, $29, $ce, $c7, $02
+SFX76ArpeggioBStep21:
+	db $b4, $19, $a2, $c7, $02
+SFX76ArpeggioBStep22:
+	db $b4, $19, $b6, $c7, $02
+SFX76ArpeggioBStep23:
+	db $b4, $19, $c1, $c7, $02
+SFX76ArpeggioBStep24:
+	db $b4, $19, $ce, $c7, $02
+SFX76ArpeggioBStep25:
+	db $b4, $09, $a2, $c7, $02
+SFX76ArpeggioBStep26:
+	db $b4, $09, $b6, $c7, $02
+SFX76ArpeggioBStep27:
+	db $b4, $09, $c1, $c7, $02
+SFX76ArpeggioBStep28:
+	db $b4, $09, $ce, $c7, $02
 
 StartSFX77RisingSlide:
 	ld a, [wSFXQueue2]
@@ -1971,12 +2556,13 @@ UpdateSFX77RisingSlide:
 	call SoundIncrementBC
 	cp $02
 	jp z, StopSquare1SFX
-	ld hl, Data_1f_5660
+	ld hl, SFX77RisingSlideSteps
 	call SoundTablePointer
 	call LoadSFXSlideFreq
 	jp SetSquare1Regs
-Data_1f_5660:
-	db $73, $56, $79, $56
+SFX77RisingSlideSteps:
+	dw SFX77RisingSlideStep1
+	db $79, $56
 Jump_1f_5664:
 	ld a, [bc]
 	and a
@@ -1984,11 +2570,12 @@ Jump_1f_5664:
 	ld hl, $0007
 	jp Jump_1f_4abc
 Data_1f_566d:
-	db $08, $a4, $59, $06, $c7, $05, $08, $80, $92, $06, $87, $0c, $08, $80, $27, $83
-	db $87, $04
+	db $08, $a4, $59, $06, $c7, $05
+SFX77RisingSlideStep1:
+	db $08, $80, $92, $06, $87, $0c, $08, $80, $27, $83, $87, $04
 
 StartSFX78Melody:
-	ld hl, Data_1f_56d2
+	ld hl, SFX78MelodyStep5
 	jp StartSquare1SFX
 
 UpdateSFX78Melody:
@@ -1997,12 +2584,12 @@ UpdateSFX78Melody:
 	call SoundIncrementBC
 	cp $1d
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_569a
+	ld hl, SFX78MelodySteps
 	call SoundTablePointer
 	jp SetSquare1RegsSkipZero
-Data_1f_569a:
+SFX78MelodySteps:
 	INCBIN "data/bank_1f_569a.bin", $0, $38
-Data_1f_56d2:
+SFX78MelodyStep5:
 	INCBIN "data/bank_1f_569a.bin", $38, $90
 
 StartCoinSFX:
@@ -2026,7 +2613,7 @@ StartPipeSFX:
 	ld a, [wSFXPlaying1]
 	cp $77
 	call z, StopSquare1SFX
-	ld hl, Data_1f_57ef
+	ld hl, PipeSFXStep4
 	jp StartSquare2SFX
 
 UpdatePipeSFX:
@@ -2035,22 +2622,68 @@ UpdatePipeSFX:
 	call SoundIncrementBC
 	cp $26
 	jp z, EndSquare2SFX
-	ld hl, Data_1f_57a5
+	ld hl, PipeSFXSteps
 	call SoundTablePointer
 	jp SetSquare2Regs
-Data_1f_57a5:
-	db $f4, $57, $f9, $57, $fe, $57, $ef, $57, $f4, $57, $f9, $57, $fe, $57, $03, $58
-	db $08, $58, $0d, $58, $12, $58, $17, $58, $ef, $57, $f4, $57, $f9, $57, $fe, $57
-	db $ef, $57, $f4, $57, $f9, $57, $fe, $57, $03, $58, $08, $58, $0d, $58, $12, $58
-	db $17, $58, $ef, $57, $f4, $57, $f9, $57, $fe, $57, $ef, $57, $f4, $57, $f9, $57
-	db $fe, $57, $03, $58, $08, $58, $0d, $58, $12, $58
-Data_1f_57ef:
-	db $80, $b8, $9d, $87, $01, $80, $b8, $6b, $87, $01, $80, $b8, $21, $87, $01, $80
-	db $b8, $b2, $86, $01, $80, $b8, $0a, $86, $01, $80, $b8, $ac, $85, $01, $80, $b8
-	db $e5, $84, $01, $80, $b8, $9b, $83, $01, $80, $11, $9b, $83, $04
+PipeSFXSteps:
+	dw PipeSFXStep1
+	dw PipeSFXStep2
+	dw PipeSFXStep3
+	dw PipeSFXStep4
+	dw PipeSFXStep1
+	dw PipeSFXStep2
+	dw PipeSFXStep3
+	dw PipeSFXStep8
+	dw PipeSFXStep9
+	dw PipeSFXStep10
+	dw PipeSFXStep11
+	dw PipeSFXStep12
+	dw PipeSFXStep4
+	dw PipeSFXStep1
+	dw PipeSFXStep2
+	dw PipeSFXStep3
+	dw PipeSFXStep4
+	dw PipeSFXStep1
+	dw PipeSFXStep2
+	dw PipeSFXStep3
+	dw PipeSFXStep8
+	dw PipeSFXStep9
+	dw PipeSFXStep10
+	dw PipeSFXStep11
+	dw PipeSFXStep12
+	dw PipeSFXStep4
+	dw PipeSFXStep1
+	dw PipeSFXStep2
+	dw PipeSFXStep3
+	dw PipeSFXStep4
+	dw PipeSFXStep1
+	dw PipeSFXStep2
+	dw PipeSFXStep3
+	dw PipeSFXStep8
+	dw PipeSFXStep9
+	dw PipeSFXStep10
+	dw PipeSFXStep11
+PipeSFXStep4:
+	db $80, $b8, $9d, $87, $01
+PipeSFXStep1:
+	db $80, $b8, $6b, $87, $01
+PipeSFXStep2:
+	db $80, $b8, $21, $87, $01
+PipeSFXStep3:
+	db $80, $b8, $b2, $86, $01
+PipeSFXStep8:
+	db $80, $b8, $0a, $86, $01
+PipeSFXStep9:
+	db $80, $b8, $ac, $85, $01
+PipeSFXStep10:
+	db $80, $b8, $e5, $84, $01
+PipeSFXStep11:
+	db $80, $b8, $9b, $83, $01
+PipeSFXStep12:
+	db $80, $11, $9b, $83, $04
 
 StartSFX26RisingFifths:
-	ld hl, Data_1f_585a
+	ld hl, SFX26RisingFifthsStep1
 	jp StartSquare2SFX
 
 UpdateSFX26RisingFifths:
@@ -2059,23 +2692,63 @@ UpdateSFX26RisingFifths:
 	call SoundIncrementBC
 	cp $10
 	jp z, EndSquare2SFX
-	ld hl, Data_1f_5837
+	ld hl, SFX26RisingFifthsSteps
 	call SoundTablePointer
 	jp SetSquare2Regs
-Data_1f_5837:
-	db $5a, $58, $6e, $58, $73, $58, $5f, $58, $5f, $58, $73, $58, $78, $58, $64, $58
-	db $64, $58, $78, $58, $7d, $58, $69, $58, $69, $58, $7d, $58, $82, $58, $80, $08
-	db $00, $86, $02
-Data_1f_585a:
-	db $80, $c8, $0a, $86, $02, $80, $c8, $27, $86, $02, $80, $c8, $42, $86, $02, $80
-	db $c8, $5b, $86, $02, $80, $c8, $b2, $86, $02, $80, $c8, $c4, $86, $02, $80, $c8
-	db $d6, $86, $02, $80, $c8, $e7, $86, $02, $80, $c8, $f7, $86, $02, $80, $c8, $72
-	db $86, $02, $80, $c8, $89, $86, $02, $80, $c8, $9e, $86, $02, $80, $c8, $b2, $86
-	db $02, $80, $c8, $06, $87, $02, $80, $c8, $14, $87, $02, $80, $c8, $21, $87, $02
+SFX26RisingFifthsSteps:
+	dw SFX26RisingFifthsStep1
+	dw SFX26RisingFifthsStep2
+	dw SFX26RisingFifthsStep3
+	dw SFX26RisingFifthsStep4
+	dw SFX26RisingFifthsStep4
+	dw SFX26RisingFifthsStep3
+	dw SFX26RisingFifthsStep7
+	dw SFX26RisingFifthsStep8
+	dw SFX26RisingFifthsStep8
+	dw SFX26RisingFifthsStep7
+	dw SFX26RisingFifthsStep11
+	dw SFX26RisingFifthsStep12
+	dw SFX26RisingFifthsStep12
+	dw SFX26RisingFifthsStep11
+	dw SFX26RisingFifthsStep15
+	db $80, $08, $00, $86, $02
+SFX26RisingFifthsStep1:
+	db $80, $c8, $0a, $86, $02
+SFX26RisingFifthsStep4:
+	db $80, $c8, $27, $86, $02
+SFX26RisingFifthsStep8:
+	db $80, $c8, $42, $86, $02
+SFX26RisingFifthsStep12:
+	db $80, $c8, $5b, $86, $02
+SFX26RisingFifthsStep2:
+	db $80, $c8, $b2, $86, $02
+SFX26RisingFifthsStep3:
+	db $80, $c8, $c4, $86, $02
+SFX26RisingFifthsStep7:
+	db $80, $c8, $d6, $86, $02
+SFX26RisingFifthsStep11:
+	db $80, $c8, $e7, $86, $02
+SFX26RisingFifthsStep15:
+	db $80, $c8, $f7, $86, $02
+SFX27LongRisingFifthsStep16:
+	db $80, $c8, $72, $86, $02
+SFX27LongRisingFifthsStep20:
+	db $80, $c8, $89, $86, $02
+SFX27LongRisingFifthsStep24:
+	db $80, $c8, $9e, $86, $02
+SFX27LongRisingFifthsStep28:
+	db $80, $c8, $b2, $86, $02
+SFX27LongRisingFifthsStep19:
+	db $80, $c8, $06, $87, $02
+SFX27LongRisingFifthsStep23:
+	db $80, $c8, $14, $87, $02
+SFX27LongRisingFifthsStep27:
+	db $80, $c8, $21, $87, $02
+SFX27LongRisingFifthsStep31:
 	db $80, $c8, $2d, $87, $02
 
 StartSFX27LongRisingFifths:
-	ld hl, Data_1f_585a
+	ld hl, SFX26RisingFifthsStep1
 	jp StartSquare2SFX
 
 UpdateSFX27LongRisingFifths:
@@ -2084,14 +2757,41 @@ UpdateSFX27LongRisingFifths:
 	call SoundIncrementBC
 	cp $20
 	jp z, EndSquare2SFX
-	ld hl, Data_1f_58ca
+	ld hl, SFX27LongRisingFifthsSteps
 	call SoundTablePointer
 	jp SetSquare2Regs
-Data_1f_58ca:
-	db $5a, $58, $6e, $58, $73, $58, $5f, $58, $5f, $58, $73, $58, $78, $58, $64, $58
-	db $64, $58, $78, $58, $7d, $58, $69, $58, $69, $58, $7d, $58, $82, $58, $87, $58
-	db $87, $58, $82, $58, $9b, $58, $8c, $58, $8c, $58, $9b, $58, $a0, $58, $91, $58
-	db $91, $58, $a0, $58, $a5, $58, $96, $58, $96, $58, $a5, $58, $aa, $58
+SFX27LongRisingFifthsSteps:
+	dw SFX26RisingFifthsStep1
+	dw SFX26RisingFifthsStep2
+	dw SFX26RisingFifthsStep3
+	dw SFX26RisingFifthsStep4
+	dw SFX26RisingFifthsStep4
+	dw SFX26RisingFifthsStep3
+	dw SFX26RisingFifthsStep7
+	dw SFX26RisingFifthsStep8
+	dw SFX26RisingFifthsStep8
+	dw SFX26RisingFifthsStep7
+	dw SFX26RisingFifthsStep11
+	dw SFX26RisingFifthsStep12
+	dw SFX26RisingFifthsStep12
+	dw SFX26RisingFifthsStep11
+	dw SFX26RisingFifthsStep15
+	dw SFX27LongRisingFifthsStep16
+	dw SFX27LongRisingFifthsStep16
+	dw SFX26RisingFifthsStep15
+	dw SFX27LongRisingFifthsStep19
+	dw SFX27LongRisingFifthsStep20
+	dw SFX27LongRisingFifthsStep20
+	dw SFX27LongRisingFifthsStep19
+	dw SFX27LongRisingFifthsStep23
+	dw SFX27LongRisingFifthsStep24
+	dw SFX27LongRisingFifthsStep24
+	dw SFX27LongRisingFifthsStep23
+	dw SFX27LongRisingFifthsStep27
+	dw SFX27LongRisingFifthsStep28
+	dw SFX27LongRisingFifthsStep28
+	dw SFX27LongRisingFifthsStep27
+	dw SFX27LongRisingFifthsStep31
 
 StartPowerUpSFX:
 	ld hl, Data_1f_595f
@@ -2131,14 +2831,27 @@ UpdateOneUpSFX:
 	call SoundIncrementBC
 	cp $06
 	jp z, ClearSquare2SFX
-	ld hl, Data_1f_597f
+	ld hl, OneUpSFXSteps
 	call SoundTablePointer
 	jp SetSquare2Regs
-Data_1f_597f:
-	db $8e, $59, $93, $59, $98, $59, $9d, $59, $a2, $59
+OneUpSFXSteps:
+	dw OneUpSFXStep1
+	dw OneUpSFXStep2
+	dw OneUpSFXStep3
+	dw OneUpSFXStep4
+	dw OneUpSFXStep5
 Data_1f_5989:
-	db $98, $f1, $9d, $c7, $08, $98, $f1, $ac, $c7, $08, $98, $f1, $ce, $c7, $08, $98
-	db $f1, $c1, $c7, $08, $98, $f1, $c8, $c7, $08, $98, $f1, $d6, $c7, $08
+	db $98, $f1, $9d, $c7, $08
+OneUpSFXStep1:
+	db $98, $f1, $ac, $c7, $08
+OneUpSFXStep2:
+	db $98, $f1, $ce, $c7, $08
+OneUpSFXStep3:
+	db $98, $f1, $c1, $c7, $08
+OneUpSFXStep4:
+	db $98, $f1, $c8, $c7, $08
+OneUpSFXStep5:
+	db $98, $f1, $d6, $c7, $08
 
 StartMazeChimeSFX:
 	ld hl, Data_1f_59cc
@@ -2150,14 +2863,27 @@ UpdateMazeChimeSFX:
 	call SoundIncrementBC
 	cp $06
 	jp z, ClearSquare2SFX
-	ld hl, Data_1f_59c2
+	ld hl, MazeChimeSFXSteps
 	call SoundTablePointer
 	jp SetSquare2Regs
-Data_1f_59c2:
-	db $d1, $59, $d6, $59, $db, $59, $e0, $59, $e5, $59
+MazeChimeSFXSteps:
+	dw MazeChimeSFXStep1
+	dw MazeChimeSFXStep2
+	dw MazeChimeSFXStep3
+	dw MazeChimeSFXStep4
+	dw MazeChimeSFXStep5
 Data_1f_59cc:
-	db $80, $a3, $9d, $87, $05, $80, $a3, $83, $87, $0c, $80, $63, $9d, $87, $05, $80
-	db $63, $83, $87, $0c, $80, $43, $9d, $87, $05, $80, $43, $83, $87, $0c
+	db $80, $a3, $9d, $87, $05
+MazeChimeSFXStep1:
+	db $80, $a3, $83, $87, $0c
+MazeChimeSFXStep2:
+	db $80, $63, $9d, $87, $05
+MazeChimeSFXStep3:
+	db $80, $63, $83, $87, $0c
+MazeChimeSFXStep4:
+	db $80, $43, $9d, $87, $05
+MazeChimeSFXStep5:
+	db $80, $43, $83, $87, $0c
 
 StartBuzzerSFX:
 	ld hl, Data_1f_5a18
@@ -2169,7 +2895,7 @@ UpdateBuzzerSFX:
 	call SoundIncrementBC
 	cp $03
 	jp z, EndSquare2SFX
-	ld hl, Data_1f_5a14
+	ld hl, BuzzerSFXSteps
 	call SoundTablePointer
 	jp SetSquare2Regs
 Jump_1f_5a06:
@@ -2182,10 +2908,15 @@ Jump_1f_5a0f:
 	ld a, $9b
 	ldh [rNR23], a
 	ret
-Data_1f_5a14:
-	db $1d, $5a, $22, $5a
+BuzzerSFXSteps:
+	dw BuzzerSFXStep1
+	dw BuzzerSFXStep2
 Data_1f_5a18:
-	db $00, $ff, $12, $83, $06, $00, $11, $12, $83, $03, $00, $ff, $12, $83, $14
+	db $00, $ff, $12, $83, $06
+BuzzerSFXStep1:
+	db $00, $11, $12, $83, $03
+BuzzerSFXStep2:
+	db $00, $ff, $12, $83, $14
 
 StartSFX31DoubleChime:
 	ld hl, Data_1f_5a48
@@ -2197,14 +2928,21 @@ UpdateSFX31DoubleChime:
 	call SoundIncrementBC
 	cp $04
 	jp z, ClearSquare2SFX
-	ld hl, Data_1f_5a42
+	ld hl, SFX31DoubleChimeSteps
 	call SoundTablePointer
 	jp SetSquare2Regs
-Data_1f_5a42:
-	db $4d, $5a, $52, $5a, $57, $5a
+SFX31DoubleChimeSteps:
+	dw SFX31DoubleChimeStep1
+	dw SFX31DoubleChimeStep2
+	dw SFX31DoubleChimeStep3
 Data_1f_5a48:
-	db $80, $f1, $9d, $87, $06, $80, $f1, $83, $87, $06, $80, $f1, $9d, $87, $06, $80
-	db $f1, $83, $87, $18
+	db $80, $f1, $9d, $87, $06
+SFX31DoubleChimeStep1:
+	db $80, $f1, $83, $87, $06
+SFX31DoubleChimeStep2:
+	db $80, $f1, $9d, $87, $06
+SFX31DoubleChimeStep3:
+	db $80, $f1, $83, $87, $18
 
 StartNoise41Rattle:
 	ld hl, Data_1f_5a9a
@@ -2216,19 +2954,58 @@ UpdateNoise41Rattle:
 	call SoundIncrementBC
 	cp $10
 	jp z, EndNoiseSFX
-	ld hl, Data_1f_5a77
+	ld hl, Noise41RattleSFXSteps
 	call SoundTablePointer
 	jp SetNoiseRegs
-Data_1f_5a77:
-	db $9f, $5a, $a4, $5a, $a9, $5a, $ae, $5a, $b3, $5a, $b8, $5a, $bd, $5a, $c2, $5a
-	db $c7, $5a, $cc, $5a, $d1, $5a, $d6, $5a, $db, $5a, $e0, $5a, $e5, $5a, $3b, $08
-	db $00, $c0, $02
+Noise41RattleSFXSteps:
+	dw Noise41RattleSFXStep1
+	dw Noise41RattleSFXStep2
+	dw Noise41RattleSFXStep3
+	dw Noise41RattleSFXStep4
+	dw Noise41RattleSFXStep5
+	dw Noise41RattleSFXStep6
+	dw Noise41RattleSFXStep7
+	dw Noise41RattleSFXStep8
+	dw Noise41RattleSFXStep9
+	dw Noise41RattleSFXStep10
+	dw Noise41RattleSFXStep11
+	dw Noise41RattleSFXStep12
+	dw Noise41RattleSFXStep13
+	dw Noise41RattleSFXStep14
+	dw Noise41RattleSFXStep15
+	db $3b, $08, $00, $c0, $02
 Data_1f_5a9a:
-	db $3b, $f8, $37, $c0, $02, $3b, $f8, $15, $c0, $02, $3b, $f8, $45, $c0, $02, $3b
-	db $f8, $24, $c0, $02, $3b, $f8, $45, $c0, $02, $3b, $e8, $01, $c0, $02, $3b, $c8
-	db $26, $c0, $02, $3b, $c8, $27, $c0, $02, $3b, $b8, $55, $c0, $02, $3b, $b8, $37
-	db $c0, $02, $3b, $a8, $15, $c0, $02, $3b, $98, $34, $c0, $02, $3b, $98, $45, $c0
-	db $02, $3b, $88, $47, $c0, $02, $3b, $78, $47, $c0, $02, $3b, $78, $01, $c0, $02
+	db $3b, $f8, $37, $c0, $02
+Noise41RattleSFXStep1:
+	db $3b, $f8, $15, $c0, $02
+Noise41RattleSFXStep2:
+	db $3b, $f8, $45, $c0, $02
+Noise41RattleSFXStep3:
+	db $3b, $f8, $24, $c0, $02
+Noise41RattleSFXStep4:
+	db $3b, $f8, $45, $c0, $02
+Noise41RattleSFXStep5:
+	db $3b, $e8, $01, $c0, $02
+Noise41RattleSFXStep6:
+	db $3b, $c8, $26, $c0, $02
+Noise41RattleSFXStep7:
+	db $3b, $c8, $27, $c0, $02
+Noise41RattleSFXStep8:
+	db $3b, $b8, $55, $c0, $02
+Noise41RattleSFXStep9:
+	db $3b, $b8, $37, $c0, $02
+Noise41RattleSFXStep10:
+	db $3b, $a8, $15, $c0, $02
+Noise41RattleSFXStep11:
+	db $3b, $98, $34, $c0, $02
+Noise41RattleSFXStep12:
+	db $3b, $98, $45, $c0, $02
+Noise41RattleSFXStep13:
+	db $3b, $88, $47, $c0, $02
+Noise41RattleSFXStep14:
+	db $3b, $78, $47, $c0, $02
+Noise41RattleSFXStep15:
+	db $3b, $78, $01, $c0, $02
 
 StartBowserFlameSFX:
 	ld hl, Data_1f_5b09
@@ -2240,13 +3017,18 @@ UpdateBowserFlameSFX:
 	call SoundIncrementBC
 	cp $03
 	jp z, EndNoiseSFX
-	ld hl, Data_1f_5b05
+	ld hl, BowserFlameSFXSteps
 	call SoundTablePointer
 	jp SetNoiseRegs
-Data_1f_5b05:
-	db $0e, $5b, $13, $5b
+BowserFlameSFXSteps:
+	dw BowserFlameSFXStep1
+	dw BowserFlameSFXStep2
 Data_1f_5b09:
-	db $00, $ab, $65, $80, $12, $00, $f8, $65, $80, $12, $00, $e4, $75, $80, $26
+	db $00, $ab, $65, $80, $12
+BowserFlameSFXStep1:
+	db $00, $f8, $65, $80, $12
+BowserFlameSFXStep2:
+	db $00, $e4, $75, $80, $26
 
 StartSFX4FFallingSweep:
 	ld hl, Data_1f_5b25
@@ -2269,17 +3051,39 @@ UpdateSFX50RisingSteps:
 	call SoundIncrementBC
 	cp $0a
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_5b46
+	ld hl, SFX50RisingStepsSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_5b46:
-	db $76, $5b, $5e, $5b, $7c, $5b, $64, $5b, $82, $5b, $6a, $5b, $88, $5b, $70, $5b
-	db $8e, $5b
+SFX50RisingStepsSteps:
+	dw SFX50RisingStepsStep1
+	dw SFX50RisingStepsStep2
+	dw SFX50RisingStepsStep3
+	dw SFX50RisingStepsStep4
+	dw SFX50RisingStepsStep5
+	dw SFX50RisingStepsStep6
+	dw SFX50RisingStepsStep7
+	dw SFX50RisingStepsStep8
+	dw SFX50RisingStepsStep9
 Data_1f_5b58:
-	db $08, $80, $91, $e5, $84, $02, $08, $80, $91, $3b, $85, $02, $08, $80, $91, $89
-	db $85, $02, $08, $80, $91, $ce, $85, $02, $08, $80, $91, $0a, $86, $02, $08, $80
-	db $21, $e5, $84, $02, $08, $80, $21, $3b, $85, $02, $08, $80, $21, $89, $85, $02
-	db $08, $80, $21, $ce, $85, $02, $08, $80, $21, $0a, $86, $02
+	db $08, $80, $91, $e5, $84, $02
+SFX50RisingStepsStep2:
+	db $08, $80, $91, $3b, $85, $02
+SFX50RisingStepsStep4:
+	db $08, $80, $91, $89, $85, $02
+SFX50RisingStepsStep6:
+	db $08, $80, $91, $ce, $85, $02
+SFX50RisingStepsStep8:
+	db $08, $80, $91, $0a, $86, $02
+SFX50RisingStepsStep1:
+	db $08, $80, $21, $e5, $84, $02
+SFX50RisingStepsStep3:
+	db $08, $80, $21, $3b, $85, $02
+SFX50RisingStepsStep5:
+	db $08, $80, $21, $89, $85, $02
+SFX50RisingStepsStep7:
+	db $08, $80, $21, $ce, $85, $02
+SFX50RisingStepsStep9:
+	db $08, $80, $21, $0a, $86, $02
 
 StartSFX51Warble:
 	ld hl, Data_1f_5bf5
@@ -2291,18 +3095,59 @@ UpdateSFX51Warble:
 	call SoundIncrementBC
 	cp $24
 	jp z, EndSquare1SFX
-	ld hl, Data_1f_5baf
+	ld hl, SFX51WarbleSteps
 	call SoundTablePointer
 	jp SetSquare1FreqRegs
-Data_1f_5baf:
-	db $fe, $5b, $01, $5c, $04, $5c, $07, $5c, $0a, $5c, $fb, $5b, $fe, $5b, $01, $5c
-	db $04, $5c, $07, $5c, $0a, $5c, $fb, $5b, $fe, $5b, $01, $5c, $04, $5c, $07, $5c
-	db $0a, $5c, $fb, $5b, $fe, $5b, $01, $5c, $04, $5c, $07, $5c, $0a, $5c, $fb, $5b
-	db $fe, $5b, $01, $5c, $04, $5c, $07, $5c, $0a, $5c, $fb, $5b, $fe, $5b, $01, $5c
-	db $04, $5c, $07, $5c, $0a, $5c
+SFX51WarbleSteps:
+	dw SFX51WarbleStep1
+	dw SFX51WarbleStep2
+	dw SFX51WarbleStep3
+	dw SFX51WarbleStep4
+	dw SFX51WarbleStep5
+	dw SFX51WarbleStep6
+	dw SFX51WarbleStep1
+	dw SFX51WarbleStep2
+	dw SFX51WarbleStep3
+	dw SFX51WarbleStep4
+	dw SFX51WarbleStep5
+	dw SFX51WarbleStep6
+	dw SFX51WarbleStep1
+	dw SFX51WarbleStep2
+	dw SFX51WarbleStep3
+	dw SFX51WarbleStep4
+	dw SFX51WarbleStep5
+	dw SFX51WarbleStep6
+	dw SFX51WarbleStep1
+	dw SFX51WarbleStep2
+	dw SFX51WarbleStep3
+	dw SFX51WarbleStep4
+	dw SFX51WarbleStep5
+	dw SFX51WarbleStep6
+	dw SFX51WarbleStep1
+	dw SFX51WarbleStep2
+	dw SFX51WarbleStep3
+	dw SFX51WarbleStep4
+	dw SFX51WarbleStep5
+	dw SFX51WarbleStep6
+	dw SFX51WarbleStep1
+	dw SFX51WarbleStep2
+	dw SFX51WarbleStep3
+	dw SFX51WarbleStep4
+	dw SFX51WarbleStep5
 Data_1f_5bf5:
-	db $08, $80, $88, $83, $87, $01, $83, $07, $01, $8a, $07, $01, $90, $07, $01, $97
-	db $07, $01, $90, $07, $01, $8a, $07, $01
+	db $08, $80, $88, $83, $87, $01
+SFX51WarbleStep6:
+	db $83, $07, $01
+SFX51WarbleStep1:
+	db $8a, $07, $01
+SFX51WarbleStep2:
+	db $90, $07, $01
+SFX51WarbleStep3:
+	db $97, $07, $01
+SFX51WarbleStep4:
+	db $90, $07, $01
+SFX51WarbleStep5:
+	db $8a, $07, $01
 
 StartSFX52RisingTone:
 	ld hl, Data_1f_5c20
@@ -2335,17 +3180,34 @@ UpdateSFX53LowPulse:
 	ld a, l
 	ldh [rNR11], a
 	pop af
-	ld hl, Data_1f_5c4c
+	ld hl, SFX53LowPulseSteps
 	call SoundTablePointer
 	jp SetSquare1FreqRegs
-Data_1f_5c4c:
-	db $86, $5c, $89, $5c, $8c, $5c, $89, $5c, $8c, $5c, $89, $5c, $8c, $5c, $89, $5c
-	db $8c, $5c, $89, $5c, $8c, $5c, $89, $5c, $8c, $5c
+SFX53LowPulseSteps:
+	dw SFX53LowPulseStep1
+	dw SFX53LowPulseStep2
+	dw SFX53LowPulseStep3
+	dw SFX53LowPulseStep2
+	dw SFX53LowPulseStep3
+	dw SFX53LowPulseStep2
+	dw SFX53LowPulseStep3
+	dw SFX53LowPulseStep2
+	dw SFX53LowPulseStep3
+	dw SFX53LowPulseStep2
+	dw SFX53LowPulseStep3
+	dw SFX53LowPulseStep2
+	dw SFX53LowPulseStep3
 Data_1f_5c66:
 	db $80, $00, $40, $00, $80, $00, $40, $00, $80, $00, $40, $00, $80, $00, $40, $00
 	db $80, $00, $40, $00, $80, $00, $40, $00, $80, $00
 Data_1f_5c80:
-	db $08, $80, $a3, $7b, $87, $03, $9d, $07, $04, $9d, $07, $01, $9d, $07, $03
+	db $08, $80, $a3, $7b, $87, $03
+SFX53LowPulseStep1:
+	db $9d, $07, $04
+SFX53LowPulseStep2:
+	db $9d, $07, $01
+SFX53LowPulseStep3:
+	db $9d, $07, $03
 
 StartSFX54RisingRun:
 	ld hl, Data_1f_5cc8
@@ -2357,16 +3219,56 @@ UpdateSFX54RisingRun:
 	call SoundIncrementBC
 	cp $10
 	jp z, StopSquare1SFX
-	ld hl, Data_1f_5caa
+	ld hl, SFX54RisingRunSteps
 	call SoundTablePointer
 	jp SetSquare1FreqRegs
-Data_1f_5caa:
-	db $ce, $5c, $d1, $5c, $d4, $5c, $d7, $5c, $da, $5c, $dd, $5c, $e0, $5c, $e3, $5c
-	db $e6, $5c, $e9, $5c, $ec, $5c, $ef, $5c, $f2, $5c, $f5, $5c, $f8, $5c
+SFX54RisingRunSteps:
+	dw SFX54RisingRunStep1
+	dw SFX54RisingRunStep2
+	dw SFX54RisingRunStep3
+	dw SFX54RisingRunStep4
+	dw SFX54RisingRunStep5
+	dw SFX54RisingRunStep6
+	dw SFX54RisingRunStep7
+	dw SFX54RisingRunStep8
+	dw SFX54RisingRunStep9
+	dw SFX54RisingRunStep10
+	dw SFX54RisingRunStep11
+	dw SFX54RisingRunStep12
+	dw SFX54RisingRunStep13
+	dw SFX54RisingRunStep14
+	dw SFX54RisingRunStep15
 Data_1f_5cc8:
-	db $08, $80, $a2, $72, $86, $01, $b2, $06, $01, $f7, $06, $01, $d6, $06, $01, $e7
-	db $06, $01, $f7, $06, $01, $2d, $07, $01, $14, $07, $01, $21, $07, $01, $2d, $07
-	db $01, $59, $07, $01, $44, $07, $01, $4f, $07, $01, $59, $07, $01, $7b, $07, $01
+	db $08, $80, $a2, $72, $86, $01
+SFX54RisingRunStep1:
+	db $b2, $06, $01
+SFX54RisingRunStep2:
+	db $f7, $06, $01
+SFX54RisingRunStep3:
+	db $d6, $06, $01
+SFX54RisingRunStep4:
+	db $e7, $06, $01
+SFX54RisingRunStep5:
+	db $f7, $06, $01
+SFX54RisingRunStep6:
+	db $2d, $07, $01
+SFX54RisingRunStep7:
+	db $14, $07, $01
+SFX54RisingRunStep8:
+	db $21, $07, $01
+SFX54RisingRunStep9:
+	db $2d, $07, $01
+SFX54RisingRunStep10:
+	db $59, $07, $01
+SFX54RisingRunStep11:
+	db $44, $07, $01
+SFX54RisingRunStep12:
+	db $4f, $07, $01
+SFX54RisingRunStep13:
+	db $59, $07, $01
+SFX54RisingRunStep14:
+	db $7b, $07, $01
+SFX54RisingRunStep15:
 	db $6b, $07, $01
 
 StartSFX55FallingSteps:
@@ -2459,20 +3361,59 @@ UpdateSFX58FallingNotes:
 	call SoundIncrementBC
 	cp $12
 	jp z, StopSquare1SFX
-	ld hl, Data_1f_5ea4
+	ld hl, SFX58FallingNotesSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_5ea4:
-	db $cc, $5e, $d2, $5e, $d8, $5e, $de, $5e, $e4, $5e, $0b, $5f, $ea, $5e, $11, $5f
-	db $f0, $5e, $17, $5f, $f6, $5e, $17, $5f, $fc, $5e, $1d, $5f, $02, $5f, $1d, $5f
-	db $08, $5f
+SFX58FallingNotesSteps:
+	dw SFX58FallingNotesStep1
+	dw SFX58FallingNotesStep2
+	dw SFX58FallingNotesStep3
+	dw SFX58FallingNotesStep4
+	dw SFX58FallingNotesStep5
+	dw SFX58FallingNotesStep6
+	dw SFX58FallingNotesStep7
+	dw SFX58FallingNotesStep8
+	dw SFX58FallingNotesStep9
+	dw SFX58FallingNotesStep10
+	dw SFX58FallingNotesStep11
+	dw SFX58FallingNotesStep10
+	dw SFX58FallingNotesStep13
+	dw SFX58FallingNotesStep14
+	dw SFX58FallingNotesStep15
+	dw SFX58FallingNotesStep14
+	dw SFX58FallingNotesStep17
 Data_1f_5ec6:
-	db $2c, $80, $a8, $06, $87, $08, $2c, $80, $a8, $e7, $86, $08, $2c, $80, $a8, $9e
-	db $86, $08, $2c, $80, $a8, $5b, $86, $08, $2b, $80, $a8, $5b, $86, $08, $2b, $80
-	db $a8, $0a, $86, $07, $2b, $80, $a8, $89, $85, $06, $2b, $80, $a8, $e5, $84, $05
-	db $2b, $80, $a8, $e5, $84, $05, $2b, $80, $a4, $9b, $83, $04, $2b, $80, $82, $9b
-	db $83, $04, $2b, $80, $42, $2b, $80, $11, $0a, $85, $01, $2b, $80, $11, $0a, $85
-	db $02, $2b, $80, $11, $0a, $85, $03, $2b, $80, $11, $0a, $85, $04
+	db $2c, $80, $a8, $06, $87, $08
+SFX58FallingNotesStep1:
+	db $2c, $80, $a8, $e7, $86, $08
+SFX58FallingNotesStep2:
+	db $2c, $80, $a8, $9e, $86, $08
+SFX58FallingNotesStep3:
+	db $2c, $80, $a8, $5b, $86, $08
+SFX58FallingNotesStep4:
+	db $2b, $80, $a8, $5b, $86, $08
+SFX58FallingNotesStep5:
+	db $2b, $80, $a8, $0a, $86, $07
+SFX58FallingNotesStep7:
+	db $2b, $80, $a8, $89, $85, $06
+SFX58FallingNotesStep9:
+	db $2b, $80, $a8, $e5, $84, $05
+SFX58FallingNotesStep11:
+	db $2b, $80, $a8, $e5, $84, $05
+SFX58FallingNotesStep13:
+	db $2b, $80, $a4, $9b, $83, $04
+SFX58FallingNotesStep15:
+	db $2b, $80, $82, $9b, $83, $04
+SFX58FallingNotesStep17:
+	db $2b, $80, $42
+SFX58FallingNotesStep6:
+	db $2b, $80, $11, $0a, $85, $01
+SFX58FallingNotesStep8:
+	db $2b, $80, $11, $0a, $85, $02
+SFX58FallingNotesStep10:
+	db $2b, $80, $11, $0a, $85, $03
+SFX58FallingNotesStep14:
+	db $2b, $80, $11, $0a, $85, $04
 
 StartSFX59RisingOctaves:
 	ld hl, Data_1f_5f9e
@@ -2535,9 +3476,12 @@ StartSFX5BSilenceAll:
 UpdateSFX5BSilenceAll:
 	jp ClearSquare1SFX
 	db $08
-Data_1f_5fd3:
-	db $80, $b3, $83, $87, $05, $08, $80, $b3, $59, $87, $05, $08, $80, $b3, $59, $87
-	db $0a
+SFX2EAlternatingStep2:
+	db $80, $b3, $83, $87, $05, $08
+SFX2EAlternatingStep1:
+	db $80, $b3, $59, $87, $05, $08
+SFX2EAlternatingStep7:
+	db $80, $b3, $59, $87, $0a
 
 StartSFX5CResumeMusic:
 	ld a, [wPausedMusic]
@@ -2591,19 +3535,51 @@ UpdateSFX5EFallingScale:
 	call SoundIncrementBC
 	cp $0e
 	jp z, ClearSquare1SFX
-	ld hl, Data_1f_606e
+	ld hl, SFX5EFallingScaleSteps
 	call SoundTablePointer
 	jp SetSquare1Regs
-Data_1f_606e:
-	db $8e, $60, $94, $60, $9a, $60, $a0, $60, $a6, $60, $ac, $60, $b2, $60, $b8, $60
-	db $be, $60, $c4, $60, $ca, $60, $d0, $60, $d6, $60
+SFX5EFallingScaleSteps:
+	dw SFX5EFallingScaleStep1
+	dw SFX5EFallingScaleStep2
+	dw SFX5EFallingScaleStep3
+	dw SFX5EFallingScaleStep4
+	dw SFX5EFallingScaleStep5
+	dw SFX5EFallingScaleStep6
+	dw SFX5EFallingScaleStep7
+	dw SFX5EFallingScaleStep8
+	dw SFX5EFallingScaleStep9
+	dw SFX5EFallingScaleStep10
+	dw SFX5EFallingScaleStep11
+	dw SFX5EFallingScaleStep12
+	dw SFX5EFallingScaleStep13
 Data_1f_6088:
-	db $16, $80, $b3, $f7, $86, $04, $16, $80, $b3, $e7, $86, $04, $16, $80, $b3, $d6
-	db $86, $04, $16, $80, $b3, $b2, $86, $04, $16, $80, $b3, $9e, $86, $04, $16, $80
-	db $b3, $89, $86, $04, $16, $80, $b3, $72, $86, $04, $16, $80, $b2, $5b, $86, $04
-	db $16, $80, $a2, $27, $86, $04, $16, $80, $82, $0a, $86, $04, $16, $80, $62, $ed
-	db $85, $04, $16, $80, $42, $ce, $85, $04, $16, $80, $22, $ac, $85, $04, $16, $80
-	db $12, $63, $85, $04
+	db $16, $80, $b3, $f7, $86, $04
+SFX5EFallingScaleStep1:
+	db $16, $80, $b3, $e7, $86, $04
+SFX5EFallingScaleStep2:
+	db $16, $80, $b3, $d6, $86, $04
+SFX5EFallingScaleStep3:
+	db $16, $80, $b3, $b2, $86, $04
+SFX5EFallingScaleStep4:
+	db $16, $80, $b3, $9e, $86, $04
+SFX5EFallingScaleStep5:
+	db $16, $80, $b3, $89, $86, $04
+SFX5EFallingScaleStep6:
+	db $16, $80, $b3, $72, $86, $04
+SFX5EFallingScaleStep7:
+	db $16, $80, $b2, $5b, $86, $04
+SFX5EFallingScaleStep8:
+	db $16, $80, $a2, $27, $86, $04
+SFX5EFallingScaleStep9:
+	db $16, $80, $82, $0a, $86, $04
+SFX5EFallingScaleStep10:
+	db $16, $80, $62, $ed, $85, $04
+SFX5EFallingScaleStep11:
+	db $16, $80, $42, $ce, $85, $04
+SFX5EFallingScaleStep12:
+	db $16, $80, $22, $ac, $85, $04
+SFX5EFallingScaleStep13:
+	db $16, $80, $12, $63, $85, $04
 
 StartSFX2ANoteSequence:
 	ld a, [wSFXPlaying2]
@@ -2618,13 +3594,17 @@ StartSFX2ANoteSequence:
 	call SoundTablePointer
 	jp StartSquare2SFX
 Data_1f_60f5:
-	db $0c, $61, $11, $61, $0c, $61, $11, $61, $0c, $61, $11, $61, $16, $61, $11, $61
+	db $0c, $61
+	dw SFX2ANoteSequenceStep1
+	db $0c, $61, $11, $61, $0c, $61, $11, $61, $16, $61, $11, $61
 
 UpdateSFX2ANoteSequence:
 	call SoundDecrementDE
 	ret nz
 	jp ClearSquare2SFX
-	db $b8, $52, $b2, $c6, $03, $b8, $52, $72, $c6, $03, $b8, $52, $0a, $c6, $03
+	db $b8, $52, $b2, $c6, $03
+SFX2ANoteSequenceStep1:
+	db $b8, $52, $72, $c6, $03, $b8, $52, $0a, $c6, $03
 
 StartSFX2BBlip:
 	ld hl, Data_1f_613f
@@ -2689,7 +3669,7 @@ Data_1f_619f:
 	db $80, $88, $e5, $84, $10
 
 StartSFX2DFallingBuzz:
-	ld hl, Data_1f_61e3
+	ld hl, SFX2DFallingBuzzStep7
 	jp Jump_1f_47c8
 
 UpdateSFX2DFallingBuzz:
@@ -2698,22 +3678,57 @@ UpdateSFX2DFallingBuzz:
 	call SoundIncrementBC
 	cp $13
 	jp z, EndSquare2SFX
-	ld hl, Data_1f_61bf
+	ld hl, SFX2DFallingBuzzSteps
 	call SoundTablePointer
 	jp SetSquare2Regs
-Data_1f_61bf:
-	db $e8, $61, $ed, $61, $f2, $61, $f7, $61, $fc, $61, $1f, $62, $e3, $61, $e8, $61
-	db $ed, $61, $f2, $61, $f7, $61, $fc, $61, $01, $62, $06, $62, $0b, $62, $10, $62
-	db $15, $62, $1a, $62
-Data_1f_61e3:
-	db $80, $f8, $16, $84, $01, $80, $f8, $da, $83, $01, $80, $e8, $9b, $83, $01, $80
-	db $e8, $12, $83, $01, $80, $d8, $c6, $82, $01, $80, $d8, $92, $82, $01, $80, $c8
-	db $77, $82, $01, $80, $b8, $c9, $81, $01, $80, $a8, $6b, $81, $01, $80, $98, $06
-	db $81, $01, $80, $88, $bf, $80, $01, $80, $78, $9c, $80, $01, $80, $18, $77, $82
-	db $01
+SFX2DFallingBuzzSteps:
+	dw SFX2DFallingBuzzStep1
+	dw SFX2DFallingBuzzStep2
+	dw SFX2DFallingBuzzStep3
+	dw SFX2DFallingBuzzStep4
+	dw SFX2DFallingBuzzStep5
+	dw SFX2DFallingBuzzStep6
+	dw SFX2DFallingBuzzStep7
+	dw SFX2DFallingBuzzStep1
+	dw SFX2DFallingBuzzStep2
+	dw SFX2DFallingBuzzStep3
+	dw SFX2DFallingBuzzStep4
+	dw SFX2DFallingBuzzStep5
+	dw SFX2DFallingBuzzStep13
+	dw SFX2DFallingBuzzStep14
+	dw SFX2DFallingBuzzStep15
+	dw SFX2DFallingBuzzStep16
+	dw SFX2DFallingBuzzStep17
+	dw SFX2DFallingBuzzStep18
+SFX2DFallingBuzzStep7:
+	db $80, $f8, $16, $84, $01
+SFX2DFallingBuzzStep1:
+	db $80, $f8, $da, $83, $01
+SFX2DFallingBuzzStep2:
+	db $80, $e8, $9b, $83, $01
+SFX2DFallingBuzzStep3:
+	db $80, $e8, $12, $83, $01
+SFX2DFallingBuzzStep4:
+	db $80, $d8, $c6, $82, $01
+SFX2DFallingBuzzStep5:
+	db $80, $d8, $92, $82, $01
+SFX2DFallingBuzzStep13:
+	db $80, $c8, $77, $82, $01
+SFX2DFallingBuzzStep14:
+	db $80, $b8, $c9, $81, $01
+SFX2DFallingBuzzStep15:
+	db $80, $a8, $6b, $81, $01
+SFX2DFallingBuzzStep16:
+	db $80, $98, $06, $81, $01
+SFX2DFallingBuzzStep17:
+	db $80, $88, $bf, $80, $01
+SFX2DFallingBuzzStep18:
+	db $80, $78, $9c, $80, $01
+SFX2DFallingBuzzStep6:
+	db $80, $18, $77, $82, $01
 
 StartSFX2EAlternating:
-	ld hl, Data_1f_5fd3
+	ld hl, SFX2EAlternatingStep2
 	jp Jump_1f_47cc
 
 UpdateSFX2EAlternating:
@@ -2722,11 +3737,17 @@ UpdateSFX2EAlternating:
 	call SoundIncrementBC
 	cp $08
 	jp z, ClearSquare2SFX
-	ld hl, Data_1f_623f
+	ld hl, SFX2EAlternatingSteps
 	call SoundTablePointer
 	jp SetSquare2Regs
-Data_1f_623f:
-	db $d9, $5f, $d3, $5f, $d9, $5f, $d3, $5f, $d9, $5f, $d3, $5f, $df, $5f
+SFX2EAlternatingSteps:
+	dw SFX2EAlternatingStep1
+	dw SFX2EAlternatingStep2
+	dw SFX2EAlternatingStep1
+	dw SFX2EAlternatingStep2
+	dw SFX2EAlternatingStep1
+	dw SFX2EAlternatingStep2
+	dw SFX2EAlternatingStep7
 
 StartSFX34Alias:
 	jp StartSFX3BTone
@@ -2751,15 +3772,30 @@ UpdateSFX36RisingArpeggio:
 	call SoundIncrementBC
 	cp $07
 	jp z, ClearSquare2SFX
-	ld hl, Data_1f_6275
+	ld hl, SFX36RisingArpeggioSteps
 	call SoundTablePointer
 	jp SetSquare2Regs
-Data_1f_6275:
-	db $86, $62, $8b, $62, $90, $62, $95, $62, $9a, $62, $9f, $62
+SFX36RisingArpeggioSteps:
+	dw SFX36RisingArpeggioStep1
+	dw SFX36RisingArpeggioStep2
+	dw SFX36RisingArpeggioStep3
+	dw SFX36RisingArpeggioStep4
+	dw SFX36RisingArpeggioStep5
+	dw SFX36RisingArpeggioStep6
 Data_1f_6281:
-	db $b4, $d1, $06, $c7, $04, $b4, $b1, $39, $c7, $04, $b4, $91, $59, $c7, $04, $b4
-	db $71, $7b, $c7, $05, $b4, $61, $90, $c7, $05, $b4, $51, $a7, $c7, $06, $b4, $41
-	db $b6, $c7, $05
+	db $b4, $d1, $06, $c7, $04
+SFX36RisingArpeggioStep1:
+	db $b4, $b1, $39, $c7, $04
+SFX36RisingArpeggioStep2:
+	db $b4, $91, $59, $c7, $04
+SFX36RisingArpeggioStep3:
+	db $b4, $71, $7b, $c7, $05
+SFX36RisingArpeggioStep4:
+	db $b4, $61, $90, $c7, $05
+SFX36RisingArpeggioStep5:
+	db $b4, $51, $a7, $c7, $06
+SFX36RisingArpeggioStep6:
+	db $b4, $41, $b6, $c7, $05
 
 StartSFX37Trill:
 	call StopMusicAndSFX
@@ -2822,13 +3858,36 @@ Data_1f_6302:
 	db $80, $f1, $f7, $86, $03
 
 UpdateSFX38Chime:
-	ld hl, Data_1f_630d
+	ld hl, SFX38ChimeSteps
 	jp Jump_1f_643f
-Data_1f_630d:
-	db $1f, $63, $24, $63, $29, $63, $2e, $63, $33, $63, $38, $63, $3d, $63, $42, $63
-	db $47, $63, $80, $51, $f7, $86, $02, $80, $f1, $39, $87, $03, $80, $51, $39, $87
-	db $02, $80, $f1, $62, $87, $03, $80, $51, $62, $87, $02, $80, $f1, $39, $87, $03
-	db $80, $51, $39, $87, $02, $80, $f1, $4f, $87, $04, $80, $84, $4f, $87, $20
+SFX38ChimeSteps:
+	dw SFX38ChimeStep1
+	dw SFX38ChimeStep2
+	dw SFX38ChimeStep3
+	dw SFX38ChimeStep4
+	dw SFX38ChimeStep5
+	dw SFX38ChimeStep6
+	dw SFX38ChimeStep7
+	dw SFX38ChimeStep8
+	dw SFX38ChimeStep9
+SFX38ChimeStep1:
+	db $80, $51, $f7, $86, $02
+SFX38ChimeStep2:
+	db $80, $f1, $39, $87, $03
+SFX38ChimeStep3:
+	db $80, $51, $39, $87, $02
+SFX38ChimeStep4:
+	db $80, $f1, $62, $87, $03
+SFX38ChimeStep5:
+	db $80, $51, $62, $87, $02
+SFX38ChimeStep6:
+	db $80, $f1, $39, $87, $03
+SFX38ChimeStep7:
+	db $80, $51, $39, $87, $02
+SFX38ChimeStep8:
+	db $80, $f1, $4f, $87, $04
+SFX38ChimeStep9:
+	db $80, $84, $4f, $87, $20
 
 StartSFX39Tone:
 	ld hl, Data_1f_6352
@@ -2837,13 +3896,36 @@ Data_1f_6352:
 	db $80, $f1, $14, $87, $03
 
 UpdateSFX39Tone:
-	ld hl, Data_1f_635d
+	ld hl, SFX39ToneSteps
 	jp Jump_1f_643f
-Data_1f_635d:
-	db $6f, $63, $74, $63, $79, $63, $7e, $63, $83, $63, $88, $63, $8d, $63, $92, $63
-	db $97, $63, $80, $51, $14, $87, $02, $80, $f1, $4f, $87, $03, $80, $51, $4f, $87
-	db $02, $80, $f1, $74, $87, $03, $80, $51, $74, $87, $02, $80, $f1, $4f, $87, $03
-	db $80, $51, $4f, $87, $02, $80, $f1, $62, $87, $04, $80, $84, $62, $87, $20
+SFX39ToneSteps:
+	dw SFX39ToneStep1
+	dw SFX39ToneStep2
+	dw SFX39ToneStep3
+	dw SFX39ToneStep4
+	dw SFX39ToneStep5
+	dw SFX39ToneStep6
+	dw SFX39ToneStep7
+	dw SFX39ToneStep8
+	dw SFX39ToneStep9
+SFX39ToneStep1:
+	db $80, $51, $14, $87, $02
+SFX39ToneStep2:
+	db $80, $f1, $4f, $87, $03
+SFX39ToneStep3:
+	db $80, $51, $4f, $87, $02
+SFX39ToneStep4:
+	db $80, $f1, $74, $87, $03
+SFX39ToneStep5:
+	db $80, $51, $74, $87, $02
+SFX39ToneStep6:
+	db $80, $f1, $4f, $87, $03
+SFX39ToneStep7:
+	db $80, $51, $4f, $87, $02
+SFX39ToneStep8:
+	db $80, $f1, $62, $87, $04
+SFX39ToneStep9:
+	db $80, $84, $62, $87, $20
 
 StartSFX3ATone:
 	ld hl, Data_1f_63a2
@@ -2852,13 +3934,36 @@ Data_1f_63a2:
 	db $80, $f1, $2d, $87, $03
 
 UpdateSFX3ATone:
-	ld hl, Data_1f_63ad
+	ld hl, SFX3AToneSteps
 	jp Jump_1f_643f
-Data_1f_63ad:
-	db $bf, $63, $c4, $63, $c9, $63, $ce, $63, $d3, $63, $d8, $63, $dd, $63, $e2, $63
-	db $e7, $63, $80, $51, $2d, $87, $02, $80, $f1, $62, $87, $03, $80, $51, $62, $87
-	db $02, $80, $f1, $83, $87, $03, $80, $51, $83, $87, $02, $80, $f1, $62, $87, $03
-	db $80, $51, $62, $87, $02, $80, $f1, $74, $87, $04, $80, $84, $74, $87, $20
+SFX3AToneSteps:
+	dw SFX3AToneStep1
+	dw SFX3AToneStep2
+	dw SFX3AToneStep3
+	dw SFX3AToneStep4
+	dw SFX3AToneStep5
+	dw SFX3AToneStep6
+	dw SFX3AToneStep7
+	dw SFX3AToneStep8
+	dw SFX3AToneStep9
+SFX3AToneStep1:
+	db $80, $51, $2d, $87, $02
+SFX3AToneStep2:
+	db $80, $f1, $62, $87, $03
+SFX3AToneStep3:
+	db $80, $51, $62, $87, $02
+SFX3AToneStep4:
+	db $80, $f1, $83, $87, $03
+SFX3AToneStep5:
+	db $80, $51, $83, $87, $02
+SFX3AToneStep6:
+	db $80, $f1, $62, $87, $03
+SFX3AToneStep7:
+	db $80, $51, $62, $87, $02
+SFX3AToneStep8:
+	db $80, $f1, $74, $87, $04
+SFX3AToneStep9:
+	db $80, $84, $74, $87, $20
 
 StartSFX3BTone:
 	ld hl, Data_1f_63f2
@@ -2867,13 +3972,36 @@ Data_1f_63f2:
 	db $80, $f1, $44, $87, $03
 
 UpdateSFX3BTone:
-	ld hl, Data_1f_63fd
+	ld hl, SFX34AliasSteps
 	jp Jump_1f_643f
-Data_1f_63fd:
-	db $0f, $64, $14, $64, $19, $64, $1e, $64, $23, $64, $28, $64, $2d, $64, $32, $64
-	db $37, $64, $80, $51, $44, $87, $02, $80, $f1, $74, $87, $03, $80, $51, $74, $87
-	db $02, $80, $f1, $90, $87, $03, $80, $51, $90, $87, $02, $80, $f1, $74, $87, $03
-	db $80, $51, $74, $87, $02, $80, $f1, $83, $87, $04, $80, $84, $83, $87, $20
+SFX34AliasSteps:
+	dw SFX34AliasStep1
+	dw SFX34AliasStep2
+	dw SFX34AliasStep3
+	dw SFX34AliasStep4
+	dw SFX34AliasStep5
+	dw SFX34AliasStep6
+	dw SFX34AliasStep7
+	dw SFX34AliasStep8
+	dw SFX34AliasStep9
+SFX34AliasStep1:
+	db $80, $51, $44, $87, $02
+SFX34AliasStep2:
+	db $80, $f1, $74, $87, $03
+SFX34AliasStep3:
+	db $80, $51, $74, $87, $02
+SFX34AliasStep4:
+	db $80, $f1, $90, $87, $03
+SFX34AliasStep5:
+	db $80, $51, $90, $87, $02
+SFX34AliasStep6:
+	db $80, $f1, $74, $87, $03
+SFX34AliasStep7:
+	db $80, $51, $74, $87, $02
+SFX34AliasStep8:
+	db $80, $f1, $83, $87, $04
+SFX34AliasStep9:
+	db $80, $84, $83, $87, $20
 Jump_1f_643c:
 	jp StartSquare2SFX
 Jump_1f_643f:
@@ -2912,7 +4040,7 @@ UpdateSFX3CFanfare:
 	call SoundIncrementBC
 	cp $10
 	jp z, ClearSquare2SFX
-	ld hl, Data_1f_649d
+	ld hl, SFX35AliasSteps
 	call SoundTablePointer
 	jp SetSquare2Regs
 Jump_1f_6488:
@@ -2930,14 +4058,52 @@ Jump_1f_6498:
 	ld a, $40
 	ldh [rNR21], a
 	ret
-Data_1f_649d:
-	db $bb, $64, $c0, $64, $c5, $64, $ca, $64, $cf, $64, $d4, $64, $d9, $64, $de, $64
-	db $e3, $64, $e8, $64, $ed, $64, $f2, $64, $f7, $64, $fc, $64, $01, $65, $80, $51
-	db $59, $87, $02, $80, $f1, $83, $87, $03, $80, $51, $83, $87, $02, $80, $f1, $9d
-	db $87, $03, $80, $51, $9d, $87, $02, $80, $f1, $83, $87, $03, $80, $51, $83, $87
-	db $02, $80, $f1, $90, $87, $04, $80, $51, $90, $87, $03, $80, $f1, $a7, $87, $04
-	db $80, $51, $a7, $87, $03, $80, $f1, $b6, $87, $05, $80, $51, $b6, $87, $04, $80
-	db $f2, $b1, $87, $04, $80, $a5, $b1, $87, $20
+SFX35AliasSteps:
+	dw SFX35AliasStep1
+	dw SFX35AliasStep2
+	dw SFX35AliasStep3
+	dw SFX35AliasStep4
+	dw SFX35AliasStep5
+	dw SFX35AliasStep6
+	dw SFX35AliasStep7
+	dw SFX35AliasStep8
+	dw SFX35AliasStep9
+	dw SFX35AliasStep10
+	dw SFX35AliasStep11
+	dw SFX35AliasStep12
+	dw SFX35AliasStep13
+	dw SFX35AliasStep14
+	dw SFX35AliasStep15
+SFX35AliasStep1:
+	db $80, $51, $59, $87, $02
+SFX35AliasStep2:
+	db $80, $f1, $83, $87, $03
+SFX35AliasStep3:
+	db $80, $51, $83, $87, $02
+SFX35AliasStep4:
+	db $80, $f1, $9d, $87, $03
+SFX35AliasStep5:
+	db $80, $51, $9d, $87, $02
+SFX35AliasStep6:
+	db $80, $f1, $83, $87, $03
+SFX35AliasStep7:
+	db $80, $51, $83, $87, $02
+SFX35AliasStep8:
+	db $80, $f1, $90, $87, $04
+SFX35AliasStep9:
+	db $80, $51, $90, $87, $03
+SFX35AliasStep10:
+	db $80, $f1, $a7, $87, $04
+SFX35AliasStep11:
+	db $80, $51, $a7, $87, $03
+SFX35AliasStep12:
+	db $80, $f1, $b6, $87, $05
+SFX35AliasStep13:
+	db $80, $51, $b6, $87, $04
+SFX35AliasStep14:
+	db $80, $f2, $b1, $87, $04
+SFX35AliasStep15:
+	db $80, $a5, $b1, $87, $20
 
 StartSFX3DTicking:
 	ld a, $3f
@@ -2953,7 +4119,7 @@ UpdateSFX3DTicking:
 	jp z, ClearSquare2SFX
 	cp $10
 	call nc, GetSFX3DLoopStep
-	ld hl, Data_1f_6530
+	ld hl, SFX3DTickingSteps
 	call SoundTablePointer
 	jp SetSquare2RegsSkipZero
 
@@ -2961,13 +4127,36 @@ GetSFX3DLoopStep:
 	and $01
 	add a, $10
 	ret
-Data_1f_6530:
-	db $57, $65, $61, $65, $5c, $65, $61, $65, $66, $65, $61, $65, $66, $65, $61, $65
-	db $66, $65, $61, $65, $66, $65, $61, $65, $66, $65, $61, $65, $6b, $65, $66, $65
-	db $61, $65
+SFX3DTickingSteps:
+	dw SFX3DTickingStep1
+	dw SFX3DTickingStep2
+	dw SFX3DTickingStep3
+	dw SFX3DTickingStep2
+	dw SFX3DTickingStep5
+	dw SFX3DTickingStep2
+	dw SFX3DTickingStep5
+	dw SFX3DTickingStep2
+	dw SFX3DTickingStep5
+	dw SFX3DTickingStep2
+	dw SFX3DTickingStep5
+	dw SFX3DTickingStep2
+	dw SFX3DTickingStep5
+	dw SFX3DTickingStep2
+	dw SFX3DTickingStep15
+	dw SFX3DTickingStep5
+	dw SFX3DTickingStep2
 Data_1f_6552:
-	db $40, $08, $cb, $87, $05, $40, $d1, $cb, $87, $01, $40, $a2, $cb, $87, $01, $40
-	db $00, $cc, $07, $01, $40, $00, $cb, $07, $01, $40, $37, $cb, $87, $01
+	db $40, $08, $cb, $87, $05
+SFX3DTickingStep1:
+	db $40, $d1, $cb, $87, $01
+SFX3DTickingStep3:
+	db $40, $a2, $cb, $87, $01
+SFX3DTickingStep2:
+	db $40, $00, $cc, $07, $01
+SFX3DTickingStep5:
+	db $40, $00, $cb, $07, $01
+SFX3DTickingStep15:
+	db $40, $37, $cb, $87, $01
 
 StartNoise3FTick:
 	ld hl, Data_1f_6588
@@ -3153,16 +4342,19 @@ StartNoise47Stepped:
 	ld a, $14
 Jump_1f_6756:
 	ld [wSFXCycleCounter], a
-	ld hl, Data_1f_6762
+	ld hl, Noise47SteppedSFXSteps
 	call SoundTablePointer
 	jp StartNoiseSFX
-Data_1f_6762:
-	db $8a, $67, $8a, $67, $8f, $67, $8f, $67, $94, $67, $94, $67, $99, $67, $99, $67
-	db $9e, $67, $9e, $67, $a8, $67, $a8, $67, $a3, $67, $a3, $67, $ad, $67, $ad, $67
-	db $b2, $67, $b2, $67, $b7, $67, $b7, $67, $34, $f8, $55, $c0, $08, $34, $f8, $47
-	db $c0, $08, $38, $f8, $45, $c0, $08, $38, $f8, $37, $c0, $08, $3c, $f8, $34, $c0
-	db $08, $3c, $f8, $27, $c0, $08, $3c, $f8, $26, $c0, $08, $3c, $f8, $24, $c0, $08
-	db $3c, $f8, $17, $c0, $08, $3c, $f8, $15, $c0, $08
+Noise47SteppedSFXSteps:
+	dw Noise47SteppedSFXStep1
+	db $8a, $67, $8f, $67, $8f, $67, $94, $67, $94, $67, $99, $67, $99, $67, $9e, $67
+	db $9e, $67, $a8, $67, $a8, $67, $a3, $67, $a3, $67, $ad, $67, $ad, $67, $b2, $67
+	db $b2, $67, $b7, $67, $b7, $67
+Noise47SteppedSFXStep1:
+	db $34, $f8, $55, $c0, $08, $34, $f8, $47, $c0, $08, $38, $f8, $45, $c0, $08, $38
+	db $f8, $37, $c0, $08, $3c, $f8, $34, $c0, $08, $3c, $f8, $27, $c0, $08, $3c, $f8
+	db $26, $c0, $08, $3c, $f8, $24, $c0, $08, $3c, $f8, $17, $c0, $08, $3c, $f8, $15
+	db $c0, $08
 
 UpdateNoise47Stepped:
 	call SoundDecrementDE
@@ -3179,13 +4371,18 @@ UpdateNoise48Burst:
 	call SoundIncrementBC
 	cp $03
 	jp z, ClearNoiseSFX
-	ld hl, Data_1f_67de
+	ld hl, Noise48BurstSFXSteps
 	call SoundTablePointer
 	jp SetNoiseRegs
-Data_1f_67de:
-	db $e7, $67, $ec, $67
+Noise48BurstSFXSteps:
+	dw Noise48BurstSFXStep1
+	dw Noise48BurstSFXStep2
 Data_1f_67e2:
-	db $3c, $a9, $02, $c0, $01, $3c, $f1, $27, $c0, $06, $3c, $a9, $02, $c0, $02
+	db $3c, $a9, $02, $c0, $01
+Noise48BurstSFXStep1:
+	db $3c, $f1, $27, $c0, $06
+Noise48BurstSFXStep2:
+	db $3c, $a9, $02, $c0, $02
 
 PlaySFXNoteRequest:
 	cp $a7

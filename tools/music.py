@@ -135,6 +135,7 @@ class CPU:
         self.sp = 0xFFFE
         self.pc = 0
         self.reads = {}           # rom offset -> count
+        self.table_ptrs = set()   # rom offsets of words read by SoundTablePointer
         self.recording = True
         self.io = []              # (addr, value) writes to $ff10-$ff3f
         self.halted = False
@@ -145,6 +146,8 @@ class CPU:
             off = a if a < 0x4000 else self.bank * 0x4000 + a - 0x4000
             if self.recording:
                 self.reads[off] = self.reads.get(off, 0) + 1
+                if self.pc == SOUND_TABLE_POINTER_READ + 1 and self.bank == SFX_BANK:
+                    self.table_ptrs.add(off)
             return self.rom[off]
         return self.mem[a]
 
@@ -1095,6 +1098,89 @@ def regions(rom):
     return [(s, e, lab) for s, e, lab in sorted(rows)]
 
 
+def pointers(rom):
+    """File offsets of the near pointers (same bank) inside the music data, for
+    tools/disasm.py: the header table, each header's length table and section
+    lists, section-list entries and jump targets, and the envelope-table or
+    wave-pattern pointers of instrument commands."""
+    r = Rom(bytes(rom))
+    out = set()
+
+    def at(addr):
+        out.add(r.off(MUSIC_BANK, addr))
+
+    for sid in range(0x41, LAST_SONG + 1):
+        at(MUSIC_HEADER_POINTERS + 2 * (sid - 0x41))
+    for sid in range(FIRST_SONG, LAST_SONG + 1):
+        s = Song(r, sid)
+        at(s.header + 1)
+        for i, lst in enumerate(s.lists):
+            if lst >> 8:
+                at(s.header + 3 + 2 * i)
+        for c in s.channels:
+            for pos, kind, val in c.entries:
+                if kind == 'section':
+                    at(pos)
+                elif kind == 'jump':
+                    at(pos + 2)
+            for sec in c.sections:
+                for op in parse_section(r, sec):
+                    if op.kind != 'instr':
+                        continue
+                    lo, hi, _ = op.args
+                    if c.ch == 3 or (c.ch in (1, 2) and hi):
+                        at(op.addr + 1)
+    out |= sfx_table_pointers(r)
+    return [(o, "near") for o in sorted(out)]
+
+
+def pointer_labels(rom):
+    """Readable names for the targets of pointers(), for tools/disasm.py
+    (tools/symbols.txt names win over these)."""
+    r = Rom(bytes(rom))
+    names = {}
+    chname = {1: 'Square1', 2: 'Square2', 3: 'Wave', 4: 'Noise'}
+
+    def name(addr, n):
+        off = r.off(MUSIC_BANK, addr)
+        if off not in names and n not in names.values():
+            names[off] = n
+
+    for sid in range(FIRST_SONG, LAST_SONG + 1):
+        s = Song(r, sid)
+        base = 'Song%02X' % sid
+        name(s.header, base + 'Header')
+        if s.len_table == s.header + 11:
+            name(s.len_table, base + 'NoteLengths')
+        for c in s.channels:
+            if not c.active:
+                continue
+            ch = chname[c.ch]
+            name(c.list_addr, '%s%sList' % (base, ch))
+            for pos, kind, val in c.entries:
+                if kind == 'jump' and val != c.list_addr:
+                    name(val, '%s%sLoop' % (base, ch))
+            for i, sec in enumerate(c.sections):
+                name(sec, '%s%sSection%d' % (base, ch, i + 1))
+                for op in parse_section(r, sec):
+                    if op.kind != 'instr':
+                        continue
+                    lo, hi, _ = op.args
+                    ptr = hi << 8 | lo
+                    if c.ch == 3:
+                        name(ptr, 'MusicWave_%04x' % ptr)
+                    elif c.ch in (1, 2) and hi:
+                        name(ptr, 'MusicEnvelope_%04x' % ptr)
+    sfx_names = {}
+    sfx_table_pointers(r, sfx_names)
+    used = set(names.values())
+    for off, n in sfx_names.items():
+        if off not in names and n not in used:
+            names[off] = n
+            used.add(n)
+    return names
+
+
 def cmd_ranges(rom):
     rows = coalesce(music_reads(rom), MUSIC_BANK)
     rows += coalesce(sfx_reads(rom)[0], SFX_BANK)
@@ -1107,6 +1193,7 @@ def cmd_ranges(rom):
 # =============================================================================
 SFX_NAMES = {0x485a: 'SFX32Arpeggio', 0x48b5: 'SFX33Wobble', 0x4908: 'SFX5FTrill', 0x4939: 'SmallJump', 0x495d: 'SFX43Thud', 0x4991: 'Select', 0x49c2: 'Kick', 0x49e6: 'SFX46LongSweep', 0x49fc: 'SFX47Beep', 0x4a0f: 'SFX48OctaveRun', 0x4a48: 'SFX49FallingTrill', 0x4a84: 'SFX4ASweepNote', 0x4a97: 'BulletBill', 0x4ae0: 'BigJump', 0x4b04: 'Pause', 0x4b22: 'Unpause', 0x4b2e: 'SFX60BlipEcho', 0x4b87: 'SFX61Jingle', 0x4cc8: 'SFX62Trill', 0x4d18: 'SFX01Trill', 0x4d5e: 'SFX63FallingBlip', 0x4d8f: 'CountdownBeep', 0x4db3: 'CountdownGo', 0x4dd7: 'SFX66Trill', 0x4e2d: 'SFX02Trill', 0x4e78: 'SFX67Arpeggio', 0x4ee1: 'SmallSpringLong', 0x4f42: 'SmallSpring', 0x4f8b: 'BigSpringLong', 0x4fec: 'BigSpring', 0x5035: 'SFX6CRisingFade', 0x5076: 'SFX6DTick', 0x50a0: 'SFX6ESparkle', 0x510e: 'SFX03Sparkle', 0x516d: 'SFX6FMelody', 0x51fb: 'Noise40Hit', 0x520d: 'SFX70Chime', 0x522d: 'Noise3EHit', 0x524f: 'SFX71FallingWobble', 0x530b: 'SFX72RisingTriad', 0x5344: 'SFX73Warble', 0x53c7: 'SmallSkid', 0x5408: 'BigSkid', 0x5449: 'SFX76Arpeggio', 0x5552: 'SFX04Arpeggio', 0x5636: 'SFX77RisingSlide', 0x567f: 'SFX78Melody', 0x5762: 'Coin', 0x5782: 'Pipe', 0x581c: 'SFX26RisingFifths', 0x58af: 'SFX27LongRisingFifths', 0x5908: 'PowerUp', 0x5964: 'OneUp', 0x59a7: 'MazeChime', 0x59ea: 'Buzzer', 0x5a27: 'SFX31DoubleChime', 0x5a5c: 'Noise41Rattle', 0x5aea: 'BowserFlame', 0x5b18: 'SFX4FFallingSweep', 0x5b2b: 'SFX50RisingSteps', 0x5b94: 'SFX51Warble', 0x5c0d: 'SFX52RisingTone', 0x5c26: 'SFX53LowPulse', 0x5c8f: 'SFX54RisingRun', 0x5cfb: 'SFX55FallingSteps', 0x5d64: 'SFX56DiveAndRise', 0x5e65: 'SFX57Sequence', 0x5e89: 'SFX58FallingNotes', 0x5f23: 'SFX59RisingOctaves', 0x5fa4: 'SFX5AShortNote', 0x5fb7: 'SFX5BSilenceAll', 0x5fe4: 'SFX5CResumeMusic', 0x5ff0: 'SFX5DRisingSparkle', 0x6053: 'SFX5EFallingScale', 0x60dc: 'SFX2ANoteSequence', 0x611b: 'SFX2BBlip', 0x6144: 'SFX2CRisingScale', 0x61a4: 'SFX2DFallingBuzz', 0x6224: 'SFX2EAlternating', 0x624d: 'SFX34Alias', 0x6253: 'SFX35Alias', 0x625a: 'SFX36RisingArpeggio', 0x62a4: 'SFX37Trill', 0x62fc: 'SFX38Chime', 0x634c: 'SFX39Tone', 0x639c: 'SFX3ATone', 0x63ec: 'SFX3BTone', 0x6467: 'SFX3CFanfare', 0x6506: 'SFX3DTicking', 0x6570: 'Noise3FTick', 0x658d: 'Wave43Bass', 0x6613: 'Wave44', 0x663c: 'Wave45Melody', 0x6700: 'Noise46Sweep', 0x674c: 'Noise47Stepped', 0x67c3: 'Noise48Burst'}
 
+SOUND_TABLE_POINTER_READ = 0x683F   # `ld c, [hl]` in SoundTablePointer (1f:6838)
 SFX1_START = 0x41C2
 SFX2_START = 0x4509
 SFX3_START = 0x4617
@@ -1156,6 +1243,48 @@ def run_sfx(rom, q, sid, max_frames=1500):
         if not busy and f > 0:
             break
     return frames, dict(c.reads)
+
+
+def sfx_table_pointers(rom, names=None):
+    """File offsets of the step-table words the effects look up through
+    SoundTablePointer that point at register blocks in bank $1f.  If names is
+    a dict, it is filled with readable labels for the tables and blocks."""
+    out = set()
+    for q, sid in SFX_IDS:
+        m = SoundMachine(rom)
+        c = m.cpu
+        c.mem[W_SFX_QUEUE[q]] = sid
+        for f in range(1500):
+            m.frame()
+            if not any(c.mem[W_SFX_PLAYING[k]] for k in (1, 2, 3)) and f > 0:
+                break
+        # some tables hold values (frequencies), not pointers: keep a word
+        # only if the effect then read data at the address it holds
+        words = []
+        for off in sorted(c.table_ptrs):
+            v = rom.data[off] | rom.data[off + 1] << 8
+            if 0x4000 <= v < 0x8000 and rom.off(SFX_BANK, v) in c.reads:
+                out.add(off)
+                words.append((off, v))
+        if names is None or not words or q == 1 and sid >= 0x80:
+            continue
+        name = sfx_label(rom, q, sid)
+        base = name if name.startswith('SFX') else name + 'SFX'
+        if not base[0].isalpha() or ' ' in base:
+            continue
+        # contiguous words form one table
+        tables = []
+        for off, v in words:
+            if tables and off == tables[-1][-1][0] + 2:
+                tables[-1].append((off, v))
+            else:
+                tables.append([(off, v)])
+        for ti, tab in enumerate(tables):
+            suffix = 'ABCDEFGH'[ti] if len(tables) > 1 else ''
+            names.setdefault(tab[0][0], base + 'Steps' + suffix)
+            for k, (off, v) in enumerate(tab):
+                names.setdefault(rom.off(SFX_BANK, v), '%s%sStep%d' % (base, suffix, k + 1))
+    return out
 
 
 def sfx_reads(rom):

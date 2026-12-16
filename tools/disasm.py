@@ -66,6 +66,51 @@ CODE_ENTRIES = [
     (0x1d, 0x4bfa),
 ]
 
+# Tables of pointers to data, found by reading the code that indexes them:
+# (bank, address, entries, 'near' (dw, same bank) or 'far' (dw address, db bank)).
+# Entries that don't hold a usable ROM pointer stay as bytes.
+DATA_POINTER_TABLES = [
+    (0x00, 0x144a, 18, 'far'),     # VRAMStripLists (list 0 is in RAM)
+    (0x06, 0x59cf, 5, 'far'),      # ending scene tiles per wEndingType
+    (0x06, 0x59de, 5, 'far'),      # ending scene palettes per wEndingType
+    (0x09, 0x4362, 16, 'near'),    # title screen sprite lists
+    (0x0a, 0x6bad, 31, 'far'),     # album picture tiles
+    (0x0a, 0x6c0a, 31, 'far'),     # album picture tilemaps
+    (0x0a, 0x6d49, 31, 'far'),     # album picture print tiles
+    (0x0a, 0x6da6, 31, 'far'),     # album picture print tilemaps
+    (0x08, 0x639e, 2, 'near'),     # WarpZoneTextPointers
+    (0x11, 0x45f7, 3, 'near'),     # file labels per wSaveFile
+    (0x11, 0x5054, 4, 'near'),     # main menu sprite frames
+    (0x11, 0x612a, 32, 'near'),    # WorldMapPathYPointers
+    (0x11, 0x616a, 32, 'near'),    # WorldMapPathXPointers
+    (0x11, 0x6deb, 3, 'near'),     # ResultsGoalBanners
+    (0x11, 0x6df1, 3, 'near'),     # ResultsGoalBannersAlt
+    (0x14, 0x51a2, 32, 'far'),     # RouletteCourseTilemaps
+    (0x14, 0x5202, 32, 'far'),     # RouletteCoursePalettes
+    (0x14, 0x5e0d, 10, 'near'),    # CalendarStampTilePtrs
+    (0x15, 0x4237, 9, 'near'),     # pop-up window layouts per wPopupContext
+    (0x15, 0x4e19, 4, 'near'),     # KeyboardPointers
+    (0x15, 0x6bd5, 5, 'far'),      # Mystery Room design tiles per wMysteryRoomDesign
+    (0x15, 0x6e1d, 5, 'far'),      # Mystery Room design tilemaps
+    (0x02, 0x56b0, 3, 'near'),     # sprite pairs
+    (0x03, 0x72fc, 2, 'near'),     # per wPlayerBig
+    (0x07, 0x5f05, 8, 'near'),     # save-RAM message slots
+    (0x0a, 0x4e90, 5, 'near'),     # album page tilemaps
+    (0x0a, 0x4e9a, 5, ('near', 0x21)),  # album page data in bank $21
+    (0x0a, 0x5648, 5, 'near'),
+    (0x0a, 0x5b86, 20, 'near'),    # album sprite lists
+    (0x0a, 0x5bae, 4, 'near'),     # animation frames by hFrameCounter
+    (0x0a, 0x5c21, 8, 'near'),     # OBJ palettes
+    (0x0a, 0x7262, 3, 'near'),
+    (0x14, 0x43e6, 3, 'near'),     # window tilemaps
+    (0x14, 0x43fc, 3, 'near'),
+    (0x14, 0x4566, 4, 'near'),     # sprite frames by hFrameCounter
+    (0x14, 0x473c, 5, 'near'),     # BG palettes
+    (0x14, 0x5833, 5, 'near'),     # sprite lists
+    (0x15, 0x6ae4, 4, 'near'),     # BG palettes
+    (0x15, 0x71ce, 13, 'near'),    # screen tilemaps
+]
+
 # Tables of near pointers (dw address, same bank) to code, reached the same way.
 NEAR_CODE_TABLES = [
     (0x1f, 0x41c2, 0x78),   # sound effect queue 1: start routine per id
@@ -124,6 +169,7 @@ class Disassembler:
         self.ram_refs = set()
         self.ptr_refs = {}        # insn off -> target off (ld rr,n16 pointers)
         self.executed = bytearray(len(rom))  # from emulator trace (tools/tracer)
+        self.auto_names = {}      # off -> name a decoder gave a data label
 
     # ------------------------------------------------------------ tracing
     def add_label(self, off, typ):
@@ -412,6 +458,53 @@ class Disassembler:
             if self.kind[t] in (UNKNOWN, CODE) or t in self.units:
                 self.add_label(t, 'Data')
 
+    def add_data_pointers(self, ptrs):
+        """Turn pointers that sit inside data into dw/dwb lines with labels.
+
+        ptrs: (file offset, 'near' or 'far').  Near pointers point into the
+        pointer's own bank (or the home bank); far ones are dw address, db bank.
+        Pointers inside data that stays out of the sources (INCBINs) are left
+        alone, and so is anything that points into the middle of an
+        instruction."""
+        ext_at = getattr(self, 'ext_at', {})
+        ram = self.symbols.get('ram', {})
+        added = 0
+        for pos, typ in ptrs:
+            bank = None
+            if isinstance(typ, tuple):          # ('near', bank): into another bank
+                typ, bank = typ
+            n = 3 if typ == 'far' else 2
+            if any(self.kind[pos + i] != UNKNOWN or (pos + i) in ext_at or
+                   self.executed[pos + i] for i in range(n)):
+                continue
+            addr = self.rom[pos] | self.rom[pos + 1] << 8
+            if 0xa000 <= addr < 0xe000 and addr in ram:
+                # a named RAM or save-RAM address
+                for i in range(n):
+                    self.kind[pos + i] = DATA
+                self.units[pos] = (n, 'ram', addr)
+                added += 1
+                continue
+            if typ == 'far':
+                t = self.far_valid(pos)
+            elif bank is not None:
+                t = rom_off(bank, addr) if 0x4000 <= addr < 0x8000 else None
+            else:
+                t = self.resolve(pos, addr, None) if addr >= 0x150 else None
+            if t is None or t in HEADER:
+                continue
+            k = self.kind[t]
+            if k == CODE_CONT or (k == DATA and t not in self.units):
+                continue
+            if k == CODE and t not in self.insn:
+                continue
+            for i in range(n):
+                self.kind[pos + i] = DATA
+            self.units[pos] = (n, 'ptr' if n == 2 else 'far', t)
+            self.add_label(t, 'Data')
+            added += 1
+        return added
+
     def prev_terminal(self, off):
         """True if the code instruction ending right before `off` never falls through."""
         for ln in (1, 2, 3):
@@ -532,6 +625,8 @@ class Disassembler:
     def label_name(self, off):
         if off in self.symbols:
             return self.symbols[off]
+        if off in self.auto_names:
+            return self.auto_names[off]
         typ = self.labels[off]
         b, a = off_bank(off), off_addr(off)
         if b == 0:
@@ -544,7 +639,7 @@ class Disassembler:
         # a ROM symbol inside unlabelled data still gets its label
         for off in self.symbols:
             if isinstance(off, int) and off not in self.labels and \
-                    self.kind[off] == UNKNOWN:
+                    (self.kind[off] == UNKNOWN or off in self.units):
                 self.labels[off] = 'Data'
         for off in self.labels:
             k = self.kind[off]
@@ -807,7 +902,11 @@ class Disassembler:
                 ln, typ, t = self.units[off]
                 a = rom[off] | rom[off + 1] << 8
                 num = '${:04x}'.format(a)
-                if typ == 'ptr':
+                if typ == 'ram':
+                    out.append('\tdw ' + self.ram_name(t))
+                    if ln == 3:
+                        out.append('\tdb ${:02x}'.format(rom[off + 2]))
+                elif typ == 'ptr':
                     out.append('\tdw ' + self.ref(t, num))
                 else:
                     name = self.ref(t, None)
@@ -914,14 +1013,31 @@ def main():
     for v in (0x00, 0x08, 0x10, 0x18, 0x40, 0x48, 0x50, 0x58, 0x60):
         entries.append((v, 'Call'))
     d.analyze(entries)
-    d.compute_emittable()
     stats = None
+    regions = None
     if gfx_path:
         import gzip
         opener = gzip.open if gfx_path.endswith('.gz') else open
         with opener(gfx_path, 'rb') as f:
             gmap = bytearray(f.read()[:len(rom)])
         regions = d.compute_external(gmap)
+    # pointers inside data: tables read by the code, and the decoders' formats
+    for bank, addr, n, typ in DATA_POINTER_TABLES:
+        size = 3 if typ == 'far' else 2
+        base = rom_off(bank, addr)
+        d.add_data_pointers([(base + size * i, typ) for i in range(n)])
+    import progress
+    for name in progress.DECODERS:
+        mod = __import__(name)
+        if hasattr(mod, 'pointers'):
+            d.add_data_pointers(mod.pointers(rom))
+        if hasattr(mod, 'pointer_labels'):
+            taken = {v for k, v in d.symbols.items() if isinstance(k, int)}
+            for off, n in mod.pointer_labels(rom).items():
+                if off in d.labels and off not in d.symbols and n not in taken:
+                    d.auto_names[off] = n
+    d.compute_emittable()
+    if regions is not None:
         write_layout(outdir, d, regions)
         readme = os.path.join(outdir, 'README.md')
         if os.path.exists(readme):

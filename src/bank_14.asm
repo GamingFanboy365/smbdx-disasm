@@ -388,13 +388,17 @@ Jump_14_4373:
 	ldh [rLCDC], a
 	jp NextSubState
 Data_14_43e6:
-	db $80, $7a, $c0, $79, $c0, $79
+	dw Data_14_7a80
+	dw Data_14_79c0
+	dw Data_14_79c0
 Data_14_43ec:
 	db $20, $7a, $40, $7b, $a0, $7b, $e0, $7a, $a0, $7b, $a0, $7b, $00, $7c
 Data_14_43fa:
 	db $60, $7c
 Data_14_43fc:
-	db $80, $7d, $c0, $7c, $c0, $7c
+	dw Data_14_7d80
+	dw Data_14_7cc0
+	dw Data_14_7cc0
 Data_14_4402:
 	db $20, $7d, $40, $7e, $a0, $7e, $e0, $7d, $a0, $7e, $a0, $7e, $00, $7f
 Data_14_4410:
@@ -1206,20 +1210,72 @@ Jump_14_519f:
 	jp Jump_14_50d8
 
 RouletteCourseTilemaps:
-	db $00, $40, $26, $d0, $42, $26, $a0, $45, $26, $70, $48, $26, $40, $4b, $26, $10
-	db $4e, $26, $e0, $50, $26, $b0, $53, $26, $80, $56, $26, $50, $59, $26, $20, $5c
-	db $26, $f0, $5e, $26, $c0, $61, $26, $90, $64, $26, $60, $67, $26, $30, $6a, $26
-	db $00, $6d, $26, $d0, $6f, $26, $a0, $72, $26, $70, $75, $26, $40, $78, $26, $10
-	db $7b, $26, $00, $40, $27, $d0, $42, $27, $a0, $45, $27, $70, $48, $27, $40, $4b
-	db $27, $10, $4e, $27, $e0, $50, $27, $b0, $53, $27, $80, $56, $27, $50, $59, $27
+	dwb Data_26_4000
+	dwb Data_26_42d0
+	dwb Data_26_45a0
+	dwb Data_26_4870
+	dwb Data_26_4b40
+	dwb Data_26_4e10
+	dwb Data_26_50e0
+	dwb Data_26_53b0
+	dwb Data_26_5680
+	dwb Data_26_5950
+	dwb Data_26_5c20
+	dwb Data_26_5ef0
+	dwb Data_26_61c0
+	dwb Data_26_6490
+	dwb Data_26_6760
+	dwb Data_26_6a30
+	dwb Data_26_6d00
+	dwb Data_26_6fd0
+	dwb Data_26_72a0
+	dwb Data_26_7570
+	dwb Data_26_7840
+	dwb Data_26_7b10
+	dwb Data_27_4000
+	dwb Data_27_42d0
+	dwb Data_27_45a0
+	dwb Data_27_4870
+	dwb Data_27_4b40
+	dwb Data_27_4e10
+	dwb Data_27_50e0
+	dwb Data_27_53b0
+	dwb Data_27_5680
+	dwb Data_27_5950
 
 RouletteCoursePalettes:
-	db $00, $40, $04, $40, $40, $04, $00, $40, $04, $c0, $40, $04, $00, $40, $04, $80
-	db $40, $04, $00, $40, $04, $c0, $40, $04, $00, $41, $04, $00, $41, $04, $80, $41
-	db $04, $c0, $40, $04, $00, $40, $04, $40, $40, $04, $40, $43, $04, $c0, $40, $04
-	db $40, $41, $04, $40, $41, $04, $00, $40, $04, $c0, $40, $04, $80, $41, $04, $80
-	db $41, $04, $c0, $41, $04, $c0, $40, $04, $40, $41, $04, $80, $40, $04, $00, $40
-	db $04, $c0, $40, $04, $00, $40, $04, $00, $40, $04, $00, $40, $04, $80, $43, $04
+	dwb AreaBGPalettes
+	dwb Data_04_4040
+	dwb AreaBGPalettes
+	dwb Data_04_40c0
+	dwb AreaBGPalettes
+	dwb Data_04_4080
+	dwb AreaBGPalettes
+	dwb Data_04_40c0
+	dwb Data_04_4100
+	dwb Data_04_4100
+	dwb Data_04_4180
+	dwb Data_04_40c0
+	dwb AreaBGPalettes
+	dwb Data_04_4040
+	dwb Data_04_4340
+	dwb Data_04_40c0
+	dwb Data_04_4140
+	dwb Data_04_4140
+	dwb AreaBGPalettes
+	dwb Data_04_40c0
+	dwb Data_04_4180
+	dwb Data_04_4180
+	dwb Data_04_41c0
+	dwb Data_04_40c0
+	dwb Data_04_4140
+	dwb Data_04_4080
+	dwb AreaBGPalettes
+	dwb Data_04_40c0
+	dwb AreaBGPalettes
+	dwb AreaBGPalettes
+	dwb AreaBGPalettes
+	dwb Data_04_4380
 Jump_14_5262:
 	ld a, [wSubMenuTimer]
 	dec a
@@ -1508,15 +1564,25 @@ CalendarSaveViewDate:
 	ld a, [wCalendarDay]
 	ld [wCalendarSavedDay], a
 	ret
-	db $10, $28, $00, $10, $30, $02, $20, $28, $04, $20, $30, $06, $ff, $10, $38, $00
-	db $10, $40, $02, $20
+Data_14_57ec:
+	db $10, $28, $00, $10, $30, $02, $20, $28, $04, $20, $30, $06, $ff
+Data_14_57f9:
+	db $10, $38, $00, $10, $40, $02, $20
 Data_14_5800:
-	db $38, $04, $20, $40, $06, $ff, $10, $48, $00, $10, $50, $02, $20, $48, $04, $20
-	db $50, $06, $ff, $10, $58, $00, $10, $60, $02, $20, $58, $04, $20, $60, $06, $ff
+	db $38, $04, $20, $40, $06, $ff
+Data_14_5806:
+	db $10, $48, $00, $10, $50, $02, $20, $48, $04, $20, $50, $06, $ff
+Data_14_5813:
+	db $10, $58, $00, $10, $60, $02, $20, $58, $04, $20, $60, $06, $ff
+Data_14_5820:
 	db $10, $70, $08, $10, $78, $0a, $10, $80, $0c, $20, $70, $0e, $20, $78, $10, $20
 	db $80, $12, $ff
 Data_14_5833:
-	db $ec, $57, $f9, $57, $06, $58, $13, $58, $20, $58
+	dw Data_14_57ec
+	dw Data_14_57f9
+	dw Data_14_5806
+	dw Data_14_5813
+	dw Data_14_5820
 Data_14_583d:
 	db $2c, $3c, $4c, $5c, $78
 Jump_14_5842:
@@ -2335,16 +2401,41 @@ Jump_14_5dd4:
 	add hl, bc
 	ld [hl], e
 	ret
-	db $bc, $bd, $cc, $cd, $b0, $b1, $c0, $c1, $b4, $b5, $c4, $c5, $b6, $b7, $c6, $c7
-	db $b8, $b9, $c8, $c9, $ba, $bb, $ca, $cb, $88, $89, $98, $99, $8a, $8b, $9a, $9b
-	db $b2, $b3, $c2, $c3, $9e, $9f, $ae, $af
+Data_14_5ddb:
+	db $bc, $bd, $cc, $cd
+Data_14_5ddf:
+	db $b0, $b1, $c0, $c1
+Data_14_5de3:
+	db $b4, $b5, $c4, $c5
+Data_14_5de7:
+	db $b6, $b7, $c6, $c7
+Data_14_5deb:
+	db $b8, $b9, $c8, $c9
+Data_14_5def:
+	db $ba, $bb, $ca, $cb
+Data_14_5df3:
+	db $88, $89, $98, $99
+Data_14_5df7:
+	db $8a, $8b, $9a, $9b
+Data_14_5dfb:
+	db $b2, $b3, $c2, $c3
+Data_14_5dff:
+	db $9e, $9f, $ae, $af
 
 CalendarStampPalettes:
 	db $00, $00, $00, $00, $00, $02, $02, $02, $00, $00
 
 CalendarStampTilePtrs:
-	db $db, $5d, $df, $5d, $e3, $5d, $e7, $5d, $eb, $5d, $ef, $5d, $f3, $5d, $f7, $5d
-	db $fb, $5d, $ff, $5d
+	dw Data_14_5ddb
+	dw Data_14_5ddf
+	dw Data_14_5de3
+	dw Data_14_5de7
+	dw Data_14_5deb
+	dw Data_14_5def
+	dw Data_14_5df3
+	dw Data_14_5df7
+	dw Data_14_5dfb
+	dw Data_14_5dff
 
 CalendarDrawDayStamp:
 	push af
@@ -5035,6 +5126,14 @@ Jump_14_74f5:
 	ret
 	ds 774, $00
 Data_14_7800:
-	ds 1024, $00
+	ds 448, $00
+Data_14_79c0:
+	ds 192, $00
+Data_14_7a80:
+	ds 384, $00
 Data_14_7c00:
-	ds 1024, $00
+	ds 192, $00
+Data_14_7cc0:
+	ds 192, $00
+Data_14_7d80:
+	ds 640, $00

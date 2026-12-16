@@ -3504,9 +3504,17 @@ Jump_06_59ca:
 	inc [hl]
 	ret
 Data_06_59cf:
-	db $00, $40, $29, $20, $44, $29, $20, $49, $29, $80, $4e, $29, $10, $54, $29
+	dwb Data_29_4000
+	dwb Data_29_4420
+	dwb Data_29_4920
+	dwb Data_29_4e80
+	dwb Data_29_5410
 Data_06_59de:
-	db $af, $63, $0a, $ef, $63, $0a, $2f, $64, $0a, $6f, $64, $0a, $af, $64, $0a
+	dwb Data_0a_63af
+	dwb Data_0a_63ef
+	dwb Data_0a_642f
+	dwb Data_0a_646f
+	dwb Data_0a_64af
 Jump_06_59ed:
 	call DisableLCD
 	ld a, $00

@@ -3,23 +3,64 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $27", ROMX[$4000], BANK[$27]
 
+Data_27_4000:
 	INCBIN "data/bank_27_4000.bin"
 	ds 80, $00
-	INCBIN "data/bank_27_41b8.bin"
+	INCBIN "data/bank_27_41b8.bin", $0, $118
+Data_27_42d0:
+	INCBIN "data/bank_27_41b8.bin", $118, $2d0
+Data_27_45a0:
+	INCBIN "data/bank_27_41b8.bin", $3e8, $2d0
+Data_27_4870:
+	INCBIN "data/bank_27_41b8.bin", $6b8, $2d0
+Data_27_4b40:
+	INCBIN "data/bank_27_41b8.bin", $988, $168
 	ds 180, $00
-	INCBIN "data/bank_27_4d5c.bin"
+	INCBIN "data/bank_27_4d5c.bin", $0, $b4
+Data_27_4e10:
+	INCBIN "data/bank_27_4d5c.bin", $b4, $2d0
+Data_27_50e0:
+	INCBIN "data/bank_27_4d5c.bin", $384, $168
 	ds 204, $00
 	INCBIN "data/bank_27_5314.bin"
 	ds 92, $00
-	INCBIN "data/bank_27_5392.bin"
+	INCBIN "data/bank_27_5392.bin", $0, $1e
+Data_27_53b0:
+	INCBIN "data/bank_27_5392.bin", $1e, $168
 	ds 160, $00
-	INCBIN "data/bank_27_55b8.bin"
+	INCBIN "data/bank_27_55b8.bin", $0, $c8
+Data_27_5680:
+	INCBIN "data/bank_27_55b8.bin", $c8, $168
 	ds 124, $00
-	INCBIN "data/bank_27_5864.bin"
+	INCBIN "data/bank_27_5864.bin", $0, $ec
+Data_27_5950:
+	INCBIN "data/bank_27_5864.bin", $ec, $2d0
+Data_27_5c20:
+	INCBIN "data/bank_27_5864.bin", $3bc, $2d0
+Data_27_5ef0:
+	INCBIN "data/bank_27_5864.bin", $68c, $2d0
+Data_27_61c0:
+	INCBIN "data/bank_27_5864.bin", $95c, $2d0
+Data_27_6490:
+	INCBIN "data/bank_27_5864.bin", $c2c, $2d0
+Data_27_6760:
+	INCBIN "data/bank_27_5864.bin", $efc, $2d0
+Data_27_6a30:
+	INCBIN "data/bank_27_5864.bin", $11cc, $28d
 	ds 67, $00
-	INCBIN "data/bank_27_6d00.bin"
+Data_27_6d00:
+	INCBIN "data/bank_27_6d00.bin", $0, $2d0
+Data_27_6fd0:
+	INCBIN "data/bank_27_6d00.bin", $2d0, $168
 	ds 71, $00
-	INCBIN "data/bank_27_717f.bin"
+	INCBIN "data/bank_27_717f.bin", $0, $121
+Data_27_72a0:
+	INCBIN "data/bank_27_717f.bin", $121, $2d0
+Data_27_7570:
+	INCBIN "data/bank_27_717f.bin", $3f1, $2d0
+Data_27_7840:
+	INCBIN "data/bank_27_717f.bin", $6c1, $168
 	ds 360, $00
+Data_27_7b10:
 	INCBIN "data/bank_27_7b10.bin"
 	ds 544, $00

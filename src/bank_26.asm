@@ -3,31 +3,74 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $26", ROMX[$4000], BANK[$26]
 
+Data_26_4000:
 	INCBIN "data/bank_26_4000.bin"
 	ds 166, $00
-	INCBIN "data/bank_26_420e.bin"
+	INCBIN "data/bank_26_420e.bin", $0, $c2
+Data_26_42d0:
+	INCBIN "data/bank_26_420e.bin", $c2, $2d0
+Data_26_45a0:
+	INCBIN "data/bank_26_420e.bin", $392, $1a8
 	ds 110, $00
-	INCBIN "data/bank_26_47b6.bin"
+	INCBIN "data/bank_26_47b6.bin", $0, $ba
+Data_26_4870:
+	INCBIN "data/bank_26_47b6.bin", $ba, $2d0
+Data_26_4b40:
+	INCBIN "data/bank_26_47b6.bin", $38a, $18c
 	ds 170, $00
-	INCBIN "data/bank_26_4d76.bin"
+	INCBIN "data/bank_26_4d76.bin", $0, $9a
+Data_26_4e10:
+	INCBIN "data/bank_26_4d76.bin", $9a, $18a
 	ds 182, $00
-	INCBIN "data/bank_26_5050.bin"
+	INCBIN "data/bank_26_5050.bin", $0, $90
+Data_26_50e0:
+	INCBIN "data/bank_26_5050.bin", $90, $168
 	ds 196, $00
 	INCBIN "data/bank_26_530c.bin"
 	ds 100, $00
-	INCBIN "data/bank_26_5388.bin"
+	INCBIN "data/bank_26_5388.bin", $0, $28
+Data_26_53b0:
+	INCBIN "data/bank_26_5388.bin", $28, $2d0
+Data_26_5680:
+	INCBIN "data/bank_26_5388.bin", $2f8, $184
 	ds 94, $00
 	INCBIN "data/bank_26_5862.bin"
 	ds 100, $00
-	INCBIN "data/bank_26_58e0.bin"
+	INCBIN "data/bank_26_58e0.bin", $0, $70
+Data_26_5950:
+	INCBIN "data/bank_26_58e0.bin", $70, $168
 	ds 296, $00
-	INCBIN "data/bank_26_5be0.bin"
+	INCBIN "data/bank_26_5be0.bin", $0, $40
+Data_26_5c20:
+	INCBIN "data/bank_26_5be0.bin", $40, $168
 	ds 280, $00
-	INCBIN "data/bank_26_5ea0.bin"
+	INCBIN "data/bank_26_5ea0.bin", $0, $50
+Data_26_5ef0:
+	INCBIN "data/bank_26_5ea0.bin", $50, $2d0
+Data_26_61c0:
+	INCBIN "data/bank_26_5ea0.bin", $320, $168
 	ds 258, $00
-	INCBIN "data/bank_26_642a.bin"
+	INCBIN "data/bank_26_642a.bin", $0, $66
+Data_26_6490:
+	INCBIN "data/bank_26_642a.bin", $66, $2d0
+Data_26_6760:
+	INCBIN "data/bank_26_642a.bin", $336, $2d0
+Data_26_6a30:
+	INCBIN "data/bank_26_642a.bin", $606, $2d0
+Data_26_6d00:
+	INCBIN "data/bank_26_642a.bin", $8d6, $2d0
+Data_26_6fd0:
+	INCBIN "data/bank_26_642a.bin", $ba6, $168
 	ds 160, $00
-	INCBIN "data/bank_26_71d8.bin"
+	INCBIN "data/bank_26_71d8.bin", $0, $c8
+Data_26_72a0:
+	INCBIN "data/bank_26_71d8.bin", $c8, $2d0
+Data_26_7570:
+	INCBIN "data/bank_26_71d8.bin", $398, $2d0
+Data_26_7840:
+	INCBIN "data/bank_26_71d8.bin", $668, $2d0
+Data_26_7b10:
+	INCBIN "data/bank_26_71d8.bin", $938, $186
 	ds 210, $00
 	INCBIN "data/bank_26_7d68.bin"
 	INCBIN "gfx/bank_26_7de0.2bpp"
