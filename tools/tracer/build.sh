@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build the coverage tracer against an mGBA source tree (adds a small hook).
 #   tools/tracer/build.sh /path/to/mgba-source
-# Produces tools/tracer/tracer.  Run it with:
+# Produces tools/tracer/tracer and tools/tracer/probe.  Run the tracer with:
 #   tools/tracer/tracer baserom.gbc trace.cdl [iterations] [frames] [seed]
 # then merge the result into tools/trace/smbdx.cdl.gz (see README).
 set -e
@@ -38,4 +38,6 @@ DEFS=$( (grep -h "^C_DEFINES" CMakeFiles/mgba.dir/flags.make 2>/dev/null; \
 	| grep -o -- "-D[A-Za-z0-9_]*" | sort -u | tr '\n' ' ')
 cc -O2 $DEFS -o "$HERE/tracer" "$HERE/tracer.c" -I"$MGBA/include" -I"$MGBA/build-tracer/include" \
 	-I"$MGBA/src" libmgba.a -lm -lpthread
-echo "built $HERE/tracer"
+cc -O2 $DEFS -o "$HERE/probe" "$HERE/probe.c" -I"$MGBA/include" -I"$MGBA/build-tracer/include" \
+	-I"$MGBA/src" libmgba.a -lm -lpthread
+echo "built $HERE/tracer and $HERE/probe"
