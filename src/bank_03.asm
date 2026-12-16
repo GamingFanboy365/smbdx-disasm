@@ -39,7 +39,7 @@ Jump_03_4020:
 	ret
 
 UpdateVsPlayers:
-	ld a, [wC38D]
+	ld a, [wRaceStarted]
 	and a
 	jp z, Jump_03_4088
 	ldh a, [hJoypadHeld]
@@ -47,9 +47,9 @@ UpdateVsPlayers:
 	ldh a, [hJoypadPressed]
 	push af
 	ld a, [wC535]
-	ld [wC3E9], a
+	ld [wVsP1CameraMaxX], a
 	ld a, [wC536]
-	ld [wC3EA], a
+	ld [wVsP1CameraMaxXHi], a
 	ld a, [wLinkMaster]
 	and a
 	jr z, Jump_03_405a
@@ -87,7 +87,7 @@ Jump_03_4088:
 	call RunPlayerFrame
 	call UpdateCamera
 	xor a
-	ld [wC369], a
+	ld [wPlayerSpriteSlot], a
 	ld [wC1E3], a
 	ld a, [wLinkMaster]
 	xor $01
@@ -99,7 +99,7 @@ Jump_03_4088:
 	inc a
 	ld [wVsCurrentPlayer], a
 	ld a, $01
-	ld [wC369], a
+	ld [wPlayerSpriteSlot], a
 	ld [wC1E3], a
 	ld a, [wLinkMaster]
 	call DrawPlayerSpritesVs
@@ -120,7 +120,7 @@ UpdateVsPlayerSlot0:
 	call CheckVsKnockOpponent
 	call UpdateCamera
 	xor a
-	ld [wC369], a
+	ld [wPlayerSpriteSlot], a
 	ld [wC1E3], a
 	ld a, [wLinkMaster]
 	xor $01
@@ -136,9 +136,9 @@ UpdateVsPlayerSlot1:
 	push af
 	ldh a, [hFFB9]
 	push af
-	ld a, [wC27B]
+	ld a, [wSavedCameraX]
 	ldh [hCameraX], a
-	ld a, [wC27C]
+	ld a, [wSavedCameraXHi]
 	ldh [hFFB9], a
 Jump_03_410f:
 	call LoadPlayerRecord1
@@ -160,7 +160,7 @@ Jump_03_410f:
 	ldh [hCameraX], a
 Jump_03_4136:
 	ld a, $01
-	ld [wC369], a
+	ld [wPlayerSpriteSlot], a
 	ld [wC1E3], a
 	ld a, [wLinkMaster]
 	call DrawPlayerSpritesVs
@@ -180,13 +180,13 @@ Jump_03_4156:
 
 UpdateResultsScreenPlayer:
 	ldh a, [hCameraX]
-	ld [wC27B], a
+	ld [wSavedCameraX], a
 	ldh a, [hFFB9]
-	ld [wC27C], a
+	ld [wSavedCameraXHi], a
 	ldh a, [hCameraY]
-	ld [wC27D], a
+	ld [wSavedCameraY], a
 	ldh a, [hFFBB]
-	ld [wC27E], a
+	ld [wSavedCameraYHi], a
 	ldh a, [hPlayerX]
 	ld [wPlayerX], a
 	ldh a, [hFFA8]
@@ -294,13 +294,13 @@ RunPlayerFrame:
 	dec [hl]
 Jump_03_4230:
 	ldh a, [hCameraX]
-	ld [wC27B], a
+	ld [wSavedCameraX], a
 	ldh a, [hFFB9]
-	ld [wC27C], a
+	ld [wSavedCameraXHi], a
 	ldh a, [hCameraY]
-	ld [wC27D], a
+	ld [wSavedCameraY], a
 	ldh a, [hFFBB]
-	ld [wC27E], a
+	ld [wSavedCameraYHi], a
 	ldh a, [hPlayerX]
 	ld [wPlayerX], a
 	ldh a, [hFFA8]
@@ -320,7 +320,7 @@ Jump_03_4230:
 	ld a, [wGameMode]
 	cp $07
 	ret nz
-	ld a, [wC38D]
+	ld a, [wRaceStarted]
 	and a
 	ret z
 	call UpdateVsFlipTimer
@@ -765,7 +765,7 @@ Jump_03_4596:
 	bit 7, a
 	jr z, Jump_03_45be
 	ld hl, hPlayerY
-	ld a, [wC201]
+	ld a, [wJumpStartY]
 	sub [hl]
 	cp $10
 	jr c, Jump_03_45b7
@@ -784,18 +784,18 @@ Jump_03_45bc:
 	xor a
 	ld [hl], a
 Jump_03_45be:
-	ld a, [wC205]
-	ld [wC203], a
-	ld a, [wC206]
-	ld [wC204], a
-	ld a, [wC203]
+	ld a, [wPlayerFallGravity]
+	ld [wPlayerGravity], a
+	ld a, [wPlayerFallGravityHi]
+	ld [wPlayerGravityHi], a
+	ld a, [wPlayerGravity]
 	ld e, a
-	ld a, [wC204]
+	ld a, [wPlayerGravityHi]
 	ld d, a
 Jump_03_45d2:
-	ld a, [wC200]
+	ld a, [wPlayerYSpeedSub]
 	add a, e
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 	ldh a, [hPlayerYSpeed]
 	adc a, d
 	bit 7, a
@@ -877,7 +877,7 @@ Jump_03_466e:
 	cp e
 	jr nz, Jump_03_467a
 	xor a
-	ld [wC207], a
+	ld [wPlayerSkidding], a
 	ret
 Jump_03_467a:
 	ldh a, [hPlayerXSpeed]
@@ -891,7 +891,7 @@ Jump_03_4682:
 	ld a, $03
 	ld [wPlayerAnimFrame], a
 	ld [wC1C6], a
-	ld [wC207], a
+	ld [wPlayerSkidding], a
 	xor a
 	ld [wC1FF], a
 	ld e, $20
@@ -903,7 +903,7 @@ Jump_03_4682:
 	ld d, $e8
 Jump_03_46a2:
 	ld a, e
-	ld [wC20A], a
+	ld [wSkidDirection], a
 	ld a, d
 	ldh [hPlayerXSpeed], a
 	ret
@@ -930,7 +930,7 @@ Jump_03_46c9:
 	ld a, e
 	ldh [hPlayerXSpeed], a
 	xor a
-	ld [wC207], a
+	ld [wPlayerSkidding], a
 Jump_03_46d4:
 	ret
 Data_03_46d5:
@@ -1015,15 +1015,15 @@ Jump_03_4765:
 	cp $90
 	jr nc, Jump_03_477d
 Jump_03_4771:
-	ld a, [wC200]
+	ld a, [wPlayerYSpeedSub]
 	add a, $00
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 	ld a, $01
 	jr Jump_03_4787
 Jump_03_477d:
-	ld a, [wC200]
+	ld a, [wPlayerYSpeedSub]
 	add a, $80
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 	ld a, $05
 Jump_03_4787:
 	adc a, [hl]
@@ -1244,7 +1244,7 @@ Jump_03_4911:
 	ldh [hGameState], a
 	ld a, $01
 Jump_03_4917:
-	ld [wC28E], a
+	ld [wLostLifeFlag], a
 	xor a
 	ld [wPlayerFire], a
 	ld [wPlayerBig], a
@@ -1254,7 +1254,7 @@ Jump_03_4922:
 	ret
 Jump_03_4924:
 	xor a
-	ld [wC36A], a
+	ld [wVsOutcome], a
 	inc a
 	ld [wC168], a
 	ld a, $25
@@ -1294,7 +1294,7 @@ Jump_03_495f:
 	inc e
 Jump_03_4968:
 	ld a, e
-	ld [wC36A], a
+	ld [wVsOutcome], a
 	xor a
 	ld [wC168], a
 	inc a
@@ -1315,7 +1315,7 @@ CheckVsKnockOpponent:
 	cp $04
 	ret nz
 Jump_03_498d:
-	ld a, [wC3A6]
+	ld a, [wVsShakeActive]
 	and a
 	ret nz
 	ldh a, [hJoypadPressed]
@@ -1399,9 +1399,9 @@ Jump_03_498d:
 	ld a, $43
 	ldh [hSFX1Request], a
 	ld a, $01
-	ld [wC3A6], a
+	ld [wVsShakeActive], a
 	ld a, $05
-	ld [wC3A7], a
+	ld [wVsShakeCounter], a
 	ret
 Jump_03_4a24:
 	ld hl, wPlayerDeathTimer
@@ -1479,7 +1479,7 @@ Jump_03_4ad1:
 	ldh [hPlayerX], a
 	ret
 Jump_03_4ad6:
-	ld hl, wC20B
+	ld hl, wFlagpoleTimer
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
@@ -1567,8 +1567,8 @@ Jump_03_4b91:
 	ldh [hPlayerX], a
 	xor a
 	ld [wPlayerAnimFrame], a
-	ld [wC20B], a
-	ld [wC20C], a
+	ld [wFlagpoleTimer], a
+	ld [wFlagpoleTimerHi], a
 	ld hl, wPlayerSubState
 	inc [hl]
 	ld a, $04
@@ -1579,7 +1579,7 @@ Jump_03_4b91:
 	ld d, [hl]
 	push de
 	call ReduceToLastDigit
-	ld hl, wC280
+	ld hl, wFireworksLeft
 	ld [hl], e
 	pop de
 	ld a, e
@@ -1596,14 +1596,14 @@ Jump_03_4bc6:
 	push de
 	push hl
 	xor a
-	ld [wC27F], a
+	ld [wFireworkIndex], a
 	ld a, $30
-	ld [wC281], a
+	ld [wFireworkDelay], a
 	ld a, $96
 	ld [wC1D1], a
 	ld hl, wPlayerSubState
 	inc [hl]
-	ld a, [wC280]
+	ld a, [wFireworksLeft]
 	cp $01
 	jr z, Jump_03_4bf2
 	cp $03
@@ -1671,13 +1671,13 @@ Jump_03_4c39:
 Data_03_4c3b:
 	db $f0, $ff, $b0, $ff, $e0, $ff, $c0, $ff, $08, $00, $c0, $ff, $e0, $ff, $d0, $ff
 Jump_03_4c4b:
-	ld hl, wC281
+	ld hl, wFireworkDelay
 	ld a, [hl]
 	dec [hl]
 	and a
 	ret nz
 	ld [hl], $20
-	ld a, [wC27F]
+	ld a, [wFireworkIndex]
 	sla a
 	sla a
 	ld e, a
@@ -1706,12 +1706,12 @@ Jump_03_4c4b:
 	ld de, $0008
 	ld a, $01
 	call StartRumble
-	ld hl, wC27F
+	ld hl, wFireworkIndex
 	ld a, [hl]
 	inc a
 	and $03
 	ld [hl], a
-	ld hl, wC280
+	ld hl, wFireworksLeft
 	dec [hl]
 	ld a, [hl]
 	and a
@@ -1731,22 +1731,22 @@ Jump_03_4cac:
 	dec [hl]
 	ret
 Jump_03_4cb5:
-	ld a, [wC20C]
+	ld a, [wFlagpoleTimerHi]
 	cp $01
 	jr z, Jump_03_4cbf
 	jr nc, Jump_03_4cc5
 	ret
 Jump_03_4cbf:
-	ld a, [wC20B]
+	ld a, [wFlagpoleTimer]
 	cp $2c
 	ret c
 Jump_03_4cc5:
 	xor a
-	ld [wC28E], a
+	ld [wLostLifeFlag], a
 	ld [wFurthestScreen], a
 	ld [wC182], a
-	ld [wC20B], a
-	ld [wC20C], a
+	ld [wFlagpoleTimer], a
+	ld [wFlagpoleTimerHi], a
 	ld a, [wChallengeMode]
 	and a
 	jr z, Jump_03_4ce0
@@ -1981,7 +1981,7 @@ JumpTable_03_4e75:
 	dw Jump_03_542a
 Jump_03_4e8d:
 	xor a
-	ld [wC28E], a
+	ld [wLostLifeFlag], a
 	ld [wD2F6], a
 	ld de, $0000
 Jump_03_4e97:
@@ -2002,9 +2002,9 @@ Jump_03_4e97:
 	jr z, Jump_03_4ee1
 	call CheckBridgeTileOffScreen
 	jr c, Jump_03_4eca
-	ld a, [wC265]
+	ld a, [wCastleEndX]
 	ldh [hFF97], a
-	ld a, [wC267]
+	ld a, [wCastleEndY]
 	sub $10
 	ldh [hFF98], a
 	ld de, $0003
@@ -2012,10 +2012,10 @@ Jump_03_4e97:
 	call QueueMetatileDraw
 Jump_03_4eca:
 	ld a, $04
-	ld [wC269], a
-	ld [wC268], a
+	ld [wCastleEndTimer], a
+	ld [wBowserCastleEndAnim], a
 	xor a
-	ld [wC26A], a
+	ld [wBridgeTilesRemoved], a
 	ld hl, wPlayerSubState
 	inc [hl]
 	ret
@@ -2037,7 +2037,7 @@ Jump_03_4ee1:
 	jp z, Jump_03_5030
 	jp Jump_03_5039
 Jump_03_4efc:
-	ld hl, wC269
+	ld hl, wCastleEndTimer
 	dec [hl]
 	ld a, [hl]
 	and a
@@ -2051,26 +2051,26 @@ Jump_03_4efc:
 	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_03_4f3d
-	ld a, [wC265]
+	ld a, [wCastleEndX]
 	ldh [hFF97], a
-	ld a, [wC267]
+	ld a, [wCastleEndY]
 	ldh [hFF98], a
 	ld de, $0003
 	ld a, $03
 	call QueueMetatileDraw
-	ld a, [wC265]
+	ld a, [wCastleEndX]
 	sub $10
-	ld [wC265], a
+	ld [wCastleEndX], a
 	ret nc
 	ld a, $20
-	ld [wC269], a
+	ld [wCastleEndTimer], a
 	ld hl, wPlayerSubState
 	inc [hl]
 	ret
 Jump_03_4f3d:
-	ld a, [wC265]
+	ld a, [wCastleEndX]
 	ldh [hFF97], a
-	ld a, [wC267]
+	ld a, [wCastleEndY]
 	ldh [hFF98], a
 	call CheckBridgeTileOffScreen
 	jr c, Jump_03_4f54
@@ -2080,18 +2080,18 @@ Jump_03_4f3d:
 Jump_03_4f54:
 	ld a, $06
 	ldh [rSVBK], a
-	ld a, [wC266]
+	ld a, [wCastleEndXHi]
 	and $0f
 	ld d, a
 	ld e, $00
 	ld hl, wD000
 	add hl, de
 	ld d, $00
-	ld a, [wC267]
+	ld a, [wCastleEndY]
 	and $f0
 	ld e, a
 	add hl, de
-	ld a, [wC265]
+	ld a, [wCastleEndX]
 	and $f0
 	swap a
 	ld e, a
@@ -2099,19 +2099,19 @@ Jump_03_4f54:
 	ld [hl], $03
 	xor a
 	ldh [rSVBK], a
-	ld a, [wC265]
+	ld a, [wCastleEndX]
 	sub $10
-	ld [wC265], a
-	ld a, [wC266]
+	ld [wCastleEndX], a
+	ld a, [wCastleEndXHi]
 	sbc a, $00
-	ld [wC266], a
+	ld [wCastleEndXHi], a
 	ld e, $0d
 	ld a, [wArea]
 	cp $3d
 	jr z, Jump_03_4f96
 	ld e, $0c
 Jump_03_4f96:
-	ld hl, wC26A
+	ld hl, wBridgeTilesRemoved
 	inc [hl]
 	ld a, [hl]
 	cp e
@@ -2119,12 +2119,12 @@ Jump_03_4f96:
 	xor a
 	ld [hl], a
 	ld a, $20
-	ld [wC269], a
+	ld [wCastleEndTimer], a
 	ld hl, wPlayerSubState
 	inc [hl]
 	ret
 Jump_03_4fa9:
-	ld hl, wC269
+	ld hl, wCastleEndTimer
 	dec [hl]
 	ld a, [hl]
 	and a
@@ -2157,7 +2157,7 @@ Jump_03_4fcb:
 	ld hl, wObjectXSpeed
 	add hl, de
 	ld [hl], a
-	ld [wC268], a
+	ld [wBowserCastleEndAnim], a
 	ld a, $4a
 	ldh [hSFX1Request], a
 	ld hl, wPlayerSubState
@@ -2228,34 +2228,34 @@ Jump_03_505f:
 	ld e, a
 	and $0f
 	swap a
-	ld [wC265], a
+	ld [wCastleEndX], a
 	ld a, e
 	and $f0
 	swap a
-	ld [wC267], a
+	ld [wCastleEndY], a
 Jump_03_5070:
 	ret
 Jump_03_5071:
 	ld a, $01
-	ld [wC264], a
+	ld [wCastleCameraFree], a
 	ld a, $10
 	ld [wPlayerInput], a
 	call UpdatePlayerWalkAndFall
 	call UpdatePlayerFacingAndAnim
 	call UpdatePlayerBlocks
 	call StorePlayerMovement
-	ld hl, wC267
+	ld hl, wCastleEndY
 	ldh a, [hFFA8]
 	cp [hl]
 	jr nz, Jump_03_50a4
-	ld hl, wC265
+	ld hl, wCastleEndX
 	ldh a, [hPlayerX]
 	cp [hl]
 	jr c, Jump_03_50a4
 	ld hl, wPlayerSubState
 	inc [hl]
 	ld a, $10
-	ld [wC269], a
+	ld [wCastleEndTimer], a
 	xor a
 	ld [wPlayerAnimFrame], a
 Jump_03_50a4:
@@ -2295,14 +2295,14 @@ Jump_03_50d9:
 	ld a, [wAreaLastScreen]
 	dec a
 	ldh [hFFB9], a
-	ld hl, wC269
+	ld hl, wCastleEndTimer
 	dec [hl]
 	ld a, [hl]
 	and a
 	ret nz
 	ld [hl], $20
 	xor a
-	ld [wC265], a
+	ld [wCastleEndX], a
 	ld hl, wPlayerSubState
 	inc [hl]
 	ld a, [wChallengeMode]
@@ -2351,7 +2351,7 @@ Data_03_5315:
 Data_03_5339:
 	INCBIN "data/bank_03_513e.bin", $1fb, $10
 Jump_03_5349:
-	ld hl, wC269
+	ld hl, wCastleEndTimer
 	dec [hl]
 	ld a, [hl]
 	and a
@@ -2389,7 +2389,7 @@ Jump_03_5376:
 Jump_03_5382:
 	ld e, $0c
 Jump_03_5384:
-	ld a, [wC265]
+	ld a, [wCastleEndX]
 	sla a
 	ld l, a
 	ld h, $00
@@ -2417,9 +2417,9 @@ Jump_03_539f:
 	ld a, e
 	cp c
 	jr nz, Jump_03_539f
-	ld a, [wC265]
+	ld a, [wCastleEndX]
 	inc a
-	ld [wC265], a
+	ld [wCastleEndX], a
 	cp $03
 	jr nz, Jump_03_53ce
 	ld hl, wPlayerSubState
@@ -2432,7 +2432,7 @@ Jump_03_539f:
 	ld [hl], $09
 Jump_03_53c9:
 	ld a, $f0
-	ld [wC269], a
+	ld [wCastleEndTimer], a
 Jump_03_53ce:
 	ret
 Jump_03_53cf:
@@ -2442,7 +2442,7 @@ Jump_03_53cf:
 	jr z, Jump_03_53e2
 	push hl
 	ld a, $f0
-	ld [wC269], a
+	ld [wCastleEndTimer], a
 	ld hl, wPlayerSubState
 	inc [hl]
 	pop hl
@@ -2451,17 +2451,17 @@ Jump_03_53e2:
 Jump_03_53e5:
 	ret
 Jump_03_53e6:
-	ld hl, wC269
+	ld hl, wCastleEndTimer
 	dec [hl]
 	ld a, [hl]
 	and a
 	ret nz
 	xor a
-	ld [wC28E], a
+	ld [wLostLifeFlag], a
 	ld [wFurthestScreen], a
 	ld [wC182], a
-	ld [wC20B], a
-	ld [wC20C], a
+	ld [wFlagpoleTimer], a
+	ld [wFlagpoleTimerHi], a
 	ld a, [wChallengeMode]
 	and a
 	jr z, Jump_03_5408
@@ -2472,7 +2472,7 @@ Jump_03_5408:
 	jp Jump_03_4cf4
 
 CastleEndCountdown:
-	ld hl, wC269
+	ld hl, wCastleEndTimer
 	ld a, [hl]
 	cp $00
 	jr z, Jump_03_541e
@@ -2485,8 +2485,8 @@ Jump_03_541c:
 	ret
 Jump_03_541e:
 	xor a
-	ld [wC265], a
-	ld [wC269], a
+	ld [wCastleEndX], a
+	ld [wCastleEndTimer], a
 	ld hl, wPlayerSubState
 	inc [hl]
 Jump_03_5429:
@@ -2519,7 +2519,7 @@ Jump_03_5438:
 RecordGameCompletion:
 	ld hl, wC169
 	set 0, [hl]
-	ld hl, wC362
+	ld hl, wGameBeaten
 	ld a, [wLevel]
 	ld [hl], a
 	ld a, [wSecondQuest]
@@ -2663,11 +2663,11 @@ Jump_03_556f:
 	ld [wPlayerState], a
 	xor a
 	ldh [hPlayerYFraction], a
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 	ldh a, [hPlayerY]
-	ld [wC201], a
+	ld [wJumpStartY], a
 	ldh a, [hFFAA]
-	ld [wC202], a
+	ld [wJumpStartYHi], a
 	ld a, $20
 	ld [wC1C7], a
 	ldh a, [hPlayerXSpeed]
@@ -2709,15 +2709,15 @@ Jump_03_55c3:
 	ld hl, Data_03_552d
 	add hl, de
 	ld a, [hli]
-	ld [wC203], a
+	ld [wPlayerGravity], a
 	ld a, [hl]
-	ld [wC204], a
+	ld [wPlayerGravityHi], a
 	ld hl, Data_03_5537
 	add hl, de
 	ld a, [hli]
-	ld [wC205], a
+	ld [wPlayerFallGravity], a
 	ld a, [hl]
-	ld [wC206], a
+	ld [wPlayerFallGravityHi], a
 	srl e
 	ld hl, Data_03_5541
 	add hl, de
@@ -2836,9 +2836,9 @@ Jump_03_56a5:
 	call ApplyPlayerFriction
 Jump_03_56a8:
 	call ApplyPlayerXSpeed
-	ld a, [wC200]
+	ld a, [wPlayerYSpeedSub]
 	add a, $aa
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 	ld a, $08
 	ld hl, hPlayerYSpeed
 	adc a, [hl]
@@ -2907,9 +2907,9 @@ Jump_03_571c:
 	jr z, Jump_03_5728
 	ld bc, $0180
 Jump_03_5728:
-	ld a, [wC200]
+	ld a, [wPlayerYSpeedSub]
 	add a, c
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 	ldh a, [hPlayerYSpeed]
 	adc a, b
 	bit 7, a
@@ -2959,11 +2959,11 @@ AcceleratePlayerX:
 	ld a, [wC1FF]
 	and a
 	jr z, Jump_03_57c2
-	ld a, [wC207]
+	ld a, [wPlayerSkidding]
 	and a
 	jr z, Jump_03_57c2
 	xor a
-	ld [wC207], a
+	ld [wPlayerSkidding], a
 	ld c, $00
 	ldh a, [hAreaFlags]
 	and $0f
@@ -3400,9 +3400,9 @@ UpdateCamera:
 	jr nz, Jump_03_5a7f
 	xor a
 	ld [wCameraLook], a
-	ld [wC262], a
-	ld [wC261], a
-	ld [wC263], a
+	ld [wCameraLookAux2], a
+	ld [wCameraLookAux1], a
+	ld [wCameraLookAux3], a
 Jump_03_5a7f:
 	ld a, [wCameraLook]
 	and a
@@ -3844,10 +3844,10 @@ Jump_03_5da0:
 	ld c, a
 	ld a, [wPlayerDY]
 	ld b, a
-	call ScrollCameraUpByC260
+	call ApplyCameraScrollUp
 	call UpdateCameraPan
 	call UpdateVsScreenShake
-	ld a, [wC282]
+	ld a, [wCameraYAltFollow]
 	and a
 	jr z, Jump_03_5dd0
 	bit 7, b
@@ -3884,7 +3884,7 @@ Jump_03_5def:
 	cp $50
 	ret c
 	xor a
-	ld [wC260], a
+	ld [wCameraScrollUpLeft], a
 Jump_03_5dfb:
 	ld a, [wC1FA]
 	and a
@@ -4024,7 +4024,7 @@ Jump_03_5f41:
 	ldh a, [hPlayerX]
 	sub [hl]
 	ld e, a
-	ld hl, wC3B1
+	ld hl, wBooXHi
 	ldh a, [hFFA8]
 	sbc a, [hl]
 	ld d, a
@@ -4151,7 +4151,7 @@ UpdateVsScreenShake:
 	ld a, [wGameMode]
 	cp $02
 	ret nz
-	ld a, [wC3A6]
+	ld a, [wVsShakeActive]
 	and a
 	ret z
 	ld d, $ff
@@ -4162,7 +4162,7 @@ UpdateVsScreenShake:
 	ld d, $01
 	ld e, $ff
 Jump_03_6017:
-	ld a, [wC3A7]
+	ld a, [wVsShakeCounter]
 	sub $01
 	bit 7, a
 	jr z, Jump_03_602d
@@ -4170,11 +4170,11 @@ Jump_03_6017:
 	cp $fa
 	jr nc, Jump_03_602d
 	xor a
-	ld [wC3A6], a
-	ld [wC3A7], a
+	ld [wVsShakeActive], a
+	ld [wVsShakeCounter], a
 	ret
 Jump_03_602d:
-	ld [wC3A7], a
+	ld [wVsShakeCounter], a
 	ldh a, [hCameraY]
 	add a, e
 	cp $70
@@ -4190,13 +4190,13 @@ Jump_03_6039:
 	ld b, $00
 	ret
 
-ScrollCameraUpByC260:
-	ld a, [wC260]
+ApplyCameraScrollUp:
+	ld a, [wCameraScrollUpLeft]
 	and a
 	ret z
-	ld a, [wC260]
+	ld a, [wCameraScrollUpLeft]
 	sub $02
-	ld [wC260], a
+	ld [wCameraScrollUpLeft], a
 	ldh a, [hCameraY]
 	sub $02
 	ldh [hCameraY], a
@@ -4260,7 +4260,7 @@ Jump_03_60ab:
 Jump_03_60bb:
 	xor a
 	ld [wCameraLook], a
-	ld [wC261], a
+	ld [wCameraLookAux1], a
 	ld [wCameraPan], a
 	ret
 
@@ -4281,9 +4281,9 @@ Jump_03_60da:
 	ldh [hCameraY], a
 	xor a
 	ld [wCameraLook], a
-	ld [wC261], a
-	ld [wC263], a
-	ld [wC262], a
+	ld [wCameraLookAux1], a
+	ld [wCameraLookAux3], a
+	ld [wCameraLookAux2], a
 	ld [wCameraPan], a
 	ret
 
@@ -4316,7 +4316,7 @@ Jump_03_611b:
 	and $0f
 	cp $04
 	jr nz, Jump_03_612b
-	ld a, [wC264]
+	ld a, [wCastleCameraFree]
 	and a
 	jr nz, Jump_03_612b
 	scf
@@ -4709,13 +4709,13 @@ Jump_03_63c7:
 	ld a, [wC1C6]
 	cp $03
 	jr nz, Jump_03_63e3
-	ld a, [wC20A]
+	ld a, [wSkidDirection]
 	bit 5, a
 	jr z, Jump_03_63fc
 	jr Jump_03_63ee
 Jump_03_63e3:
 	ld a, [wPlayerInput]
-	ld [wC20A], a
+	ld [wSkidDirection], a
 	bit 5, a
 	jp z, Jump_03_63fc
 Jump_03_63ee:
@@ -4723,7 +4723,7 @@ Jump_03_63ee:
 	bit 7, a
 	jp z, Jump_03_640f
 	xor a
-	ld [wC207], a
+	ld [wPlayerSkidding], a
 	jp Jump_03_6449
 Jump_03_63fc:
 	bit 4, a
@@ -4732,7 +4732,7 @@ Jump_03_63fc:
 	bit 7, a
 	jp nz, Jump_03_640f
 	xor a
-	ld [wC207], a
+	ld [wPlayerSkidding], a
 	jp Jump_03_6449
 Jump_03_640f:
 	ldh a, [hAreaFlags]
@@ -4742,14 +4742,14 @@ Jump_03_640f:
 	ld a, [wC1C6]
 	cp $03
 	jr nz, Jump_03_6427
-	ld hl, wC208
+	ld hl, wSkidSoundTimer
 	inc [hl]
 	ld a, [hl]
 	cp $05
 	jr c, Jump_03_6438
 Jump_03_6427:
 	xor a
-	ld [wC208], a
+	ld [wSkidSoundTimer], a
 	ld l, $74
 	ld a, [wPlayerBig]
 	and a
@@ -4762,7 +4762,7 @@ Jump_03_6438:
 	ld a, $03
 	ld [wPlayerAnimFrame], a
 	ld [wC1C6], a
-	ld [wC207], a
+	ld [wPlayerSkidding], a
 	xor a
 	ld [wC1FF], a
 	scf
@@ -4879,23 +4879,23 @@ UpdatePlayerBlocks:
 FindPlayerBlockContacts:
 	xor a
 	ld [wBlockContacts], a
-	ld [wC210], a
-	ld [wC211], a
-	ld [wC212], a
-	ld [wC213], a
-	ld [wC214], a
-	ld [wC215], a
-	ld [wC216], a
-	ld [wC217], a
-	ld [wC218], a
-	ld [wC219], a
-	ld [wC21A], a
-	ld [wC21B], a
-	ld [wC21C], a
-	ld [wC21D], a
-	ld [wC21E], a
-	ld [wC21F], a
-	ld [wC220], a
+	ld [wBumpBlockContacts], a
+	ld [wBrickContacts], a
+	ld [wCoinContacts], a
+	ld [wSidePipeContacts], a
+	ld [wCastleEndContacts], a
+	ld [wHiddenBlockContacts], a
+	ld [wCoinBlockContacts], a
+	ld [wPipeTopLeftContacts], a
+	ld [wPipeTopRightContacts], a
+	ld [wRedCoinContacts], a
+	ld [wTenCoinBlockContacts], a
+	ld [wToggleSwitchContacts], a
+	ld [wHurtContacts], a
+	ld [wBump81Contacts], a
+	ld [wFlipSwitchContacts], a
+	ld [wSpringBlockContacts], a
+	ld [wSpringContacts], a
 	ld d, $00
 	ld a, [wPlayerAnimFrame]
 	cp $0b
@@ -4910,27 +4910,27 @@ Jump_03_655c:
 	ld hl, PlayerTestPointCount
 	add hl, de
 	ld a, [hl]
-	ld [wC23D], a
+	ld [wTestPointCount], a
 	pop af
 	sla a
 	ld e, a
 	ld hl, PlayerTestPointsX
 	add hl, de
 	ld a, [hli]
-	ld [wC239], a
+	ld [wTestPointXOffsets], a
 	ld a, [hl]
-	ld [wC23A], a
+	ld [wTestPointXOffsetsHi], a
 	ld hl, PlayerTestPointsY
 	add hl, de
 	ld a, [hli]
-	ld [wC23B], a
+	ld [wTestPointYOffsets], a
 	ld a, [hl]
-	ld [wC23C], a
+	ld [wTestPointYOffsetsHi], a
 	ld de, $0000
 Jump_03_6585:
-	ld a, [wC239]
+	ld a, [wTestPointXOffsets]
 	ld l, a
-	ld a, [wC23A]
+	ld a, [wTestPointXOffsetsHi]
 	ld h, a
 	add hl, de
 	ld a, [hl]
@@ -4940,18 +4940,18 @@ Jump_03_6585:
 	ldh a, [hFFA8]
 	adc a, $00
 	ldh [hFF98], a
-	ld hl, wC229
+	ld hl, wTestPointXHi
 	add hl, de
 	ld [hl], a
 	ldh a, [hFF97]
-	ld hl, wC221
+	ld hl, wTestPointX
 	add hl, de
 	ld [hl], a
 	and $f0
 	ldh [hFF97], a
-	ld a, [wC23B]
+	ld a, [wTestPointYOffsets]
 	ld l, a
-	ld a, [wC23C]
+	ld a, [wTestPointYOffsetsHi]
 	ld h, a
 	add hl, de
 	ldh a, [hPlayerY]
@@ -4961,7 +4961,7 @@ Jump_03_6585:
 	adc a, $00
 	and a
 	jr nz, Jump_03_65d7
-	ld hl, wC231
+	ld hl, wTestPointY
 	add hl, de
 	ldh a, [hFF99]
 	ld [hl], a
@@ -4975,12 +4975,12 @@ Jump_03_6585:
 	call TestBlockAtPoint
 	pop de
 Jump_03_65d7:
-	ld hl, wC23D
+	ld hl, wTestPointCount
 	inc e
 	ld a, e
 	cp [hl]
 	jp nz, Jump_03_6585
-	ld a, [wC21C]
+	ld a, [wHurtContacts]
 	and a
 	jr z, Jump_03_6632
 	ld a, [wPlayerBlinkTimer]
@@ -5022,7 +5022,7 @@ Jump_03_65ff:
 	ld a, [wAreaMusic]
 	ld [wMusicRequest], a
 Jump_03_6632:
-	ld a, [wC213]
+	ld a, [wSidePipeContacts]
 	and $0c
 	jr z, Jump_03_667a
 	ld a, [wPlayerState]
@@ -5084,13 +5084,13 @@ Jump_03_669f:
 	and $6c
 	jr z, Jump_03_66c7
 	call PushPlayerOutOfWall
-	ld a, [wC231]
+	ld a, [wTestPointY]
 	and $0f
 	cp $06
 	jp nc, Jump_03_6833
 Jump_03_66c7:
 	ld hl, hPlayerY
-	ld a, [wC231]
+	ld a, [wTestPointY]
 	and $0f
 	xor $ff
 	inc a
@@ -5098,10 +5098,10 @@ Jump_03_66c7:
 	ld [hl], a
 	ld a, $01
 	ld [wPlayerOnGround], a
-	ld a, [wC217]
+	ld a, [wPipeTopLeftContacts]
 	and $01
 	jr z, Jump_03_6713
-	ld a, [wC218]
+	ld a, [wPipeTopRightContacts]
 	and $02
 	jr z, Jump_03_6713
 	ld a, [wPlayerInput]
@@ -5126,7 +5126,7 @@ Jump_03_66c7:
 Jump_03_6713:
 	xor a
 	ld [wPlayerInput], a
-	ld a, [wC214]
+	ld a, [wCastleEndContacts]
 	and $03
 	jp z, Jump_03_67a6
 	ld a, [wPlayerState]
@@ -5146,7 +5146,7 @@ Jump_03_6713:
 	jr Jump_03_67a6
 Jump_03_673f:
 	ld a, $01
-	ld [wC36A], a
+	ld [wVsOutcome], a
 	inc a
 	ld [wD186], a
 	ld a, $03
@@ -5165,25 +5165,25 @@ Jump_03_674e:
 	inc a
 	ld [wC1F3], a
 	ld de, $0001
-	ld hl, wC229
+	ld hl, wTestPointXHi
 	add hl, de
 	push hl
-	ld hl, wC221
+	ld hl, wTestPointX
 	add hl, de
 	ld a, [hl]
 	ldh [hFF97], a
 	sub $10
-	ld [wC265], a
+	ld [wCastleEndX], a
 	pop hl
 	ld a, [hl]
 	sbc a, $00
-	ld [wC266], a
-	ld hl, wC231
+	ld [wCastleEndXHi], a
+	ld hl, wTestPointY
 	add hl, de
 	ld a, [hl]
 	ldh [hFF98], a
 	add a, $20
-	ld [wC267], a
+	ld [wCastleEndY], a
 	call CheckBridgeTileOffScreen
 	jr c, Jump_03_679c
 	ld de, $0003
@@ -5201,9 +5201,9 @@ Jump_03_67a6:
 	xor a
 	ldh [hPlayerYSpeed], a
 	ldh [hPlayerYFraction], a
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 Jump_03_67b5:
-	ld a, [wC21F]
+	ld a, [wSpringBlockContacts]
 	and $03
 	jr z, Jump_03_6811
 	ld de, $0000
@@ -5227,21 +5227,21 @@ Jump_03_67c4:
 	ldh [hFF9E], a
 	ld a, c
 	ldh [hFF9F], a
-	ld hl, wC221
+	ld hl, wTestPointX
 	add hl, de
 	ld a, [hl]
 	and $f0
 	ldh [hFF97], a
-	ld hl, wC229
+	ld hl, wTestPointXHi
 	add hl, de
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wC231
+	ld hl, wTestPointY
 	add hl, de
 	ld a, [hl]
 	and $f0
 	ldh [hFF99], a
-	ld hl, wC23E
+	ld hl, wTestPointBlocks
 	add hl, de
 	ld a, [hl]
 	ldh [hFF9B], a
@@ -5252,9 +5252,9 @@ Jump_03_67c4:
 	ld [wPlayerOnGround], a
 	ldh [hPlayerYSpeed], a
 	ldh [hPlayerYFraction], a
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 Jump_03_6811:
-	ld a, [wC220]
+	ld a, [wSpringContacts]
 	and $03
 	jr z, Jump_03_6833
 	ld de, $0000
@@ -5327,23 +5327,23 @@ Jump_03_6897:
 	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jp z, Jump_03_69e6
-	ld a, [wC215]
+	ld a, [wHiddenBlockContacts]
 	and $10
 	jr z, Jump_03_68ac
-	ld a, [wC215]
+	ld a, [wHiddenBlockContacts]
 	and $6c
 	jr z, Jump_03_68bc
 Jump_03_68ac:
 	ld a, [wBlockContacts]
 	and $10
 	jp z, Jump_03_69e6
-	ld a, [wC211]
+	ld a, [wBrickContacts]
 	and $10
 	jp nz, Jump_03_69e6
 Jump_03_68bc:
 	xor a
 	ldh [hPlayerYFraction], a
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 	ld [wC1C7], a
 	ld a, $18
 	ldh [hPlayerYSpeed], a
@@ -5351,7 +5351,7 @@ Jump_03_68bc:
 	ld a, $03
 	call StartRumble
 	ld de, $0004
-	ld hl, wC231
+	ld hl, wTestPointY
 	add hl, de
 	ld a, [hl]
 	and $0f
@@ -5361,19 +5361,19 @@ Jump_03_68bc:
 	ld hl, hPlayerY
 	add a, [hl]
 	ld [hl], a
-	ld a, [wC21E]
+	ld a, [wFlipSwitchContacts]
 	and $10
 	jp nz, Jump_03_69dd
-	ld a, [wC21B]
+	ld a, [wToggleSwitchContacts]
 	and $10
 	jp nz, Jump_03_69c5
-	ld a, [wC215]
+	ld a, [wHiddenBlockContacts]
 	and $10
 	jr nz, Jump_03_6912
-	ld a, [wC210]
+	ld a, [wBumpBlockContacts]
 	and $10
 	jr nz, Jump_03_6912
-	ld a, [wC21C]
+	ld a, [wHurtContacts]
 	and $10
 	jp nz, Jump_03_69e6
 	ld a, $43
@@ -5398,28 +5398,28 @@ Jump_03_6912:
 	ld a, c
 	ldh [hFF9F], a
 	ld de, $0004
-	ld hl, wC221
+	ld hl, wTestPointX
 	add hl, de
 	ld a, [hl]
 	and $f0
 	ldh [hFF97], a
-	ld hl, wC229
+	ld hl, wTestPointXHi
 	add hl, de
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wC231
+	ld hl, wTestPointY
 	add hl, de
 	ld a, [hl]
 	and $f0
 	ldh [hFF99], a
-	ld hl, wC23E
+	ld hl, wTestPointBlocks
 	add hl, de
 	ld a, [hl]
 	ldh [hFF9B], a
-	ld a, [wC21D]
+	ld a, [wBump81Contacts]
 	and $10
 	jr nz, Jump_03_69d5
-	ld a, [wC216]
+	ld a, [wCoinBlockContacts]
 	and $10
 	jr nz, Jump_03_6977
 	ldh a, [hFF9B]
@@ -5439,13 +5439,13 @@ Jump_03_6977:
 	jr z, Jump_03_69b7
 	xor a
 	ld [wD2E5], a
-	ld a, [wC21A]
+	ld a, [wTenCoinBlockContacts]
 	and $10
 	jr z, Jump_03_69aa
 	ld a, $01
 	ld [wD2E5], a
 	srl e
-	ld hl, wC278
+	ld hl, wMultiCoinCounts
 	add hl, de
 	inc [hl]
 	ld a, [hl]
@@ -5494,7 +5494,7 @@ Jump_03_69dd:
 	call HitVsFlipSwitch
 	jr Jump_03_69b7
 Jump_03_69e6:
-	ld a, [wC211]
+	ld a, [wBrickContacts]
 	and $10
 	jr z, Jump_03_6a4e
 	ldh a, [hPlayerYSpeed]
@@ -5503,7 +5503,7 @@ Jump_03_69e6:
 	xor a
 	ldh [hPlayerYSpeed], a
 	ldh [hPlayerYFraction], a
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 	ld [wC1C7], a
 	ld de, $0010
 	ld a, $03
@@ -5518,16 +5518,16 @@ Jump_03_69e6:
 	ldh [hFFA6], a
 	call SetBlockAtTestPoint
 	ld de, $0004
-	ld hl, wC221
+	ld hl, wTestPointX
 	add hl, de
 	ld a, [hl]
 	and $f0
 	ldh [hFF97], a
-	ld hl, wC229
+	ld hl, wTestPointXHi
 	add hl, de
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wC231
+	ld hl, wTestPointY
 	add hl, de
 	ld a, [hl]
 	and $f0
@@ -5548,7 +5548,7 @@ Jump_03_6a4e:
 	ret
 
 CollectTouchedCoins:
-	ld a, [wC212]
+	ld a, [wCoinContacts]
 	and $7c
 	ret z
 	ld de, $0002
@@ -5575,13 +5575,13 @@ Jump_03_6a6c:
 	ldh [hFFA6], a
 	call SetBlockAtTestPoint
 	pop de
-	ld a, [wC219]
+	ld a, [wRedCoinContacts]
 	and $7c
 	jr nz, Jump_03_6a92
 	call CollectCoin
-	ld a, [wC3A5]
+	ld a, [wAreaCoinCount]
 	inc a
-	ld [wC3A5], a
+	ld [wAreaCoinCount], a
 	jr Jump_03_6a95
 Jump_03_6a92:
 	call CollectRedCoin
@@ -5628,7 +5628,7 @@ PushPlayerOutOfWall:
 	jr nz, Jump_03_6ad5
 	inc e
 Jump_03_6ad5:
-	ld hl, wC221
+	ld hl, wTestPointX
 	add hl, de
 	ld a, [hl]
 	and $0f
@@ -5669,7 +5669,7 @@ Jump_03_6b10:
 	ldh [hPlayerX], a
 	ld a, [wC1CB]
 	ldh [hFFA8], a
-	ld hl, wC231
+	ld hl, wTestPointY
 	add hl, de
 	ld a, [hl]
 	and $0f
@@ -5719,7 +5719,7 @@ Jump_03_6b5d:
 	ret
 
 HitVsFlipSwitch:
-	ld a, [wC385]
+	ld a, [wFlipTimerPhase]
 	jr Jump_03_6b81
 Jump_03_6b6c:
 	ld a, [wLinkMaster]
@@ -5730,12 +5730,12 @@ Jump_03_6b6c:
 	add hl, de
 	ld e, [hl]
 	ld a, c
-	ld [wC385], a
+	ld [wFlipTimerPhase], a
 	call SetVsFlipTimerPhase
 	ret
 Jump_03_6b81:
 	ld c, $03
-	ld hl, wC384
+	ld hl, wFlipTimerDelay
 	ld [hl], $04
 	cp $06
 	jr c, Jump_03_6b6c
@@ -5747,10 +5747,10 @@ FindMultiCoinBlockSlot:
 	ldh [hFFA3], a
 	ld de, $0000
 Jump_03_6b96:
-	ld hl, wC272
+	ld hl, wMultiCoinBlockAddrs
 	add hl, de
 	ld b, [hl]
-	ld hl, wC273
+	ld hl, wMultiCoinBlockAddrsHi
 	add hl, de
 	ld a, [hl]
 	or b
@@ -5762,10 +5762,10 @@ Jump_03_6b96:
 	ldh a, [hFF9D]
 	cp b
 	jr nz, Jump_03_6bd3
-	ld hl, wC26D
+	ld hl, wMultiCoinTimersHi
 	add hl, de
 	ld b, [hl]
-	ld hl, wC26C
+	ld hl, wMultiCoinTimers
 	add hl, de
 	ld a, [hl]
 	or b
@@ -5777,10 +5777,10 @@ Jump_03_6bbf:
 	ldh a, [hFF9E]
 	ld [hl], a
 	ldh a, [hFF9D]
-	ld hl, wC272
+	ld hl, wMultiCoinBlockAddrs
 	add hl, de
 	ld [hl], a
-	ld hl, wC26C
+	ld hl, wMultiCoinTimers
 	add hl, de
 	ld [hl], $ec
 	inc hl
@@ -5800,16 +5800,16 @@ UpdateMultiCoinBlockTimers:
 	ret z
 	ld de, $0000
 Jump_03_6be4:
-	ld hl, wC26C
+	ld hl, wMultiCoinTimers
 	add hl, de
 	ld b, [hl]
-	ld hl, wC26D
+	ld hl, wMultiCoinTimersHi
 	add hl, de
 	ld a, [hl]
 	or b
 	jr z, Jump_03_6bfe
 	push hl
-	ld hl, wC26C
+	ld hl, wMultiCoinTimers
 	add hl, de
 	ld a, [hl]
 	sub $01
@@ -5827,16 +5827,16 @@ Jump_03_6bfe:
 
 CollectItemAboveBumpedBlock:
 	ld de, $0004
-	ld hl, wC229
+	ld hl, wTestPointXHi
 	add hl, de
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wC221
+	ld hl, wTestPointX
 	add hl, de
 	ld a, [hl]
 	and $f0
 	ldh [hFF97], a
-	ld hl, wC231
+	ld hl, wTestPointY
 	add hl, de
 	ld a, [hl]
 	and $f0
@@ -5871,11 +5871,11 @@ Jump_03_6c32:
 	rst $10
 	dwb FarSpawnBlockCoin
 	ld de, $0004
-	ld hl, wC221
+	ld hl, wTestPointX
 	add hl, de
 	ld a, [hl]
 	ldh [hFF97], a
-	ld hl, wC229
+	ld hl, wTestPointXHi
 	add hl, de
 	ld a, [hl]
 	ldh [hFF9E], a
@@ -5895,7 +5895,7 @@ Jump_03_6c32:
 	jr z, Jump_03_6c82
 	jr Jump_03_6c91
 Jump_03_6c82:
-	ld hl, wC231
+	ld hl, wTestPointY
 	add hl, de
 	ld a, [hl]
 	sub $10
@@ -5916,11 +5916,11 @@ Jump_03_6c9f:
 
 CheckBridgeTileOffScreen:
 	ld hl, hCameraX
-	ld a, [wC265]
+	ld a, [wCastleEndX]
 	sub [hl]
 	ldh [hFFA3], a
 	ld hl, hFFB9
-	ld a, [wC266]
+	ld a, [wCastleEndXHi]
 	sbc a, [hl]
 	ldh [hFFA4], a
 	ldh a, [hFFA3]
@@ -5937,11 +5937,11 @@ Jump_03_6cc0:
 	ret
 
 QueueMetatileAtTestPoint:
-	ld hl, wC221
+	ld hl, wTestPointX
 	add hl, de
 	ld a, [hl]
 	ldh [hFF97], a
-	ld hl, wC229
+	ld hl, wTestPointXHi
 	add hl, de
 	ld a, [hl]
 	ldh [hFF9E], a
@@ -5959,7 +5959,7 @@ QueueMetatileAtTestPoint:
 	adc a, $00
 	and a
 	ret nz
-	ld hl, wC231
+	ld hl, wTestPointY
 	add hl, de
 	ld a, [hl]
 	ldh [hFF98], a
@@ -5974,12 +5974,12 @@ QueueBlockMetatile:
 SetBlockAtTestPoint:
 	push de
 	srl e
-	ld hl, wC256
+	ld hl, wTestPointBlockBanks
 	add hl, de
 	ld a, [hl]
 	ld c, a
 	pop de
-	ld hl, wC246
+	ld hl, wTestPointBlockAddrs
 	add hl, de
 	ld a, [hli]
 	ld e, a
@@ -6040,16 +6040,16 @@ Jump_03_6e22:
 	push af
 	ld a, $00
 	ldh [rSVBK], a
-	ld hl, wC23E
+	ld hl, wTestPointBlocks
 	add hl, bc
 	ldh a, [hFF9F]
 	ld [hl], a
-	ld hl, wC256
+	ld hl, wTestPointBlockBanks
 	add hl, bc
 	ldh a, [hFFA6]
 	ld [hl], a
 	sla c
-	ld hl, wC246
+	ld hl, wTestPointBlockAddrs
 	add hl, bc
 	ldh a, [hFFA0]
 	ld [hli], a
@@ -6093,18 +6093,18 @@ SetBlockContactBit:
 Jump_03_6eac:
 	ret
 Jump_03_6ead:
-	ld hl, wC210
+	ld hl, wBumpBlockContacts
 	call SetBlockContactBit
 	jr Jump_03_6ea5
 Jump_03_6eb5:
-	ld hl, wC219
+	ld hl, wRedCoinContacts
 	call SetBlockContactBit
 Jump_03_6ebb:
-	ld hl, wC212
+	ld hl, wCoinContacts
 	call SetBlockContactBit
 	ret
 Jump_03_6ec2:
-	ld hl, wC213
+	ld hl, wSidePipeContacts
 	call SetBlockContactBit
 	jr Jump_03_6ea5
 Jump_03_6eca:
@@ -6113,11 +6113,11 @@ Jump_03_6eca:
 	jr nz, Jump_03_6ed2
 	jr Jump_03_6ead
 Jump_03_6ed2:
-	ld hl, wC211
+	ld hl, wBrickContacts
 	call SetBlockContactBit
 	jr Jump_03_6ea5
 Jump_03_6eda:
-	ld hl, wC214
+	ld hl, wCastleEndContacts
 	call SetBlockContactBit
 	jr Jump_03_6ea5
 Jump_03_6ee2:
@@ -6125,28 +6125,28 @@ Jump_03_6ee2:
 	cp $3f
 	jr nz, Jump_03_6ee8
 Jump_03_6ee8:
-	ld hl, wC215
+	ld hl, wHiddenBlockContacts
 	call SetBlockContactBit
 	ret
 Jump_03_6eef:
-	ld hl, wC21A
+	ld hl, wTenCoinBlockContacts
 	call SetBlockContactBit
 Jump_03_6ef5:
-	ld hl, wC216
+	ld hl, wCoinBlockContacts
 	call SetBlockContactBit
-	ld hl, wC210
+	ld hl, wBumpBlockContacts
 	call SetBlockContactBit
 	jr Jump_03_6ea5
 Jump_03_6f03:
-	ld hl, wC217
+	ld hl, wPipeTopLeftContacts
 	call SetBlockContactBit
 	jr Jump_03_6ea5
 Jump_03_6f0b:
-	ld hl, wC218
+	ld hl, wPipeTopRightContacts
 	call SetBlockContactBit
 	jr Jump_03_6ea5
 Jump_03_6f13:
-	ld hl, wC21B
+	ld hl, wToggleSwitchContacts
 	call SetBlockContactBit
 	jp Jump_03_6ead
 Jump_03_6f1c:
@@ -6200,7 +6200,7 @@ Jump_03_6f66:
 	and a
 	jp z, Jump_03_6f7a
 Jump_03_6f71:
-	ld hl, wC21C
+	ld hl, wHurtContacts
 	call SetBlockContactBit
 	jp Jump_03_6ea5
 Jump_03_6f7a:
@@ -6211,7 +6211,7 @@ Jump_03_6f7d:
 	jr z, Jump_03_6f66
 	jr Jump_03_6f59
 Jump_03_6f85:
-	ld hl, wC21D
+	ld hl, wBump81Contacts
 	call SetBlockContactBit
 	jp Jump_03_6ead
 Jump_03_6f8e:
@@ -6219,25 +6219,25 @@ Jump_03_6f8e:
 	cp $3f
 	jr nz, Jump_03_6f94
 Jump_03_6f94:
-	ld hl, wC215
+	ld hl, wHiddenBlockContacts
 	call SetBlockContactBit
-	ld hl, wC21D
+	ld hl, wBump81Contacts
 	call SetBlockContactBit
 	ret
 Jump_03_6fa1:
 	ld a, [wToggleBlockState]
 	bit 1, a
 	jr nz, Jump_03_6fae
-	ld hl, wC21E
+	ld hl, wFlipSwitchContacts
 	call SetBlockContactBit
 Jump_03_6fae:
 	jp Jump_03_6ea5
 Jump_03_6fb1:
-	ld hl, wC21C
+	ld hl, wHurtContacts
 	call SetBlockContactBit
 	jp Jump_03_6ea5
 Jump_03_6fba:
-	ld hl, wC21F
+	ld hl, wSpringBlockContacts
 	call SetBlockContactBit
 	jp Jump_03_6ea5
 Jump_03_6fc3:
@@ -6273,7 +6273,7 @@ Jump_03_6ff0:
 	jr z, Jump_03_6fde
 	jr Jump_03_6fd1
 Jump_03_6ff8:
-	ld hl, wC220
+	ld hl, wSpringContacts
 	call SetBlockContactBit
 	jp Jump_03_6ea5
 
@@ -6378,7 +6378,7 @@ Jump_03_7093:
 Jump_03_70a5:
 	ld hl, Data_03_703f
 	add hl, de
-	ld a, [wC3A5]
+	ld a, [wAreaCoinCount]
 	cp [hl]
 	jr c, Jump_03_70c1
 	ld a, $67
@@ -6436,7 +6436,7 @@ GivePlayerPowerUp:
 	and a
 	jr nz, Jump_03_7110
 	ld a, [wPlayerAnimFrame]
-	ld [wC209], a
+	ld [wPowerUpAnimFrame], a
 	ld a, [wPlayerState]
 	ld [wPlayerSavedState], a
 	ld a, $07
@@ -6575,7 +6575,7 @@ ResetPlayerState:
 	ldh [hPlayerYSpeed], a
 	ldh [hPlayerXFraction], a
 	ldh [hPlayerYFraction], a
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 	ld [wPlayerSubState], a
 	ld [wC1FD], a
 	ld [wPlayerOnGround], a
@@ -6588,25 +6588,25 @@ ResetPlayerState:
 	ld [wC1EA], a
 	ld [wC1E7], a
 	ld [wCameraLook], a
-	ld [wC260], a
-	ld [wC261], a
-	ld [wC264], a
+	ld [wCameraScrollUpLeft], a
+	ld [wCameraLookAux1], a
+	ld [wCastleCameraFree], a
 	ld [wPlayerOnLift], a
-	ld [wC26C], a
-	ld [wC26D], a
-	ld [wC26E], a
-	ld [wC26F], a
-	ld [wC270], a
-	ld [wC271], a
-	ld [wC272], a
-	ld [wC273], a
-	ld [wC274], a
-	ld [wC275], a
-	ld [wC276], a
-	ld [wC277], a
-	ld [wC278], a
-	ld [wC279], a
-	ld [wC27A], a
+	ld [wMultiCoinTimers], a
+	ld [wMultiCoinTimersHi], a
+	ld [wMultiCoinTimersPlus2], a
+	ld [wMultiCoinTimersPlus3], a
+	ld [wMultiCoinTimersPlus4], a
+	ld [wMultiCoinTimersPlus5], a
+	ld [wMultiCoinBlockAddrs], a
+	ld [wMultiCoinBlockAddrsHi], a
+	ld [wMultiCoinBlockAddrsPlus2], a
+	ld [wMultiCoinBlockAddrsPlus3], a
+	ld [wMultiCoinBlockAddrsPlus4], a
+	ld [wMultiCoinBlockAddrsPlus5], a
+	ld [wMultiCoinCounts], a
+	ld [wMultiCoinCounts1], a
+	ld [wMultiCoinCounts2], a
 	ld [wPointsChain], a
 	ld [wC1E3], a
 	ld [wC1E4], a
@@ -6619,16 +6619,16 @@ ResetPlayerState:
 	ld [wCameraPan], a
 	ld [wC1F3], a
 	ld [wC1E8], a
-	ld [wC36A], a
+	ld [wVsOutcome], a
 	ld [wToggleBlockState], a
 	ld [wBalanceLiftCounter], a
 	ld [wC1FA], a
-	ld [wC207], a
-	ld [wC20A], a
+	ld [wPlayerSkidding], a
+	ld [wSkidDirection], a
 	ld [wC1C6], a
 	ld [wAirBubbleTimer], a
-	ld [wC3E9], a
-	ld [wC3EA], a
+	ld [wVsP1CameraMaxX], a
+	ld [wVsP1CameraMaxXHi], a
 	ret
 	INCBIN "data/bank_03_7290.bin", $0, $48
 Data_03_72d8:
@@ -6653,17 +6653,17 @@ FarDrawPlayerSprites:
 
 DrawPlayer:
 	xor a
-	ld [wC369], a
+	ld [wPlayerSpriteSlot], a
 	jr DrawPlayerSprites
 
 DrawPlayerSpritesVs:
 	push af
 	ld a, [wC1E3]
-	ld [wC369], a
+	ld [wPlayerSpriteSlot], a
 	pop af
 
 DrawPlayerSprites:
-	ld [wC363], a
+	ld [wPlayerSpriteSet], a
 	ld a, [wPlayerBlinkTimer]
 	and $01
 	jp nz, Jump_03_7460
@@ -6712,7 +6712,7 @@ Jump_03_73b5:
 	ld a, e
 	cp $b8
 	jp nc, Jump_03_7460
-	ld a, [wC363]
+	ld a, [wPlayerSpriteSet]
 	swap a
 	ld c, a
 	ld b, $00
@@ -6748,7 +6748,7 @@ Jump_03_73fd:
 	pop hl
 	add hl, de
 	push hl
-	ld a, [wC369]
+	ld a, [wPlayerSpriteSlot]
 	ld e, a
 	sla e
 	ld d, $00
@@ -6843,7 +6843,7 @@ Jump_03_74a2:
 	ldh [hFF97], a
 	ld a, [hl]
 	ldh [hFF98], a
-	ld a, [wC363]
+	ld a, [wPlayerSpriteSet]
 	ld e, a
 	sla e
 	ld hl, Data_03_736c
@@ -6878,7 +6878,7 @@ Jump_03_74d7:
 	xor a
 	ldh [hPlayerYSpeed], a
 	ldh [hPlayerYFraction], a
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 	ld [wPlayerDucking], a
 	ld a, $10
 	ld [wPlayerInput], a
@@ -6973,7 +6973,7 @@ Jump_03_7576:
 	ld [wC170], a
 	ldh [hPlayerYSpeed], a
 	ldh [hPlayerYFraction], a
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 	ldh [hPlayerXSpeed], a
 	ldh [hPlayerXFraction], a
 	ld [wC1FD], a
@@ -7084,7 +7084,7 @@ Jump_03_766d:
 	inc hl
 	ld [hl], $01
 	xor a
-	ld [wC28E], a
+	ld [wLostLifeFlag], a
 	ld [wC1B7], a
 	ld [wFurthestScreen], a
 	ld a, $ff
@@ -7241,7 +7241,7 @@ Jump_03_7783:
 	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
-	ld [wC3A5], a
+	ld [wAreaCoinCount], a
 	ld [wTimerRunning], a
 	ldh [hPlayerY], a
 	inc a
@@ -7375,61 +7375,61 @@ QueueLevelTileAnimations:
 	and $03
 	and a
 	jr nz, Jump_03_788f
-	ld a, [wC385]
+	ld a, [wFlipTimerPhase]
 	inc a
 	and $03
-	ld [wC385], a
+	ld [wFlipTimerPhase], a
 	sla a
 	ld e, a
 	ld d, $00
 	ld hl, Data_03_784b
 	add hl, de
 	ld a, [hli]
-	ld [wC377], a
+	ld [wAnimTiles8800Src], a
 	ld a, [hl]
-	ld [wC378], a
+	ld [wAnimTiles8800SrcHi], a
 	ld a, $01
-	ld [wC376], a
+	ld [wAnimTiles8800Pending], a
 Jump_03_788f:
 	ldh a, [hFrameCounter]
 	and $0f
 	and a
 	jr nz, Jump_03_78b5
-	ld a, [wC380]
+	ld a, [wAnimTiles93F0Frame]
 	inc a
 	and $03
-	ld [wC380], a
+	ld [wAnimTiles93F0Frame], a
 	sla a
 	ld e, a
 	ld d, $00
 	ld hl, Data_03_785b
 	add hl, de
 	ld a, [hli]
-	ld [wC37E], a
+	ld [wAnimTiles93F0Src], a
 	ld a, [hl]
-	ld [wC37F], a
+	ld [wAnimTiles93F0SrcHi], a
 	ld a, $01
-	ld [wC37D], a
+	ld [wAnimTiles93F0Pending], a
 Jump_03_78b5:
 	ldh a, [hFrameCounter]
 	and $07
 	and a
 	jr nz, Jump_03_78db
-	ld a, [wC37C]
+	ld a, [wAnimTiles9380Frame]
 	inc a
 	and $03
-	ld [wC37C], a
+	ld [wAnimTiles9380Frame], a
 	sla a
 	ld e, a
 	ld d, $00
 	ld hl, Data_03_7853
 	add hl, de
 	ld a, [hli]
-	ld [wC37A], a
+	ld [wAnimTiles9380Src], a
 	ld a, [hl]
-	ld [wC37B], a
+	ld [wAnimTiles9380SrcHi], a
 	ld a, $01
-	ld [wC379], a
+	ld [wAnimTiles9380Pending], a
 Jump_03_78db:
 	ret
 Data_03_78dc:
@@ -7439,16 +7439,16 @@ Data_03_78f4:
 	db $00, $06
 
 UpdateVsFlipTimer:
-	ld a, [wC3A2]
+	ld a, [wVsCourseFlags]
 	bit 0, a
 	ret z
-	ld hl, wC38D
+	ld hl, wRaceStarted
 	ld a, [hl]
 	cp $01
 	jr z, Jump_03_7906
 	jr Jump_03_790d
 Jump_03_7906:
-	ld hl, wC384
+	ld hl, wFlipTimerDelay
 	ld a, [hl]
 	and a
 	jr z, Jump_03_790f
@@ -7458,20 +7458,20 @@ Jump_03_790d:
 Jump_03_790f:
 	ld [hl], $3c
 	push hl
-	ld a, [wC3E7]
+	ld a, [wVsLastWinner]
 	ld e, a
 	ld d, $00
 	ld hl, Data_03_78f4
 	add hl, de
 	ld e, [hl]
 	pop hl
-	ld a, [wC385]
+	ld a, [wFlipTimerPhase]
 	inc a
 	cp $0c
 	jr c, Jump_03_7927
 	xor a
 Jump_03_7927:
-	ld [wC385], a
+	ld [wFlipTimerPhase], a
 	cp $00
 	jr z, SetVsFlipTimerPhase
 	cp $01
@@ -7505,11 +7505,11 @@ Jump_03_7954:
 	ld hl, Data_03_78dc
 	add hl, de
 	ld a, [hli]
-	ld [wC386], a
+	ld [wFlipTimerTileSrc], a
 	ld a, [hl]
-	ld [wC387], a
+	ld [wFlipTimerTileSrcHi], a
 	ld a, $01
-	ld [wC388], a
+	ld [wFlipTimerTilePending], a
 	pop af
 	cp $03
 	jr z, Jump_03_7972
@@ -7526,14 +7526,14 @@ Jump_03_7972:
 	ret
 
 InitVsFlipTimer:
-	ld a, [wC3A2]
+	ld a, [wVsCourseFlags]
 	bit 0, a
 	jr nz, Jump_03_7989
 	ret
 Jump_03_7989:
 	ld a, $3c
-	ld [wC384], a
-	ld a, [wC3E7]
+	ld [wFlipTimerDelay], a
+	ld a, [wVsLastWinner]
 	ld e, a
 	ld d, $00
 	ld hl, Data_03_78f4
@@ -7543,11 +7543,11 @@ Jump_03_7989:
 	ld hl, Data_03_78dc
 	add hl, de
 	ld a, [hli]
-	ld [wC386], a
+	ld [wFlipTimerTileSrc], a
 	ld a, [hl]
-	ld [wC387], a
+	ld [wFlipTimerTileSrcHi], a
 	ld a, $01
-	ld [wC388], a
+	ld [wFlipTimerTilePending], a
 	ret
 
 PayOutPendingCoins:

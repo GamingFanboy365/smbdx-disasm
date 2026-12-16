@@ -1510,9 +1510,9 @@ Jump_15_57e2:
 	ld a, $ff
 	ld [wC40D], a
 	ld a, $0f
-	ld [wC3FE], a
+	ld [wScreenAnimTempB], a
 	ld a, $01
-	ld [wC3FF], a
+	ld [wScreenAnimTempC], a
 	ld a, $01
 	ld [wPrinterSheets], a
 	ld a, $e4
@@ -2055,28 +2055,28 @@ Jump_15_5c22:
 	ldh a, [hFrameCounter]
 	and $01
 	jr nz, Jump_15_5c4d
-	ld a, [wC3FE]
+	ld a, [wScreenAnimTempB]
 	and a
 	ld c, a
 	jr nz, Jump_15_5c3b
 	ld a, $01
-	ld [wC3FF], a
+	ld [wScreenAnimTempC], a
 	jr Jump_15_5c44
 Jump_15_5c3b:
 	cp $0f
 	jr nz, Jump_15_5c44
 	ld a, $ff
-	ld [wC3FF], a
+	ld [wScreenAnimTempC], a
 Jump_15_5c44:
-	ld a, [wC3FF]
+	ld a, [wScreenAnimTempC]
 	add a, c
 	and $0f
-	ld [wC3FE], a
+	ld [wScreenAnimTempB], a
 Jump_15_5c4d:
 	ret
 Jump_15_5c4e:
 	ld b, a
-	ld a, [wC3FE]
+	ld a, [wScreenAnimTempB]
 	add a, b
 	ld [hli], a
 	inc de

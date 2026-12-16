@@ -690,8 +690,8 @@
 03:5fd1 GetCameraTopMargin       ; e = 2 in areas $03, $0b, $17, $1b, else 8
 03:5fed GetPlayerScreenY         ; hFF97/hFF98 = hPlayerY - hCameraY (16-bit)
 03:5ffe UpdateVsScreenShake      ; VS: while wC3A6 is set, shake hCameraY for a few frames
-03:6045 ScrollCameraUpByC260     ; while wC260 > 0: camera Y -= 2, wC260 -= 2; nothing sets wC260 nonzero (purpose unclear)
-03:6059 UpdateCameraPan          ; wCameraPan or wC25F (1 look down, 2 look up): move hCameraY 2 px a frame until the player is placed
+03:6045 ApplyCameraScrollUp      ; while wCameraScrollUpLeft > 0: camera Y -= 2 a frame; nothing sets it nonzero (purpose unclear)
+03:6059 UpdateCameraPan          ; wCameraPan or wCameraLook (1 look down, 2 look up): move hCameraY 2 px a frame until the player is placed
 03:60c6 ClampCameraY             ; keep hCameraY in $38-$70 and end any pan
 03:60ed CheckCastleCameraLimit   ; carry in castles (not some areas) until wC264: the camera stops before the last screens
 03:6130 UpdateCameraLookBack     ; after turning left and standing still 32 frames, drift the camera so Mario moves toward screen X $48
@@ -1657,3 +1657,191 @@
 00:decb wPrevMusicID                  ; id of the song before it
 00:decd wSquare2SFXLocked             ; nonzero: square-2 effects are not started
 00:ded1 wPausedMusic                  ; wMusicPlaying saved by the pause effects $4d/$5b, restored by $4e/$5c
+
+; --- RAM c200-c3ff --------------------------------------------------------------
+00:c200 wPlayerYSpeedSub        ; low byte of the Y speed: gravity is added to hPlayerYSpeed:wPlayerYSpeedSub as 16-bit
+00:c201 wJumpStartY             ; 16-bit: hPlayerY when the jump began (CheckPlayerJump); rising < $10 px keeps light gravity
+00:c202 wJumpStartYHi           ; high byte of wJumpStartY (written, never read)
+00:c203 wPlayerGravity          ; 16-bit gravity added to the Y speed each frame (copied from wPlayerFallGravity)
+00:c204 wPlayerGravityHi        ; high byte of wPlayerGravity
+00:c205 wPlayerFallGravity      ; 16-bit gravity for the rest of a jump, chosen by run speed at take-off
+00:c206 wPlayerFallGravityHi    ; high byte of wPlayerFallGravity
+00:c207 wPlayerSkidding         ; 3 while showing the skid frame (CheckPlayerSkid / CheckAirSkid), else 0
+00:c208 wSkidSoundTimer         ; frames since the last skid sound; sound $74/$75 again at 5
+00:c209 wPowerUpAnimFrame       ; wPlayerAnimFrame saved when a small player gets a power-up (written, never read)
+00:c20a wSkidDirection          ; d-pad direction ($10 right / $20 left) pressed when the skid started
+00:c20b wFlagpoleTimer          ; 16-bit frame count in the flagpole state (5); reset at the castle door, level ends at $12c
+00:c20c wFlagpoleTimerHi        ; high byte of wFlagpoleTimer
+00:c210 wBumpBlockContacts      ; contact class: blocks a head bump knocks (question/coin blocks, bricks when small, ...)
+00:c211 wBrickContacts          ; contact class: breakable bricks (block class 3 while big); a head bump smashes them
+00:c212 wCoinContacts           ; contact class: free coins (block classes 4 and 11), taken by CollectTouchedCoins
+00:c213 wSidePipeContacts       ; contact class: side pipe mouths; pushing Right into one on the ground enters (state 8)
+00:c214 wCastleEndContacts      ; contact class 6: touched at the feet starts state $0a (castle end; VS/Boo race goal)
+00:c215 wHiddenBlockContacts    ; contact class: invisible blocks (classes 7, $11), only hit from below
+00:c216 wCoinBlockContacts      ; contact class: coin blocks (classes 8, $0c); bumping pays a coin, multi-coin timers
+00:c217 wPipeTopLeftContacts    ; contact class 9: left half of a pipe top (Down on both halves enters, state $0b)
+00:c218 wPipeTopRightContacts   ; contact class $0a: right half of a pipe top
+00:c219 wRedCoinContacts        ; contact class $0b: red coins (Challenge), also set in wCoinContacts
+00:c21a wTenCoinBlockContacts   ; contact class $0c: coin block used up after 10 coins (counts in wMultiCoinCounts)
+00:c21b wToggleSwitchContacts   ; contact class $0d: bumping it spawns the block toggler (switches toggle blocks)
+00:c21c wHurtContacts           ; contact class: blocks that hurt Mario (classes $0f/$13 and toggle-block states)
+00:c21d wBump81Contacts         ; contact classes $10/$11: a head bump uses SpawnBumpedBlock81 instead of SpawnBumpedBlock
+00:c21e wFlipSwitchContacts     ; contact class $12: VS flip switch; a head bump calls HitVsFlipSwitch
+00:c21f wSpringBlockContacts    ; contact class $14: standing on it turns the block into a spring block (type $44)
+00:c220 wSpringContacts         ; contact class $16: standing on it presses the spring (PressSpringUnderPlayer)
+00:c221 wTestPointX             ; 8 bytes: X (low) of each player test point (FindPlayerBlockContacts)
+00:c229 wTestPointXHi           ; 8 bytes: X high byte (screen) of each test point
+00:c231 wTestPointY             ; 8 bytes: Y of each test point
+00:c239 wTestPointXOffsets      ; pointer to this size's X offset table (PlayerTestPointsX)
+00:c23a wTestPointXOffsetsHi    ; high byte of wTestPointXOffsets
+00:c23b wTestPointYOffsets      ; pointer to this size's Y offset table; CheckPlayerCollisionBox reuses it as the box's 16-bit Y
+00:c23c wTestPointYOffsetsHi    ; high byte of wTestPointYOffsets (box Y high byte in CheckPlayerCollisionBox)
+00:c23d wTestPointCount         ; number of test points (5 small, 7 big); CheckPlayerCollisionBox reuses it as box height
+00:c23e wTestPointBlocks        ; 8 bytes: block id found at each test point
+00:c246 wTestPointBlockAddrs    ; 16 bytes: block map address (2 bytes) of each test point
+00:c256 wTestPointBlockBanks    ; 8 bytes: WRAM bank (6 or 7) of each test point's block
+00:c260 wCameraScrollUpLeft     ; ScrollCameraUpByC260: camera rises 2 px a frame while nonzero; only ever set to 0 (purpose unclear)
+00:c261 wCameraLookAux1         ; cleared with wCameraLook and when a pan ends; never read (purpose unclear)
+00:c262 wCameraLookAux2         ; cleared with wCameraLook; never read (purpose unclear)
+00:c263 wCameraLookAux3         ; cleared with wCameraLook; never read (purpose unclear)
+00:c264 wCastleCameraFree       ; 1 once Mario walks on after the castle bridge: lifts CheckCastleCameraLimit
+00:c265 wCastleEndX             ; castle end: X of the bridge tile being removed, then walk target X, then text line index
+00:c266 wCastleEndXHi           ; castle end: high byte of the bridge tile X
+00:c267 wCastleEndY             ; castle end: Y of the bridge tile; later the high byte of the walk target X
+00:c268 wBowserCastleEndAnim    ; nonzero while the bridge falls: Bowser plays AnimateBowserAtCastleEnd
+00:c269 wCastleEndTimer         ; castle end (state $0a) frame countdown between sub-steps
+00:c26a wBridgeTilesRemoved     ; castle end: bridge tiles removed so far ($0c, or $0d in area $3d)
+00:c26c wMultiCoinTimers        ; 3 x 16-bit: frames left for each multi-coin block ($00ec at the first hit)
+00:c26d wMultiCoinTimersHi      ; high bytes of wMultiCoinTimers (stride 2)
+00:c26e wMultiCoinTimersPlus2   ; wMultiCoinTimers slot 1
+00:c26f wMultiCoinTimersPlus3   ; wMultiCoinTimers slot 1 high byte
+00:c270 wMultiCoinTimersPlus4   ; wMultiCoinTimers slot 2
+00:c271 wMultiCoinTimersPlus5   ; wMultiCoinTimers slot 2 high byte
+00:c272 wMultiCoinBlockAddrs    ; 3 x 16-bit: block map address of each multi-coin block (0 = free slot)
+00:c273 wMultiCoinBlockAddrsHi  ; high bytes of wMultiCoinBlockAddrs (stride 2)
+00:c274 wMultiCoinBlockAddrsPlus2 ; wMultiCoinBlockAddrs slot 1
+00:c275 wMultiCoinBlockAddrsPlus3 ; wMultiCoinBlockAddrs slot 1 high byte
+00:c276 wMultiCoinBlockAddrsPlus4 ; wMultiCoinBlockAddrs slot 2
+00:c277 wMultiCoinBlockAddrsPlus5 ; wMultiCoinBlockAddrs slot 2 high byte
+00:c278 wMultiCoinCounts        ; 3 bytes: coins taken from each multi-coin slot (10-coin blocks end at $0a)
+00:c279 wMultiCoinCounts1       ; wMultiCoinCounts slot 1
+00:c27a wMultiCoinCounts2       ; wMultiCoinCounts slot 2
+00:c27b wSavedCameraX           ; 16-bit: hCameraX at the start of the player's frame, restored when a move is undone
+00:c27c wSavedCameraXHi         ; high byte of wSavedCameraX
+00:c27d wSavedCameraY           ; 16-bit: hCameraY at the start of the player's frame
+00:c27e wSavedCameraYHi         ; high byte of wSavedCameraY
+00:c27f wFireworkIndex          ; level end: firework position index 0-3
+00:c280 wFireworksLeft          ; level end: fireworks still to launch (last digit of the time)
+00:c281 wFireworkDelay          ; level end: frames until the next firework
+00:c282 wCameraYAltFollow       ; UpdateCamera: nonzero selects a different vertical follow rule; never written (purpose unclear)
+00:c284 wFileStartDelay         ; file select: frames to wait after Mario drops out before starting the file
+00:c285 wFailScreenTimer        ; GAME OVER / TIME UP / Challenge miss screens: frame countdown (low)
+00:c286 wFailScreenTimerHi      ; high byte of wFailScreenTimer
+00:c287 wPipeIntroShown         ; 4 bytes: one per pipe-intro level, set once its intro area has played
+00:c288 wPipeIntroShownPlus1    ; wPipeIntroShown entry 1
+00:c289 wPipeIntroShownPlus2    ; wPipeIntroShown entry 2
+00:c28a wPipeIntroShownPlus3    ; wPipeIntroShown entry 3
+00:c28b wSoundResetRequest      ; set: ResetSoundIfRequested clears requests and re-inits the sound engine
+00:c28c wGameInitUnused         ; cleared on game reset (bank $0b) next to wSoundResetRequest; never read (purpose unclear)
+00:c28e wLostLifeFlag           ; 1 after a lost life (lives left) or TIME UP, 0 on game over/Challenge/level end; never read (purpose unclear)
+00:c28f wNameEntryCursor        ; name entry: letter grid cursor (high nibble row, low nibble column)
+00:c290 wNameEntryCharPos       ; name entry: character slot 0-5; Challenge results: goal banner blink timer
+00:c291 wNameEntryName          ; 12 bytes: name being typed, 6 x (attribute, tile)
+00:c29d wNameEntryList          ; 132 bytes: 11 names of 12 bytes for Select: slot 0 the typed name
+00:c2a9 wNameEntryList1         ; wNameEntryList slots 1-10: the 10 ranking names (from WRAM bank 7 $d800)
+00:c323 wPauseMenuUnused        ; cleared with wPauseMenuCursor after saving; never read (purpose unclear)
+00:c324 wNameEntryColour        ; name entry: letter colour 0-3 (palette of the next typed letter)
+00:c325 wNameEntryListIndex     ; name entry: wNameEntryList slot shown (0 = typed name); Challenge results: banner index
+00:c326 wMenuScreenTimer        ; frame countdown shared by menus and screens (pause, ranking, name entry, ending, results, map)
+00:c327 wRankingRowBuffer       ; 40 bytes: one ranking row (rank, score, name, course) built by BuildRankingRow
+00:c351 wNumberStringPlus2      ; last 4 digits of wNumberString
+00:c356 wRankingPlace           ; ranking place 0-9 of the new score ($0a = not ranked); that row blinks
+00:c357 wRankingDrawPlace       ; ranking place being drawn by DrawRankingRow
+00:c358 wFileLevelSelect        ; file select: 1 when the chosen file may pick its start level (wC169 set)
+00:c359 wFileLevelChoice        ; file select: start level shown on the file label
+00:c35a wValidSaveFiles         ; file select: bit per valid save file (FileBitMasks)
+00:c35b wContinueChoice         ; continue / save screen: 0 yes, 1 no
+00:c35c wChallengeMenuLevel     ; Challenge menu: level the cursor returns to
+00:c35d wChallengeMeterShown    ; Challenge menu: meter length drawn so far (counts up to the earned length)
+00:c35e wMenuRepeatDelay        ; held d-pad: frames before key repeat starts ($20)
+00:c35f wMenuRepeatTimer        ; held d-pad: repeat counter, moves every 8 frames
+00:c360 wBooResetDialogStep     ; You vs Boo: step of the reset-record dialog
+00:c361 wBooResetDialogChoice   ; You vs Boo reset-record dialog: 0 no, 1 yes
+00:c362 wGameBeaten             ; set on beating the game: wLevel at the end, bit 7 = second quest
+00:c363 wPlayerSpriteSet        ; sprite set passed to DrawPlayerSprites
+00:c364 wBank1TileDMASrc        ; 16-bit WRAM bank 1 source for DMATwoTileSetsFromBank1; never written (purpose unclear)
+00:c365 wBank1TileDMASrcHi      ; high byte of wBank1TileDMASrc
+00:c367 wVsRaceUnused1          ; cleared by PrepareVsRaceScreen; never read (purpose unclear)
+00:c368 wVsRaceUnused2          ; cleared by PrepareVsRaceScreen; never read (purpose unclear)
+00:c369 wPlayerSpriteSlot       ; 0/1: OAM slot DrawPlayerSprites uses (VS: which player)
+00:c36a wVsOutcome              ; race result: 1 player 1 won, 0 player 2 / the Boo won, 2 draw, 3 win tally
+00:c370 wRankingTradeUnused     ; 5 bytes cleared when the ranking trade screen loads; never read (purpose unclear)
+00:c376 wAnimTiles8800Pending   ; set: VBlank HDMAs animated tiles from wAnimTiles8800Src to VRAM1 $8800
+00:c377 wAnimTiles8800Src       ; 16-bit source in bank $0f (Challenge tile animation, toggle block frames)
+00:c378 wAnimTiles8800SrcHi     ; high byte of wAnimTiles8800Src
+00:c379 wAnimTiles9380Pending   ; set: VBlank HDMAs 16 bytes from wAnimTiles9380Src to $9380
+00:c37a wAnimTiles9380Src       ; 16-bit source in bank $0f
+00:c37b wAnimTiles9380SrcHi     ; high byte of wAnimTiles9380Src
+00:c37c wAnimTiles9380Frame     ; frame 0-3 of the $9380 tile animation (every 8 frames)
+00:c37d wAnimTiles93F0Pending   ; set: VBlank HDMAs 16 bytes from wAnimTiles93F0Src to $93f0
+00:c37e wAnimTiles93F0Src       ; 16-bit source in bank $0f
+00:c37f wAnimTiles93F0SrcHi     ; high byte of wAnimTiles93F0Src
+00:c380 wAnimTiles93F0Frame     ; frame 0-3 of the $93f0 tile animation (every 16 frames)
+00:c381 wTitleUnusedFlag        ; set to 1 by LoadTitleScreen; never read (purpose unclear)
+00:c384 wFlipTimerDelay         ; VS flip timer: frames until the next phase ($3c)
+00:c385 wFlipTimerPhase         ; VS flip timer phase 0-11; Challenge: frame 0-3 of the $8800 tile animation
+00:c386 wFlipTimerTileSrc       ; 16-bit bank $0f source of the flip timer tile frame
+00:c387 wFlipTimerTileSrcHi     ; high byte of wFlipTimerTileSrc
+00:c388 wFlipTimerTilePending   ; set: VBlank copies the flip timer tiles to VRAM1 $88c0
+00:c389 wVsCountUpDelay         ; VS result: frames to wait between count-up steps
+00:c38a wVsCountUpTarget        ; VS result: win count being counted up to
+00:c38b wVsCountUpShown         ; VS result: win count shown so far
+00:c38c wVsCountUpBeepTimer     ; VS result: frames until the next count beep
+00:c38d wRaceStarted            ; VS/Boo: 0 before GO, then $10 counted down to 1 (delays the flip timer)
+00:c38e wVsCourseSelectUnused   ; cleared by LoadVsCourseSelect; never read (purpose unclear)
+00:c38f wVsWinsP1               ; VS: wins of player 1 (record 0); You vs Boo: the player's wins
+00:c390 wVsWinsP2               ; VS: wins of player 2 (record 1); You vs Boo: the Boo's wins
+00:c391 wVsDraws                ; VS: draws
+00:c392 wVsTalliesUnused        ; 16 bytes cleared by ResetVsTallies; never read (purpose unclear)
+00:c3a2 wVsCourseFlags          ; VS/Boo course header byte: bit 0 flip timer, bit 1 second toggle tile set
+00:c3a3 wCourseCursorFrame      ; course select: cursor animation frame 0-7
+00:c3a4 wCourseCursorTimer      ; course select: frame counter for the cursor animation
+00:c3a5 wAreaCoinCount          ; free coins taken in this area; Challenge: enough in some areas earns SpawnCoinBonusTally
+00:c3a6 wVsShakeActive          ; VS: screen shake running (CheckVsKnockOpponent)
+00:c3a7 wVsShakeCounter         ; VS: screen shake step counter
+00:c3a8 wCyclePalStep           ; CyclePaletteColour: colour index 0-3
+00:c3a9 wCyclePalDelay          ; CyclePaletteColour: frames until the next colour
+00:c3aa wCyclePalPending        ; set: UpdatePartialPalettes loads BG palette 1 colour 1
+00:c3ac wBooRecordTime          ; 16-bit: the course's record time, copied for the Boo racer
+00:c3ad wBooRecordTimeHi        ; high byte of wBooRecordTime
+00:c3af wBooRaceTimeHi          ; high byte of wBooRaceTime
+00:c3b1 wBooXHi                 ; high byte of wBooX
+00:c3b2 wBooExtraSteps          ; 16-bit: extra 1-px steps the Boo still adds (remainder of distance / time)
+00:c3b3 wBooExtraStepsHi        ; high byte of wBooExtraSteps
+00:c3b4 wBooSpeed               ; 16-bit: Boo's pixels per frame (distance / record time)
+00:c3b5 wBooSpeedHi             ; high byte of wBooSpeed
+00:c3b6 wBooRecordGoalX         ; 16 bytes: per course (2-byte entries) record goal X; saved to SRAM
+00:c3c6 wBooRecordTimes         ; 16 bytes: per course (2-byte entries) record time in frames; saved to SRAM
+00:c3e6 wBooLastStretch         ; set once the Boo starts adding its extra steps (warble sound $73 once)
+00:c3e7 wVsLastWinner           ; VS: last race's winner 0/1; picks the starting toggle-block set and flip timer phase
+00:c3e8 wVsResultSide           ; VS result screen: this side (wLinkMaster; You vs Boo: character xor 1)
+00:c3e9 wVsP1CameraMaxX         ; 16-bit: player record 0's wCameraMaxX, for DeleteObjectIfBehind in VS
+00:c3ea wVsP1CameraMaxXHi       ; high byte of wVsP1CameraMaxX
+00:c3ee wDemoRecordIndexHi      ; high byte of wDemoRecordIndex
+00:c3ef wDemoLastInput          ; demo: previous held input (player 1), for pressed edges
+00:c3f0 wDemoLastInput2         ; VS demo: previous held input of player 2
+00:c3f1 wSuperPlayersLevel      ; Super Players title: chosen world-level
+00:c3f2 wCongratsScrollY        ; Congratulations: SCY of the scrolling text
+00:c3f3 wCongratsLineIndex      ; Congratulations: next entry of CongratsLineOrder
+00:c3f4 wCongratsRowCountdown   ; Congratulations: scroll steps until the next row; VBlank copies a row at 0
+00:c3f5 wCongratsDestRow        ; Congratulations: BG map row 0-31 for the next text line
+00:c3f6 wCongratsLineSrc        ; 16-bit: source of the next text line (SetCongratsLineSource)
+00:c3f7 wCongratsLineSrcHi      ; high byte of wCongratsLineSrc
+00:c3f8 wCongratsLineBank       ; ROM bank of the text line (4)
+00:c3f9 wCongratsLineDest       ; 16-bit: BG map address for the next text line
+00:c3fa wCongratsLineDestHi     ; high byte of wCongratsLineDest
+00:c3fb wCongratsWait           ; 16-bit: Congratulations wait countdown
+00:c3fc wCongratsWaitHi         ; high byte of wCongratsWait
+00:c3fd wScreenAnimTempA        ; scratch: Congratulations substate after the wait; title screen frame parity
+00:c3fe wScreenAnimTempB        ; scratch: title logo drop frame countdown; printing: cancel colour step 0-15
+00:c3ff wScreenAnimTempC        ; scratch: title sparkle step; printing: colour step direction (+1/-1)

@@ -3247,9 +3247,9 @@ UpdateFlagpoleWall:
 	ldh [hPlayerX], a
 	ld a, [wC1CB]
 	ldh [hFFA8], a
-	ld a, [wC27B]
+	ld a, [wSavedCameraX]
 	ldh [hCameraX], a
-	ld a, [wC27C]
+	ld a, [wSavedCameraXHi]
 	ldh [hFFB9], a
 Jump_08_5903:
 	ret
@@ -3846,9 +3846,9 @@ BouncePlayerOnSpring:
 	ldh [hPlayerX], a
 	ld a, [wC1CB]
 	ldh [hFFA8], a
-	ld a, [wC27B]
+	ld a, [wSavedCameraX]
 	ldh [hCameraX], a
-	ld a, [wC27C]
+	ld a, [wSavedCameraXHi]
 	ldh [hFFB9], a
 	xor a
 	ld [wC1FA], a

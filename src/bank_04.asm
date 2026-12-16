@@ -405,7 +405,7 @@ Jump_04_4b00:
 	ld a, $24
 	ldh [hSFX2Request], a
 	ld a, $10
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, $05
 	ld [wC168], a
 	ret
@@ -513,9 +513,9 @@ Jump_04_4bd1:
 	ld [wWindowY], a
 	ret
 Jump_04_4bd5:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ret nz
 	ld a, [wGameMode]
 	cp $07
@@ -688,7 +688,7 @@ Jump_04_4d0c:
 	ld a, $0a
 	ld [wC168], a
 	ld a, $20
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, $44
 	ldh [hSFX1Request], a
 	ld hl, wVRAMBuffer
@@ -713,7 +713,7 @@ Jump_04_4d45:
 	ld a, $09
 	ld [wC168], a
 	ld a, $10
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ret
 Jump_04_4d5a:
 	ldh a, [hJoypadPressed]
@@ -776,9 +776,9 @@ Jump_04_4dbb:
 Jump_04_4dc5:
 	ret
 Jump_04_4dc6:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ret nz
 	xor a
 	ld [wC174], a
@@ -802,13 +802,13 @@ Jump_04_4df0:
 	ldh [hGameState], a
 	ret
 Jump_04_4df3:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ret nz
 	call DrawPauseMenuAfterSave
 	ld a, $00
-	ld [wC323], a
+	ld [wPauseMenuUnused], a
 	ld [wPauseMenuCursor], a
 	ld a, $24
 	ldh [hSFX2Request], a
@@ -915,7 +915,7 @@ Jump_04_4ee9:
 	ld a, $09
 	ld [wC168], a
 	ld a, $10
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 Jump_04_4ef7:
 	ret
 Jump_04_4ef8:
@@ -1199,7 +1199,7 @@ Jump_04_5137:
 CheckPipeIntro:
 	call CheckPipeIntroLevel
 	jr nc, Jump_04_5172
-	ld hl, wC287
+	ld hl, wPipeIntroShown
 	add hl, de
 	ld a, [hl]
 	and a
@@ -1521,8 +1521,8 @@ Jump_04_682e:
 	xor a
 	ldh [rIE], a
 	ldh [rSCY], a
-	ld [wC3F2], a
-	ld [wC3F3], a
+	ld [wCongratsScrollY], a
+	ld [wCongratsLineIndex], a
 	dec a
 	ld [wMusicRequest], a
 	call LoadCongratsGraphics
@@ -1531,9 +1531,9 @@ Jump_04_682e:
 	ld a, $01
 	ldh [hPalettesDirty], a
 	ld a, $19
-	ld [wC3F5], a
+	ld [wCongratsDestRow], a
 	ld a, $08
-	ld [wC3F4], a
+	ld [wCongratsRowCountdown], a
 	ld a, $01
 	ldh [rIE], a
 	ld a, $81
@@ -1558,36 +1558,36 @@ Jump_04_687e:
 	ld a, $6e
 	ld [wMusicRequest], a
 	ld a, $80
-	ld [wC3FB], a
+	ld [wCongratsWait], a
 	ld a, $01
-	ld [wC3FC], a
+	ld [wCongratsWaitHi], a
 	ld a, $03
-	ld [wC3FD], a
+	ld [wScreenAnimTempA], a
 	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_04_6897:
-	ld a, [wC3FB]
+	ld a, [wCongratsWait]
 	ld b, a
 	and a
 	jr nz, Jump_04_68af
-	ld a, [wC3FC]
+	ld a, [wCongratsWaitHi]
 	and a
 	jr z, Jump_04_68b5
 	dec a
-	ld [wC3FC], a
+	ld [wCongratsWaitHi], a
 	dec b
 	ld a, b
-	ld [wC3FB], a
+	ld [wCongratsWait], a
 	jr Jump_04_68bf
 Jump_04_68af:
 	dec a
-	ld [wC3FB], a
+	ld [wCongratsWait], a
 	jr Jump_04_68bf
 Jump_04_68b5:
 	ld a, $20
 	ld [wC1AD], a
-	ld a, [wC3FD]
+	ld a, [wScreenAnimTempA]
 	ldh [hGameSubState], a
 Jump_04_68bf:
 	ret
@@ -1680,39 +1680,39 @@ Jump_04_695f:
 	ldh a, [hFrameCounter]
 	and $01
 	ret nz
-	ld a, [wC3F2]
+	ld a, [wCongratsScrollY]
 	inc a
 	and $ff
-	ld [wC3F2], a
-	ld a, [wC3F4]
+	ld [wCongratsScrollY], a
+	ld a, [wCongratsRowCountdown]
 	dec a
-	ld [wC3F4], a
+	ld [wCongratsRowCountdown], a
 	and a
 	jr nz, Jump_04_6990
 	call SetCongratsLineSource
 	call SetCongratsLineDest
-	ld a, [wC3F3]
+	ld a, [wCongratsLineIndex]
 	inc a
-	ld [wC3F3], a
+	ld [wCongratsLineIndex], a
 	and a
 	jr z, Jump_04_6991
-	ld a, [wC3F5]
+	ld a, [wCongratsDestRow]
 	inc a
 	and $1f
-	ld [wC3F5], a
+	ld [wCongratsDestRow], a
 Jump_04_6990:
 	ret
 Jump_04_6991:
 	ld a, $ff
-	ld [wC3F4], a
+	ld [wCongratsRowCountdown], a
 	ld a, $38
-	ld [wC3FB], a
+	ld [wCongratsWait], a
 	ld a, $04
-	ld [wC3FC], a
+	ld [wCongratsWaitHi], a
 	ld a, $20
 	ld [wC1AD], a
 	ld a, $07
-	ld [wC3FD], a
+	ld [wScreenAnimTempA], a
 	ld a, $02
 	ldh [hGameSubState], a
 	ret
@@ -1749,7 +1749,7 @@ Jump_04_69c8:
 	db $3e, $38, $e0, $b5
 
 SetCongratsLineSource:
-	ld a, [wC3F3]
+	ld a, [wCongratsLineIndex]
 	ld b, $00
 	ld c, a
 	ld hl, CongratsLineOrder
@@ -1767,7 +1767,7 @@ SetCongratsLineSource:
 	add hl, de
 	ld d, h
 	ld a, l
-	ld hl, wC3F6
+	ld hl, wCongratsLineSrc
 	ld [hli], a
 	ld a, d
 	ld [hli], a
@@ -1776,7 +1776,7 @@ SetCongratsLineSource:
 	ret
 
 SetCongratsLineDest:
-	ld a, [wC3F5]
+	ld a, [wCongratsDestRow]
 	ld h, $00
 	ld l, a
 	ld c, $05
@@ -1784,9 +1784,9 @@ SetCongratsLineDest:
 	ld hl, $9800
 	add hl, de
 	ld a, l
-	ld [wC3F9], a
+	ld [wCongratsLineDest], a
 	ld a, h
-	ld [wC3FA], a
+	ld [wCongratsLineDestHi], a
 	ret
 
 LoadCongratsGraphics:

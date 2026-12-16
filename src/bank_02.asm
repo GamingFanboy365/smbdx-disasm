@@ -649,7 +649,7 @@ Jump_02_4446:
 	jr SpawnBumpedBlock
 Jump_02_444e:
 	ld bc, $0004
-	ld hl, wC221
+	ld hl, wTestPointX
 	add hl, bc
 	ld a, [hl]
 	ld hl, wD1B3
@@ -2113,11 +2113,11 @@ Jump_02_4e68:
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
-	ld [wC221], a
+	ld [wTestPointX], a
 	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
-	ld [wC229], a
+	ld [wTestPointXHi], a
 	ld de, $0000
 	call CollectRedCoin
 	ld a, $14
@@ -5420,7 +5420,7 @@ Jump_02_6430:
 	add hl, bc
 	ld [hl], a
 	xor a
-	ld [wC268], a
+	ld [wBowserCastleEndAnim], a
 	ld [wD2F6], a
 	ld hl, wD168
 	add hl, bc
@@ -5437,7 +5437,7 @@ Jump_02_6430:
 UpdateBowser:
 	call CheckObjectsFrozen
 	jp c, Jump_02_64f0
-	ld a, [wC268]
+	ld a, [wBowserCastleEndAnim]
 	and a
 	jr z, Jump_02_64bd
 	call AnimateBowserAtCastleEnd
@@ -7252,7 +7252,7 @@ Jump_02_711a:
 	xor a
 	ldh [hPlayerYSpeed], a
 	ldh [hPlayerYFraction], a
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 Jump_02_713d:
 	call DrawLift
 	ret
@@ -7758,9 +7758,9 @@ Jump_02_748c:
 	ldh [hPlayerX], a
 	ld a, [wC1CB]
 	ldh [hFFA8], a
-	ld a, [wC27B]
+	ld a, [wSavedCameraX]
 	ldh [hCameraX], a
-	ld a, [wC27C]
+	ld a, [wSavedCameraXHi]
 	ldh [hFFB9], a
 	jp Jump_02_755f
 Jump_02_74a4:
@@ -7772,9 +7772,9 @@ Jump_02_74a4:
 	jp z, Jump_02_755f
 	ld a, $20
 	ldh [hPlayerYSpeed], a
-	ld a, [wC27D]
+	ld a, [wSavedCameraY]
 	ldh [hCameraY], a
-	ld a, [wC27E]
+	ld a, [wSavedCameraYHi]
 	ldh [hFFBB], a
 	ld a, [wPlayerY]
 	ldh [hPlayerY], a
@@ -7808,9 +7808,9 @@ Jump_02_74fb:
 	ld a, $00
 	ld [wPlayerState], a
 Jump_02_7500:
-	ld a, [wC27D]
+	ld a, [wSavedCameraY]
 	ldh [hCameraY], a
-	ld a, [wC27E]
+	ld a, [wSavedCameraYHi]
 	ldh [hFFBB], a
 	ld hl, wD186
 	add hl, bc
@@ -7871,7 +7871,7 @@ SpawnBumpedCoinBlock:
 	call SpawnObject
 	jr c, Jump_02_75d1
 	ld bc, $0004
-	ld hl, wC221
+	ld hl, wTestPointX
 	add hl, bc
 	ld a, [hl]
 	ld hl, wD1B3
@@ -8629,7 +8629,7 @@ SpawnBumpedBlock81:
 	call SpawnObject
 	jp c, Jump_02_7af8
 	ld bc, $0004
-	ld hl, wC221
+	ld hl, wTestPointX
 	add hl, bc
 	ld a, [hl]
 	ld hl, wD1B3

@@ -770,26 +770,26 @@ InitCaptive:
 Jump_06_44ec:
 	ld hl, wObjectXLo
 	add hl, bc
-	ld a, [wC265]
+	ld a, [wCastleEndX]
 	add a, $20
 	ld [hl], a
 	push af
 	ld hl, wObjectXHi
 	add hl, bc
 	pop af
-	ld a, [wC267]
+	ld a, [wCastleEndY]
 	adc a, $00
 	ld [hl], a
 	ld hl, wD1B3
 	add hl, bc
-	ld a, [wC265]
+	ld a, [wCastleEndX]
 	add a, $10
 	ld [hl], a
 	push af
 	ld hl, wD1C2
 	add hl, bc
 	pop af
-	ld a, [wC267]
+	ld a, [wCastleEndY]
 	adc a, $00
 	ld [hl], a
 	ld hl, wD096
@@ -3015,7 +3015,7 @@ Jump_06_5566:
 	ld hl, Data_06_4100
 	ld a, $00
 	ld [hl], a
-	ld hl, wC370
+	ld hl, wRankingTradeUnused
 	ld [hli], a
 	ld [hli], a
 	ld [hli], a
@@ -3422,9 +3422,9 @@ Jump_06_5916:
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $40
-	ld [wC285], a
+	ld [wFailScreenTimer], a
 	ld a, $00
-	ld [wC286], a
+	ld [wFailScreenTimerHi], a
 	ld a, $70
 	ld [wMusicRequest], a
 	ld a, $01
@@ -3441,20 +3441,20 @@ JumpTable_06_596e:
 	dw Jump_06_5972
 	dw Jump_06_5991
 Jump_06_5972:
-	ld hl, wC285
+	ld hl, wFailScreenTimer
 	ld a, [hl]
 	dec [hl]
 	and a
 	jr nz, Jump_06_5990
-	ld hl, wC286
+	ld hl, wFailScreenTimerHi
 	ld a, [hl]
 	dec [hl]
 	and a
 	jr nz, Jump_06_5990
 	ld a, $e0
-	ld [wC285], a
+	ld [wFailScreenTimer], a
 	ld a, $00
-	ld [wC286], a
+	ld [wFailScreenTimerHi], a
 	ld hl, hGameSubState
 	inc [hl]
 Jump_06_5990:
@@ -3463,15 +3463,15 @@ Jump_06_5991:
 	ldh a, [hJoypadPressed]
 	and $09
 	jr nz, Jump_06_599f
-	ld hl, wC285
+	ld hl, wFailScreenTimer
 	ld a, [hl]
 	dec [hl]
 	and a
 	jr nz, Jump_06_59ad
 Jump_06_599f:
 	ld a, $00
-	ld [wC285], a
-	ld [wC286], a
+	ld [wFailScreenTimer], a
+	ld [wFailScreenTimerHi], a
 	ldh [hGameSubState], a
 	ld a, $1d
 	ldh [hGameState], a
@@ -3626,7 +3626,7 @@ Jump_06_5ab9:
 Jump_06_5ad2:
 	call DrawEndingSprites
 	ld a, $d0
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -3641,15 +3641,15 @@ JumpTable_06_5ae2:
 	dw Jump_06_5bc4
 Jump_06_5aec:
 	call DrawEndingSprites
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	cp $6d
 	jr nz, Jump_06_5afb
 	ld a, $6f
 	ld [wMusicRequest], a
 Jump_06_5afb:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ret nz
 	ldh a, [hCameraY]
 	dec a
@@ -3957,7 +3957,7 @@ Jump_06_62fe:
 	ldh [hGameState], a
 	ret
 Jump_06_6313:
-	ld a, [wC362]
+	ld a, [wGameBeaten]
 	and $80
 	jr nz, Jump_06_631e
 	ld a, $02

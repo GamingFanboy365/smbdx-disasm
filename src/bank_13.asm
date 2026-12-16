@@ -49,22 +49,22 @@ LoadVsResultScreen:
 	xor a
 	ldh [rVBK], a
 	ld a, [wLinkMaster]
-	ld [wC3E8], a
+	ld [wVsResultSide], a
 	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_13_6546
 	ld a, [wPlayerCharacter]
 	xor $01
-	ld [wC3E8], a
+	ld [wVsResultSide], a
 Jump_13_6546:
 	ld hl, Data_13_651c
-	ld a, [wC3E8]
+	ld a, [wVsResultSide]
 	xor $01
 	ld e, a
 	ld d, $00
 	add hl, de
 	ld e, [hl]
-	ld a, [wC36A]
+	ld a, [wVsOutcome]
 	ld c, a
 	sla a
 	add a, c
@@ -78,14 +78,14 @@ Jump_13_6546:
 	ld b, a
 	ld a, [hl]
 	call VsResultLoadTiles
-	ld a, [wC3E8]
+	ld a, [wVsResultSide]
 	xor $01
 	ld e, a
 	ld d, $00
 	ld hl, Data_13_651e
 	add hl, de
 	ld e, [hl]
-	ld a, [wC36A]
+	ld a, [wVsOutcome]
 	sla a
 	add a, e
 	ld e, a
@@ -117,12 +117,12 @@ Jump_13_6546:
 	ldh [hFFBB], a
 	ld a, $08
 	ldh [hCameraY], a
-	ld a, [wC36A]
+	ld a, [wVsOutcome]
 	cp $02
 	jr z, Jump_13_65bb
 	cp $03
 	jr z, Jump_13_65bb
-	ld [wC3E7], a
+	ld [wVsLastWinner], a
 Jump_13_65bb:
 	ld e, a
 	ld d, $00
@@ -147,10 +147,10 @@ Jump_13_65cc:
 	call DrawVRAMStripsThenBankswitch
 	jr Jump_13_661b
 Jump_13_65e4:
-	ld a, [wC36A]
+	ld a, [wVsOutcome]
 	cp $03
 	jr nz, Jump_13_661b
-	ld a, [wC3E8]
+	ld a, [wVsResultSide]
 	xor $01
 	sla a
 	push af
@@ -162,7 +162,7 @@ Jump_13_65e4:
 	ld hl, wC53A
 	add hl, de
 	ld a, [hl]
-	ld [wC38B], a
+	ld [wVsCountUpShown], a
 	call VsDrawWinCountLeft
 	pop af
 	inc a
@@ -174,7 +174,7 @@ Jump_13_65e4:
 	ld hl, wC53A
 	add hl, de
 	ld a, [hl]
-	ld [wC38B], a
+	ld [wVsCountUpShown], a
 	call VsDrawWinCountRight
 Jump_13_661b:
 	ld a, $01
@@ -188,7 +188,7 @@ Jump_13_661b:
 	jr z, Jump_13_665a
 	ld hl, wC168
 	inc [hl]
-	ld a, [wC36A]
+	ld a, [wVsOutcome]
 	cp $02
 	jr z, Jump_13_6649
 	ld [hl], $03
@@ -206,7 +206,7 @@ Jump_13_6649:
 	ld a, $00
 	ld [wVBlankMode], a
 	ld a, $40
-	ld [wC389], a
+	ld [wVsCountUpDelay], a
 	ret
 Jump_13_665a:
 	call VsAddResultTally
@@ -235,7 +235,7 @@ Jump_13_665a:
 	ld [wD0A5], a
 	ld a, $04
 	ld [wD0B4], a
-	ld a, [wC36A]
+	ld a, [wVsOutcome]
 	ld [wD186], a
 	cp $01
 	jr nz, Jump_13_66b5
@@ -270,7 +270,7 @@ JumpTable_13_66dd:
 	dw Jump_13_6739
 	dw Jump_13_6789
 Jump_13_66e5:
-	ld hl, wC389
+	ld hl, wVsCountUpDelay
 	ld a, [hl]
 	and a
 	jr z, Jump_13_66ee
@@ -279,7 +279,7 @@ Jump_13_66e5:
 Jump_13_66ee:
 	ld hl, wC16C
 	inc [hl]
-	ld a, [wC3E8]
+	ld a, [wVsResultSide]
 	xor $01
 	sla a
 	ld e, a
@@ -290,13 +290,13 @@ Jump_13_66ee:
 	ld hl, wC53A
 	add hl, de
 	ld a, [hl]
-	ld [wC38A], a
+	ld [wVsCountUpTarget], a
 	ld a, $00
-	ld [wC38B], a
-	ld [wC38C], a
+	ld [wVsCountUpShown], a
+	ld [wVsCountUpBeepTimer], a
 	ret
 Jump_13_6712:
-	ld hl, wC38C
+	ld hl, wVsCountUpBeepTimer
 	ld a, [hl]
 	dec [hl]
 	and a
@@ -305,14 +305,14 @@ Jump_13_6712:
 	ld a, $47
 	ldh [hSFX1Request], a
 Jump_13_6720:
-	ld hl, wC38B
-	ld a, [wC38A]
+	ld hl, wVsCountUpShown
+	ld a, [wVsCountUpTarget]
 	cp [hl]
 	jr nz, Jump_13_6734
 	ld hl, wC16C
 	inc [hl]
 	ld a, $20
-	ld [wC389], a
+	ld [wVsCountUpDelay], a
 	jr Jump_13_6735
 Jump_13_6734:
 	inc [hl]
@@ -320,12 +320,12 @@ Jump_13_6735:
 	call VsDrawWinCountLeft
 	ret
 Jump_13_6739:
-	ld hl, wC389
+	ld hl, wVsCountUpDelay
 	ld a, [hl]
 	and a
 	jr z, Jump_13_6762
 	dec [hl]
-	ld a, [wC3E8]
+	ld a, [wVsResultSide]
 	xor $01
 	sla a
 	inc a
@@ -337,13 +337,13 @@ Jump_13_6739:
 	ld hl, wC53A
 	add hl, de
 	ld a, [hl]
-	ld [wC38A], a
+	ld [wVsCountUpTarget], a
 	ld a, $00
-	ld [wC38B], a
-	ld [wC38C], a
+	ld [wVsCountUpShown], a
+	ld [wVsCountUpBeepTimer], a
 	ret
 Jump_13_6762:
-	ld hl, wC38C
+	ld hl, wVsCountUpBeepTimer
 	ld a, [hl]
 	dec [hl]
 	and a
@@ -352,14 +352,14 @@ Jump_13_6762:
 	ld a, $47
 	ldh [hSFX1Request], a
 Jump_13_6770:
-	ld hl, wC38B
-	ld a, [wC38A]
+	ld hl, wVsCountUpShown
+	ld a, [wVsCountUpTarget]
 	cp [hl]
 	jr nz, Jump_13_6784
 	ld hl, wC16C
 	inc [hl]
 	ld a, $60
-	ld [wC389], a
+	ld [wVsCountUpDelay], a
 	jr Jump_13_6785
 Jump_13_6784:
 	inc [hl]
@@ -367,7 +367,7 @@ Jump_13_6785:
 	call VsDrawWinCountRight
 	ret
 Jump_13_6789:
-	ld hl, wC389
+	ld hl, wVsCountUpDelay
 	ld a, [hl]
 	and a
 	jr z, Jump_13_6792
@@ -386,24 +386,24 @@ Jump_13_6792:
 	ld e, $01
 Jump_13_67a7:
 	ld a, e
-	ld [wC36A], a
+	ld [wVsOutcome], a
 	cp $02
 	jr z, Jump_13_67bb
-	ld [wC3E7], a
+	ld [wVsLastWinner], a
 	ld a, $00
 	ld [wC16C], a
 	call LoadVsResultScreen
 	ret
 Jump_13_67bb:
-	ld a, [wC36A]
+	ld a, [wVsOutcome]
 	push af
 	inc a
-	ld [wC36A], a
+	ld [wVsOutcome], a
 	ld a, $00
 	ld [wC16C], a
 	call LoadVsResultScreen
 	pop af
-	ld [wC36A], a
+	ld [wVsOutcome], a
 	ret
 
 VsDrawWinCountLeft:
@@ -451,7 +451,7 @@ Jump_13_67fc:
 Jump_13_680a:
 	dec a
 	ld [wVRAMBufferSize], a
-	ld a, [wC38B]
+	ld a, [wVsCountUpShown]
 	call VsResultSplitDigits
 	ld a, d
 	and a
@@ -484,7 +484,7 @@ Data_13_6836:
 	db $90, $c3, $8f, $c3, $91, $c3, $91, $c3
 
 VsAddResultTally:
-	ld a, [wC36A]
+	ld a, [wVsOutcome]
 	sla a
 	ld e, a
 	ld d, $00
@@ -521,10 +521,10 @@ VsResultScreen:
 	ldh [hGameState], a
 	xor a
 	ld [wC168], a
-	ld [wC38F], a
-	ld [wC390], a
-	ld [wC391], a
-	ld [wC3E7], a
+	ld [wVsWinsP1], a
+	ld [wVsWinsP2], a
+	ld [wVsDraws], a
+	ld [wVsLastWinner], a
 	ret
 Jump_13_6887:
 	ld a, $27
@@ -586,7 +586,7 @@ UpdateBooRaceRank:
 	ldh [hFF9B], a
 	ld a, [hl]
 	ldh [hFF9C], a
-	ld hl, wC3C6
+	ld hl, wBooRecordTimes
 	add hl, de
 	ld a, [hli]
 	ldh [hFF9D], a

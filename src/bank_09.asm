@@ -211,8 +211,8 @@ Jump_09_413d:
 	ld [wC187], a
 	ld [wArea], a
 	ld [wLevel], a
-	ld [wC362], a
-	ld [wC35C], a
+	ld [wGameBeaten], a
+	ld [wChallengeMenuLevel], a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
@@ -223,9 +223,9 @@ Jump_09_413d:
 	ldh [hCameraY], a
 	ld [wC176], a
 	ld a, $0a
-	ld [wC356], a
+	ld [wRankingPlace], a
 	ld a, $01
-	ld [wC381], a
+	ld [wTitleUnusedFlag], a
 	ld a, $20
 	ld [wC1AD], a
 	ld a, $09
@@ -246,7 +246,7 @@ Jump_09_413d:
 	dec a
 	ld [wC400], a
 	ld [wC401], a
-	ld [wC3FD], a
+	ld [wScreenAnimTempA], a
 	ld [wC407], a
 	ld [wC408], a
 	ld [wC40B], a
@@ -261,9 +261,9 @@ Jump_09_413d:
 	ld a, $01
 	ld [wC403], a
 	ld a, $0a
-	ld [wC3FF], a
+	ld [wScreenAnimTempC], a
 	ld a, $10
-	ld [wC3FE], a
+	ld [wScreenAnimTempB], a
 	ld a, $44
 	ldh [rSTAT], a
 	ret
@@ -391,7 +391,7 @@ Jump_09_4438:
 	ld [wC40F], a
 	call TitleNextPaletteSet
 Jump_09_443f:
-	ld a, [wC3FE]
+	ld a, [wScreenAnimTempB]
 	and a
 	jr nz, Jump_09_44b5
 	ld a, [wC402]
@@ -410,22 +410,22 @@ Jump_09_4452:
 	ld [wC402], a
 	jp Jump_09_44b5
 Jump_09_4464:
-	ld a, [wC3FF]
+	ld a, [wScreenAnimTempC]
 	and a
 	jr nz, Jump_09_4479
 	ld [wC401], a
 	ld a, $5a
 	ld [wC402], a
 	ld a, $0a
-	ld [wC3FF], a
+	ld [wScreenAnimTempC], a
 	jr Jump_09_44b5
 Jump_09_4479:
 	ld a, [wC401]
 	and a
 	jr nz, Jump_09_4497
-	ld a, [wC3FF]
+	ld a, [wScreenAnimTempC]
 	dec a
-	ld [wC3FF], a
+	ld [wScreenAnimTempC], a
 	sla a
 	ld b, $00
 	ld c, a
@@ -452,16 +452,16 @@ Jump_09_4497:
 	ld hl, wC401
 	dec [hl]
 Jump_09_44b5:
-	ld a, [wC3FE]
+	ld a, [wScreenAnimTempB]
 	and a
 	jr z, Jump_09_44c8
 	ld b, a
-	ld a, [wC3FD]
+	ld a, [wScreenAnimTempA]
 	and $01
 	ld a, b
 	jr nz, Jump_09_44c8
 	dec a
-	ld [wC3FE], a
+	ld [wScreenAnimTempB], a
 Jump_09_44c8:
 	sla a
 	ld h, $00
@@ -500,9 +500,9 @@ Jump_09_44f0:
 	pop de
 	jr Jump_09_44d7
 Jump_09_44f9:
-	ld a, [wC3FD]
+	ld a, [wScreenAnimTempA]
 	xor $01
-	ld [wC3FD], a
+	ld [wScreenAnimTempA], a
 	ld hl, wC164
 	ld a, [hli]
 	ld c, a
@@ -724,9 +724,9 @@ LoadGameOverScreen:
 	inc a
 	ldh [hPalettesDirty], a
 	ld a, $80
-	ld [wC285], a
+	ld [wFailScreenTimer], a
 	ld a, $00
-	ld [wC286], a
+	ld [wFailScreenTimerHi], a
 	ld a, [wLostLevels]
 	and a
 	jr z, Jump_09_46a7
@@ -848,20 +848,20 @@ JumpTable_09_476e:
 	dw Jump_09_4772
 	dw Jump_09_4791
 Jump_09_4772:
-	ld hl, wC285
+	ld hl, wFailScreenTimer
 	ld a, [hl]
 	dec [hl]
 	and a
 	jr nz, Jump_09_4790
-	ld hl, wC286
+	ld hl, wFailScreenTimerHi
 	ld a, [hl]
 	dec [hl]
 	and a
 	jr nz, Jump_09_4790
 	ld a, $70
-	ld [wC285], a
+	ld [wFailScreenTimer], a
 	ld a, $01
-	ld [wC286], a
+	ld [wFailScreenTimerHi], a
 	ld hl, hGameSubState
 	inc [hl]
 Jump_09_4790:
@@ -870,15 +870,15 @@ Jump_09_4791:
 	ldh a, [hJoypadPressed]
 	and $09
 	jr nz, Jump_09_479f
-	ld hl, wC285
+	ld hl, wFailScreenTimer
 	ld a, [hl]
 	dec [hl]
 	and a
 	jr nz, Jump_09_47bb
 Jump_09_479f:
 	xor a
-	ld [wC285], a
-	ld [wC286], a
+	ld [wFailScreenTimer], a
+	ld [wFailScreenTimerHi], a
 	ldh [hGameSubState], a
 	ld [wChallengeMode], a
 	ld a, [wLostLevels]
@@ -923,9 +923,9 @@ LoadTimeUpScreen:
 	inc a
 	ldh [hPalettesDirty], a
 	ld a, $40
-	ld [wC285], a
+	ld [wFailScreenTimer], a
 	ld a, $00
-	ld [wC286], a
+	ld [wFailScreenTimerHi], a
 	ld a, $01
 	ldh [rIE], a
 	ldh [hFF93], a
@@ -942,20 +942,20 @@ JumpTable_09_4822:
 	dw Jump_09_4826
 	dw Jump_09_4845
 Jump_09_4826:
-	ld hl, wC285
+	ld hl, wFailScreenTimer
 	ld a, [hl]
 	dec [hl]
 	and a
 	jr nz, Jump_09_4844
-	ld hl, wC286
+	ld hl, wFailScreenTimerHi
 	ld a, [hl]
 	dec [hl]
 	and a
 	jr nz, Jump_09_4844
 	ld a, $e0
-	ld [wC285], a
+	ld [wFailScreenTimer], a
 	ld a, $00
-	ld [wC286], a
+	ld [wFailScreenTimerHi], a
 	ld hl, hGameSubState
 	inc [hl]
 Jump_09_4844:
@@ -964,15 +964,15 @@ Jump_09_4845:
 	ldh a, [hJoypadPressed]
 	and $09
 	jr nz, Jump_09_4853
-	ld hl, wC285
+	ld hl, wFailScreenTimer
 	ld a, [hl]
 	dec [hl]
 	and a
 	jr nz, Jump_09_488d
 Jump_09_4853:
 	ld a, $00
-	ld [wC285], a
-	ld [wC286], a
+	ld [wFailScreenTimer], a
+	ld [wFailScreenTimerHi], a
 	ldh [hGameSubState], a
 	ld a, [wChallengeMode]
 	and a
@@ -1022,7 +1022,7 @@ LoadRankingDemo:
 	ld b, $09
 	call LoadTilesetBothBanks
 	ld a, $00
-	ld [wC356], a
+	ld [wRankingPlace], a
 	ld a, $ff
 	ld [wMusicRequest], a
 	jr Jump_09_4b82
@@ -1042,9 +1042,9 @@ Jump_09_4b82:
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $30
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, $09
-	ld [wC357], a
+	ld [wRankingDrawPlace], a
 	ld a, $09
 	ld b, a
 	ld de, Data_09_50a7
@@ -1080,23 +1080,23 @@ Jump_09_4bd1:
 	ldh [hGameSubState], a
 	jr Jump_09_4c0a
 Jump_09_4bdd:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	and $1f
 	jp nz, Jump_09_4c09
 	call DrawRankingRow
-	ld a, [wC356]
+	ld a, [wRankingPlace]
 	ld b, a
-	ld a, [wC357]
+	ld a, [wRankingDrawPlace]
 	cp b
 	jr nz, Jump_09_4bfa
 	ld a, $24
 	ldh [hSFX2Request], a
 Jump_09_4bfa:
-	ld a, [wC357]
+	ld a, [wRankingDrawPlace]
 	dec a
-	ld [wC357], a
+	ld [wRankingDrawPlace], a
 	bit 7, a
 	jr z, Jump_09_4c09
 	ld hl, hGameSubState
@@ -1105,9 +1105,9 @@ Jump_09_4c09:
 	ret
 Jump_09_4c0a:
 	call DrawRankingRow
-	ld a, [wC357]
+	ld a, [wRankingDrawPlace]
 	dec a
-	ld [wC357], a
+	ld [wRankingDrawPlace], a
 	bit 7, a
 	jr z, Jump_09_4c1c
 	ld hl, hGameSubState
@@ -1123,8 +1123,8 @@ Jump_09_4c1d:
 	ldh a, [hFFA6]
 	bit 4, a
 	jr nz, Jump_09_4c37
-	ld a, [wC356]
-	ld [wC357], a
+	ld a, [wRankingPlace]
+	ld [wRankingDrawPlace], a
 	call DrawRankingRow
 	jr Jump_09_4c3a
 Jump_09_4c37:
@@ -1135,10 +1135,10 @@ Jump_09_4c3a:
 	jr z, Jump_09_4c5f
 	call PlaySelectSound
 	ld a, $0a
-	ld [wC356], a
+	ld [wRankingPlace], a
 	ld a, $00
 	ldh [hGameSubState], a
-	ld a, [wC362]
+	ld a, [wGameBeaten]
 	and a
 	jr z, Jump_09_4c5b
 	ld a, $00
@@ -1177,7 +1177,7 @@ BuildRankingRow:
 	ld e, l
 	ld d, h
 	ld b, $04
-	ld hl, wC327
+	ld hl, wRankingRowBuffer
 Jump_09_4c8f:
 	ld a, [de]
 	ld [hli], a
@@ -1270,11 +1270,11 @@ Jump_09_4ce6:
 	ret
 
 DrawRankingRow:
-	ld a, [wC357]
+	ld a, [wRankingDrawPlace]
 	ldh [hFFA0], a
 	call BuildRankingRow
 	ld b, $00
-	ld a, [wC357]
+	ld a, [wRankingDrawPlace]
 	swap a
 	ld c, a
 	sla c
@@ -1290,7 +1290,7 @@ DrawRankingRow:
 	inc hl
 	ld [hl], $14
 	inc hl
-	ld de, wC327
+	ld de, wRankingRowBuffer
 	ld b, $28
 Jump_09_4d35:
 	ld a, [de]
@@ -1303,7 +1303,7 @@ Jump_09_4d35:
 
 BlankRankingRow:
 	ld b, $00
-	ld a, [wC356]
+	ld a, [wRankingPlace]
 	swap a
 	ld c, a
 	sla c
@@ -1336,15 +1336,15 @@ Jump_09_4d6a:
 	ldh a, [hJoypadPressed]
 	and $0b
 	jr nz, Jump_09_4da7
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	and $1f
 	ret nz
 	call DrawRankingRow
-	ld a, [wC357]
+	ld a, [wRankingDrawPlace]
 	dec a
-	ld [wC357], a
+	ld [wRankingDrawPlace], a
 	bit 7, a
 	ret z
 	ld hl, wC164
@@ -1402,10 +1402,10 @@ LoadNameEntryScreen:
 	ld a, $00
 	ld [wArea], a
 	ldh [hGameSubState], a
-	ld [wC28F], a
-	ld [wC290], a
-	ld [wC324], a
-	ld [wC325], a
+	ld [wNameEntryCursor], a
+	ld [wNameEntryCharPos], a
+	ld [wNameEntryColour], a
+	ld [wNameEntryListIndex], a
 	ldh [hFFA3], a
 	ldh [hFFA4], a
 	ldh [hCameraX], a
@@ -1414,7 +1414,7 @@ LoadNameEntryScreen:
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $60
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, $09
 	ld b, a
 	ld de, Data_09_50a7
@@ -1428,7 +1428,7 @@ LoadNameEntryScreen:
 	ld de, $99c0
 	ld hl, Data_09_4daf
 	call CopyScreenTilemap
-	ld hl, wC291
+	ld hl, wNameEntryName
 	ld b, $06
 Jump_09_514a:
 	ld a, $04
@@ -1437,12 +1437,12 @@ Jump_09_514a:
 	ld [hli], a
 	dec b
 	jr nz, Jump_09_514a
-	ld a, [wC362]
+	ld a, [wGameBeaten]
 	and a
 	jr z, Jump_09_516a
 	ld a, $1f
 	ld [wLevel], a
-	ld a, [wC362]
+	ld a, [wGameBeaten]
 	bit 7, a
 	jr nz, Jump_09_516a
 	ld a, $00
@@ -1521,9 +1521,9 @@ FindRankingPlace:
 	ld a, $07
 	ldh [rSVBK], a
 	ld a, $0a
-	ld [wC356], a
+	ld [wRankingPlace], a
 Jump_09_51e7:
-	ld a, [wC356]
+	ld a, [wRankingPlace]
 	dec a
 	ld e, a
 	sla a
@@ -1546,9 +1546,9 @@ Jump_09_51fb:
 	dec c
 	jr nz, Jump_09_51fb
 Jump_09_5208:
-	ld a, [wC356]
+	ld a, [wRankingPlace]
 	dec a
-	ld [wC356], a
+	ld [wRankingPlace], a
 	jr nz, Jump_09_51e7
 Jump_09_5211:
 	xor a
@@ -1558,8 +1558,8 @@ Jump_09_5211:
 	ret
 
 InitNameEntryNames:
-	ld de, wC291
-	ld hl, wC29D
+	ld de, wNameEntryName
+	ld hl, wNameEntryList
 	ld b, $0c
 Jump_09_5222:
 	ld a, [de]
@@ -1570,7 +1570,7 @@ Jump_09_5222:
 	ld a, $07
 	ldh [rSVBK], a
 	ld de, wD800
-	ld hl, wC2A9
+	ld hl, wNameEntryList1
 	ld b, $78
 Jump_09_5234:
 	ld a, [de]
@@ -1600,23 +1600,23 @@ JumpTable_09_5373:
 	dw Jump_09_54e1
 Jump_09_5377:
 	call NameEntryMoveCursor
-	ld a, [wC28F]
+	ld a, [wNameEntryCursor]
 	and $f0
 	cp $f0
 	jr nc, Jump_09_5391
 	cp $60
 	jr c, Jump_09_539b
-	ld a, [wC28F]
+	ld a, [wNameEntryCursor]
 	and $0f
-	ld [wC28F], a
+	ld [wNameEntryCursor], a
 	jr Jump_09_539b
 Jump_09_5391:
-	ld a, [wC28F]
+	ld a, [wNameEntryCursor]
 	and $0f
 	or $50
-	ld [wC28F], a
+	ld [wNameEntryCursor], a
 Jump_09_539b:
-	ld a, [wC28F]
+	ld a, [wNameEntryCursor]
 	ld c, a
 	ld b, $00
 	ld hl, Data_09_523e
@@ -1625,7 +1625,7 @@ Jump_09_539b:
 	ld hl, Data_09_529e
 	add hl, bc
 	ld e, [hl]
-	ld a, [wC290]
+	ld a, [wNameEntryCharPos]
 	ld c, a
 	ld b, $00
 	ld hl, Data_09_535e
@@ -1671,26 +1671,26 @@ Jump_09_53ea:
 	ld a, $47
 	ldh [hSFX1Request], a
 	call NameEntryKeepTypedName
-	ld a, [wC325]
+	ld a, [wNameEntryListIndex]
 	inc a
 	cp $0b
 	jr c, Jump_09_5401
 	ld a, $00
 Jump_09_5401:
-	ld [wC325], a
+	ld [wNameEntryListIndex], a
 	call NameEntryLoadListName
-	ld a, [wC325]
+	ld a, [wNameEntryListIndex]
 	and a
 	jr nz, Jump_09_5417
 	xor a
-	ld [wC290], a
-	ld [wC28F], a
+	ld [wNameEntryCharPos], a
+	ld [wNameEntryCursor], a
 	jp Jump_09_54c7
 Jump_09_5417:
 	ld a, $05
-	ld [wC290], a
+	ld [wNameEntryCharPos], a
 	ld a, $56
-	ld [wC28F], a
+	ld [wNameEntryCursor], a
 	jp Jump_09_54c7
 Jump_09_5424:
 	ldh a, [hJoypadPressed]
@@ -1699,7 +1699,7 @@ Jump_09_5424:
 	ldh a, [hJoypadPressed]
 	and $01
 	ret z
-	ld a, [wC28F]
+	ld a, [wNameEntryCursor]
 	cp $56
 	jr nc, Jump_09_53dc
 	cp $53
@@ -1714,18 +1714,18 @@ Jump_09_5447:
 	ld a, $44
 	ldh [hSFX1Request], a
 	ld a, $00
-	ld [wC325], a
-	ld a, [wC290]
+	ld [wNameEntryListIndex], a
+	ld a, [wNameEntryCharPos]
 	sla a
 	ld c, a
 	ld b, $00
-	ld hl, wC291
+	ld hl, wNameEntryName
 	add hl, bc
-	ld a, [wC324]
+	ld a, [wNameEntryColour]
 	add a, $04
 	ld [hli], a
 	push hl
-	ld a, [wC28F]
+	ld a, [wNameEntryCursor]
 	ld c, a
 	ld b, $00
 	ld hl, Data_09_52fe
@@ -1733,23 +1733,23 @@ Jump_09_5447:
 	ld a, [hl]
 	pop hl
 	ld [hl], a
-	ld a, [wC290]
+	ld a, [wNameEntryCharPos]
 	cp $05
 	jr c, Jump_09_547e
 	ld a, $56
-	ld [wC28F], a
+	ld [wNameEntryCursor], a
 	jr Jump_09_54c7
 Jump_09_547e:
 	inc a
-	ld [wC290], a
+	ld [wNameEntryCharPos], a
 	jr Jump_09_54c7
 Jump_09_5484:
 	ld a, $44
 	ldh [hSFX1Request], a
-	ld a, [wC324]
+	ld a, [wNameEntryColour]
 	inc a
 	and $03
-	ld [wC324], a
+	ld [wNameEntryColour], a
 	sla a
 	ld c, a
 	ld b, $00
@@ -1769,20 +1769,20 @@ Jump_09_5484:
 Jump_09_54a9:
 	ld a, $63
 	ldh [hSFX1Request], a
-	ld a, [wC290]
+	ld a, [wNameEntryCharPos]
 	cp $00
 	ret z
 	dec a
-	ld [wC290], a
+	ld [wNameEntryCharPos], a
 	ret
 Jump_09_54b8:
 	ld a, $44
 	ldh [hSFX1Request], a
-	ld a, [wC290]
+	ld a, [wNameEntryCharPos]
 	cp $05
 	ret nc
 	inc a
-	ld [wC290], a
+	ld [wNameEntryCharPos], a
 	ret
 Jump_09_54c7:
 	ld hl, wVRAMBuffer
@@ -1792,7 +1792,7 @@ Jump_09_54c7:
 	inc hl
 	ld [hl], $06
 	inc hl
-	ld de, wC291
+	ld de, wNameEntryName
 	ld b, $0c
 Jump_09_54d8:
 	ld a, [de]
@@ -1803,9 +1803,9 @@ Jump_09_54d8:
 	ld [hl], $00
 	ret
 Jump_09_54e1:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	jr nz, Jump_09_54f8
 	ld a, $09
 	rst $10
@@ -1861,69 +1861,69 @@ Jump_09_5525:
 	jr z, Jump_09_5579
 	ret
 Jump_09_553b:
-	ld a, [wC28F]
+	ld a, [wNameEntryCursor]
 	add a, $10
-	ld [wC28F], a
+	ld [wNameEntryCursor], a
 	ret
 Jump_09_5544:
-	ld a, [wC28F]
+	ld a, [wNameEntryCursor]
 	sub $10
-	ld [wC28F], a
+	ld [wNameEntryCursor], a
 	ret
 Jump_09_554d:
-	ld a, [wC28F]
+	ld a, [wNameEntryCursor]
 	cp $56
 	jr nc, Jump_09_556c
 	cp $53
 	jr nc, Jump_09_5573
 	dec a
-	ld [wC28F], a
+	ld [wNameEntryCursor], a
 	and $0f
 	cp $0f
 	jr nz, Jump_09_55a4
-	ld a, [wC28F]
+	ld a, [wNameEntryCursor]
 	add a, $0a
-	ld [wC28F], a
+	ld [wNameEntryCursor], a
 	jr Jump_09_55a4
 Jump_09_556c:
 	ld a, $55
-	ld [wC28F], a
+	ld [wNameEntryCursor], a
 	jr Jump_09_55a4
 Jump_09_5573:
 	ld a, $52
-	ld [wC28F], a
+	ld [wNameEntryCursor], a
 	ret
 Jump_09_5579:
-	ld a, [wC28F]
+	ld a, [wNameEntryCursor]
 	cp $56
 	jr nc, Jump_09_5598
 	cp $53
 	jr nc, Jump_09_559f
 	inc a
-	ld [wC28F], a
+	ld [wNameEntryCursor], a
 	and $0f
 	cp $0a
 	jr c, Jump_09_55a4
-	ld a, [wC28F]
+	ld a, [wNameEntryCursor]
 	sub $0a
-	ld [wC28F], a
+	ld [wNameEntryCursor], a
 	jr Jump_09_55a4
 Jump_09_5598:
 	ld a, $50
-	ld [wC28F], a
+	ld [wNameEntryCursor], a
 	jr Jump_09_55a4
 Jump_09_559f:
 	ld a, $56
-	ld [wC28F], a
+	ld [wNameEntryCursor], a
 Jump_09_55a4:
 	ret
 
 NameEntryKeepTypedName:
-	ld a, [wC325]
+	ld a, [wNameEntryListIndex]
 	and a
 	jr nz, Jump_09_55b9
-	ld de, wC291
-	ld hl, wC29D
+	ld de, wNameEntryName
+	ld hl, wNameEntryList
 	ld b, $0c
 Jump_09_55b3:
 	ld a, [de]
@@ -1935,7 +1935,7 @@ Jump_09_55b9:
 	ret
 
 NameEntryLoadListName:
-	ld a, [wC325]
+	ld a, [wNameEntryListIndex]
 	sla a
 	sla a
 	ld c, a
@@ -1943,11 +1943,11 @@ NameEntryLoadListName:
 	add a, c
 	ld c, a
 	ld b, $00
-	ld hl, wC29D
+	ld hl, wNameEntryList
 	add hl, bc
 	push hl
 	pop de
-	ld hl, wC291
+	ld hl, wNameEntryName
 	ld b, $0c
 Jump_09_55d3:
 	ld a, [de]
@@ -2200,7 +2200,7 @@ Jump_09_5c35:
 	call PlaySelectSound
 	xor a
 	ld [wFurthestScreen], a
-	ld a, [wC3F1]
+	ld a, [wSuperPlayersLevel]
 	ld [wArea], a
 	ld [wLevel], a
 	ld hl, hGameSubState
@@ -2343,7 +2343,7 @@ Jump_09_5d51:
 	call DrawSuperPlayersTopScore
 	ld de, $99ec
 	ld a, [wLevel]
-	ld [wC3F1], a
+	ld [wSuperPlayersLevel], a
 	ld b, a
 	and $03
 	inc a

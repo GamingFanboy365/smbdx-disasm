@@ -569,257 +569,257 @@ wC1FE:: ; c1fe
 	ds 1
 wC1FF:: ; c1ff
 	ds 1
-wC200:: ; c200
+wPlayerYSpeedSub:: ; c200
 	ds 1
-wC201:: ; c201
+wJumpStartY:: ; c201
 	ds 1
-wC202:: ; c202
+wJumpStartYHi:: ; c202
 	ds 1
-wC203:: ; c203
+wPlayerGravity:: ; c203
 	ds 1
-wC204:: ; c204
+wPlayerGravityHi:: ; c204
 	ds 1
-wC205:: ; c205
+wPlayerFallGravity:: ; c205
 	ds 1
-wC206:: ; c206
+wPlayerFallGravityHi:: ; c206
 	ds 1
-wC207:: ; c207
+wPlayerSkidding:: ; c207
 	ds 1
-wC208:: ; c208
+wSkidSoundTimer:: ; c208
 	ds 1
-wC209:: ; c209
+wPowerUpAnimFrame:: ; c209
 	ds 1
-wC20A:: ; c20a
+wSkidDirection:: ; c20a
 	ds 1
-wC20B:: ; c20b
+wFlagpoleTimer:: ; c20b
 	ds 1
-wC20C:: ; c20c
+wFlagpoleTimerHi:: ; c20c
 	ds 1
 wAirBubbleTimer:: ; c20d
 	ds 2
 wBlockContacts:: ; c20f
 	ds 1
-wC210:: ; c210
+wBumpBlockContacts:: ; c210
 	ds 1
-wC211:: ; c211
+wBrickContacts:: ; c211
 	ds 1
-wC212:: ; c212
+wCoinContacts:: ; c212
 	ds 1
-wC213:: ; c213
+wSidePipeContacts:: ; c213
 	ds 1
-wC214:: ; c214
+wCastleEndContacts:: ; c214
 	ds 1
-wC215:: ; c215
+wHiddenBlockContacts:: ; c215
 	ds 1
-wC216:: ; c216
+wCoinBlockContacts:: ; c216
 	ds 1
-wC217:: ; c217
+wPipeTopLeftContacts:: ; c217
 	ds 1
-wC218:: ; c218
+wPipeTopRightContacts:: ; c218
 	ds 1
-wC219:: ; c219
+wRedCoinContacts:: ; c219
 	ds 1
-wC21A:: ; c21a
+wTenCoinBlockContacts:: ; c21a
 	ds 1
-wC21B:: ; c21b
+wToggleSwitchContacts:: ; c21b
 	ds 1
-wC21C:: ; c21c
+wHurtContacts:: ; c21c
 	ds 1
-wC21D:: ; c21d
+wBump81Contacts:: ; c21d
 	ds 1
-wC21E:: ; c21e
+wFlipSwitchContacts:: ; c21e
 	ds 1
-wC21F:: ; c21f
+wSpringBlockContacts:: ; c21f
 	ds 1
-wC220:: ; c220
+wSpringContacts:: ; c220
 	ds 1
-wC221:: ; c221
+wTestPointX:: ; c221
 	ds 8
-wC229:: ; c229
+wTestPointXHi:: ; c229
 	ds 8
-wC231:: ; c231
+wTestPointY:: ; c231
 	ds 8
-wC239:: ; c239
+wTestPointXOffsets:: ; c239
 	ds 1
-wC23A:: ; c23a
+wTestPointXOffsetsHi:: ; c23a
 	ds 1
-wC23B:: ; c23b
+wTestPointYOffsets:: ; c23b
 	ds 1
-wC23C:: ; c23c
+wTestPointYOffsetsHi:: ; c23c
 	ds 1
-wC23D:: ; c23d
+wTestPointCount:: ; c23d
 	ds 1
-wC23E:: ; c23e
+wTestPointBlocks:: ; c23e
 	ds 8
-wC246:: ; c246
+wTestPointBlockAddrs:: ; c246
 	ds 16
-wC256:: ; c256
+wTestPointBlockBanks:: ; c256
 	ds 8
 wPlayerInput:: ; c25e
 	ds 1
 wCameraLook:: ; c25f
 	ds 1
-wC260:: ; c260
+wCameraScrollUpLeft:: ; c260
 	ds 1
-wC261:: ; c261
+wCameraLookAux1:: ; c261
 	ds 1
-wC262:: ; c262
+wCameraLookAux2:: ; c262
 	ds 1
-wC263:: ; c263
+wCameraLookAux3:: ; c263
 	ds 1
-wC264:: ; c264
+wCastleCameraFree:: ; c264
 	ds 1
-wC265:: ; c265
+wCastleEndX:: ; c265
 	ds 1
-wC266:: ; c266
+wCastleEndXHi:: ; c266
 	ds 1
-wC267:: ; c267
+wCastleEndY:: ; c267
 	ds 1
-wC268:: ; c268
+wBowserCastleEndAnim:: ; c268
 	ds 1
-wC269:: ; c269
+wCastleEndTimer:: ; c269
 	ds 1
-wC26A:: ; c26a
+wBridgeTilesRemoved:: ; c26a
 	ds 1
 wPlayerOnLift:: ; c26b
 	ds 1
-wC26C:: ; c26c
+wMultiCoinTimers:: ; c26c
 	ds 1
-wC26D:: ; c26d
+wMultiCoinTimersHi:: ; c26d
 	ds 1
-wC26E:: ; c26e
+wMultiCoinTimersPlus2:: ; c26e
 	ds 1
-wC26F:: ; c26f
+wMultiCoinTimersPlus3:: ; c26f
 	ds 1
-wC270:: ; c270
+wMultiCoinTimersPlus4:: ; c270
 	ds 1
-wC271:: ; c271
+wMultiCoinTimersPlus5:: ; c271
 	ds 1
-wC272:: ; c272
+wMultiCoinBlockAddrs:: ; c272
 	ds 1
-wC273:: ; c273
+wMultiCoinBlockAddrsHi:: ; c273
 	ds 1
-wC274:: ; c274
+wMultiCoinBlockAddrsPlus2:: ; c274
 	ds 1
-wC275:: ; c275
+wMultiCoinBlockAddrsPlus3:: ; c275
 	ds 1
-wC276:: ; c276
+wMultiCoinBlockAddrsPlus4:: ; c276
 	ds 1
-wC277:: ; c277
+wMultiCoinBlockAddrsPlus5:: ; c277
 	ds 1
-wC278:: ; c278
+wMultiCoinCounts:: ; c278
 	ds 1
-wC279:: ; c279
+wMultiCoinCounts1:: ; c279
 	ds 1
-wC27A:: ; c27a
+wMultiCoinCounts2:: ; c27a
 	ds 1
-wC27B:: ; c27b
+wSavedCameraX:: ; c27b
 	ds 1
-wC27C:: ; c27c
+wSavedCameraXHi:: ; c27c
 	ds 1
-wC27D:: ; c27d
+wSavedCameraY:: ; c27d
 	ds 1
-wC27E:: ; c27e
+wSavedCameraYHi:: ; c27e
 	ds 1
-wC27F:: ; c27f
+wFireworkIndex:: ; c27f
 	ds 1
-wC280:: ; c280
+wFireworksLeft:: ; c280
 	ds 1
-wC281:: ; c281
+wFireworkDelay:: ; c281
 	ds 1
-wC282:: ; c282
+wCameraYAltFollow:: ; c282
 	ds 1
 wChallengeMode:: ; c283
 	ds 1
-wC284:: ; c284
+wFileStartDelay:: ; c284
 	ds 1
-wC285:: ; c285
+wFailScreenTimer:: ; c285
 	ds 1
-wC286:: ; c286
+wFailScreenTimerHi:: ; c286
 	ds 1
-wC287:: ; c287
+wPipeIntroShown:: ; c287
 	ds 1
-wC288:: ; c288
+wPipeIntroShownPlus1:: ; c288
 	ds 1
-wC289:: ; c289
+wPipeIntroShownPlus2:: ; c289
 	ds 1
-wC28A:: ; c28a
+wPipeIntroShownPlus3:: ; c28a
 	ds 1
-wC28B:: ; c28b
+wSoundResetRequest:: ; c28b
 	ds 1
-wC28C:: ; c28c
+wGameInitUnused:: ; c28c
 	ds 1
 wCameraPan:: ; c28d
 	ds 1
-wC28E:: ; c28e
+wLostLifeFlag:: ; c28e
 	ds 1
-wC28F:: ; c28f
+wNameEntryCursor:: ; c28f
 	ds 1
-wC290:: ; c290
+wNameEntryCharPos:: ; c290
 	ds 1
-wC291:: ; c291
+wNameEntryName:: ; c291
 	ds 12
-wC29D:: ; c29d
+wNameEntryList:: ; c29d
 	ds 12
-wC2A9:: ; c2a9
+wNameEntryList1:: ; c2a9
 	ds 121
 wPauseMenuCursor:: ; c322
 	ds 1
-wC323:: ; c323
+wPauseMenuUnused:: ; c323
 	ds 1
-wC324:: ; c324
+wNameEntryColour:: ; c324
 	ds 1
-wC325:: ; c325
+wNameEntryListIndex:: ; c325
 	ds 1
-wC326:: ; c326
+wMenuScreenTimer:: ; c326
 	ds 1
-wC327:: ; c327
+wRankingRowBuffer:: ; c327
 	ds 40
 wNumberString:: ; c34f
 	ds 2
-wC351:: ; c351
+wNumberStringPlus2:: ; c351
 	ds 5
-wC356:: ; c356
+wRankingPlace:: ; c356
 	ds 1
-wC357:: ; c357
+wRankingDrawPlace:: ; c357
 	ds 1
-wC358:: ; c358
+wFileLevelSelect:: ; c358
 	ds 1
-wC359:: ; c359
+wFileLevelChoice:: ; c359
 	ds 1
-wC35A:: ; c35a
+wValidSaveFiles:: ; c35a
 	ds 1
-wC35B:: ; c35b
+wContinueChoice:: ; c35b
 	ds 1
-wC35C:: ; c35c
+wChallengeMenuLevel:: ; c35c
 	ds 1
-wC35D:: ; c35d
+wChallengeMeterShown:: ; c35d
 	ds 1
-wC35E:: ; c35e
+wMenuRepeatDelay:: ; c35e
 	ds 1
-wC35F:: ; c35f
+wMenuRepeatTimer:: ; c35f
 	ds 1
-wC360:: ; c360
+wBooResetDialogStep:: ; c360
 	ds 1
-wC361:: ; c361
+wBooResetDialogChoice:: ; c361
 	ds 1
-wC362:: ; c362
+wGameBeaten:: ; c362
 	ds 1
-wC363:: ; c363
+wPlayerSpriteSet:: ; c363
 	ds 1
-wC364:: ; c364
+wBank1TileDMASrc:: ; c364
 	ds 1
-wC365:: ; c365
+wBank1TileDMASrcHi:: ; c365
 	ds 1
 wVsCurrentPlayer:: ; c366
 	ds 1
-wC367:: ; c367
+wVsRaceUnused1:: ; c367
 	ds 1
-wC368:: ; c368
+wVsRaceUnused2:: ; c368
 	ds 1
-wC369:: ; c369
+wPlayerSpriteSlot:: ; c369
 	ds 1
-wC36A:: ; c36a
+wVsOutcome:: ; c36a
 	ds 1
 wVsCourse:: ; c36b
 	ds 1
@@ -829,161 +829,161 @@ wVsPowerUp2:: ; c36d
 	ds 2
 wAreaMusic:: ; c36f
 	ds 1
-wC370:: ; c370
+wRankingTradeUnused:: ; c370
 	ds 5
 wToggleBlockState:: ; c375
 	ds 1
-wC376:: ; c376
+wAnimTiles8800Pending:: ; c376
 	ds 1
-wC377:: ; c377
+wAnimTiles8800Src:: ; c377
 	ds 1
-wC378:: ; c378
+wAnimTiles8800SrcHi:: ; c378
 	ds 1
-wC379:: ; c379
+wAnimTiles9380Pending:: ; c379
 	ds 1
-wC37A:: ; c37a
+wAnimTiles9380Src:: ; c37a
 	ds 1
-wC37B:: ; c37b
+wAnimTiles9380SrcHi:: ; c37b
 	ds 1
-wC37C:: ; c37c
+wAnimTiles9380Frame:: ; c37c
 	ds 1
-wC37D:: ; c37d
+wAnimTiles93F0Pending:: ; c37d
 	ds 1
-wC37E:: ; c37e
+wAnimTiles93F0Src:: ; c37e
 	ds 1
-wC37F:: ; c37f
+wAnimTiles93F0SrcHi:: ; c37f
 	ds 1
-wC380:: ; c380
+wAnimTiles93F0Frame:: ; c380
 	ds 1
-wC381:: ; c381
+wTitleUnusedFlag:: ; c381
 	ds 2
 wPlayerCharacter:: ; c383
 	ds 1
-wC384:: ; c384
+wFlipTimerDelay:: ; c384
 	ds 1
-wC385:: ; c385
+wFlipTimerPhase:: ; c385
 	ds 1
-wC386:: ; c386
+wFlipTimerTileSrc:: ; c386
 	ds 1
-wC387:: ; c387
+wFlipTimerTileSrcHi:: ; c387
 	ds 1
-wC388:: ; c388
+wFlipTimerTilePending:: ; c388
 	ds 1
-wC389:: ; c389
+wVsCountUpDelay:: ; c389
 	ds 1
-wC38A:: ; c38a
+wVsCountUpTarget:: ; c38a
 	ds 1
-wC38B:: ; c38b
+wVsCountUpShown:: ; c38b
 	ds 1
-wC38C:: ; c38c
+wVsCountUpBeepTimer:: ; c38c
 	ds 1
-wC38D:: ; c38d
+wRaceStarted:: ; c38d
 	ds 1
-wC38E:: ; c38e
+wVsCourseSelectUnused:: ; c38e
 	ds 1
-wC38F:: ; c38f
+wVsWinsP1:: ; c38f
 	ds 1
-wC390:: ; c390
+wVsWinsP2:: ; c390
 	ds 1
-wC391:: ; c391
+wVsDraws:: ; c391
 	ds 1
-wC392:: ; c392
+wVsTalliesUnused:: ; c392
 	ds 16
-wC3A2:: ; c3a2
+wVsCourseFlags:: ; c3a2
 	ds 1
-wC3A3:: ; c3a3
+wCourseCursorFrame:: ; c3a3
 	ds 1
-wC3A4:: ; c3a4
+wCourseCursorTimer:: ; c3a4
 	ds 1
-wC3A5:: ; c3a5
+wAreaCoinCount:: ; c3a5
 	ds 1
-wC3A6:: ; c3a6
+wVsShakeActive:: ; c3a6
 	ds 1
-wC3A7:: ; c3a7
+wVsShakeCounter:: ; c3a7
 	ds 1
-wC3A8:: ; c3a8
+wCyclePalStep:: ; c3a8
 	ds 1
-wC3A9:: ; c3a9
+wCyclePalDelay:: ; c3a9
 	ds 1
-wC3AA:: ; c3aa
+wCyclePalPending:: ; c3aa
 	ds 1
 wBalanceLiftCounter:: ; c3ab
 	ds 1
-wC3AC:: ; c3ac
+wBooRecordTime:: ; c3ac
 	ds 1
-wC3AD:: ; c3ad
+wBooRecordTimeHi:: ; c3ad
 	ds 1
 wBooRaceTime:: ; c3ae
 	ds 1
-wC3AF:: ; c3af
+wBooRaceTimeHi:: ; c3af
 	ds 1
 wBooX:: ; c3b0
 	ds 1
-wC3B1:: ; c3b1
+wBooXHi:: ; c3b1
 	ds 1
-wC3B2:: ; c3b2
+wBooExtraSteps:: ; c3b2
 	ds 1
-wC3B3:: ; c3b3
+wBooExtraStepsHi:: ; c3b3
 	ds 1
-wC3B4:: ; c3b4
+wBooSpeed:: ; c3b4
 	ds 1
-wC3B5:: ; c3b5
+wBooSpeedHi:: ; c3b5
 	ds 1
-wC3B6:: ; c3b6
+wBooRecordGoalX:: ; c3b6
 	ds 16
-wC3C6:: ; c3c6
+wBooRecordTimes:: ; c3c6
 	ds 16
 wBooLevels:: ; c3d6
 	ds 16
-wC3E6:: ; c3e6
+wBooLastStretch:: ; c3e6
 	ds 1
-wC3E7:: ; c3e7
+wVsLastWinner:: ; c3e7
 	ds 1
-wC3E8:: ; c3e8
+wVsResultSide:: ; c3e8
 	ds 1
-wC3E9:: ; c3e9
+wVsP1CameraMaxX:: ; c3e9
 	ds 1
-wC3EA:: ; c3ea
+wVsP1CameraMaxXHi:: ; c3ea
 	ds 1
 wDemoInputIndex:: ; c3eb
 	ds 2
 wDemoRecordIndex:: ; c3ed
 	ds 1
-wC3EE:: ; c3ee
+wDemoRecordIndexHi:: ; c3ee
 	ds 1
-wC3EF:: ; c3ef
+wDemoLastInput:: ; c3ef
 	ds 1
-wC3F0:: ; c3f0
+wDemoLastInput2:: ; c3f0
 	ds 1
-wC3F1:: ; c3f1
+wSuperPlayersLevel:: ; c3f1
 	ds 1
-wC3F2:: ; c3f2
+wCongratsScrollY:: ; c3f2
 	ds 1
-wC3F3:: ; c3f3
+wCongratsLineIndex:: ; c3f3
 	ds 1
-wC3F4:: ; c3f4
+wCongratsRowCountdown:: ; c3f4
 	ds 1
-wC3F5:: ; c3f5
+wCongratsDestRow:: ; c3f5
 	ds 1
-wC3F6:: ; c3f6
+wCongratsLineSrc:: ; c3f6
 	ds 1
-wC3F7:: ; c3f7
+wCongratsLineSrcHi:: ; c3f7
 	ds 1
-wC3F8:: ; c3f8
+wCongratsLineBank:: ; c3f8
 	ds 1
-wC3F9:: ; c3f9
+wCongratsLineDest:: ; c3f9
 	ds 1
-wC3FA:: ; c3fa
+wCongratsLineDestHi:: ; c3fa
 	ds 1
-wC3FB:: ; c3fb
+wCongratsWait:: ; c3fb
 	ds 1
-wC3FC:: ; c3fc
+wCongratsWaitHi:: ; c3fc
 	ds 1
-wC3FD:: ; c3fd
+wScreenAnimTempA:: ; c3fd
 	ds 1
-wC3FE:: ; c3fe
+wScreenAnimTempB:: ; c3fe
 	ds 1
-wC3FF:: ; c3ff
+wScreenAnimTempC:: ; c3ff
 	ds 1
 wC400:: ; c400
 	ds 1

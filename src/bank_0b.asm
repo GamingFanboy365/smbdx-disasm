@@ -8,7 +8,7 @@ CountBooRaceTime:
 	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_0b_401e
-	ld a, [wC38D]
+	ld a, [wRaceStarted]
 	and a
 	jr z, Jump_0b_401e
 	ld a, [wPlayerState]
@@ -28,7 +28,7 @@ Jump_0b_401e:
 ClearBooRaceTime:
 	xor a
 	ld [wBooRaceTime], a
-	ld [wC3AF], a
+	ld [wBooRaceTimeHi], a
 	ret
 
 KillPlayerTimeUp:
@@ -123,7 +123,7 @@ Jump_0b_40d8:
 	ldh [hPlayerYSpeed], a
 	xor a
 	ldh [hPlayerYFraction], a
-	ld [wC200], a
+	ld [wPlayerYSpeedSub], a
 	ldh [hPlayerXSpeed], a
 	ldh [hPlayerXFraction], a
 	ld [wC1FD], a
@@ -438,7 +438,7 @@ Jump_0b_4378:
 
 ResetDemoInput:
 	xor a
-	ld [wC3EF], a
+	ld [wDemoLastInput], a
 	ldh [hFrameCounter], a
 	ld hl, wDemoInputIndex
 	ld [hli], a
@@ -451,7 +451,7 @@ LevelDemoInputs:
 	INCBIN "data/bank_0b_453c.bin"
 
 ReadLevelDemoJoypad:
-	ld a, [wC3EF]
+	ld a, [wDemoLastInput]
 	ld b, a
 	ld hl, wDemoInputIndex
 	ld e, [hl]
@@ -461,7 +461,7 @@ ReadLevelDemoJoypad:
 	add hl, de
 	ld a, [hl]
 	ldh [hJoypadHeld], a
-	ld [wC3EF], a
+	ld [wDemoLastInput], a
 	ld c, a
 	ld a, b
 	xor c
@@ -496,12 +496,12 @@ VsDemoInputs2:
 	INCBIN "data/bank_0b_48c5.bin", $500, $500
 
 ReadVsDemoJoypads:
-	ld a, [wC38D]
+	ld a, [wRaceStarted]
 	and a
 	jp nz, Jump_0b_52cd
 	rst $18
 Jump_0b_52cd:
-	ld a, [wC3EF]
+	ld a, [wDemoLastInput]
 	ld b, a
 	ld hl, wDemoInputIndex
 	ld e, [hl]
@@ -511,19 +511,19 @@ Jump_0b_52cd:
 	add hl, de
 	ld a, [hl]
 	ld [wVsJoypadHeld1], a
-	ld [wC3EF], a
+	ld [wDemoLastInput], a
 	ld c, a
 	ld a, b
 	xor c
 	and c
 	ld [wVsJoypadPressed1], a
-	ld a, [wC3F0]
+	ld a, [wDemoLastInput2]
 	ld b, a
 	ld hl, VsDemoInputs2
 	add hl, de
 	ld a, [hl]
 	ld [wVsJoypadHeld2], a
-	ld [wC3F0], a
+	ld [wDemoLastInput2], a
 	ld c, a
 	ld a, b
 	xor c
@@ -578,7 +578,7 @@ CheckVsGoalWinner:
 	inc e
 Jump_0b_5347:
 	ld a, e
-	ld [wC36A], a
+	ld [wVsOutcome], a
 	ld hl, wC509
 	add hl, bc
 	ld [hl], $15
@@ -653,11 +653,11 @@ BooTallyStripTemplate:
 
 ResetVsTallies:
 	ld a, $00
-	ld [wC38F], a
-	ld [wC390], a
-	ld [wC391], a
-	ld [wC3E7], a
-	ld hl, wC392
+	ld [wVsWinsP1], a
+	ld [wVsWinsP2], a
+	ld [wVsDraws], a
+	ld [wVsLastWinner], a
+	ld hl, wVsTalliesUnused
 	ld e, $00
 Jump_0b_5741:
 	xor a
@@ -676,7 +676,7 @@ Jump_0b_5741:
 	inc e
 Jump_0b_5759:
 	ld a, e
-	ld [wC3E7], a
+	ld [wVsLastWinner], a
 Jump_0b_575d:
 	rst $18
 
@@ -688,10 +688,10 @@ LoadVsCourseSelect:
 	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
-	ld [wC38E], a
-	ld [wC3A3], a
+	ld [wVsCourseSelectUnused], a
+	ld [wCourseCursorFrame], a
 	ldh [hGameSubState], a
-	ld [wC3A4], a
+	ld [wCourseCursorTimer], a
 	ld a, $08
 	ldh [hCameraY], a
 	ld a, $fc
@@ -793,7 +793,7 @@ Jump_0b_583a:
 	jr nz, Jump_0b_583a
 	dec a
 	ld [wVRAMBufferSize], a
-	ld a, [wC38F]
+	ld a, [wVsWinsP1]
 	call VsSplitTwoDigits
 	ld a, d
 	cp $00
@@ -808,7 +808,7 @@ Jump_0b_5861:
 	ld [wDF07], a
 	ld a, $06
 	ld [wDF06], a
-	ld a, [wC390]
+	ld a, [wVsWinsP2]
 	call VsSplitTwoDigits
 	ld a, d
 	cp $00
@@ -823,7 +823,7 @@ Jump_0b_5881:
 	ld [wDF13], a
 	ld a, $06
 	ld [wDF12], a
-	ld a, [wC391]
+	ld a, [wVsDraws]
 	call VsSplitTwoDigits
 	ld a, d
 	cp $00
@@ -856,7 +856,7 @@ Jump_0b_58b3:
 	jr nz, Jump_0b_58b3
 	dec a
 	ld [wVRAMBufferSize], a
-	ld a, [wC38F]
+	ld a, [wVsWinsP1]
 	call VsSplitTwoDigits
 	ld a, d
 	cp $00
@@ -871,7 +871,7 @@ Jump_0b_58da:
 	ld [wDF07], a
 	ld a, $06
 	ld [wDF06], a
-	ld a, [wC390]
+	ld a, [wVsWinsP2]
 	call VsSplitTwoDigits
 	ld a, d
 	cp $00
@@ -976,7 +976,7 @@ Jump_0b_5a54:
 	ld a, $31
 	ldh [hSFX2Request], a
 	xor a
-	ld [wC360], a
+	ld [wBooResetDialogStep], a
 	inc a
 	ldh [hGameSubState], a
 	jp DrawCourseSelectSprites
@@ -1164,12 +1164,12 @@ Jump_0b_5be0:
 	call LoadBooPalette
 
 DrawCourseSelectSprites:
-	ld hl, wC3A4
+	ld hl, wCourseCursorTimer
 	inc [hl]
 	ld a, [hl]
 	and $0e
 	srl a
-	ld [wC3A3], a
+	ld [wCourseCursorFrame], a
 	ld a, [wVsCourse]
 	push af
 	and $f0
@@ -1188,7 +1188,7 @@ DrawCourseSelectSprites:
 	add hl, de
 	ld a, [hl]
 	ldh [hFF98], a
-	ld a, [wC3A3]
+	ld a, [wCourseCursorFrame]
 	swap a
 	sla a
 	ld c, a
@@ -1375,7 +1375,7 @@ Jump_0b_5d29:
 	ldh [hFFA8], a
 	ldh [hFFAA], a
 	ld [wC1E3], a
-	ld [wC369], a
+	ld [wPlayerSpriteSlot], a
 	ld [wPlayerAnimFrame], a
 	ld [wPlayerBlinkTimer], a
 	ld a, [wLinkMaster]
@@ -1411,7 +1411,7 @@ Jump_0b_5d61:
 	xor a
 	ld [wC1E3], a
 	inc a
-	ld [wC369], a
+	ld [wPlayerSpriteSlot], a
 	ld a, [wLinkMaster]
 	ldh [hFF97], a
 	ld a, $0b
@@ -1503,7 +1503,7 @@ Data_0b_5e9c:
 	db $9a, $45, $01, $06, $ec, $9a, $48, $01, $01, $c0, $00
 Jump_0b_5ea7:
 	call DrawCourseSelectSprites
-	ld a, [wC360]
+	ld a, [wBooResetDialogStep]
 	rst $00
 JumpTable_0b_5eae:
 	dw Jump_0b_5eb4
@@ -1515,8 +1515,8 @@ Jump_0b_5eb4:
 	ld bc, $0055
 	call CopyBytes
 	xor a
-	ld [wC361], a
-	ld hl, wC360
+	ld [wBooResetDialogChoice], a
+	ld hl, wBooResetDialogStep
 	inc [hl]
 	ret
 	db $fa, $78, $c1, $d6, $02, $fe, $79, $30, $06, $21, $60, $c3, $34, $3e, $78, $ea
@@ -1531,10 +1531,10 @@ Jump_0b_5edc:
 	ld de, wVRAMBuffer
 	ld bc, $000b
 	call CopyBytes
-	ld a, [wC361]
+	ld a, [wBooResetDialogChoice]
 	inc a
 	and $01
-	ld [wC361], a
+	ld [wBooResetDialogChoice], a
 	cp $01
 	jr nz, Jump_0b_5f09
 	ld hl, wDF02
@@ -1545,7 +1545,7 @@ Jump_0b_5f09:
 	ldh a, [hJoypadPressed]
 	and $01
 	jr z, Jump_0b_5f43
-	ld a, [wC361]
+	ld a, [wBooResetDialogChoice]
 	and a
 	jr z, Jump_0b_5f48
 	ld a, [wVsCourse]
@@ -1570,7 +1570,7 @@ Jump_0b_5f09:
 	call LoadBooPalette
 	ld a, $24
 	ldh [hSFX2Request], a
-	ld hl, wC360
+	ld hl, wBooResetDialogStep
 	inc [hl]
 	ret
 Jump_0b_5f43:
@@ -1580,7 +1580,7 @@ Jump_0b_5f43:
 Jump_0b_5f48:
 	ld a, $31
 	ldh [hSFX2Request], a
-	ld hl, wC360
+	ld hl, wBooResetDialogStep
 	inc [hl]
 	ret
 Jump_0b_5f51:
@@ -1758,23 +1758,23 @@ Jump_0b_6084:
 	ld [wCoins], a
 	ld [wLives], a
 	ld [wTimerFrames], a
-	ld [wC287], a
-	ld [wC288], a
-	ld [wC289], a
-	ld [wC28A], a
-	ld [wC28B], a
-	ld [wC28C], a
-	ld [wC28E], a
+	ld [wPipeIntroShown], a
+	ld [wPipeIntroShownPlus1], a
+	ld [wPipeIntroShownPlus2], a
+	ld [wPipeIntroShownPlus3], a
+	ld [wSoundResetRequest], a
+	ld [wGameInitUnused], a
+	ld [wLostLifeFlag], a
 	ld [wSaveFile], a
 	ld [wChallengeMode], a
 	ld [wChallengeOpenLevels], a
 	ld [wC18F], a
 	ld [wC190], a
 	ld [wC191], a
-	ld [wC37C], a
-	ld [wC380], a
+	ld [wAnimTiles9380Frame], a
+	ld [wAnimTiles93F0Frame], a
 	ld [wGameMode], a
-	ld [wC376], a
+	ld [wAnimTiles8800Pending], a
 	ld [wToggleBlockState], a
 	ld [wC164], a
 	ld [wC1B2], a
@@ -1797,7 +1797,7 @@ Jump_0b_6084:
 	ld a, $0d
 	ldh [hAreaFlags], a
 	ld a, $0a
-	ld [wC356], a
+	ld [wRankingPlace], a
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $0b
@@ -1875,11 +1875,11 @@ PrepareLevelScreen:
 	call LoadTilesetBothBanks
 	call ClearBGMaps
 	xor a
-	ld [wC37C], a
-	ld [wC380], a
-	ld [wC3AA], a
-	ld [wC3A8], a
-	ld [wC3A9], a
+	ld [wAnimTiles9380Frame], a
+	ld [wAnimTiles93F0Frame], a
+	ld [wCyclePalPending], a
+	ld [wCyclePalStep], a
+	ld [wCyclePalDelay], a
 	ld [wC174], a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
@@ -1889,7 +1889,7 @@ PrepareLevelScreen:
 	ld [wC1F9], a
 	ld [wC170], a
 	ld [wDemoRecordIndex], a
-	ld [wC3EE], a
+	ld [wDemoRecordIndexHi], a
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $90
@@ -1914,25 +1914,25 @@ PrepareVsRaceScreen:
 	xor a
 	ld [wSecondQuest], a
 	ld [wC170], a
-	ld [wC3AA], a
-	ld [wC3A8], a
-	ld [wC3A9], a
-	ld [wC3A6], a
-	ld [wC3A7], a
+	ld [wCyclePalPending], a
+	ld [wCyclePalStep], a
+	ld [wCyclePalDelay], a
+	ld [wVsShakeActive], a
+	ld [wVsShakeCounter], a
 	ld [wPendingCoins], a
 	ld [wC1F9], a
 	ld [wPlayerFire], a
 	ld [wPlayerBig], a
 	ld [wC174], a
 	ld [wToggleBlockState], a
-	ld [wC384], a
-	ld [wC385], a
-	ld [wC37C], a
-	ld [wC380], a
+	ld [wFlipTimerDelay], a
+	ld [wFlipTimerPhase], a
+	ld [wAnimTiles9380Frame], a
+	ld [wAnimTiles93F0Frame], a
 	ldh [hCameraX], a
-	ld [wC367], a
+	ld [wVsRaceUnused1], a
 	ldh [hFFB9], a
-	ld [wC368], a
+	ld [wVsRaceUnused2], a
 	ldh [hFFBB], a
 	ld [wC177], a
 	ld [wFurthestScreen], a
@@ -1941,7 +1941,7 @@ PrepareVsRaceScreen:
 	ld [wCameraMaxX], a
 	ld [wC1EE], a
 	ld [wChallengeMode], a
-	ld [wC38D], a
+	ld [wRaceStarted], a
 	ld [wC175], a
 	ld a, $70
 	ldh [hCameraY], a
@@ -1983,23 +1983,23 @@ CycledPaletteDelays:
 	db $10, $08, $08, $08
 
 CyclePaletteColour:
-	ld hl, wC3A9
+	ld hl, wCyclePalDelay
 	ld a, [hl]
 	and a
 	jr z, Jump_0b_62c8
 	dec [hl]
 	ret
 Jump_0b_62c8:
-	ld a, [wC3A8]
+	ld a, [wCyclePalStep]
 	inc a
 	and $03
-	ld [wC3A8], a
+	ld [wCyclePalStep], a
 	ld e, a
 	ld d, $00
 	ld hl, CycledPaletteDelays
 	add hl, de
 	ld a, [hl]
-	ld [wC3A9], a
+	ld [wCyclePalDelay], a
 	sla e
 	ld hl, CycledPaletteColours
 	add hl, de
@@ -2008,7 +2008,7 @@ Jump_0b_62c8:
 	ld a, [hl]
 	ld [wDF8B], a
 	ld a, $01
-	ld [wC3AA], a
+	ld [wCyclePalPending], a
 	ret
 
 SRAMDefaultTable:

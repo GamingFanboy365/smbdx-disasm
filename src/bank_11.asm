@@ -16,7 +16,7 @@ ContinueQuestionStrips:
 	db $f2, $00, $de, $00, $ec, $9b, $29, $02, $00, $e7, $00, $e8, $00
 
 LoadContinueScreen:
-	ld a, [wC362]
+	ld a, [wGameBeaten]
 	and a
 	jr z, Jump_11_4032
 	ld a, $01
@@ -33,7 +33,7 @@ Jump_11_4032:
 	ld a, $00
 	ldh [hGameSubState], a
 	ld [wC168], a
-	ld [wC35B], a
+	ld [wContinueChoice], a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
@@ -74,12 +74,12 @@ Jump_11_4089:
 	jr z, Jump_11_409c
 	ld a, $47
 	ldh [hSFX1Request], a
-	ld a, [wC35B]
+	ld a, [wContinueChoice]
 	inc a
 	and $01
-	ld [wC35B], a
+	ld [wContinueChoice], a
 Jump_11_409c:
-	ld a, [wC35B]
+	ld a, [wContinueChoice]
 	ld c, a
 	sla a
 	add a, c
@@ -116,7 +116,7 @@ Jump_11_40ba:
 Jump_11_40d3:
 	ret
 Jump_11_40d4:
-	ld a, [wC35B]
+	ld a, [wContinueChoice]
 	and a
 	jr nz, Jump_11_4136
 	ld a, [wC1B2]
@@ -161,7 +161,7 @@ Jump_11_413e:
 	dec b
 	jr nz, Jump_11_413e
 	ld a, $00
-	ld [wC35B], a
+	ld [wContinueChoice], a
 	ld hl, hGameSubState
 	inc [hl]
 	ret
@@ -171,12 +171,12 @@ Jump_11_414e:
 	jr z, Jump_11_4161
 	ld a, $47
 	ldh [hSFX1Request], a
-	ld a, [wC35B]
+	ld a, [wContinueChoice]
 	inc a
 	and $01
-	ld [wC35B], a
+	ld [wContinueChoice], a
 Jump_11_4161:
-	ld a, [wC35B]
+	ld a, [wContinueChoice]
 	ld c, a
 	sla a
 	add a, c
@@ -209,7 +209,7 @@ Jump_11_417f:
 	ld a, $63
 	ldh [hSFX1Request], a
 	ld a, $01
-	ld [wC35B], a
+	ld [wContinueChoice], a
 	ld a, $00
 	ldh [hGameSubState], a
 	ld de, wVRAMBuffer
@@ -227,7 +227,7 @@ Jump_11_41a9:
 Jump_11_41b7:
 	ret
 Jump_11_41b8:
-	ld a, [wC35B]
+	ld a, [wContinueChoice]
 	and a
 	jr z, Jump_11_41cd
 	ld a, $00
@@ -291,8 +291,8 @@ LoadFileSelect:
 	ld [wPlayerFire], a
 	ld [wPlayerBlinkTimer], a
 	ld [wSaveFile], a
-	ld [wC358], a
-	ld [wC359], a
+	ld [wFileLevelSelect], a
+	ld [wFileLevelChoice], a
 	ld [wChallengeMode], a
 	ld [wArea], a
 	ldh [hCameraX], a
@@ -301,9 +301,9 @@ LoadFileSelect:
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $20
-	ld [wC35E], a
+	ld [wMenuRepeatDelay], a
 	ld a, $01
-	ld [wC35F], a
+	ld [wMenuRepeatTimer], a
 	ld a, $10
 	ld [wC164], a
 	ld a, $ff
@@ -397,7 +397,7 @@ Jump_11_4304:
 	and a
 	jr z, Jump_11_4316
 	ld a, $01
-	ld [wC358], a
+	ld [wFileLevelSelect], a
 	jr Jump_11_431c
 Jump_11_4316:
 	ldh a, [hJoypadPressed]
@@ -407,17 +407,17 @@ Jump_11_431c:
 	ld a, $11
 	rst $10
 	dwb LoadSaveFile
-	ld a, [wC358]
+	ld a, [wFileLevelSelect]
 	and a
 	jr nz, Jump_11_4333
 	ld a, [wC169]
 	and a
 	jr z, Jump_11_434e
 	ld a, $01
-	ld [wC358], a
+	ld [wFileLevelSelect], a
 Jump_11_4333:
 	ld a, [wArea]
-	ld [wC359], a
+	ld [wFileLevelChoice], a
 	ld a, $44
 	ldh [hSFX1Request], a
 	ld a, $a0
@@ -498,7 +498,7 @@ Jump_11_43b6:
 	ld [hl], $00
 	ld a, $00
 	ld [wPlayerAnimFrame], a
-	ld [wC358], a
+	ld [wFileLevelSelect], a
 	ld a, $b0
 	ldh [hPlayerY], a
 	call PlaySelectSound
@@ -515,22 +515,22 @@ Jump_11_43dc:
 	dec b
 	jr nz, Jump_11_43dc
 	ld a, $20
-	ld [wC35E], a
+	ld [wMenuRepeatDelay], a
 	ld a, $01
-	ld [wC35F], a
+	ld [wMenuRepeatTimer], a
 	jp Jump_11_4530
 Jump_11_43f0:
-	ld a, [wC35E]
+	ld a, [wMenuRepeatDelay]
 	cp $00
 	jr z, Jump_11_4400
 	dec a
-	ld [wC35E], a
+	ld [wMenuRepeatDelay], a
 	cp $1f
 	jp nz, Jump_11_4530
 Jump_11_4400:
-	ld a, [wC35F]
+	ld a, [wMenuRepeatTimer]
 	dec a
-	ld [wC35F], a
+	ld [wMenuRepeatTimer], a
 	and $07
 	jp nz, Jump_11_4530
 	ld a, b
@@ -546,7 +546,7 @@ Jump_11_441f:
 	ld e, $fc
 Jump_11_4421:
 	ld hl, hFF9C
-	ld a, [wC359]
+	ld a, [wFileLevelChoice]
 	add a, e
 	bit 7, a
 	jr z, Jump_11_4433
@@ -566,7 +566,7 @@ Jump_11_4439:
 	ld [wSecondQuest], a
 	pop af
 Jump_11_4444:
-	ld [wC359], a
+	ld [wFileLevelChoice], a
 	ld a, $47
 	ldh [hSFX1Request], a
 	ld a, $00
@@ -578,7 +578,7 @@ Jump_11_4444:
 	ld a, [wSecondQuest]
 	and a
 	jp z, DrawFileLevelChoice
-	ld a, [wC359]
+	ld a, [wFileLevelChoice]
 	ld b, a
 	ld a, [wC16A]
 	cp b
@@ -589,7 +589,7 @@ Jump_11_4444:
 	ld a, [wC16A]
 	and $1c
 	ld c, a
-	ld a, [wC359]
+	ld a, [wFileLevelChoice]
 	and $03
 	ld b, a
 	ld a, [wC16A]
@@ -601,7 +601,7 @@ Jump_11_4444:
 	jr nz, Jump_11_4495
 	ld a, $1c
 	add a, b
-	ld [wC359], a
+	ld [wFileLevelChoice], a
 	xor a
 	ld [wSecondQuest], a
 	jr DrawFileLevelChoice
@@ -611,14 +611,14 @@ Jump_11_4495:
 Jump_11_4498:
 	ld a, c
 	add a, b
-	ld [wC359], a
+	ld [wFileLevelChoice], a
 	jr DrawFileLevelChoice
 Jump_11_449f:
 	xor a
 	ld [wSecondQuest], a
-	ld a, [wC359]
+	ld a, [wFileLevelChoice]
 	and $03
-	ld [wC359], a
+	ld [wFileLevelChoice], a
 	jr DrawFileLevelChoice
 Jump_11_44ad:
 	ld e, $01
@@ -628,11 +628,11 @@ Jump_11_44b1:
 Jump_11_44b3:
 	ld a, $47
 	ldh [hSFX1Request], a
-	ld a, [wC359]
+	ld a, [wFileLevelChoice]
 	add a, e
 	push af
 	and $1f
-	ld [wC359], a
+	ld [wFileLevelChoice], a
 	pop af
 	cp $20
 	jr c, Jump_11_44d7
@@ -655,7 +655,7 @@ Jump_11_44d7:
 	ld a, [wSecondQuest]
 	and a
 	jr z, DrawFileLevelChoice
-	ld a, [wC359]
+	ld a, [wFileLevelChoice]
 	ld b, a
 	ld a, [wC16A]
 	cp b
@@ -664,15 +664,15 @@ Jump_11_44d7:
 	and a
 	jr z, Jump_11_4500
 	ld a, [wC16A]
-	ld [wC359], a
+	ld [wFileLevelChoice], a
 	jr DrawFileLevelChoice
 Jump_11_4500:
 	xor a
 	ld [wSecondQuest], a
-	ld [wC359], a
+	ld [wFileLevelChoice], a
 
 DrawFileLevelChoice:
-	ld a, [wC359]
+	ld a, [wFileLevelChoice]
 	push af
 	call BuildFileLevelStrip
 	pop af
@@ -712,13 +712,13 @@ Jump_11_4531:
 	ld a, $d0
 	ldh [hPlayerY], a
 	ld a, $40
-	ld [wC284], a
+	ld [wFileStartDelay], a
 	ld hl, wC168
 	inc [hl]
 Jump_11_4558:
 	ret
 Jump_11_4559:
-	ld hl, wC284
+	ld hl, wFileStartDelay
 	ld a, [hl]
 	dec [hl]
 	and a
@@ -733,10 +733,10 @@ Jump_11_4559:
 	dwb LoadSaveFile
 	pop af
 	ldh [hFF97], a
-	ld a, [wC358]
+	ld a, [wFileLevelSelect]
 	and a
 	jr z, Jump_11_45a2
-	ld a, [wC359]
+	ld a, [wFileLevelChoice]
 	ld hl, wLevel
 	cp [hl]
 	jr z, Jump_11_4594
@@ -749,7 +749,7 @@ Jump_11_4559:
 Jump_11_4594:
 	ldh a, [hFF97]
 	ld [wSecondQuest], a
-	ld a, [wC359]
+	ld a, [wFileLevelChoice]
 	ld [wLevel], a
 	ld [wArea], a
 Jump_11_45a2:
@@ -1003,13 +1003,13 @@ Jump_11_47aa:
 	ld [hl], $0a
 	xor a
 	ld [wSaveFile], a
-	ld [wC35A], a
+	ld [wValidSaveFiles], a
 Jump_11_47c4:
 	ld a, [wSaveFile]
 	call CheckSaveFile
-	ld a, [wC35A]
+	ld a, [wValidSaveFiles]
 	rl a
-	ld [wC35A], a
+	ld [wValidSaveFiles], a
 	ld a, [wSaveFile]
 	inc a
 	ld [wSaveFile], a
@@ -1019,7 +1019,7 @@ Jump_11_47c4:
 	ld [hl], $ff
 	pop af
 	ld [wSaveFile], a
-	ld a, [wC35A]
+	ld a, [wValidSaveFiles]
 	and $07
 	jr nz, Jump_11_47f2
 	ld a, $30
@@ -1036,7 +1036,7 @@ Jump_11_47f2:
 	ld hl, FileBitMasks
 	add hl, de
 	ld c, [hl]
-	ld a, [wC35A]
+	ld a, [wValidSaveFiles]
 	and c
 	jr nz, Jump_11_4824
 	ld e, $00
@@ -1045,7 +1045,7 @@ Jump_11_480f:
 	ld hl, FileBitMasks
 	add hl, de
 	ld c, [hl]
-	ld a, [wC35A]
+	ld a, [wValidSaveFiles]
 	and c
 	jr nz, Jump_11_4820
 	dec b
@@ -1107,7 +1107,7 @@ Jump_11_485e:
 	sub $20
 	ld [hl], a
 	ld a, $10
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	jr Jump_11_4890
 Jump_11_4887:
 	ld a, $07
@@ -1146,12 +1146,12 @@ Jump_11_48c7:
 	ldh [hGameSubState], a
 	ret
 Jump_11_48cc:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ret nz
 	ld a, [wSaveFile]
-	ld [wC359], a
+	ld [wFileLevelChoice], a
 	inc a
 	cp $03
 	jr c, Jump_11_48e1
@@ -1177,7 +1177,7 @@ Jump_11_48fc:
 	jr z, Jump_11_492b
 	ld a, $47
 	ldh [hSFX1Request], a
-	ld a, [wC359]
+	ld a, [wFileLevelChoice]
 	ld b, a
 	ld a, [wSaveFile]
 	inc a
@@ -1221,7 +1221,7 @@ Jump_11_492b:
 	inc [hl]
 	ret
 Jump_11_4951:
-	ld a, [wC359]
+	ld a, [wFileLevelChoice]
 	ld [wSaveFile], a
 	call DrawSaveFileLabel
 	call AppendFileLabelBlank
@@ -1258,7 +1258,7 @@ Jump_11_497a:
 	call DrawSaveFileLabel
 	ld a, [wSaveFile]
 	push af
-	ld a, [wC359]
+	ld a, [wFileLevelChoice]
 	ld [wSaveFile], a
 	call DrawSaveFileLabel
 	call AppendFileLabelBlank
@@ -1351,7 +1351,7 @@ Jump_11_4a27:
 	ld a, $24
 	ldh [hSFX2Request], a
 	ld a, $20
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, $0a
 	ldh [hGameSubState], a
 	ret
@@ -1374,9 +1374,9 @@ Jump_11_4a7a:
 	ldh [hGameSubState], a
 	ret
 Jump_11_4a7f:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ret nz
 	ld a, $ff
 	ld [wMusicRequest], a
@@ -1455,7 +1455,7 @@ Jump_11_4b0d:
 	ld hl, FileBitMasks
 	add hl, de
 	ld c, [hl]
-	ld a, [wC35A]
+	ld a, [wValidSaveFiles]
 	and c
 	jr z, Jump_11_4af1
 	ld a, [wSaveFile]
@@ -1541,14 +1541,14 @@ Jump_11_4bbb:
 	xor a
 	ld [wC410], a
 	ld [wC0C4], a
-	ld [wC28E], a
+	ld [wLostLifeFlag], a
 	ld [wLostLevels], a
 	ld [wChallengeMode], a
 	ld [wC1B4], a
 	ld [wArea], a
 	ld [wC174], a
 	ld [wLevel], a
-	ld [wC362], a
+	ld [wGameBeaten], a
 	ld [wC168], a
 	ldh [hGameSubState], a
 	ld [wSaveFile], a
@@ -1562,7 +1562,7 @@ Jump_11_4bbb:
 	ld [wChallengeScoreLevels], a
 	ld [wChallengeEggLevels], a
 	ld [wC1A7], a
-	ld [wC35C], a
+	ld [wChallengeMenuLevel], a
 	ld [wVsCourse], a
 	ld [wEndingType], a
 	ldh [hCameraX], a
@@ -1571,7 +1571,7 @@ Jump_11_4bbb:
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $0a
-	ld [wC356], a
+	ld [wRankingPlace], a
 	ld a, $10
 	ld [wC164], a
 	ld a, $ff
@@ -1763,7 +1763,7 @@ Jump_11_4d4e:
 	ld a, [wC1A3]
 	ld [wC1A6], a
 	xor a
-	ld [wC35C], a
+	ld [wChallengeMenuLevel], a
 	ld [wC195], a
 	ld a, $01
 	ld [wChallengeMode], a
@@ -1814,7 +1814,7 @@ Jump_11_4dba:
 	ldh [hGameSubState], a
 Jump_11_4dc2:
 	ld a, $3f
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -2042,10 +2042,10 @@ Jump_11_4f32:
 	jp z, Jump_11_4fb9
 	cp $04
 	jr z, Jump_11_4f8c
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	and $03
 	jr nz, Jump_11_4f87
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	bit 2, a
 	jr nz, Jump_11_4f65
 	ld a, [wGameMode]
@@ -2076,7 +2076,7 @@ Jump_11_4f87:
 	call SetMainMenuSprites
 	jr Jump_11_4fff
 Jump_11_4f8c:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	and $18
 	srl a
 	srl a
@@ -2108,7 +2108,7 @@ Jump_11_4fb9:
 	call CopyUntilFF
 	jr Jump_11_4fff
 Jump_11_4fd6:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	and $f0
 	cp $20
 	jr nz, Jump_11_4fe4
@@ -2126,9 +2126,9 @@ Jump_11_4fe7:
 	ld hl, wC028
 	call CopyUntilFF
 Jump_11_4fff:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	jr nz, Jump_11_500f
 	ldh a, [hGameSubState]
 	ldh [hGameState], a
@@ -2197,7 +2197,7 @@ LoadChallengeMenu:
 	ld [wLevel], a
 	ld [wPlayerFire], a
 	ld [wPlayerBig], a
-	ld [wC28E], a
+	ld [wLostLifeFlag], a
 	ldh [hGameSubState], a
 	ld [wC168], a
 	ldh [hFFB9], a
@@ -2207,11 +2207,11 @@ LoadChallengeMenu:
 	ld a, $6e
 	ldh [hCameraY], a
 	ld a, $50
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, $20
-	ld [wC35E], a
+	ld [wMenuRepeatDelay], a
 	ld a, $01
-	ld [wC35F], a
+	ld [wMenuRepeatTimer], a
 	ld a, $10
 	ld [wC164], a
 	ld a, $ff
@@ -2237,12 +2237,12 @@ Jump_11_533d:
 	ld [hli], a
 	dec b
 	jr nz, Jump_11_533d
-	ld a, [wC35C]
+	ld a, [wChallengeMenuLevel]
 	ld [wArea], a
 	ld [wLevel], a
 	call GetChallengeMeterLength
 	ld a, b
-	ld [wC35D], a
+	ld [wChallengeMeterShown], a
 	cp $00
 	jr z, Jump_11_535f
 	call DrawChallengeMeter
@@ -2252,7 +2252,7 @@ Jump_11_535f:
 	call DrawChallengeTotalScore
 	ld a, $11
 	call DrawVRAMStripsThenBankswitch
-	ld a, [wC35D]
+	ld a, [wChallengeMeterShown]
 	cp $88
 	jr nc, Jump_11_5383
 	cp $5b
@@ -2681,7 +2681,7 @@ DrawNewChallengeGoalMark:
 	ld a, $36
 	ldh [hSFX2Request], a
 	ld a, $40
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ret
 Jump_11_5644:
 	ld a, [wC1AD]
@@ -2718,13 +2718,13 @@ Jump_11_5656:
 	ld a, $03
 	ld [wEndingType], a
 	ld a, $60
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, $13
 	ld [wC168], a
 	ret
 Jump_11_5695:
 	ld a, $40
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -2798,15 +2798,15 @@ Jump_11_56eb:
 	xor a
 	ld [wC1A7], a
 	ld a, $40
-	ld [wC326], a
-	ld a, [wC35D]
+	ld [wMenuScreenTimer], a
+	ld a, [wChallengeMeterShown]
 	cp $88
 	jr nc, Jump_11_573f
 	call GetChallengeMeterLength
 	ld a, b
 	cp $00
 	jr z, Jump_11_573f
-	ld a, [wC35D]
+	ld a, [wChallengeMeterShown]
 	cp b
 	jr nc, Jump_11_573f
 	ld a, b
@@ -2819,19 +2819,19 @@ Jump_11_573f:
 	ld [wC168], a
 	ret
 Jump_11_5745:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	and $03
 	ret nz
 	ld a, $72
 	ldh [hSFX1Request], a
-	ld a, [wC35D]
+	ld a, [wChallengeMeterShown]
 	inc a
-	ld [wC35D], a
+	ld [wChallengeMeterShown], a
 	ld b, a
 	call DrawChallengeMeter
-	ld a, [wC35D]
+	ld a, [wChallengeMeterShown]
 	ld b, a
 	cp $2e
 	jr z, Jump_11_5770
@@ -2853,7 +2853,7 @@ Jump_11_577d:
 	ld a, $67
 	ldh [hSFX1Request], a
 Jump_11_5784:
-	ld a, [wC35D]
+	ld a, [wChallengeMeterShown]
 	ld b, a
 	ld a, [wC164]
 	cp b
@@ -2861,8 +2861,8 @@ Jump_11_5784:
 	ret
 Jump_11_578f:
 	ld a, $40
-	ld [wC326], a
-	ld a, [wC35D]
+	ld [wMenuScreenTimer], a
+	ld a, [wChallengeMeterShown]
 	cp $88
 	jr c, Jump_11_57b3
 	ld a, [wC429]
@@ -2871,7 +2871,7 @@ Jump_11_578f:
 	ld a, $01
 	ld [wEndingType], a
 	ld a, $80
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, $13
 	ld [wC168], a
 	ret
@@ -2883,9 +2883,9 @@ Jump_11_57b3:
 	db $af, $23, $36, $00, $3e, $36, $e0, $f3, $fa, $29, $c4, $f6, $80, $ea, $29, $c4
 	db $3e, $01, $ea, $b0, $c1, $3e, $80, $ea, $26, $c3, $3e, $13, $ea, $68, $c1, $c9
 Jump_11_57e9:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ret nz
 	ld a, $11
 	rst $10
@@ -2964,7 +2964,7 @@ Jump_11_5866:
 Jump_11_5872:
 	ld a, [wArea]
 	ld [wLevel], a
-	ld [wC35C], a
+	ld [wChallengeMenuLevel], a
 	ld a, $00
 	ldh [hGameSubState], a
 	ld [wFurthestScreen], a
@@ -2985,10 +2985,10 @@ Jump_11_5872:
 	ld [wChallengeEggLevels], a
 	ld a, $01
 	ld [wLives], a
-	ld [wC287], a
-	ld [wC288], a
-	ld [wC289], a
-	ld [wC28A], a
+	ld [wPipeIntroShown], a
+	ld [wPipeIntroShownPlus1], a
+	ld [wPipeIntroShownPlus2], a
+	ld [wPipeIntroShownPlus3], a
 	call PlaySelectSound
 	ld a, $04
 	ldh [hGameState], a
@@ -3237,22 +3237,22 @@ Jump_11_5a52:
 	dec b
 	jr nz, Jump_11_5a52
 	ld a, $20
-	ld [wC35E], a
+	ld [wMenuRepeatDelay], a
 	ld a, $01
-	ld [wC35F], a
+	ld [wMenuRepeatTimer], a
 	jp Jump_11_5aef
 Jump_11_5a66:
-	ld a, [wC35E]
+	ld a, [wMenuRepeatDelay]
 	cp $00
 	jr z, Jump_11_5a75
 	dec a
-	ld [wC35E], a
+	ld [wMenuRepeatDelay], a
 	cp $1f
 	jr nz, Jump_11_5aef
 Jump_11_5a75:
-	ld a, [wC35F]
+	ld a, [wMenuRepeatTimer]
 	dec a
-	ld [wC35F], a
+	ld [wMenuRepeatTimer], a
 	and $07
 	jr nz, Jump_11_5aef
 	ld a, $47
@@ -3554,7 +3554,7 @@ Jump_11_5dd8:
 	ld a, $fc
 	ld [wC1BB], a
 	ld a, $48
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, $1f
 	ld [wC164], a
 	ld a, $11
@@ -3660,7 +3660,7 @@ Jump_11_5eaf:
 	ld de, wC19E
 	call FormatNumber
 	ld hl, wDF2B
-	ld de, wC351
+	ld de, wNumberStringPlus2
 	ld b, $04
 Jump_11_5ec4:
 	ld a, [de]
@@ -4232,9 +4232,9 @@ JumpTable_11_63cf:
 	dw Jump_11_649e
 	dw Jump_11_6537
 Jump_11_63d7:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	cp $18
 	jr nc, Jump_11_63fb
 	and $03
@@ -4266,7 +4266,7 @@ Jump_11_63fb:
 	ld hl, wC067
 	ld [hl], $24
 Jump_11_6418:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	and a
 	ret nz
 	ld a, $43
@@ -4274,14 +4274,14 @@ Jump_11_6418:
 	ld a, $fe
 	ld [wC1BB], a
 	ld a, $28
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
 Jump_11_6430:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	cp $13
 	jr z, Jump_11_6443
 	cp $12
@@ -4292,7 +4292,7 @@ Jump_11_6443:
 	ld a, $43
 	ldh [hSFX1Request], a
 Jump_11_6447:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	ld b, a
 	cp $20
 	jr nc, Jump_11_645d
@@ -4318,7 +4318,7 @@ Jump_11_6465:
 	ld [hl], a
 	ld b, $4c
 	call DrawWorldMapMarkerTile
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	and a
 	jr z, Jump_11_648d
 	and $03
@@ -4335,7 +4335,7 @@ Jump_11_6488:
 	ret
 Jump_11_648d:
 	ld a, $50
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, $fd
 	ld [wC1BB], a
 	ld a, $20
@@ -4343,15 +4343,15 @@ Jump_11_648d:
 	inc [hl]
 	ret
 Jump_11_649e:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	cp $4f
 	jr nz, Jump_11_64ad
 	ld a, $43
 	ldh [hSFX1Request], a
 Jump_11_64ad:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	cp $38
 	jr c, Jump_11_6501
 	and $03
@@ -4360,7 +4360,7 @@ Jump_11_64ad:
 	ld hl, wC1BB
 	inc [hl]
 Jump_11_64be:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	cp $48
 	jr c, Jump_11_64cf
 	and $07
@@ -4376,12 +4376,12 @@ Jump_11_64cf:
 	ld a, [hl]
 	add a, $10
 	ld e, a
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	and $01
 	jr nz, Jump_11_64f5
 	ld hl, wC1BA
 	inc [hl]
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	bit 1, a
 	jr z, Jump_11_64ed
 	inc [hl]
@@ -4401,7 +4401,7 @@ Jump_11_64f5:
 	jr Jump_11_6522
 Jump_11_6501:
 	ld bc, Data_11_6619
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	cp $20
 	jr nc, Jump_11_6520
 	cp $18
@@ -4409,7 +4409,7 @@ Jump_11_6501:
 	ld bc, Data_11_6621
 Jump_11_6512:
 	call DrawWorldMapSpriteRow
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	and $0f
 	jr nz, Jump_11_6520
 	ld a, $41
@@ -4418,19 +4418,19 @@ Jump_11_6520:
 	ld b, $10
 Jump_11_6522:
 	call DrawWorldMapMarkerTile
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	and a
 	ret nz
 	call DrawWorldMapClearedCastle
 	ld a, $90
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
 Jump_11_6537:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	cp $78
 	jr nc, Jump_11_654b
 	cp $60
@@ -4439,7 +4439,7 @@ Jump_11_6537:
 	jr Jump_11_6559
 Jump_11_654b:
 	ld bc, Data_11_6629
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	and $0f
 	jr nz, Jump_11_6559
 	ld a, $41
@@ -4449,7 +4449,7 @@ Jump_11_6559:
 Jump_11_655c:
 	ld b, $10
 	call DrawWorldMapMarkerTile
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	cp $28
 	jr nc, Jump_11_6580
 	ld hl, wC061
@@ -4465,7 +4465,7 @@ Jump_11_655c:
 	ld hl, wC067
 	ld [hl], $24
 Jump_11_6580:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	and a
 	ret nz
 	ld a, [wPausedPlayerFire]
@@ -4757,13 +4757,13 @@ Jump_11_6890:
 	ld a, [wLevel]
 	ld [wArea], a
 	ld a, $60
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, [wC196]
 	ld [wC168], a
 	xor a
 	ld [wC0C4], a
-	ld [wC290], a
-	ld [wC325], a
+	ld [wNameEntryCharPos], a
+	ld [wNameEntryListIndex], a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
@@ -4860,7 +4860,7 @@ Jump_11_6969:
 	ld a, $5f
 	ldh [hSFX1Request], a
 	ld a, $80
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -4878,7 +4878,7 @@ Jump_11_698f:
 	ld a, $5f
 	ldh [hSFX1Request], a
 	ld a, $30
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -4918,7 +4918,7 @@ Jump_11_69d4:
 	ld a, $5f
 	ldh [hSFX1Request], a
 	ld a, $40
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -4966,7 +4966,7 @@ Jump_11_6a1b:
 	ldh [hSFX1Request], a
 Jump_11_6a2a:
 	ld a, $40
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -4981,10 +4981,10 @@ Jump_11_6a34:
 	ld a, $66
 	ldh [hSFX1Request], a
 	ld a, $00
-	ld [wC325], a
+	ld [wNameEntryListIndex], a
 	ld a, $70
-	ld [wC290], a
-	ld [wC326], a
+	ld [wNameEntryCharPos], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -5006,7 +5006,7 @@ Jump_11_6a7b:
 	ld a, $5f
 	ldh [hSFX1Request], a
 	ld a, $30
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -5031,7 +5031,7 @@ Jump_11_6aa3:
 	ld a, $5f
 	ldh [hSFX1Request], a
 	ld a, $60
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -5120,13 +5120,13 @@ Jump_11_6b3a:
 	ld [wNewChallengeGoals], a
 Jump_11_6b4e:
 	ld a, $40
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
 Jump_11_6b58:
 	ld a, $20
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, $16
 	ld [wC168], a
 	ret
@@ -5138,10 +5138,10 @@ Jump_11_6b63:
 	ld a, $66
 	ldh [hSFX1Request], a
 	ld a, $01
-	ld [wC325], a
+	ld [wNameEntryListIndex], a
 	ld a, $70
-	ld [wC290], a
-	ld [wC326], a
+	ld [wNameEntryCharPos], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -5150,7 +5150,7 @@ Jump_11_6b85:
 	and a
 	jr nz, Jump_11_6b96
 	ld a, $01
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, $1c
 	ld [wC168], a
 	ret
@@ -5159,7 +5159,7 @@ Jump_11_6b96:
 	and $01
 	jr z, Jump_11_6bab
 	xor a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, $5c
 	ld [wC1B9], a
 	ld e, $54
@@ -5168,9 +5168,9 @@ Jump_11_6b96:
 Jump_11_6bab:
 	ld e, $54
 	ld b, $4c
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	cp $f2
 	jr nc, Jump_11_6bf3
 	cp $b8
@@ -5188,7 +5188,7 @@ Jump_11_6bca:
 	ld a, $47
 	ldh [hSFX3Request], a
 Jump_11_6bd4:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	bit 2, a
 	jr nz, Jump_11_6c1a
 	inc e
@@ -5201,25 +5201,25 @@ Jump_11_6bdf:
 	ld a, $47
 	ldh [hSFX3Request], a
 Jump_11_6be9:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	bit 4, a
 	jr nz, Jump_11_6c1a
 	inc e
 	jr Jump_11_6c1a
 Jump_11_6bf3:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	cp $ff
 	jr nz, Jump_11_6bfe
 	ld a, $4f
 	ldh [hSFX1Request], a
 Jump_11_6bfe:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	and $0e
 	ld c, a
 	ld a, e
 	sub c
 	ld e, a
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	bit 0, a
 	jr z, Jump_11_6c12
 	ld hl, wC1BB
@@ -5248,13 +5248,13 @@ Jump_11_6c1f:
 	inc b
 	dec c
 	jr nz, Jump_11_6c1f
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	and a
 	jr z, Jump_11_6c3a
 	ret
 Jump_11_6c3a:
 	ld a, $ff
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	xor a
 	ldh [hGameSubState], a
 	ld a, $1f
@@ -5279,11 +5279,11 @@ Jump_11_6c47:
 	ld [wNewChallengeGoals], a
 Jump_11_6c6c:
 	ld a, $02
-	ld [wC325], a
+	ld [wNameEntryListIndex], a
 	ld a, $70
-	ld [wC290], a
+	ld [wNameEntryCharPos], a
 	ld a, $80
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -5294,14 +5294,14 @@ Jump_11_6c80:
 	ld a, $74
 	ld [wMusicRequest], a
 	ld a, $c0
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
 Jump_11_6c94:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ret nz
 	ld a, $11
 	rst $10
@@ -5327,7 +5327,7 @@ Jump_11_6cc1:
 	ld bc, $003c
 	call CopyBytes
 	ld a, $30
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld hl, wC168
 	inc [hl]
 	ret
@@ -5349,23 +5349,23 @@ PatchResultsStripForCastle:
 	ld [hl], $2b
 	ret
 Jump_11_6cf1:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	jr z, Jump_11_6d03
 	ldh a, [hJoypadPressed]
 	and $01
 	ret z
 	xor a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 Jump_11_6d03:
 	ld hl, wC168
 	inc [hl]
 	ret
 Jump_11_6d08:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ret nz
 	ld hl, wC168
 	inc [hl]
@@ -5439,7 +5439,7 @@ DrawResultsFigureSprites:
 	jr z, Jump_11_6d79
 	jr Jump_11_6d84
 Jump_11_6d79:
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	bit 3, a
 	jr z, Jump_11_6d84
 	ld b, $10
@@ -5500,12 +5500,12 @@ ResultsGoalBannersAlt:
 	db $be, $6d, $cd, $6d, $dc, $6d
 
 BlinkResultsGoalBanner:
-	ld a, [wC290]
+	ld a, [wNameEntryCharPos]
 	cp $00
 	jr z, Jump_11_6e2e
 	and $0f
 	jr nz, Jump_11_6e27
-	ld a, [wC290]
+	ld a, [wNameEntryCharPos]
 	bit 4, a
 	jr nz, Jump_11_6e0e
 	ld hl, ResultsGoalBannersAlt
@@ -5513,7 +5513,7 @@ BlinkResultsGoalBanner:
 Jump_11_6e0e:
 	ld hl, ResultsGoalBanners
 Jump_11_6e11:
-	ld a, [wC325]
+	ld a, [wNameEntryListIndex]
 	sla a
 	ld c, a
 	ld b, $00
@@ -5526,9 +5526,9 @@ Jump_11_6e11:
 	ld bc, $000f
 	call CopyBytes
 Jump_11_6e27:
-	ld a, [wC290]
+	ld a, [wNameEntryCharPos]
 	dec a
-	ld [wC290], a
+	ld [wNameEntryCharPos], a
 Jump_11_6e2e:
 	ret
 
@@ -5561,7 +5561,7 @@ Jump_11_6e36:
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $80
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	ld a, $61
 	ldh [hSFX1Request], a
 	ld a, $01
@@ -5575,14 +5575,14 @@ Jump_11_6e7d:
 	ldh a, [hJoypadPressed]
 	and $09
 	jr nz, Jump_11_6e8d
-	ld a, [wC326]
+	ld a, [wMenuScreenTimer]
 	dec a
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	jr z, Jump_11_6e8d
 	ret
 Jump_11_6e8d:
 	ld a, $01
-	ld [wC326], a
+	ld [wMenuScreenTimer], a
 	xor a
 	ld [wC164], a
 	ld a, $1a
