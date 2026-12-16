@@ -323,14 +323,24 @@ Data_15_4449:
 	INCBIN "data/bank_15_4575.bin"
 	ds 140, $00
 	INCBIN "data/bank_15_46dd.bin", $0, $3c
-Data_15_4719:
+
+KeyboardLatin:
 	INCBIN "data/bank_15_46dd.bin", $3c, $e7
 Data_15_4800:
-	INCBIN "data/bank_15_46dd.bin", $123, $419
+	INCBIN "data/bank_15_46dd.bin", $123, $d9
+
+KeyboardSymbols:
+	INCBIN "data/bank_15_46dd.bin", $1fc, $1c0
+
+KeyboardHiragana:
+	INCBIN "data/bank_15_46dd.bin", $3bc, $180
 	ds 64, $00
+
+KeyboardKatakana:
 	INCBIN "data/bank_15_4c59.bin"
 	ds 236, $00
-Data_15_4e19:
+
+KeyboardPointers:
 	db $19, $47, $d9, $48, $99, $4a, $59, $4c
 Data_15_4e21:
 	db $00, $00, $4a, $7e, $80, $01, $ff, $7f, $da, $4f, $bc, $7f, $4a, $29, $00, $00
@@ -383,7 +393,7 @@ Jump_15_4ea1:
 	ld [hli], a
 	ld [hli], a
 Jump_15_4efd:
-	ld hl, Data_15_4719
+	ld hl, KeyboardLatin
 	ld de, wScreen2TileRow8Col0
 	ld bc, $00e0
 	call CopyBytes
@@ -731,7 +741,7 @@ MessageEntrySetCharset:
 	sla a
 	ld c, a
 	ld b, $00
-	ld hl, Data_15_4e19
+	ld hl, KeyboardPointers
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]

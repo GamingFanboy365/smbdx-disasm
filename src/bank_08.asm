@@ -4598,7 +4598,12 @@ Jump_08_62b7:
 	cp $0f
 	jr nz, Jump_08_629e
 	ret
-	INCBIN "data/bank_08_62be.bin", $0, $b4
+
+WarpZoneTextStrips:
+	INCBIN "data/bank_08_62be.bin", $0, $5e
+
+WarpZonePipeNumberStrips:
+	INCBIN "data/bank_08_62be.bin", $5e, $56
 Data_08_6372:
 	INCBIN "data/bank_08_62be.bin", $b4, $6
 Data_08_6378:
@@ -4607,9 +4612,11 @@ Data_08_6388:
 	INCBIN "data/bank_08_62be.bin", $ca, $6
 Data_08_638e:
 	INCBIN "data/bank_08_62be.bin", $d0, $10
-Data_08_639e:
+
+WarpZoneTextPointers:
 	INCBIN "data/bank_08_62be.bin", $e0, $4
-Data_08_63a2:
+
+WarpZoneTextChoice:
 	INCBIN "data/bank_08_62be.bin", $e4, $3
 Data_08_63a5:
 	INCBIN "data/bank_08_62be.bin", $e7, $8
@@ -4618,7 +4625,7 @@ QueueWarpZoneTextStrips:
 	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_08_63b8
-	ld hl, Data_08_63a2
+	ld hl, WarpZoneTextChoice
 	jr Jump_08_63bb
 Jump_08_63b8:
 	ld hl, Data_08_63a5
@@ -4630,7 +4637,7 @@ Jump_08_63bb:
 	ld a, [hl]
 	sla a
 	ld e, a
-	ld hl, Data_08_639e
+	ld hl, WarpZoneTextPointers
 	add hl, de
 	ld e, [hl]
 	inc hl

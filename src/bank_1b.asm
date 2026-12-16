@@ -6,6 +6,11 @@ SECTION "ROM Bank $1b", ROMX[$4000], BANK[$1b]
 	INCBIN "gfx/bank_1b_4000.2bpp"
 	INCBIN "data/bank_1b_7000.bin"
 	INCBIN "gfx/bank_1b_7350.2bpp"
+
+CGBOnlyTiles:
 	db $00, $00
-	INCBIN "data/bank_1b_7752.bin"
+	INCBIN "data/bank_1b_7752.bin", $0, $5fe
+
+CGBOnlyTilemap:
+	INCBIN "data/bank_1b_7752.bin", $5fe, $236
 	ds 122, $00

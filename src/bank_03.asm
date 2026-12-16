@@ -2343,12 +2343,17 @@ Jump_03_5124:
 	pop af
 	ld [wLevel], a
 	ret
+
+CastleEndingStrips:
 	INCBIN "data/bank_03_513e.bin", $0, $1b3
-Data_03_52f1:
+
+CastleEndingStripPointers:
 	INCBIN "data/bank_03_513e.bin", $1b3, $24
-Data_03_5315:
+
+CastleEndingStripLengths:
 	INCBIN "data/bank_03_513e.bin", $1d7, $24
-Data_03_5339:
+
+CastleEndingFirstMessage:
 	INCBIN "data/bank_03_513e.bin", $1fb, $10
 Jump_03_5349:
 	ld hl, wCastleEndTimer
@@ -2371,7 +2376,7 @@ Jump_03_5352:
 	add a, $08
 	ld e, a
 Jump_03_5368:
-	ld hl, Data_03_5339
+	ld hl, CastleEndingFirstMessage
 	add hl, de
 	ld e, [hl]
 	ld a, e
@@ -2395,10 +2400,10 @@ Jump_03_5384:
 	ld h, $00
 	add hl, de
 	ld e, l
-	ld hl, Data_03_5315
+	ld hl, CastleEndingStripLengths
 	add hl, de
 	ld c, [hl]
-	ld hl, Data_03_52f1
+	ld hl, CastleEndingStripPointers
 	add hl, de
 	ld e, [hl]
 	inc hl

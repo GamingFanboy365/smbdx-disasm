@@ -3116,7 +3116,8 @@ JumpTable_06_5619:
 	dw Jump_06_5759
 	dw Jump_06_5879
 	dw Jump_06_58ce
-Data_06_5623:
+
+RankingTradePromptStrips:
 	db $9b, $a1, $12, $0a, $99, $0a, $e1, $0a, $d4, $0a, $e2, $0a, $e2, $0a, $a4, $0a
 	db $e3, $0a, $d7, $0a, $d4, $0a, $a4, $0a, $8a, $0a, $a4, $0a, $8b, $0a, $e4, $0a
 	db $e3, $0a, $e3, $0a, $de, $0a, $dd, $9b, $c1, $12, $0a, $e6, $0a, $d7, $0a, $d4
@@ -3124,7 +3125,7 @@ Data_06_5623:
 	db $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $00
 Jump_06_5672:
 	ld de, wVRAMBuffer
-	ld hl, Data_06_5623
+	ld hl, RankingTradePromptStrips
 	ld bc, $004f
 	call CopyBytes
 	ld a, $ff
@@ -3139,7 +3140,8 @@ Jump_06_5672:
 	ld hl, hGameSubState
 	inc [hl]
 	ret
-Data_06_5697:
+
+RankingTradeBlankStrips:
 	db $9b, $a1, $12, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a
 	db $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a
 	db $a4, $0a, $a4, $0a, $a4, $0a, $a4, $9b, $c1, $12, $0a, $a4, $0a, $a4, $0a, $a4
@@ -3172,7 +3174,7 @@ Jump_06_5713:
 	ld a, $00
 	ldh [rSVBK], a
 	ld de, wVRAMBuffer
-	ld hl, Data_06_5697
+	ld hl, RankingTradeBlankStrips
 	ld bc, $004f
 	call CopyBytes
 	ldh a, [hGameSubState]
@@ -3186,7 +3188,7 @@ Jump_06_572e:
 	ld a, $00
 	ldh [rSVBK], a
 	ld de, wVRAMBuffer
-	ld hl, Data_06_5697
+	ld hl, RankingTradeBlankStrips
 	ld bc, $004f
 	call CopyBytes
 	ld a, $30
@@ -3387,6 +3389,8 @@ Jump_06_58f3:
 	ldh [hGameSubState], a
 Jump_06_58fb:
 	ret
+
+UnusedMissStrip:
 	db $9a, $a7, $07, $00, $e6, $00, $e2, $00, $ec, $00, $ec, $00, $ce, $00, $ce, $00
 	db $ce, $00
 

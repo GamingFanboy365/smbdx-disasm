@@ -3,6 +3,8 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $23", ROMX[$4000], BANK[$23]
 
+
+FortuneTiles:
 	INCBIN "gfx/bank_23_4000.2bpp"
 	ds 96, $00
 	INCBIN "data/bank_23_6ee0.bin"

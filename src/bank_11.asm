@@ -754,7 +754,8 @@ Jump_11_4594:
 	ld [wArea], a
 Jump_11_45a2:
 	ret
-Data_11_45a3:
+
+FileLevelStripTemplate:
 	db $9a, $62, $04, $08, $f0, $08, $d1, $08, $f8, $08, $d1, $00
 Data_11_45af:
 	db $9a, $62, $9a, $68, $9a, $6e
@@ -762,7 +763,7 @@ Data_11_45af:
 BuildFileLevelStrip:
 	ld de, $0000
 Jump_11_45b8:
-	ld hl, Data_11_45a3
+	ld hl, FileLevelStripTemplate
 	add hl, de
 	ld a, [hl]
 	ld hl, wVRAMBuffer
@@ -845,7 +846,8 @@ Jump_11_4644:
 	ld hl, $0000
 	ld [hl], $ff
 	ret
-Data_11_464a:
+
+FileNewLabelTiles:
 	db $e7, $de, $f0, $f4
 
 AppendFileNewLabel:
@@ -867,7 +869,7 @@ AppendFileNewLabel:
 	inc hl
 	ld [hl], $04
 	inc hl
-	ld de, Data_11_464a
+	ld de, FileNewLabelTiles
 	ld b, $04
 Jump_11_466f:
 	ld a, $08
@@ -951,7 +953,8 @@ Jump_11_469c:
 	add a, $0b
 	ld [hl], a
 	ret
-Data_11_46e5:
+
+FileCopyClearStrips:
 	INCBIN "data/bank_11_46e5.bin", $0, $5
 Data_11_46ea:
 	INCBIN "data/bank_11_46e5.bin", $5, $18
@@ -1359,7 +1362,7 @@ Jump_11_4a5a:
 	ld a, $63
 	ldh [hSFX1Request], a
 	ld de, wVRAMBuffer
-	ld hl, Data_11_46e5
+	ld hl, FileCopyClearStrips
 	ld bc, $0025
 	call CopyBytes
 	ld a, [wCopyEraseChoice]
@@ -4699,13 +4702,17 @@ Data_11_66e4:
 	INCBIN "data/bank_11_66d5.bin", $f, $f
 Data_11_66f3:
 	INCBIN "data/bank_11_66d5.bin", $1e, $f
-Data_11_6702:
+
+ResultsHeadingStrips:
 	INCBIN "data/bank_11_66d5.bin", $2d, $3c
-Data_11_673e:
+
+ResultsCoinsStrips:
 	INCBIN "data/bank_11_66d5.bin", $69, $3c
-Data_11_677a:
+
+ResultsNoneStrip:
 	INCBIN "data/bank_11_66d5.bin", $a5, $e
-Data_11_6788:
+
+ResultsScoreStrips:
 	INCBIN "data/bank_11_66d5.bin", $b3, $3c
 Data_11_67c4:
 	INCBIN "data/bank_11_66d5.bin", $ef, $12
@@ -4847,7 +4854,7 @@ JumpTable_11_6915:
 	dw Jump_11_6c80
 	dw Jump_11_6c94
 Jump_11_6951:
-	ld hl, Data_11_6702
+	ld hl, ResultsHeadingStrips
 	ld de, wVRAMBuffer
 	ld bc, $003c
 	call CopyBytes
@@ -4865,7 +4872,7 @@ Jump_11_6969:
 	inc [hl]
 	ret
 Jump_11_6977:
-	ld hl, Data_11_673e
+	ld hl, ResultsCoinsStrips
 	ld de, wVRAMBuffer
 	ld bc, $003c
 	call CopyBytes
@@ -4883,7 +4890,7 @@ Jump_11_698f:
 	inc [hl]
 	ret
 Jump_11_699d:
-	ld hl, Data_11_677a
+	ld hl, ResultsNoneStrip
 	ld de, wVRAMBuffer
 	ld bc, $000e
 	call CopyBytes
@@ -4993,7 +5000,7 @@ Jump_11_6a5d:
 	ld [wScreenStep], a
 	ret
 Jump_11_6a63:
-	ld hl, Data_11_6788
+	ld hl, ResultsScoreStrips
 	ld de, wVRAMBuffer
 	ld bc, $003c
 	call CopyBytes

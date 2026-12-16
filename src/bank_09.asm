@@ -693,9 +693,11 @@ DebugEraseSaveData:
 	rst $10
 	dwb ResetSRAMDefaultTable
 	ret
-	db $0e, $00, $f0, $8b, $cb, $4f, $28, $01, $0c, $79, $ea, $82, $c2, $c9, $9a, $a6
-	db $09, $00, $e0, $00, $da, $00, $e6, $00, $de, $00, $f4, $00, $e8, $00, $ef, $00
-	db $de, $00, $eb, $00
+	db $0e, $00, $f0, $8b, $cb, $4f, $28, $01, $0c, $79, $ea, $82, $c2, $c9
+
+GameOverStrips:
+	db $9a, $a6, $09, $00, $e0, $00, $da, $00, $e6, $00, $de, $00, $f4, $00, $e8, $00
+	db $ef, $00, $de, $00, $eb, $00
 
 LoadGameOverScreen:
 	call DisableLCD
@@ -892,7 +894,8 @@ Jump_09_47b7:
 	ldh [hGameState], a
 Jump_09_47bb:
 	ret
-Data_09_47bc:
+
+TimeUpStrips:
 	db $9a, $a7, $07, $00, $ed, $00, $e2, $00, $e6, $00, $de, $00, $f4, $00, $ee, $00
 	db $e9, $00
 
@@ -911,7 +914,7 @@ LoadTimeUpScreen:
 	ld a, $70
 	ldh [hCameraY], a
 	ld de, wVRAMBuffer
-	ld hl, Data_09_47bc
+	ld hl, TimeUpStrips
 	ld bc, $0012
 	call CopyBytes
 	ld a, $09
@@ -1002,7 +1005,8 @@ Jump_09_4889:
 	ldh [hGameState], a
 Jump_09_488d:
 	ret
-Data_09_488e:
+
+RankingScreenTilemap:
 	INCBIN "data/bank_09_488e.bin"
 	ds 225, $00
 	db $21
@@ -1052,7 +1056,7 @@ Jump_09_4b82:
 	ld a, $09
 	ld b, a
 	ld de, $99c0
-	ld hl, Data_09_488e
+	ld hl, RankingScreenTilemap
 	call CopyScreenTilemap
 	ld a, $09
 	rst $10
@@ -1375,7 +1379,8 @@ Jump_09_4da7:
 	ld a, $02
 	ldh [hGameState], a
 	ret
-Data_09_4daf:
+
+NameEntryTilemap:
 	INCBIN "data/bank_09_4daf.bin"
 	ds 200, $00
 	INCBIN "data/bank_09_5057.bin", $0, $28
@@ -1426,7 +1431,7 @@ LoadNameEntryScreen:
 	ld a, $09
 	ld b, a
 	ld de, $99c0
-	ld hl, Data_09_4daf
+	ld hl, NameEntryTilemap
 	call CopyScreenTilemap
 	ld hl, wNameEntryName
 	ld b, $06
@@ -1581,11 +1586,14 @@ Jump_09_5234:
 	xor a
 	ldh [rSVBK], a
 	ret
-Data_09_523e:
+
+NameEntryCursorY:
 	INCBIN "data/bank_09_523e.bin", $0, $60
-Data_09_529e:
+
+NameEntryCursorX:
 	INCBIN "data/bank_09_523e.bin", $60, $60
-Data_09_52fe:
+
+NameEntryKeyChars:
 	INCBIN "data/bank_09_523e.bin", $c0, $60
 Data_09_535e:
 	INCBIN "data/bank_09_523e.bin", $120, $6
@@ -1619,10 +1627,10 @@ Jump_09_539b:
 	ld a, [wNameEntryCursor]
 	ld c, a
 	ld b, $00
-	ld hl, Data_09_523e
+	ld hl, NameEntryCursorY
 	add hl, bc
 	ld d, [hl]
-	ld hl, Data_09_529e
+	ld hl, NameEntryCursorX
 	add hl, bc
 	ld e, [hl]
 	ld a, [wNameEntryCharPos]
@@ -1728,7 +1736,7 @@ Jump_09_5447:
 	ld a, [wNameEntryCursor]
 	ld c, a
 	ld b, $00
-	ld hl, Data_09_52fe
+	ld hl, NameEntryKeyChars
 	add hl, bc
 	ld a, [hl]
 	pop hl

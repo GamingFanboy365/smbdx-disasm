@@ -8,7 +8,13 @@ SECTION "ROM Bank $0f", ROMX[$4000], BANK[$0f]
 	INCBIN "gfx/bank_0f_4800.2bpp"
 	INCBIN "data/bank_0f_4c80.bin"
 	INCBIN "gfx/bank_0f_5000.2bpp"
-	INCBIN "data/bank_0f_5600.bin"
+	INCBIN "data/bank_0f_5600.bin", $0, $200
+
+PauseWindowTilemap:
+	INCBIN "data/bank_0f_5600.bin", $200, $2d0
+
+ChallengePauseWindowTilemap:
+	INCBIN "data/bank_0f_5600.bin", $4d0, $2d0
 	INCBIN "gfx/bank_0f_5da0.2bpp"
 	INCBIN "data/bank_0f_6da0.bin"
 	ds 153, $00

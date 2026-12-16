@@ -4,7 +4,10 @@
 SECTION "ROM Bank $19", ROMX[$4000], BANK[$19]
 
 	INCBIN "gfx/bank_19_4000.2bpp"
-	INCBIN "data/bank_19_7000.bin"
+	INCBIN "data/bank_19_7000.bin", $0, $2d0
+
+FileSelectTilemap:
+	INCBIN "data/bank_19_7000.bin", $2d0, $4f8
 	ds 98, $00
 	INCBIN "data/bank_19_782a.bin"
 	ds 89, $00

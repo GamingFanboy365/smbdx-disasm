@@ -644,9 +644,11 @@ Data_14_4800:
 	INCBIN "data/bank_14_4694.bin", $16c, $70
 Data_14_4870:
 	INCBIN "data/bank_14_4694.bin", $1dc, $3e
-Data_14_48ae:
+
+FortuneTextPointers:
 	INCBIN "data/bank_14_4694.bin", $21a, $a
-Data_14_48b8:
+
+FortuneAttrPointers:
 	INCBIN "data/bank_14_4694.bin", $224, $e
 Data_14_48c6:
 	INCBIN "data/bank_14_4694.bin", $232, $1
@@ -813,7 +815,7 @@ Jump_14_4921:
 	ld d, $00
 	push bc
 	push de
-	ld hl, Data_14_48ae
+	ld hl, FortuneTextPointers
 	add hl, de
 	ld a, [hli]
 	add a, c
@@ -826,7 +828,7 @@ Jump_14_4921:
 	call CopyTileBlock18x4
 	pop de
 	pop bc
-	ld hl, Data_14_48b8
+	ld hl, FortuneAttrPointers
 	add hl, de
 	ld a, [hli]
 	add a, c
@@ -4034,7 +4036,8 @@ Jump_14_6df9:
 	pop de
 	pop bc
 	ret
-Data_14_6e0c:
+
+RankingSavePromptText:
 	db $ec, $da, $ef, $de, $f4, $ed, $e1, $de, $ec, $de, $f4, $ec, $dc, $e8, $eb, $de
 	db $ec, $fe
 
@@ -4058,7 +4061,7 @@ Jump_14_6e31:
 	and $7f
 	jr nz, Jump_14_6e31
 	ld c, $12
-	ld de, Data_14_6e0c
+	ld de, RankingSavePromptText
 	ld hl, $9c02
 Jump_14_6e41:
 	ld a, [de]

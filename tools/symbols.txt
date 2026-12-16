@@ -784,7 +784,7 @@
 04:5242 FadeBGPalettesToTarget      ; all 32 BG colours, falls into FadeColoursToTarget
 04:5249 FadeColoursToTarget         ; hl = colours, hTemp3 = count: each channel one step down toward the colour at the same address in WRAM bank 7
 04:52e2 CongratsTiles
-04:5ae2 CongratsTextLines           ; 20 tiles per line (attributes at 04:60f6)
+04:5ae2 CongratsTextLines           ; 20 tiles per line, 64 lines; attributes for line n at 04:60e2 + 20n (see docs/text.md)
 04:66e2 CongratsPalettes
 04:6722 CongratsLineOrder
 04:69d9 SetCongratsLineSource       ; wCongratsLineSrc = CongratsTextLines + 20 * CongratsLineOrder[wCongratsLineIndex], wCongratsLineBank = 4
@@ -2701,3 +2701,51 @@
 00:dfe5 wObjPal4Color2Hi           ; high byte of wObjPal4Color2
 00:dfe6 wObjPal4Color3             ; OBJ palette 4 colour 3
 00:dfe7 wObjPal4Color3Hi           ; high byte of wObjPal4Color3
+
+; --- text (see docs/text.md) ---------------------------------------------------------
+03:513e CastleEndingStrips         ; 11 strip lists, 1-2 strips each (castle end messages)
+03:52f1 CastleEndingStripPointers  ; 18 words
+03:5315 CastleEndingStripLengths   ; bytes to copy, one per pointer (even offsets)
+03:5339 CastleEndingFirstMessage   ; per world: 8 Mario, 8 Luigi; byte offset into the pointer table
+06:5623 RankingTradePromptStrips   ; lower-case font (tileset $1b VRAM bank 1)
+06:5697 RankingTradeBlankStrips    ; same strips, all blank
+06:58fc UnusedMissStrip            ; unreferenced
+08:62be WarpZoneTextStrips         ; two lists, $2f bytes each (second one 2 columns right)
+08:631c WarpZonePipeNumberStrips
+08:639e WarpZoneTextPointers
+08:63a2 WarpZoneTextChoice         ; per Warp Zone; $08:63a5 for the Lost Levels
+09:4647 GameOverStrips             ; VRAMStripLists entry 1
+09:47bc TimeUpStrips
+09:488e RankingScreenTilemap       ; 20x18 + attributes, tileset $1b
+09:4daf NameEntryTilemap           ; 20x18 + attributes, tileset $1b
+09:523e NameEntryCursorY
+09:529e NameEntryCursorX
+09:52fe NameEntryKeyChars          ; main-font character per cursor position, 6 rows of 16
+0b:5e9c BooResetCursorStrips
+0e:5800 ChallengeGridTilemap       ; copied to WRAM $dc00 by BuildChallengeLevelGrid
+0e:5b50 WorldMapTilemaps           ; 8 x $2d0
+0f:5800 PauseWindowTilemap
+0f:5ad0 ChallengePauseWindowTilemap
+11:45a3 FileLevelStripTemplate     ; "W1-1"
+11:464a FileNewLabelTiles
+11:46e5 FileCopyClearStrips        ; VRAMStripLists entries 4-9 point into $46e5-$476f
+11:6702 ResultsHeadingStrips
+11:673e ResultsCoinsStrips
+11:677a ResultsNoneStrip
+11:6788 ResultsScoreStrips
+14:48ae FortuneTextPointers        ; 5 results, bank $31
+14:48b8 FortuneAttrPointers
+14:6e0c RankingSavePromptText      ; 18 tiles, bank $31 font
+15:4719 KeyboardLatin              ; 7 rows of 32 key codes, then 7 rows of attributes
+15:48d9 KeyboardSymbols
+15:4a99 KeyboardHiragana
+15:4c59 KeyboardKatakana
+15:4e19 KeyboardPointers
+19:72d0 FileSelectTilemap
+1a:7000 ChallengeResultsTilemap
+1a:72d0 ChallengeResultsCastleTilemap
+1b:7750 CGBOnlyTiles
+1b:7d50 CGBOnlyTilemap             ; 32x18, no attributes
+23:4000 FortuneTiles               ; $1800 bytes to $8000; font at $c0
+25:4800 MessageFont                ; tile for byte b at $4800 + (b xor $80) * 16
+31:5800 FortuneCards               ; 5 x ($360 text + $360 attributes), $6c0 apart

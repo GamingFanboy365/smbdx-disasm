@@ -1499,7 +1499,8 @@ BooResetDialogStrips:
 	db $c0, $9a, $40, $13, $01, $d3, $01, $c0, $01, $c0, $01, $c0, $01, $c0, $06, $ec
 	db $06, $e9, $06, $e4, $01, $c0, $06, $e8, $06, $eb, $06, $e6, $01, $c0, $01, $c0
 	db $01, $c0, $01, $c0, $01, $c0, $01, $c0, $21, $d3
-Data_0b_5e9c:
+
+BooResetCursorStrips:
 	db $9a, $45, $01, $06, $ec, $9a, $48, $01, $01, $c0, $00
 Jump_0b_5ea7:
 	call DrawCourseSelectSprites
@@ -1527,7 +1528,7 @@ Jump_0b_5edc:
 	jr z, Jump_0b_5f09
 	ld a, $47
 	ldh [hSFX1Request], a
-	ld hl, Data_0b_5e9c
+	ld hl, BooResetCursorStrips
 	ld de, wVRAMBuffer
 	ld bc, $000b
 	call CopyBytes
