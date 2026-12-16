@@ -3107,11 +3107,26 @@
 03:5d37 UnreachableShiftCheck          ; dead code after ld a, $09 / jr (srl a twice, cp $0e ...)
 03:64ca UnreachableShiftCheckCopy      ; identical copy of UnreachableShiftCheck, also dead
 06:5043 UnusedLinkInit                 ; unreferenced: clears the link state and send buffer, masks interrupts, sends $dd as clock slave
-06:507b UnusedRequestLinkConnectionFar ; unreferenced stub: far call RequestLinkConnection
-06:5082 DebugShowLinkStateHex          ; unreferenced debug routine: writes VS record and link bytes as hex digit tiles to wC100-wC113
+06:507c UnusedRequestLinkConnectionFar ; unreferenced stub: far call RequestLinkConnection
+06:5083 DebugShowLinkStateHex          ; unreferenced debug routine: writes VS record and link bytes as hex digit tiles to wC100-wC113
 06:5455 UnusedSetD8B0Bit0              ; unreferenced: sets bit 0 of wD8B0
 08:507d UnreachableRet_08_507d         ; extra ret after a ret
 08:5e47 UnusedClearCarry               ; unreferenced: scf / ccf / ret
 05:6727 DefeatedObjectSpritePointers   ; 101 words per object type pointing at the 4-byte sprite records at 05:66fb
 06:6280 LoadAfterCastleScreenTiles     ; disables the LCD and copies AfterCastleTiles ($300 bytes) to $8800
 06:62b2 LoadAfterCastleScreenTilemap   ; copies AfterCastleTilemap (06:5fb0) to the screen at $99c0
+
+; single columns of the status-bar tile row, used only by the unused DebugShowLinkStateHex
+00:c102 wHUDTile02 ; status-bar row column $02
+00:c103 wHUDTile03 ; status-bar row column $03
+00:c104 wHUDTile04 ; status-bar row column $04
+00:c105 wHUDTile05 ; status-bar row column $05
+00:c106 wHUDTile06 ; status-bar row column $06
+00:c108 wHUDTile08 ; status-bar row column $08
+00:c10a wHUDTile0A ; status-bar row column $0a
+00:c10c wHUDTile0C ; status-bar row column $0c
+00:c10d wHUDTile0D ; status-bar row column $0d
+00:c10f wHUDTile0F ; status-bar row column $0f
+00:c110 wHUDTile10 ; status-bar row column $10
+00:c112 wHUDTile12 ; status-bar row column $12
+00:c113 wHUDTile13 ; status-bar row column $13

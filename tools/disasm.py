@@ -68,8 +68,8 @@ CODE_ENTRIES = [
     (0x03, 0x5d37),         # dead code after ld a, $09 / jr (copy at 03:64ca)
     (0x03, 0x64ca),
     (0x06, 0x5043),         # unreferenced link init and debug hex display code
-    (0x06, 0x507b),
-    (0x06, 0x5082),
+    (0x06, 0x507c),
+    (0x06, 0x5083),
     (0x06, 0x5455),         # unreferenced: sets bit 0 of wD8B0
     (0x08, 0x507d),         # extra ret after a ret
     (0x08, 0x5e47),         # unreferenced scf / ccf / ret

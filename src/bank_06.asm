@@ -2395,27 +2395,116 @@ Jump_06_505c:
 	ldh a, [rIF]
 	and $13
 	ldh [rIF], a
+	ret
 
 UnusedRequestLinkConnectionFar:
+	ld a, $06
+	rst $10
+	dwb RequestLinkConnection
 	ret
-	db $3e, $06, $d7, $d3, $4c, $06
 
 DebugShowLinkStateHex:
+	ld a, [wVsRecordXHi]
+	ld b, a
+	and $f0
+	swap a
+	add a, $d0
+	ld [wHUDTiles], a
+	ld a, b
+	and $0f
+	add a, $d0
+	ld [wHUDScoreTiles], a
+	ld a, [wVsRecordX]
+	ld b, a
+	and $f0
+	swap a
+	add a, $d0
+	ld [wHUDTile02], a
+	ld a, b
+	and $0f
+	add a, $d0
+	ld [wHUDTile03], a
+	ld a, [wVsRecord2XHi]
+	ld b, a
+	and $f0
+	swap a
+	add a, $d0
+	ld [wHUDTile04], a
+	ld a, b
+	and $0f
+	add a, $d0
+	ld [wHUDTile05], a
+	ld a, [wVsRecord2X]
+	ld b, a
+	and $f0
+	swap a
+	add a, $d0
+	ld [wHUDTile06], a
+	ld a, b
+	and $0f
+	add a, $d0
+	ld [wHUDVsCoinTiles], a
+	ld a, [wLinkErrorCode]
+	ld b, a
+	and $f0
+	swap a
+	add a, $d0
+	ld [wHUDTile08], a
+	ld a, b
+	and $0f
+	add a, $d0
+	ld [wHUDRedCoinTiles], a
+	ld a, [wLinkErrorPartnerInput]
+	ld b, a
+	and $f0
+	swap a
+	add a, $d0
+	ld [wHUDTile0A], a
+	ld a, b
+	and $0f
+	add a, $d0
+	ld [wHUDCoinTiles], a
+	ld a, [wLinkFrameTotalHi]
+	ld b, a
+	and $f0
+	swap a
+	add a, $d0
+	ld [wHUDTile0C], a
+	ld a, b
+	and $0f
+	add a, $d0
+	ld [wHUDTile0D], a
+	ld a, [wLinkFrameTotal3]
+	ld b, a
+	and $f0
+	swap a
+	add a, $d0
+	ld [wHUDYoshiEggTile], a
+	ld a, b
+	and $0f
+	add a, $d0
+	ld [wHUDTile0F], a
+	ld a, [wLinkFrameTotal2]
+	ld b, a
+	and $f0
+	swap a
+	add a, $d0
+	ld [wHUDTile10], a
+	ld a, b
+	and $0f
+	add a, $d0
+	ld [wHUDTimeTiles], a
+	ld a, [wLinkFrameTotal]
+	ld b, a
+	and $f0
+	swap a
+	add a, $d0
+	ld [wHUDTile12], a
+	ld a, b
+	and $0f
+	add a, $d0
+	ld [wHUDTile13], a
 	ret
-	db $fa, $02, $c5, $47, $e6, $f0, $cb, $37, $c6, $d0, $ea, $00, $c1, $78, $e6, $0f
-	db $c6, $d0, $ea, $01, $c1, $fa, $01, $c5, $47, $e6, $f0, $cb, $37, $c6, $d0, $ea
-	db $02, $c1, $78, $e6, $0f, $c6, $d0, $ea, $03, $c1, $fa, $82, $c5, $47, $e6, $f0
-	db $cb, $37, $c6, $d0, $ea, $04, $c1, $78, $e6, $0f, $c6, $d0, $ea, $05, $c1, $fa
-	db $81, $c5, $47, $e6, $f0, $cb, $37, $c6, $d0, $ea, $06, $c1, $78, $e6, $0f, $c6
-	db $d0, $ea, $07, $c1, $fa, $70, $da, $47, $e6, $f0, $cb, $37, $c6, $d0, $ea, $08
-	db $c1, $78, $e6, $0f, $c6, $d0, $ea, $09, $c1, $fa, $72, $da, $47, $e6, $f0, $cb
-	db $37, $c6, $d0, $ea, $0a, $c1, $78, $e6, $0f, $c6, $d0, $ea, $0b, $c1, $fa, $7d
-	db $da, $47, $e6, $f0, $cb, $37, $c6, $d0, $ea, $0c, $c1, $78, $e6, $0f, $c6, $d0
-	db $ea, $0d, $c1, $fa, $7c, $da, $47, $e6, $f0, $cb, $37, $c6, $d0, $ea, $0e, $c1
-	db $78, $e6, $0f, $c6, $d0, $ea, $0f, $c1, $fa, $7b, $da, $47, $e6, $f0, $cb, $37
-	db $c6, $d0, $ea, $10, $c1, $78, $e6, $0f, $c6, $d0, $ea, $11, $c1, $fa, $7a, $da
-	db $47, $e6, $f0, $cb, $37, $c6, $d0, $ea, $12, $c1, $78, $e6, $0f, $c6, $d0, $ea
-	db $13, $c1, $c9
 
 RaiseLinkError:
 	ld a, [wLinkErrorCode]
