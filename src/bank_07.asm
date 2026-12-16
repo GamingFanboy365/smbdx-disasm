@@ -28,11 +28,11 @@ Jump_07_4016:
 Jump_07_4021:
 	ret
 
-Call_07_4022:
-	call Call_07_4026
+SpawnBlockTogglerFar:
+	call SpawnBlockToggler
 	rst $18
 
-Call_07_4026:
+SpawnBlockToggler:
 	ld a, $41
 	call SpawnObject
 	jr c, Jump_07_4078
@@ -75,13 +75,13 @@ Jump_07_4069:
 	add hl, de
 	ldh a, [hFF9B]
 	ld [hl], a
-	ld a, [wC375]
+	ld a, [wToggleBlockState]
 	or $02
-	ld [wC375], a
+	ld [wToggleBlockState], a
 Jump_07_4078:
 	ret
 
-Func_07_4079:
+UpdateBlockToggler:
 	ld hl, wD096
 	add hl, bc
 	ld a, [hl]
@@ -129,42 +129,43 @@ Jump_07_4084:
 	ld a, $00
 	ldh [rSVBK], a
 Jump_07_40c3:
-	ld a, [wC375]
+	ld a, [wToggleBlockState]
 	and $01
 	xor $01
-	ld [wC375], a
+	ld [wToggleBlockState], a
 	ld a, $00
 Jump_07_40cf:
 	ld d, a
-	call Call_07_411c
+	call LoadToggleBlockTileFrame
 Jump_07_40d3:
 	ret
-Data_07_40d4:
+
+ToggleBlockTileSources:
 	db $00, $40, $c0, $40, $80, $41, $40, $42, $00, $43, $c0, $43, $80, $44, $40, $45
 	db $00, $50, $c0, $50, $80, $51, $40, $52, $00, $53, $c0, $53, $80, $54, $40, $55
 
-Call_07_40f4:
+InitToggleBlockTiles:
 	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_07_4104
 	xor a
-	ld [wC375], a
+	ld [wToggleBlockState], a
 	ld [wC3E7], a
-	jr Call_07_411c
+	jr LoadToggleBlockTileFrame
 Jump_07_4104:
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	xor $01
 	and a
 	jr nz, Jump_07_4114
 	ld a, [wC3E7]
-	ld [wC375], a
-	jr Call_07_411c
+	ld [wToggleBlockState], a
+	jr LoadToggleBlockTileFrame
 Jump_07_4114:
 	ld a, [wC3E7]
 	xor $01
-	ld [wC375], a
+	ld [wToggleBlockState], a
 
-Call_07_411c:
+LoadToggleBlockTileFrame:
 	push bc
 	ld bc, $0010
 	ld a, [wC3A2]
@@ -172,10 +173,10 @@ Call_07_411c:
 	jr nz, Jump_07_4129
 	ld c, $00
 Jump_07_4129:
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	xor $01
 	ld e, a
-	ld a, [wC375]
+	ld a, [wToggleBlockState]
 	and $01
 	xor e
 	sla a
@@ -185,7 +186,7 @@ Jump_07_4129:
 	sla a
 	ld e, a
 	ld d, $00
-	ld hl, Data_07_40d4
+	ld hl, ToggleBlockTileSources
 	add hl, bc
 	add hl, de
 	ld a, [hli]
@@ -197,12 +198,12 @@ Jump_07_4129:
 	pop bc
 	ret
 
-Call_07_4155:
+CheckVsFireballHitPlayers:
 	ld a, [wGameMode]
 	cp $02
 	jp nz, Jump_07_41a3
 	ld e, $00
-	call Call_0fe5
+	call GetVsPlayerIndex
 	ld [wD2F5], a
 	ld hl, wD0FF
 	add hl, bc
@@ -213,13 +214,13 @@ Call_07_4155:
 	ld hl, $1d1f
 	add hl, de
 	ld e, [hl]
-	call Call_1f75
-	call Call_1d55
+	call LoadVsPlayerVars
+	call CheckOnePlayerCollision
 	jr nc, Jump_07_4180
-	call Call_07_41a4
+	call VsFireballHitPlayer
 Jump_07_4180:
 	ld e, $01
-	call Call_0fe5
+	call GetVsPlayerIndex
 	ld [wD2F5], a
 	ld hl, wD0FF
 	add hl, bc
@@ -230,14 +231,14 @@ Jump_07_4180:
 	ld hl, $1d1f
 	add hl, de
 	ld e, [hl]
-	call Call_1f75
-	call Call_1d55
+	call LoadVsPlayerVars
+	call CheckOnePlayerCollision
 	jr nc, Jump_07_41a3
-	call Call_07_41a4
+	call VsFireballHitPlayer
 Jump_07_41a3:
 	rst $18
 
-Call_07_41a4:
+VsFireballHitPlayer:
 	ld hl, wD0FF
 	add hl, bc
 	ld a, [wD2F5]
@@ -410,7 +411,8 @@ InitRaceCountdown:
 Data_07_42b8:
 	db $a4, $0e, $a6, $0e, $a0, $0e, $a2, $0e, $9c, $0e, $9e, $0e, $94, $0e, $96, $0e
 	db $98, $0e, $9a, $0e
-Data_07_42cc:
+
+RaceCourseMusic:
 	db $7e, $7e, $7e, $68, $7e, $7e, $7e, $68
 
 UpdateRaceCountdown:
@@ -456,11 +458,11 @@ Jump_07_4301:
 	sub $3a
 	ld e, a
 	ld d, $00
-	ld hl, Data_07_42cc
+	ld hl, RaceCourseMusic
 	add hl, de
 	ld a, [hl]
 	ld [wMusicRequest], a
-	ld [wC36F], a
+	ld [wAreaMusic], a
 Jump_07_432a:
 	ret
 Jump_07_432b:
@@ -548,7 +550,7 @@ Jump_07_4382:
 Jump_07_43af:
 	inc e
 
-Func_07_43b0:
+SpawnObject43Once:
 	ld a, e
 	cp $0f
 	jr nz, Jump_07_4382
@@ -588,15 +590,15 @@ Func_07_43b0:
 Jump_07_43f2:
 	rst $18
 
-Func_07_43f3:
+UpdateObject43:
 	call CheckObjectsFrozen
 	jr c, Jump_07_43fe
 	call DeleteObjectIfFallen
-	call Call_07_43ff
+	call TickObject43Timer
 Jump_07_43fe:
 	ret
 
-Call_07_43ff:
+TickObject43Timer:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -614,7 +616,7 @@ Jump_07_4407:
 Jump_07_4411:
 	ret
 
-Call_07_4412:
+SpawnSpringBlock:
 	ld a, $44
 	call SpawnObject
 	jr c, Jump_07_4449
@@ -650,16 +652,16 @@ Jump_07_4449:
 Data_07_444a:
 	db $b8, $08, $ba, $08
 
-Func_07_444e:
+UpdateSpringBlock:
 	call CheckObjectsFrozen
 	jr c, Jump_07_4456
-	call Call_07_445d
+	call RunSpringBlock
 Jump_07_4456:
 	ld hl, Data_07_444a
 	call DrawObjectSpritePair
 	ret
 
-Call_07_445d:
+RunSpringBlock:
 	ld hl, wD0D2
 	add hl, bc
 	inc [hl]
@@ -674,49 +676,49 @@ Call_07_445d:
 	add hl, bc
 	ld [hl], a
 	push bc
-	call Call_07_45a7
+	call RestoreSpringBlockTile
 	pop bc
 Jump_07_4477:
 	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_07_448a
-	call Call_1d55
+	call CheckOnePlayerCollision
 	jr nc, Jump_07_4489
 	and a
 	jr z, Jump_07_4489
-	call Call_07_455a
+	call SpringBlockLaunchPlayer
 Jump_07_4489:
 	ret
 Jump_07_448a:
 	ld e, $00
-	call Call_0fe5
+	call GetVsPlayerIndex
 	ld [wD2F5], a
 	ld e, a
 	ld d, $00
 	ld hl, $1d1f
 	add hl, de
 	ld e, [hl]
-	call Call_1f75
-	call Call_1d55
+	call LoadVsPlayerVars
+	call CheckOnePlayerCollision
 	jr nc, Jump_07_44a5
-	call Call_07_44c1
+	call SpringBlockLaunchVsPlayer
 Jump_07_44a5:
 	ld e, $01
-	call Call_0fe5
+	call GetVsPlayerIndex
 	ld [wD2F5], a
 	ld e, a
 	ld d, $00
 	ld hl, $1d1f
 	add hl, de
 	ld e, [hl]
-	call Call_1f75
-	call Call_1d55
+	call LoadVsPlayerVars
+	call CheckOnePlayerCollision
 	jr nc, Jump_07_44c0
-	call Call_07_44c1
+	call SpringBlockLaunchVsPlayer
 Jump_07_44c0:
 	ret
 
-Call_07_44c1:
+SpringBlockLaunchVsPlayer:
 	push af
 	ld a, [wD2F5]
 	swap a
@@ -805,7 +807,7 @@ Jump_07_450c:
 Jump_07_4559:
 	ret
 
-Call_07_455a:
+SpringBlockLaunchPlayer:
 	ldh a, [hPlayerYSpeed]
 	bit 7, a
 	jr nz, Jump_07_4577
@@ -838,7 +840,7 @@ Jump_07_4577:
 	ldh a, [hPlayerXSpeed]
 	ld [wC1F0], a
 	xor a
-	ldh [hFFAE], a
+	ldh [hPlayerYFraction], a
 	ld a, $6c
 	ldh [hSFX1Request], a
 	ld de, $0008
@@ -847,7 +849,7 @@ Jump_07_4577:
 Jump_07_45a6:
 	ret
 
-Call_07_45a7:
+RestoreSpringBlockTile:
 	ld hl, wD0FF
 	add hl, bc
 	ld a, [hl]
@@ -894,7 +896,7 @@ Call_07_45a7:
 	jr nz, Jump_07_45fc
 	ld de, $008a
 	ld a, $07
-	call GetMetatilePointer
+	call QueueMetatileDraw
 Jump_07_45fc:
 	ret
 	db $20, $04, $50, $08, $e0, $09, $50, $01, $b0, $01, $60, $02, $80, $02
@@ -1046,7 +1048,7 @@ UpdateWaterCurrent:
 	cp $02
 	jr nz, Jump_07_4829
 	ld e, $00
-	call Call_07_483f
+	call GetVsPlayerSlotOffset
 	ld hl, wC502
 	add hl, de
 	push hl
@@ -1059,13 +1061,13 @@ UpdateWaterCurrent:
 	ld a, [hl]
 	adc a, $00
 	ldh [hFF9E], a
-	call Call_07_485f
+	call CheckXInWaterCurrent
 	jr nc, Jump_07_47f4
 	ld hl, Data_07_47b2
 	add hl, de
 	ld a, [hl]
 	push af
-	call Call_07_4847
+	call GetSavedVsPlayerSlotOffset
 	pop af
 	ld hl, wC53D
 	add hl, de
@@ -1075,7 +1077,7 @@ UpdateWaterCurrent:
 	ld [hl], $0c
 Jump_07_47f4:
 	ld e, $01
-	call Call_07_483f
+	call GetVsPlayerSlotOffset
 	ld hl, wC502
 	add hl, de
 	push hl
@@ -1088,13 +1090,13 @@ Jump_07_47f4:
 	ld a, [hl]
 	adc a, $00
 	ldh [hFF9E], a
-	call Call_07_485f
+	call CheckXInWaterCurrent
 	jr nc, Jump_07_483e
 	ld hl, Data_07_47b2
 	add hl, de
 	ld a, [hl]
 	push af
-	call Call_07_4847
+	call GetSavedVsPlayerSlotOffset
 	pop af
 	ld hl, wC53D
 	add hl, de
@@ -1105,7 +1107,7 @@ Jump_07_47f4:
 	jr Jump_07_483e
 Jump_07_4829:
 	call DeleteObjectIfBehind
-	call Call_07_4853
+	call CheckPlayerInWaterCurrent
 	jr nc, Jump_07_483e
 	ld hl, Data_07_47b2
 	add hl, de
@@ -1116,12 +1118,12 @@ Jump_07_4829:
 Jump_07_483e:
 	ret
 
-Call_07_483f:
-	call Call_0fe5
+GetVsPlayerSlotOffset:
+	call GetVsPlayerIndex
 	ld [wD2F5], a
 	jr Jump_07_484a
 
-Call_07_4847:
+GetSavedVsPlayerSlotOffset:
 	ld a, [wD2F5]
 Jump_07_484a:
 	ld e, a
@@ -1131,7 +1133,7 @@ Jump_07_484a:
 	ld e, [hl]
 	ret
 
-Call_07_4853:
+CheckPlayerInWaterCurrent:
 	ldh a, [hPlayerX]
 	add a, $08
 	ldh [hFF9D], a
@@ -1139,7 +1141,7 @@ Call_07_4853:
 	adc a, $00
 	ldh [hFF9E], a
 
-Call_07_485f:
+CheckXInWaterCurrent:
 	ld hl, wD11D
 	add hl, bc
 	ld e, [hl]
@@ -1220,7 +1222,7 @@ Jump_07_48df:
 	ccf
 	ret
 
-Call_07_48e2:
+SpawnCoinBonusTally:
 	ld a, $45
 	call SpawnObject
 	jr c, Jump_07_48fb
@@ -1243,15 +1245,15 @@ Data_07_48fc:
 	db $18, $18, $c6, $01, $18, $20, $c8, $01, $d0, $d2, $d4, $d6, $d8, $da, $dc, $de
 	db $e0, $e2
 
-Func_07_494e:
-	call Call_07_49e4
+UpdateCoinBonusTally:
+	call CountDownCoinBonus
 	ld hl, wD11D
 	add hl, bc
 	ld e, [hl]
 	ld hl, wD12C
 	add hl, bc
 	ld d, [hl]
-	call Call_07_4a45
+	call SplitBonusDigits
 	ld a, $28
 	ldh [hFF9F], a
 	ld a, $38
@@ -1335,7 +1337,7 @@ Jump_07_49be:
 	pop bc
 	ret
 
-Call_07_49e4:
+CountDownCoinBonus:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -1402,7 +1404,7 @@ Jump_07_4a3e:
 Data_07_4a3f:
 	db $e8, $03, $64, $00, $0a, $00
 
-Call_07_4a45:
+SplitBonusDigits:
 	push bc
 	xor a
 	ldh [hFF97], a
@@ -1441,7 +1443,8 @@ Jump_07_4a6c:
 	ldh [hFF9D], a
 	pop bc
 	ret
-Data_07_4a78:
+
+RaceGoalFlagX:
 	db $40, $12, $40, $0f, $20, $0f, $00, $00, $60, $0f, $90, $0f, $60, $0f, $00, $00
 
 InitGoalFlag:
@@ -1456,7 +1459,7 @@ Jump_07_4a93:
 	sla a
 	ld e, a
 	ld d, $00
-	ld hl, Data_07_4a78
+	ld hl, RaceGoalFlagX
 	add hl, de
 	ld a, [hli]
 	push af
@@ -1508,8 +1511,8 @@ UpdateGoalFlag:
 	xor a
 	ld [wC1FA], a
 	ld [wC542], a
-	call Call_07_4bed
-	call Call_07_4bfc
+	call RunGoalFlagState
+	call BlockLoserAtGoalFlag
 	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
@@ -1617,7 +1620,7 @@ Jump_07_4b7a:
 	ldh [hOAMIndex], a
 	ret
 
-Call_07_4bed:
+RunGoalFlagState:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -1630,7 +1633,7 @@ JumpTable_07_4bf3:
 Jump_07_4bfb:
 	ret
 
-Call_07_4bfc:
+BlockLoserAtGoalFlag:
 	ld a, [wGameMode]
 	cp $07
 	jp z, Jump_07_4c66
@@ -1741,7 +1744,7 @@ Jump_07_4ca7:
 	cp $07
 	jp z, Jump_07_4dcc
 
-Call_07_4cb4:
+CheckPlayerGrabsFlagpole:
 	ld hl, wObjectXHi
 	add hl, bc
 	ld d, [hl]
@@ -1777,15 +1780,15 @@ Jump_07_4ccc:
 	ld a, $05
 	ld [wPlayerState], a
 	ld a, $07
-	ld [wC1C2], a
+	ld [wPlayerAnimFrame], a
 	ld a, $00
-	ld [wC1D3], a
-	ld [wC1DD], a
+	ld [wPlayerSubState], a
+	ld [wPlayerDucking], a
 	ld [wC1E7], a
 	inc a
 	ld [wC1F3], a
 	ld a, $02
-	ld [wC1C3], a
+	ld [wPlayerFacing], a
 	ld a, e
 	add a, $f0
 	ldh [hPlayerX], a
@@ -1812,7 +1815,7 @@ Jump_07_4d2e:
 	add hl, bc
 	ldh a, [hPlayerY]
 	ld [hl], a
-	call Call_07_4e79
+	call ClearObjectsForFlagpole
 	ld a, [wGameMode]
 	cp $07
 	ret nz
@@ -1821,10 +1824,10 @@ Jump_07_4d2e:
 	ret
 Jump_07_4d44:
 	ld e, $00
-	call Call_07_4e41
+	call CheckVsPlayerPastFlagpole
 	jr nc, Jump_07_4d52
 	ld e, $01
-	call Call_07_4e41
+	call CheckVsPlayerPastFlagpole
 	jr c, Jump_07_4dcb
 Jump_07_4d52:
 	ld a, e
@@ -1905,7 +1908,7 @@ Jump_07_4dcc:
 	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_07_4e40
-	call Call_07_4cb4
+	call CheckPlayerGrabsFlagpole
 	ld a, [wPlayerState]
 	cp $05
 	jr nz, Jump_07_4de4
@@ -1919,7 +1922,7 @@ Jump_07_4de4:
 	ld hl, wObjectXLo
 	add hl, bc
 	ld e, [hl]
-	ld a, [wC3B0]
+	ld a, [wBooX]
 	add a, $10
 	ldh [hFF97], a
 	ld a, [wC3B1]
@@ -1963,7 +1966,7 @@ Jump_07_4e30:
 Jump_07_4e40:
 	ret
 
-Call_07_4e41:
+CheckVsPlayerPastFlagpole:
 	push bc
 	ld hl, wObjectXHi
 	add hl, bc
@@ -1972,7 +1975,7 @@ Call_07_4e41:
 	add hl, bc
 	ld c, [hl]
 	ld b, a
-	call Call_07_483f
+	call GetVsPlayerSlotOffset
 	ld hl, wC502
 	add hl, de
 	push hl
@@ -2002,7 +2005,7 @@ Jump_07_4e75:
 	ccf
 	ret
 
-Call_07_4e79:
+ClearObjectsForFlagpole:
 	ld de, $000e
 Jump_07_4e7c:
 	ld hl, wObjectType
@@ -2067,7 +2070,7 @@ Jump_07_4ed4:
 	ld d, $0c
 Jump_07_4eec:
 	ld a, d
-	ld [wC1C2], a
+	ld [wPlayerAnimFrame], a
 	ld [wC1C6], a
 Jump_07_4ef3:
 	pop af
@@ -2095,7 +2098,7 @@ Jump_07_4f06:
 	push de
 	ld a, $07
 	rst $10
-	dwb Call_03_74c7
+	dwb FarUpdateCamera
 	pop de
 	pop bc
 	ld a, e
@@ -2152,7 +2155,7 @@ Jump_07_4f76:
 	push bc
 	ld a, $07
 	rst $10
-	dwb Call_07_5d06
+	dwb SaveBooCourseRecord
 	pop bc
 	ret
 Jump_07_4f7f:
@@ -2256,7 +2259,7 @@ Jump_07_5007:
 	bit 7, c
 	jr nz, Jump_07_5038
 	xor a
-	ld [wC366], a
+	ld [wVsCurrentPlayer], a
 	ld a, [wC27D]
 	ldh [hCameraY], a
 	ld a, [wC27E]
@@ -2265,17 +2268,17 @@ Jump_07_5007:
 	push de
 	ld a, $07
 	rst $10
-	dwb Call_03_7813
+	dwb FarLoadPlayerRecord0
 	ld a, $07
 	rst $10
-	dwb Call_03_74c7
+	dwb FarUpdateCamera
 	pop de
 	pop bc
 Jump_07_5038:
 	ld a, e
 	cp $02
 	jr nz, Jump_07_5050
-	ld a, [wC414]
+	ld a, [wCurrentObject]
 	ld c, a
 	ld b, $00
 	ld a, $00
@@ -2285,7 +2288,7 @@ Jump_07_5038:
 	ld a, $25
 	ldh [hGameState], a
 Jump_07_5050:
-	ld a, [wC414]
+	ld a, [wCurrentObject]
 	ld c, a
 	ld b, $00
 	ret
@@ -2318,7 +2321,7 @@ Jump_07_5079:
 	ret
 Jump_07_5083:
 	ld a, $00
-	ld [wC1C3], a
+	ld [wPlayerFacing], a
 	ldh a, [hPlayerX]
 	add a, $10
 	ldh [hPlayerX], a
@@ -2328,7 +2331,7 @@ Jump_07_5083:
 	ld hl, wD186
 	add hl, bc
 	inc [hl]
-	ld hl, wC1D3
+	ld hl, wPlayerSubState
 	inc [hl]
 	ld a, $00
 	ldh [hPlayerYSpeed], a
@@ -2340,12 +2343,12 @@ Jump_07_5083:
 	ld [wMusicRequest], a
 	ret
 
-Call_07_50b0:
+SpawnBooRacer:
 	ld a, $46
 	call SpawnObject
 	jr c, Jump_07_5119
 	ld a, $20
-	ld [wC3B0], a
+	ld [wBooX], a
 	ld hl, wObjectXLo
 	add hl, de
 	ld [hl], a
@@ -2398,16 +2401,16 @@ Jump_07_50d2:
 	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], a
-	call Call_07_532f
+	call CalcBooRacerSpeed
 Jump_07_5119:
 	ret
 
-Func_07_511a:
+InitBooRacer:
 	ret
 Data_07_511b:
 	db $76, $03, $78, $03, $78, $23, $76, $23, $8e, $23, $7a, $23, $7a, $03, $8e, $03
 
-Func_07_512b:
+UpdateBooRacer:
 	ld a, [wC38D]
 	and a
 	jr z, Jump_07_513a
@@ -2415,12 +2418,12 @@ Func_07_512b:
 	ld hl, wD177
 	add hl, bc
 	ld [hl], a
-	call Call_07_513e
+	call RunBooRacerState
 Jump_07_513a:
-	call Call_07_530b
+	call DrawBooRacer
 	ret
 
-Call_07_513e:
+RunBooRacerState:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -2434,7 +2437,7 @@ Data_07_514a:
 	db $d0, $0e, $18, $00, $20, $00, $ff, $01
 Jump_07_5154:
 	push bc
-	call Call_07_52b8
+	call TickBooToggleTimer
 	pop bc
 	ld a, [wArea]
 	cp $3d
@@ -2569,7 +2572,7 @@ Jump_07_5229:
 	ldh [hSFX1Request], a
 	jr Jump_07_523f
 Jump_07_523a:
-	call Call_07_5292
+	call CheckBooBehindCamera
 	jr nc, Jump_07_526c
 Jump_07_523f:
 	ld hl, wC3B3
@@ -2614,14 +2617,14 @@ Jump_07_526c:
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
-	ld [wC3B0], a
+	ld [wBooX], a
 	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ld [wC3B1], a
 	ret
 
-Call_07_5292:
+CheckBooBehindCamera:
 	ld hl, wObjectXLo
 	add hl, bc
 	ld e, [hl]
@@ -2650,7 +2653,7 @@ Jump_07_52b5:
 	ccf
 	ret
 
-Call_07_52b8:
+TickBooToggleTimer:
 	ld a, [wC3A2]
 	bit 0, a
 	ret nz
@@ -2671,7 +2674,7 @@ Call_07_52b8:
 	ld a, e
 	cp $40
 	jr nz, Jump_07_52e2
-	ld a, [wC375]
+	ld a, [wToggleBlockState]
 	and a
 	jr nz, Jump_07_52e2
 	ld a, $73
@@ -2685,14 +2688,14 @@ Jump_07_52e2:
 	ld hl, wD0C3
 	add hl, bc
 	ld [hl], $00
-	ld a, [wC375]
+	ld a, [wToggleBlockState]
 	and a
 	jr nz, Jump_07_5303
 	ld a, $60
 	ldh [hSFX1Request], a
 	ld a, $01
 	ldh [hFF9B], a
-	call Call_07_4026
+	call SpawnBlockToggler
 Jump_07_5303:
 	ret
 Jump_07_5304:
@@ -2702,7 +2705,7 @@ Jump_07_5304:
 Jump_07_530a:
 	ret
 
-Call_07_530b:
+DrawBooRacer:
 	ld hl, wObjectFacing
 	add hl, bc
 	ld e, [hl]
@@ -2725,8 +2728,8 @@ Call_07_530b:
 	call DrawObjectSpritePair
 	ret
 
-Call_07_532f:
-	ld a, [wC36B]
+CalcBooRacerSpeed:
+	ld a, [wVsCourse]
 	push af
 	and $03
 	ld e, a
@@ -2786,7 +2789,7 @@ Jump_07_5389:
 	ld [wC3B3], a
 	ret
 
-Call_07_539c:
+EraseAllSaveData:
 	ld hl, $0000
 	ld [hl], $0a
 	ld de, $0324
@@ -2805,11 +2808,11 @@ Jump_07_53a4:
 	ld [hl], $ff
 	rst $18
 
-Call_07_53bb:
+ClearInvalidSaveData:
 	ld hl, $0000
 	ld [hl], $0a
 	ld a, $00
-	ld [wC16B], a
+	ld [wSaveFile], a
 	call CheckSaveFile
 	jr c, Jump_07_53d8
 	ld e, $00
@@ -2823,7 +2826,7 @@ Jump_07_53cf:
 	jr nz, Jump_07_53cf
 Jump_07_53d8:
 	ld a, $01
-	ld [wC16B], a
+	ld [wSaveFile], a
 	call CheckSaveFile
 	jr c, Jump_07_53f0
 	ld e, $00
@@ -2837,7 +2840,7 @@ Jump_07_53e7:
 	jr nz, Jump_07_53e7
 Jump_07_53f0:
 	ld a, $02
-	ld [wC16B], a
+	ld [wSaveFile], a
 	call CheckSaveFile
 	jr c, Jump_07_5408
 	ld e, $00
@@ -2851,7 +2854,7 @@ Jump_07_53ff:
 	jr nz, Jump_07_53ff
 Jump_07_5408:
 	ld a, $03
-	ld [wC16B], a
+	ld [wSaveFile], a
 	call CheckSaveFile
 	jr c, Jump_07_5420
 	ld e, $00
@@ -2864,7 +2867,7 @@ Jump_07_5417:
 	cp $40
 	jr nz, Jump_07_5417
 Jump_07_5420:
-	call Call_07_57cd
+	call CheckGlobalSaveChecksum
 	jp c, Jump_07_5434
 	ld e, $00
 	ld hl, sA370
@@ -2901,7 +2904,7 @@ Jump_07_5456:
 	cp $33
 	jr nz, Jump_07_5456
 Jump_07_545f:
-	call Call_07_58b4
+	call CheckRankingChecksum
 	jr c, Jump_07_546e
 	ld hl, sA200
 	ld b, $ad
@@ -2911,7 +2914,7 @@ Jump_07_5469:
 	dec b
 	jr nz, Jump_07_5469
 Jump_07_546e:
-	call Call_07_5b61
+	call CheckChallengeChecksum
 	jr c, Jump_07_547d
 	ld hl, sA2AD
 	ld b, $c3
@@ -2927,10 +2930,10 @@ Jump_07_547d:
 Data_07_5483:
 	db $05, $0a
 
-Call_07_5485:
+LoadSaveFile:
 	ld hl, $0000
 	ld [hl], $0a
-	ld a, [wC16B]
+	ld a, [wSaveFile]
 	call CheckSaveFile
 	jr c, Jump_07_54fc
 	xor a
@@ -2939,7 +2942,7 @@ Call_07_5485:
 	ld [wSecondQuest], a
 	ld [wC169], a
 	ld [wC16A], a
-	ld [wC1EF], a
+	ld [wFurthestScreen], a
 	ld [wC182], a
 	ld [wC183], a
 	ld [wC184], a
@@ -2955,13 +2958,13 @@ Call_07_5485:
 	ld [wC288], a
 	ld [wC289], a
 	ld [wC28A], a
-	ld [wC1A9], a
+	ld [wClearedLevels], a
 	ld [wC1AA], a
 	ld [wC1AB], a
 	ld [wC1AC], a
 	ld [wC16F], a
 	ld a, $d0
-	ld [wC16D], a
+	ld [wFileHighScore], a
 	ld a, $07
 	ld [wC16E], a
 	ld a, [wC1B2]
@@ -2973,7 +2976,7 @@ Call_07_5485:
 	ld [wLives], a
 	jp Jump_07_557e
 Jump_07_54fc:
-	ld a, [wC16B]
+	ld a, [wSaveFile]
 	swap a
 	sla a
 	sla a
@@ -3009,7 +3012,7 @@ Jump_07_54fc:
 	ld a, [hl]
 	ld [wC16A], a
 	xor a
-	ld [wC1EF], a
+	ld [wFurthestScreen], a
 	ld [wC182], a
 	ld [wC183], a
 	ld [wC184], a
@@ -3018,7 +3021,7 @@ Jump_07_54fc:
 	ld hl, sA111
 	add hl, de
 	ld a, [hli]
-	ld [wC1A9], a
+	ld [wClearedLevels], a
 	ld a, [hli]
 	ld [wC1AA], a
 	ld a, [hli]
@@ -3028,7 +3031,7 @@ Jump_07_54fc:
 	ld hl, sA115
 	add hl, de
 	ld a, [hli]
-	ld [wC16D], a
+	ld [wFileHighScore], a
 	ld a, [hli]
 	ld [wC16E], a
 	ld a, [hli]
@@ -3038,11 +3041,11 @@ Jump_07_557e:
 	ld [hl], $ff
 	rst $18
 
-Call_07_5584:
-	call Call_07_5588
+SaveFileProgress:
+	call WriteSaveFileProgress
 	rst $18
 
-Call_07_5588:
+WriteSaveFileProgress:
 	ld a, [wSecondQuest]
 	and a
 	jr z, Jump_07_559b
@@ -3055,7 +3058,7 @@ Call_07_5588:
 Jump_07_559b:
 	ld hl, $0000
 	ld [hl], $0a
-	ld a, [wC16B]
+	ld a, [wSaveFile]
 	swap a
 	sla a
 	sla a
@@ -3107,7 +3110,7 @@ Jump_07_559b:
 	ld [hl], a
 	ld hl, sA109
 	add hl, de
-	ld a, [wC1EF]
+	ld a, [wFurthestScreen]
 	ld [hl], a
 	ld hl, sA10A
 	add hl, de
@@ -3125,7 +3128,7 @@ Jump_07_559b:
 	ld [hl], a
 	ld hl, sA111
 	add hl, de
-	ld a, [wC1A9]
+	ld a, [wClearedLevels]
 	ld [hli], a
 	ld a, [wC1AA]
 	ld [hli], a
@@ -3135,7 +3138,7 @@ Jump_07_559b:
 	ld [hl], a
 	ld hl, sA115
 	add hl, de
-	ld a, [wC16D]
+	ld a, [wFileHighScore]
 	ld [hli], a
 	ld a, [wC16E]
 	ld [hli], a
@@ -3157,10 +3160,10 @@ Jump_07_559b:
 	ld [hl], $ff
 	ret
 
-Call_07_5669:
+SaveFileHighScore:
 	ld hl, $0000
 	ld [hl], $0a
-	ld a, [wC16B]
+	ld a, [wSaveFile]
 	swap a
 	sla a
 	sla a
@@ -3168,7 +3171,7 @@ Call_07_5669:
 	ld d, $00
 	ld hl, sA115
 	add hl, de
-	ld a, [wC16D]
+	ld a, [wFileHighScore]
 	ld [hli], a
 	ld a, [wC16E]
 	ld [hli], a
@@ -3190,20 +3193,20 @@ Data_07_56a1:
 	db $07, $bf, $07, $0f, $07, $c5, $04, $15, $07, $c1, $09, $0d
 	ds 44, $00
 
-Call_07_56d9:
+LoadGlobalSaveData:
 	ld hl, $0000
 	ld [hl], $0a
-	call Call_07_57cd
+	call CheckGlobalSaveChecksum
 	jp c, Jump_07_575d
 	xor a
-	ld [wC18E], a
+	ld [wChallengeOpenLevels], a
 	ld [wC18F], a
 	ld [wC190], a
 	ld [wC191], a
 	ld [wC1A1], a
 	ld [wC1A2], a
 	ld [wC1A3], a
-	ld [wC192], a
+	ld [wUnlockedModes], a
 	ld [wC42D], a
 	ld [wC42E], a
 	ld [wC42F], a
@@ -3226,7 +3229,7 @@ Call_07_56d9:
 	ld [wC42C], a
 Jump_07_5731:
 	ld hl, Data_07_56a1
-	ld de, wC439
+	ld de, wCalendarEntries
 	ld c, $38
 Jump_07_5739:
 	ld a, [hli]
@@ -3234,7 +3237,7 @@ Jump_07_5739:
 	inc de
 	dec c
 	jr nz, Jump_07_5739
-	ld hl, wD960
+	ld hl, wCalendarStamps
 	ld c, $09
 	xor a
 Jump_07_5745:
@@ -3247,7 +3250,7 @@ Jump_07_5745:
 	ld [hli], a
 	ld [hli], a
 	ld [hli], a
-	ld hl, wD960
+	ld hl, wCalendarStamps
 	ld [hl], $00
 	inc hl
 	ld [hl], $01
@@ -3257,7 +3260,7 @@ Jump_07_5745:
 Jump_07_575d:
 	ld hl, sA370
 	ld a, [hli]
-	ld [wC18E], a
+	ld [wChallengeOpenLevels], a
 	ld a, [hli]
 	ld [wC18F], a
 	ld a, [hli]
@@ -3271,7 +3274,7 @@ Jump_07_575d:
 	ld a, [hl]
 	ld [wC1A3], a
 	ld a, [sA37B]
-	ld [wC192], a
+	ld [wUnlockedModes], a
 	ld a, [sA3BF]
 	ld [wC4FB], a
 	ld hl, sA37C
@@ -3292,7 +3295,7 @@ Jump_07_575d:
 	ld a, [hl]
 	ld [wC430], a
 	ld hl, sA384
-	ld de, wC439
+	ld de, wCalendarEntries
 	ld c, $38
 Jump_07_57b3:
 	ld a, [hli]
@@ -3301,7 +3304,7 @@ Jump_07_57b3:
 	dec c
 	jr nz, Jump_07_57b3
 	ld hl, sB6B7
-	ld de, wD960
+	ld de, wCalendarStamps
 	ld c, $0e
 Jump_07_57c1:
 	ld a, [hli]
@@ -3313,7 +3316,7 @@ Jump_07_57c1:
 	ld [hl], $ff
 	rst $18
 
-Call_07_57cd:
+CheckGlobalSaveChecksum:
 	ld hl, sA370
 	ld a, $50
 	call SumBytes
@@ -3335,12 +3338,12 @@ Jump_07_57ec:
 	ccf
 	ret
 
-Call_07_57ef:
+SaveGlobalSaveData:
 	ld hl, $0000
 	ld [hl], $0a
 Jump_07_57f4:
 	ld hl, sA370
-	ld a, [wC18E]
+	ld a, [wChallengeOpenLevels]
 	ld [hli], a
 	ld a, [wC18F]
 	ld [hli], a
@@ -3354,7 +3357,7 @@ Jump_07_57f4:
 	ld [hli], a
 	ld a, [wC1A3]
 	ld [hl], a
-	ld a, [wC192]
+	ld a, [wUnlockedModes]
 	ld [sA37B], a
 	ld a, [wC4FB]
 	ld [sA3BF], a
@@ -3376,7 +3379,7 @@ Jump_07_57f4:
 	ld a, [wC430]
 	ld [hl], a
 	ld hl, sA384
-	ld de, wC439
+	ld de, wCalendarEntries
 	ld c, $38
 Jump_07_584a:
 	ld a, [de]
@@ -3385,7 +3388,7 @@ Jump_07_584a:
 	dec c
 	jr nz, Jump_07_584a
 	ld hl, sB6B7
-	ld de, wD960
+	ld de, wCalendarStamps
 	ld c, $0e
 Jump_07_5858:
 	ld a, [de]
@@ -3393,20 +3396,20 @@ Jump_07_5858:
 	inc de
 	dec c
 	jr nz, Jump_07_5858
-	call Call_07_5875
+	call WriteGlobalSaveChecksum
 	ld hl, $0000
 	ld [hl], $ff
 	rst $18
 
-Func_07_5867:
+FixGlobalSaveChecksum:
 	ld hl, $0000
 	ld [hl], $0a
-	call Call_07_5875
+	call WriteGlobalSaveChecksum
 	ld hl, $0000
 	ld [hl], $ff
 	rst $18
 
-Call_07_5875:
+WriteGlobalSaveChecksum:
 	ld hl, sA3BE
 	ld [hl], $01
 	ld a, $50
@@ -3419,12 +3422,12 @@ Call_07_5875:
 	ld [hl], a
 	ret
 
-Call_07_588c:
+LoadRankingTable:
 	ld hl, $0000
 	ld [hl], $0a
-	call Call_07_58b4
+	call CheckRankingChecksum
 	jr c, Jump_07_5899
-	call Call_07_5997
+	call ResetRankingTable
 Jump_07_5899:
 	ld a, $07
 	ldh [rSVBK], a
@@ -3443,8 +3446,8 @@ Jump_07_58a5:
 	ld [hl], $ff
 	rst $18
 
-Call_07_58b4:
-	call Call_07_58d1
+CheckRankingChecksum:
+	call SumRankingTable
 	ld a, [sA2AA]
 	cp $01
 	jr nz, Jump_07_58ce
@@ -3463,7 +3466,7 @@ Jump_07_58ce:
 	ccf
 	ret
 
-Call_07_58d1:
+SumRankingTable:
 	ld a, $ab
 	ld b, a
 	ld hl, sA200
@@ -3481,11 +3484,12 @@ Jump_07_58dd:
 	dec b
 	jr nz, Jump_07_58dd
 	ret
-Data_07_58ed:
+
+DefaultRankingTable:
 	INCBIN "data/bank_07_58ed.bin"
 
-Call_07_5997:
-	ld de, Data_07_58ed
+ResetRankingTable:
+	ld de, DefaultRankingTable
 	ld hl, sA200
 	ld b, $aa
 Jump_07_599f:
@@ -3528,7 +3532,7 @@ Jump_07_599f:
 Jump_07_59d8:
 	ld a, $01
 	ld [sA2AA], a
-	call Call_07_58d1
+	call SumRankingTable
 	ld hl, sA2AB
 	ldh a, [hFF97]
 	ld [hli], a
@@ -3536,7 +3540,7 @@ Jump_07_59d8:
 	ld [hl], a
 	ret
 
-Call_07_59ea:
+SaveRankingTable:
 	ld hl, $0000
 	ld [hl], $0a
 	ld a, $07
@@ -3552,7 +3556,7 @@ Jump_07_59fb:
 	jr nz, Jump_07_59fb
 	jp Jump_07_5afb
 
-Call_07_5a04:
+InsertRankingEntry:
 	ld hl, $0000
 	ld [hl], $0a
 	ld de, wC291
@@ -3713,7 +3717,7 @@ Jump_07_5af0:
 	inc c
 	jr Jump_07_5af0
 Jump_07_5afb:
-	call Call_07_58d1
+	call SumRankingTable
 	ld hl, sA2AB
 	ldh a, [hFF97]
 	ld [hli], a
@@ -3725,12 +3729,12 @@ Jump_07_5afb:
 	ld [hl], $ff
 	rst $18
 
-Call_07_5b10:
+LoadLevelChallengeRecord:
 	ld hl, $0000
 	ld [hl], $0a
-	call Call_07_5b61
+	call CheckChallengeChecksum
 	jr c, Jump_07_5b1d
-	call Call_07_5b9b
+	call ResetChallengeSaveData
 Jump_07_5b1d:
 	ld a, [wLevel]
 	ld e, a
@@ -3742,15 +3746,15 @@ Jump_07_5b1d:
 	jr c, Jump_07_5b2e
 	ld a, $05
 Jump_07_5b2e:
-	ld [wC189], a
+	ld [wChallengeRedCoins], a
 	ld hl, sA32D
 	add hl, de
 	ld a, [hl]
-	ld [wC194], a
+	ld [wChallengeHasEgg], a
 	ld hl, sA34D
 	add hl, de
 	ld a, [hl]
-	ld [wC18D], a
+	ld [wChallengeScoreGoalMet], a
 	ld a, [wLevel]
 	ld e, a
 	sla a
@@ -3760,7 +3764,7 @@ Jump_07_5b2e:
 	ld hl, sA2AD
 	add hl, de
 	ld a, [hli]
-	ld [wC18A], a
+	ld [wChallengeBestScore], a
 	ld a, [hli]
 	ld [wC18B], a
 	ld a, [hl]
@@ -3769,8 +3773,8 @@ Jump_07_5b2e:
 	ld [hl], $ff
 	rst $18
 
-Call_07_5b61:
-	call Call_07_5b7f
+CheckChallengeChecksum:
+	call SumChallengeSaveData
 	ld hl, sA36D
 	ld a, [hl]
 	cp $01
@@ -3790,7 +3794,7 @@ Jump_07_5b7c:
 	ccf
 	ret
 
-Call_07_5b7f:
+SumChallengeSaveData:
 	ld a, $c1
 	ld b, a
 	ld hl, sA2AD
@@ -3809,7 +3813,7 @@ Jump_07_5b8b:
 	jr nz, Jump_07_5b8b
 	ret
 
-Call_07_5b9b:
+ResetChallengeSaveData:
 	ld hl, sA2AD
 	ld b, $c0
 Jump_07_5ba0:
@@ -3819,7 +3823,7 @@ Jump_07_5ba0:
 	jr nz, Jump_07_5ba0
 	ld hl, sA36D
 	ld [hl], $01
-	call Call_07_5b7f
+	call SumChallengeSaveData
 	ld hl, sA36E
 	ldh a, [hFF97]
 	ld [hli], a
@@ -3827,12 +3831,12 @@ Jump_07_5ba0:
 	ld [hl], a
 	ret
 
-Call_07_5bb7:
-	ld a, [wC194]
+SaveLevelChallengeRecord:
+	ld a, [wChallengeHasEgg]
 	ld b, a
-	ld a, [wC193]
+	ld a, [wYoshiEggFound]
 	or b
-	ld [wC194], a
+	ld [wChallengeHasEgg], a
 	ld hl, $0000
 	ld [hl], $0a
 	ld a, [wLevel]
@@ -3840,15 +3844,15 @@ Call_07_5bb7:
 	ld d, $00
 	ld hl, sA30D
 	add hl, de
-	ld a, [wC189]
+	ld a, [wChallengeRedCoins]
 	ld [hl], a
 	ld hl, sA32D
 	add hl, de
-	ld a, [wC194]
+	ld a, [wChallengeHasEgg]
 	ld [hl], a
 	ld hl, sA34D
 	add hl, de
-	ld a, [wC18D]
+	ld a, [wChallengeScoreGoalMet]
 	ld [hl], a
 	ld a, [wLevel]
 	ld e, a
@@ -3858,7 +3862,7 @@ Call_07_5bb7:
 	ld d, $00
 	ld hl, sA2AD
 	add hl, de
-	ld a, [wC18A]
+	ld a, [wChallengeBestScore]
 	ld [hli], a
 	ld a, [wC18B]
 	ld [hli], a
@@ -3866,7 +3870,7 @@ Call_07_5bb7:
 	ld [hl], a
 	ld hl, sA36D
 	ld [hl], $01
-	call Call_07_5b7f
+	call SumChallengeSaveData
 	ld hl, sA36E
 	ldh a, [hFF97]
 	ld [hli], a
@@ -3875,9 +3879,11 @@ Call_07_5bb7:
 	ld hl, $0000
 	ld [hl], $ff
 	rst $18
-Data_07_5c16:
+
+DefaultBooRecordGoalX:
 	db $39, $12, $39, $0f, $19, $0f, $c4, $0d, $59, $0f, $89, $0f, $59, $0f, $cc, $0e
-Data_07_5c26:
+
+DefaultBooRecordTimes:
 	db $9a, $0c, $ce, $0b, $a8, $0b, $93, $0d, $2a, $0d, $80, $0d, $01, $0d, $11, $0e
 
 LoadBooCourseRecords:
@@ -3900,7 +3906,7 @@ LoadBooCourseRecords:
 Jump_07_5c58:
 	ld de, $0000
 Jump_07_5c5b:
-	ld hl, Data_07_5c16
+	ld hl, DefaultBooRecordGoalX
 	add hl, de
 	ld a, [hl]
 	ld hl, wC3B6
@@ -3912,7 +3918,7 @@ Jump_07_5c5b:
 	jr nz, Jump_07_5c5b
 	ld de, $0000
 Jump_07_5c6e:
-	ld hl, Data_07_5c26
+	ld hl, DefaultBooRecordTimes
 	add hl, de
 	ld a, [hl]
 	ld hl, wC3C6
@@ -3925,7 +3931,7 @@ Jump_07_5c6e:
 	ld de, $0000
 Jump_07_5c81:
 	xor a
-	ld hl, wC3D6
+	ld hl, wBooLevels
 	add hl, de
 	ld [hl], a
 	inc e
@@ -3963,7 +3969,7 @@ Jump_07_5cb8:
 	ld hl, sA412
 	add hl, de
 	ld a, [hl]
-	ld hl, wC3D6
+	ld hl, wBooLevels
 	add hl, de
 	ld [hl], a
 	inc e
@@ -3975,11 +3981,11 @@ Jump_07_5cc8:
 	ld [hl], $ff
 	ret
 
-Call_07_5cce:
-	ld a, [wC36B]
+ResetBooCourseRecord:
+	ld a, [wVsCourse]
 	and $03
 	ld e, a
-	ld a, [wC36B]
+	ld a, [wVsCourse]
 	and $10
 	srl a
 	srl a
@@ -3987,7 +3993,7 @@ Call_07_5cce:
 	sla a
 	ld e, a
 	ld d, $00
-	ld hl, Data_07_5c16
+	ld hl, DefaultBooRecordGoalX
 	add hl, de
 	ld a, [hli]
 	ld b, [hl]
@@ -3995,7 +4001,7 @@ Call_07_5cce:
 	add hl, de
 	ld [hli], a
 	ld [hl], b
-	ld hl, Data_07_5c26
+	ld hl, DefaultBooRecordTimes
 	add hl, de
 	ld a, [hli]
 	ld b, [hl]
@@ -4003,16 +4009,16 @@ Call_07_5cce:
 	add hl, de
 	ld [hli], a
 	ld [hl], b
-	ld hl, wC3D6
+	ld hl, wBooLevels
 	add hl, de
 	xor a
 	ld [hli], a
 	ld [hl], a
-	call Call_07_5d36
+	call WriteBooRecordsToSRAM
 	rst $18
 
-Call_07_5d06:
-	ld a, [wC36B]
+SaveBooCourseRecord:
+	ld a, [wVsCourse]
 	push af
 	and $03
 	ld e, a
@@ -4033,14 +4039,14 @@ Call_07_5d06:
 	ld [hl], a
 	ld hl, wC3C6
 	add hl, de
-	ld a, [wC3AE]
+	ld a, [wBooRaceTime]
 	ld [hli], a
 	ld a, [wC3AF]
 	ld [hl], a
-	call Call_07_5d36
+	call WriteBooRecordsToSRAM
 	rst $18
 
-Call_07_5d36:
+WriteBooRecordsToSRAM:
 	ld hl, $0000
 	ld [hl], $0a
 	ld de, $0000
@@ -4069,7 +4075,7 @@ Jump_07_5d51:
 	jr nz, Jump_07_5d51
 	ld de, $0000
 Jump_07_5d64:
-	ld hl, wC3D6
+	ld hl, wBooLevels
 	add hl, de
 	ld a, [hl]
 	ld hl, sA412
@@ -4093,7 +4099,7 @@ Jump_07_5d64:
 	ld [hl], $ff
 	ret
 
-Call_07_5d90:
+LoadRecordC471ByD900:
 	ld hl, $0000
 	ld [hl], $0a
 	ld a, [wD900]
@@ -4151,14 +4157,14 @@ Jump_07_5db7:
 	ld hl, sA425
 	add hl, bc
 Jump_07_5ded:
-	ld de, wC471
+	ld de, wMessageText
 	ld bc, $006c
 	call CopyBytes
 	ld hl, $0000
 	ld [hl], $ff
 	rst $18
 
-Call_07_5dfc:
+StoreRecordC471ByD900:
 	ld hl, $0000
 	ld [hl], $0a
 	ld a, [wD900]
@@ -4221,18 +4227,18 @@ Jump_07_5e24:
 	adc a, b
 	ld d, a
 Jump_07_5e5e:
-	ld hl, wC471
+	ld hl, wMessageText
 	ld bc, $006c
 	call CopyBytes
 	ld hl, $0000
 	ld [hl], $ff
 	rst $18
 
-Call_07_5e6d:
+LoadRecordC471ByD928:
 	ld hl, $0000
 	ld [hl], $0a
 	ld b, $00
-	ld a, [wD928]
+	ld a, [wCalendarEntry]
 	ld e, a
 	sla a
 	rl b
@@ -4265,18 +4271,18 @@ Call_07_5e6d:
 	rl b
 	ld hl, sB0CD
 	add hl, bc
-	ld de, wC471
+	ld de, wMessageText
 	ld bc, $006c
 	call CopyBytes
 	ld hl, $0000
 	ld [hl], $ff
 	rst $18
 
-Call_07_5eb7:
+StoreRecordC471ByD928:
 	ld hl, $0000
 	ld [hl], $0a
 	ld b, $00
-	ld a, [wD928]
+	ld a, [wCalendarEntry]
 	ld e, a
 	sla a
 	rl b
@@ -4313,7 +4319,7 @@ Call_07_5eb7:
 	ld a, $b0
 	adc a, b
 	ld d, a
-	ld hl, wC471
+	ld hl, wMessageText
 	ld bc, $006c
 	call CopyBytes
 	ld hl, $0000
@@ -4322,11 +4328,11 @@ Call_07_5eb7:
 Data_07_5f05:
 	db $1d, $af, $1d, $af, $1d, $af, $89, $af, $89, $af, $f5, $af, $f5, $af, $61, $b0
 
-Call_07_5f15:
+LoadRecordC471ByC500:
 	ld a, $0a
 	ld [$0000], a
 	ld b, $00
-	ld a, [wC500]
+	ld a, [wMysteryRoomItem]
 	sla a
 	ld c, a
 	ld hl, Data_07_5f05
@@ -4335,17 +4341,17 @@ Call_07_5f15:
 	ld h, [hl]
 	ld l, a
 	ld bc, $006c
-	ld de, wC471
+	ld de, wMessageText
 	call CopyBytes
 	ld a, $ff
 	ld [$0000], a
 	rst $18
 
-Call_07_5f38:
+StoreRecordC471ByC500:
 	ld a, $0a
 	ld [$0000], a
 	ld b, $00
-	ld a, [wC500]
+	ld a, [wMysteryRoomItem]
 	sla a
 	ld c, a
 	ld hl, Data_07_5f05
@@ -4354,7 +4360,7 @@ Call_07_5f38:
 	ld e, a
 	ld d, [hl]
 	ld bc, $006c
-	ld hl, wC471
+	ld hl, wMessageText
 	call CopyBytes
 	ld hl, $0000
 	ld [hl], $ff

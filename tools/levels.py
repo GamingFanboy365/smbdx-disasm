@@ -69,7 +69,7 @@ ENEMY_NAMES = {
     0x12: 'long Fire Bar (reverse)', 0x13: 'fast Fire Bar', 0x14: 'fast Fire Bar (reverse)',
     0x15: 'fast long Fire Bar', 0x16: 'fast long Fire Bar (reverse)',
     0x17: 'Hammer Bro', 0x19: 'Piranha Plant', 0x1a: 'Bowser', 0x1c: 'Toad / Peach',
-    0x1f: 'Podoboo', 0x22: 'flying Cheep-Cheep spawner', 0x24: 'Bullet Bill',
+    0x1f: 'Podoboo', 0x22: 'flying Cheep-Cheep spawner', 0x24: 'Bullet Bill launcher',
     0x26: 'red Paratroopa (vertical)', 0x27: 'red Paratroopa (vertical)',
     0x29: 'green Paratroopa (hopping)', 0x2b: 'green Paratroopa (horizontal)',
     0x2c: 'Blooper', 0x2d: 'spring', 0x2e: 'Lakitu', 0x31: 'Buzzy Beetle',

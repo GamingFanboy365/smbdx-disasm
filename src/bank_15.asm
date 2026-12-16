@@ -4,11 +4,11 @@
 SECTION "ROM Bank $15", ROMX[$4000], BANK[$15]
 
 
-Call_15_4000:
-	call Call_15_4004
+PrintPopup:
+	call PrintPopupRunSubState
 	ret
 
-Call_15_4004:
+PrintPopupRunSubState:
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_15_4007:
@@ -75,7 +75,7 @@ Data_15_4237:
 	db $77, $40, $77, $40, $37, $41, $37, $40, $77, $41, $37, $41, $37, $41, $b7, $41
 	db $b7, $40
 Jump_15_4249:
-	ld hl, wC178
+	ld hl, wWindowY
 	dec [hl]
 	dec [hl]
 	ld a, [hl]
@@ -84,10 +84,10 @@ Jump_15_4249:
 	ld hl, hGameSubState
 	inc [hl]
 Jump_15_4257:
-	ld a, [wC418]
+	ld a, [wPopupChoice]
 	and a
 	jr z, Jump_15_426e
-	ld a, [wC432]
+	ld a, [wPopupContext]
 	cp $08
 	jr nz, Jump_15_4269
 	ld de, Data_15_41f7
@@ -96,7 +96,7 @@ Jump_15_4269:
 	ld de, Data_15_40f7
 	jr Jump_15_427d
 Jump_15_426e:
-	ld a, [wC432]
+	ld a, [wPopupContext]
 	sla a
 	ld c, a
 	ld b, $00
@@ -107,7 +107,7 @@ Jump_15_426e:
 	ld d, [hl]
 Jump_15_427d:
 	ld hl, wShadowOAM
-	ld a, [wC178]
+	ld a, [wWindowY]
 	ld c, a
 	ld b, $10
 Jump_15_4286:
@@ -140,13 +140,13 @@ Jump_15_42a8:
 	bit 0, a
 	jr z, Jump_15_42d3
 	call PlaySelectSound
-	ld a, [wC418]
+	ld a, [wPopupChoice]
 	and a
 	jr z, Jump_15_42cd
-	ld a, [wC432]
+	ld a, [wPopupContext]
 	cp $08
 	jr nz, Jump_15_42c2
-	call Call_15_43c5
+	call PrintPopupDeleteDate
 	jp Jump_15_4257
 Jump_15_42c2:
 	ld a, $05
@@ -156,7 +156,7 @@ Jump_15_42c2:
 	ldh [rLCDC], a
 	ret
 Jump_15_42cd:
-	call Call_15_4307
+	call PrintPopupLeftChoice
 	jp Jump_15_4257
 Jump_15_42d3:
 	and $30
@@ -173,7 +173,7 @@ Jump_15_42d3:
 	ldh [hSFX2Request], a
 	jr Jump_15_4304
 Jump_15_42ed:
-	ld a, [wC418]
+	ld a, [wPopupChoice]
 	cp c
 	jr nz, Jump_15_42fc
 	xor a
@@ -183,14 +183,14 @@ Jump_15_42ed:
 	jr Jump_15_4304
 Jump_15_42fc:
 	ld a, c
-	ld [wC418], a
+	ld [wPopupChoice], a
 	ld a, $47
 	ldh [hSFX1Request], a
 Jump_15_4304:
 	jp Jump_15_4257
 
-Call_15_4307:
-	ld a, [wC432]
+PrintPopupLeftChoice:
+	ld a, [wPopupContext]
 	rst $00
 JumpTable_15_430b:
 	dw Jump_15_431d
@@ -200,7 +200,7 @@ JumpTable_15_430b:
 	dw Jump_15_4423
 	dw Jump_15_442d
 	dw Jump_15_4350
-	dw Call_15_43c5
+	dw PrintPopupDeleteDate
 	dw Jump_15_432b
 Jump_15_431d:
 	ld a, $2f
@@ -218,17 +218,17 @@ Jump_15_432b:
 	ld a, $44
 	ldh [hSFX1Request], a
 	ld a, $90
-	ld [wC178], a
+	ld [wWindowY], a
 	ld a, $2d
 	ldh [hGameState], a
 	ld a, $0d
 	ldh [hGameSubState], a
-	ld a, [wC432]
+	ld a, [wPopupContext]
 	cp $08
 	ret nz
 	ld a, $0f
 	ldh [hGameSubState], a
-	ld a, [wC418]
+	ld a, [wPopupChoice]
 	and a
 	ret z
 	ld a, $12
@@ -245,25 +245,25 @@ Data_15_4359:
 	db $0f
 	ds 91, $00
 
-Call_15_43c5:
+PrintPopupDeleteDate:
 	ld a, $3d
 	ldh [hSFX2Request], a
-	ld a, [wC416]
+	ld a, [wPopupReturnState]
 	ldh [hGameState], a
 	ld a, $0c
 	ldh [hGameSubState], a
 	ld a, $03
-	ld [wC432], a
+	ld [wPopupContext], a
 	ld b, $00
-	ld hl, wD960
-	ld a, [wD928]
+	ld hl, wCalendarStamps
+	ld a, [wCalendarEntry]
 	ld c, a
 	add hl, bc
 	xor a
 	ld [hl], a
 	sla c
 	sla c
-	ld hl, wC439
+	ld hl, wCalendarEntries
 	add hl, bc
 	xor a
 	ld [hli], a
@@ -273,16 +273,16 @@ Call_15_43c5:
 	ld a, [wD92D]
 	ld [wD906], a
 	ld a, [wD92E]
-	ld [wD905], a
+	ld [wCalendarYear], a
 	ld a, [wD92F]
-	ld [wD907], a
+	ld [wCalendarMonth], a
 	ld a, [wD930]
-	ld [wD908], a
+	ld [wCalendarDay], a
 	ld a, $15
 	rst $10
-	dwb Call_07_57ef
+	dwb SaveGlobalSaveData
 	ld de, Data_15_4359
-	ld hl, wC471
+	ld hl, wMessageText
 	ld c, $6c
 Jump_15_4416:
 	ld a, [de]
@@ -292,10 +292,10 @@ Jump_15_4416:
 	jr nz, Jump_15_4416
 	ld a, $15
 	rst $10
-	dwb Call_07_5eb7
+	dwb StoreRecordC471ByD928
 	ret
 Jump_15_4423:
-	ld a, [wC416]
+	ld a, [wPopupReturnState]
 	ldh [hGameState], a
 	ld a, $03
 	ldh [hGameSubState], a
@@ -305,15 +305,15 @@ Jump_15_442d:
 	ldh [hGameSubState], a
 	ret
 Jump_15_4432:
-	ld hl, wC178
+	ld hl, wWindowY
 	inc [hl]
 	inc [hl]
 	ld a, [hl]
 	cp $90
 	jr nz, Jump_15_4446
-	ld a, [wC416]
+	ld a, [wPopupReturnState]
 	ldh [hGameState], a
-	ld a, [wC417]
+	ld a, [wPopupReturnSubState]
 	ldh [hGameSubState], a
 Jump_15_4446:
 	jp Jump_15_4257
@@ -348,7 +348,7 @@ Jump_15_4ea1:
 	ldh [hFF93], a
 	ld a, $25
 	ld [wCopyBank], a
-	ld hl, Call_15_4000
+	ld hl, PrintPopup
 	ld de, $8000
 	ld bc, $1800
 	ld a, $15
@@ -368,10 +368,10 @@ Jump_15_4ea1:
 	ld [wCopyBank], a
 	ld hl, Data_15_4449
 	ld a, $15
-	call Call_156b
+	call ExpandScreenTilemapToD480
 	ld a, $15
 	rst $10
-	dwb Call_07_56d9
+	dwb LoadGlobalSaveData
 	ld a, [wC191]
 	and $a0
 	jr nz, Jump_15_4efd
@@ -390,7 +390,7 @@ Jump_15_4efd:
 	ld de, wD7C0
 	ld bc, $00e0
 	call CopyBytes
-	call Call_15_4f81
+	call MessageEntryLoadText
 	ld a, $01
 	ldh [rVBK], a
 	ld hl, wD6C0
@@ -419,7 +419,7 @@ Jump_15_4efd:
 	ld [wC431], a
 	ld a, $30
 	ld [wC4EA], a
-	call Call_15_52dd
+	call MessageEntryGetKey
 	xor a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
@@ -427,7 +427,7 @@ Jump_15_4efd:
 	ldh [hFFBB], a
 	ld [wC177], a
 	ld a, $90
-	ld [wC178], a
+	ld [wWindowY], a
 	ld a, $01
 	ldh [rIE], a
 	ldh [hFF93], a
@@ -437,8 +437,8 @@ Jump_15_4efd:
 	inc [hl]
 	ret
 
-Call_15_4f81:
-	ld a, [wC432]
+MessageEntryLoadText:
+	ld a, [wPopupContext]
 	rst $00
 JumpTable_15_4f85:
 	dw Jump_15_4f97
@@ -475,7 +475,7 @@ Jump_15_4fa3:
 	ld d, a
 	dec c
 	jr nz, Jump_15_4fa1
-	ld hl, wC471
+	ld hl, wMessageText
 	ld de, wD4C1
 	ld c, $03
 Jump_15_4fbd:
@@ -521,7 +521,7 @@ Data_15_4fe7:
 Data_15_4ff0:
 	db $11, $0e, $0c, $0a, $08, $07, $06, $05, $04, $01
 Jump_15_4ffa:
-	call Call_15_5168
+	call MessageEntryReadJoypad
 	ld a, [wC4EB]
 	bit 1, a
 	jr z, Jump_15_5015
@@ -531,7 +531,7 @@ Jump_15_4ffa:
 	ldh [hSFX1Request], a
 	ld c, $00
 	ld b, c
-	call Call_15_54d8
+	call MessageEntryMoveTextCursor
 	jp Jump_15_50db
 Jump_15_5015:
 	ldh a, [hJoypadPressed]
@@ -541,10 +541,10 @@ Jump_15_5015:
 	inc a
 	and $01
 	ld [wC41F], a
-	call Call_15_5191
+	call MessageEntrySetCharset
 	ld c, $01
 	ld b, $00
-	call Call_15_52dd
+	call MessageEntryGetKey
 	cp $ff
 	jr z, Jump_15_504b
 	ld a, $47
@@ -574,7 +574,7 @@ Jump_15_504b:
 	ld a, [hl]
 Jump_15_505f:
 	ld [wC41A], a
-	call Call_15_52dd
+	call MessageEntryGetKey
 	cp $ff
 	jr z, Jump_15_504b
 	jr Jump_15_50ca
@@ -627,7 +627,7 @@ Jump_15_50b5:
 	ld a, [hl]
 	ld [wC41A], a
 Jump_15_50bf:
-	call Call_15_52dd
+	call MessageEntryGetKey
 	cp $ff
 	jr z, Jump_15_5088
 	ld a, $47
@@ -639,7 +639,7 @@ Jump_15_50ca:
 	xor a
 	ld [wD90C], a
 	call RumbleShort
-	call Call_15_5332
+	call MessageEntryPressKey
 Jump_15_50db:
 	ld a, [wC419]
 	swap a
@@ -702,7 +702,7 @@ Jump_15_50db:
 Jump_15_5167:
 	ret
 
-Call_15_5168:
+MessageEntryReadJoypad:
 	ldh a, [hJoypadPressed]
 	and $f3
 	ld [wC4EB], a
@@ -727,7 +727,7 @@ Jump_15_518d:
 	ld [wC4EA], a
 	ret
 
-Call_15_5191:
+MessageEntrySetCharset:
 	sla a
 	ld c, a
 	ld b, $00
@@ -753,15 +753,17 @@ Call_15_5191:
 	ld a, $d6
 	ld [wC428], a
 	ret
-Data_15_51c9:
+
+MessageEntryBottomKeys:
 	INCBIN "data/bank_15_51c9.bin", $0, $14
-Data_15_51dd:
+
+MessageEntryKeyFlags:
 	INCBIN "data/bank_15_51c9.bin", $14, $94
 	ds 82, $00
 	db $30, $30, $40, $40, $10, $10, $20, $20, $00, $00, $00, $00, $00, $80, $85, $81
 	db $81, $81, $81, $81, $00, $82, $83, $84, $84, $00
 
-Call_15_52dd:
+MessageEntryGetKey:
 	push bc
 	ld a, [wC419]
 	cp $04
@@ -769,7 +771,7 @@ Call_15_52dd:
 	ld b, $00
 	ld a, [wC41A]
 	ld c, a
-	ld hl, Data_15_51c9
+	ld hl, MessageEntryBottomKeys
 	add hl, bc
 	ld a, [hl]
 	sub $f5
@@ -800,7 +802,7 @@ Jump_15_531b:
 	ld [wC420], a
 	ld c, a
 	ld b, $00
-	ld hl, Data_15_51dd
+	ld hl, MessageEntryKeyFlags
 	add hl, bc
 	ld a, [hl]
 	ld [wC421], a
@@ -810,7 +812,7 @@ Jump_15_531b:
 Data_15_532e:
 	db $01, $02, $04, $08
 
-Call_15_5332:
+MessageEntryPressKey:
 	ld a, [wC421]
 	bit 7, a
 	jp nz, Jump_15_5429
@@ -866,7 +868,7 @@ Jump_15_536d:
 	add hl, bc
 	ld a, [hl]
 	ld c, a
-	ld hl, Data_15_51dd
+	ld hl, MessageEntryKeyFlags
 	add hl, bc
 	ld a, [hl]
 	and e
@@ -941,7 +943,7 @@ Jump_15_5409:
 	ld [wC41A], a
 	ld a, $04
 	ld [wC419], a
-	jp Call_15_52dd
+	jp MessageEntryGetKey
 Jump_15_5420:
 	inc a
 	ld [wC41B], a
@@ -967,7 +969,7 @@ Jump_15_543b:
 	inc a
 	and $01
 	ld [wC41F], a
-	jp Call_15_5191
+	jp MessageEntrySetCharset
 Jump_15_544b:
 	ld a, [wC41B]
 	and a
@@ -1047,14 +1049,14 @@ Jump_15_54c3:
 	jr z, Jump_15_54dc
 	ld a, c
 	and a
-	jr z, Call_15_54d8
+	jr z, MessageEntryMoveTextCursor
 	xor a
 	ldh [hSFX1Request], a
 	ld a, $30
 	ldh [hSFX2Request], a
 	ret
 
-Call_15_54d8:
+MessageEntryMoveTextCursor:
 	xor a
 	ld [wC422], a
 Jump_15_54dc:
@@ -1092,28 +1094,28 @@ Jump_15_550c:
 Jump_15_5514:
 	ld a, $3d
 	ldh [hSFX2Request], a
-	ld a, [wC432]
+	ld a, [wPopupContext]
 	rst $00
 JumpTable_15_551c:
 	dw Jump_15_552e
 	dw Jump_15_552f
 	dw Jump_15_5530
-	dw Call_15_5588
+	dw MessageEntrySaveMemo
 	dw Jump_15_559f
 	dw Jump_15_55a0
 	dw Jump_15_55b3
 	dw Jump_15_55b3
-	dw Call_15_5588
+	dw MessageEntrySaveMemo
 Jump_15_552e:
 	ret
 Jump_15_552f:
 	ret
 Jump_15_5530:
-	call Call_15_554f
+	call MessageEntryStoreText
 	ld a, $15
 	rst $10
-	dwb Call_07_5dfc
-	ld a, [wC416]
+	dwb StoreRecordC471ByD900
+	ld a, [wPopupReturnState]
 	ldh [hGameState], a
 	ld a, [wD900]
 	cp $05
@@ -1126,7 +1128,7 @@ Jump_15_554a:
 	ldh [hGameSubState], a
 	ret
 
-Call_15_554f:
+MessageEntryStoreText:
 	ld hl, wD4A1
 	ld de, wC472
 	ld c, $03
@@ -1148,7 +1150,7 @@ Jump_15_5559:
 	dec c
 	jr nz, Jump_15_5557
 	ld hl, wD4C1
-	ld de, wC471
+	ld de, wMessageText
 	ld c, $03
 Jump_15_5573:
 	ld b, $12
@@ -1169,12 +1171,12 @@ Jump_15_5575:
 	jr nz, Jump_15_5573
 	ret
 
-Call_15_5588:
-	call Call_15_554f
+MessageEntrySaveMemo:
+	call MessageEntryStoreText
 	ld a, $15
 	rst $10
-	dwb Call_07_5eb7
-	ld a, [wC416]
+	dwb StoreRecordC471ByD928
+	ld a, [wPopupReturnState]
 	ldh [hGameState], a
 	ld a, $0f
 	ldh [hGameSubState], a
@@ -1184,18 +1186,18 @@ Call_15_5588:
 Jump_15_559f:
 	ret
 Jump_15_55a0:
-	call Call_15_554f
+	call MessageEntryStoreText
 	ld a, $15
 	rst $10
-	dwb Call_07_5f38
-	ld a, [wC416]
+	dwb StoreRecordC471ByC500
+	ld a, [wPopupReturnState]
 	ldh [hGameState], a
 	ld a, $03
 Data_15_55b0:
 	ldh [hGameSubState], a
 	ret
 Jump_15_55b3:
-	call Call_15_5588
+	call MessageEntrySaveMemo
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	ret nz
@@ -1240,14 +1242,14 @@ Jump_15_55c8:
 	ret
 Jump_15_5602:
 	xor a
-	ld [wCB5D], a
+	ld [wPrinterErrorCode], a
 	xor a
 	ld [wCDE1], a
 	jp Jump_15_560d
 Jump_15_560d:
 	ld a, $09
 	ld [wCDF4], a
-	ld a, [wC432]
+	ld a, [wPopupContext]
 	rst $00
 JumpTable_15_5616:
 	dw Jump_15_5628
@@ -1263,7 +1265,7 @@ Jump_15_5628:
 	ld a, [wCDE1]
 	and a
 	jr nz, Jump_15_5638
-	ld a, [wC416]
+	ld a, [wPopupReturnState]
 	ldh [hGameState], a
 	ld a, $01
 	ldh [hGameSubState], a
@@ -1271,12 +1273,12 @@ Jump_15_5628:
 Jump_15_5638:
 	ld a, $07
 	ldh [hGameSubState], a
-	jp Call_15_5bef
+	jp PrintCheckCancel
 Jump_15_563f:
 	ld a, [wCDE1]
 	and a
 	jr nz, Jump_15_564f
-	ld a, [wC416]
+	ld a, [wPopupReturnState]
 	ldh [hGameState], a
 	ld a, $03
 	ldh [hGameSubState], a
@@ -1293,10 +1295,10 @@ Jump_15_5652:
 	ld a, $18
 	ldh [hGameState], a
 	xor a
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ret
 Jump_15_5668:
-	ld a, [wC416]
+	ld a, [wPopupReturnState]
 	ldh [hGameState], a
 	ld a, $09
 	ldh [hGameSubState], a
@@ -1313,7 +1315,7 @@ Jump_15_5680:
 	ld a, [wC4E1]
 	ld [wCDF4], a
 Jump_15_5686:
-	call Call_15_5779
+	call PrintLoadNextPage
 	jp Jump_15_5638
 Jump_15_568c:
 	ld a, [wD900]
@@ -1322,10 +1324,10 @@ Jump_15_568c:
 	ld a, $18
 	ldh [hGameState], a
 	xor a
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ret
 Jump_15_569c:
-	ld a, [wC416]
+	ld a, [wPopupReturnState]
 	ldh [hGameState], a
 	ld a, $01
 	ldh [hGameSubState], a
@@ -1334,7 +1336,7 @@ Jump_15_56a6:
 	ld a, [wCDE1]
 	and a
 	jr nz, Jump_15_56ba
-	ld a, [wC416]
+	ld a, [wPopupReturnState]
 	ldh [hGameState], a
 	ld a, $09
 	ldh [hGameSubState], a
@@ -1347,9 +1349,9 @@ Jump_15_56bd:
 	ld a, [wCDE1]
 	and a
 	jr nz, Jump_15_56d2
-	ld a, [wC416]
+	ld a, [wPopupReturnState]
 	ldh [hGameState], a
-	ld a, [wC417]
+	ld a, [wPopupReturnSubState]
 	ldh [hGameSubState], a
 	xor a
 	ld [wC431], a
@@ -1357,7 +1359,7 @@ Jump_15_56bd:
 Jump_15_56d2:
 	jp Jump_15_5638
 Jump_15_56d5:
-	ld a, [wC416]
+	ld a, [wPopupReturnState]
 	ldh [hGameState], a
 	ld a, $01
 	ldh [hGameSubState], a
@@ -1374,7 +1376,7 @@ Jump_15_56df:
 	ld [wC431], a
 	ret
 Jump_15_56f2:
-	ld a, [wC500]
+	ld a, [wMysteryRoomItem]
 	rst $00
 JumpTable_15_56f6:
 	dw Jump_15_5706
@@ -1395,7 +1397,7 @@ Jump_15_5706:
 	ld [wCDF4], a
 Jump_15_5716:
 	ld a, $15
-	call Call_15fd
+	call PrintCopyTileRowsFromBank3B
 	jp Jump_15_5638
 Jump_15_571e:
 	ld a, [wCDE1]
@@ -1448,7 +1450,7 @@ Jump_15_5777:
 Jump_15_5778:
 	ret
 
-Call_15_5779:
+PrintLoadNextPage:
 	ld a, [wC433]
 	ld l, a
 	ld a, [wC434]
@@ -1499,8 +1501,8 @@ Jump_15_57cf:
 	ret
 Jump_15_57e2:
 	xor a
-	ld [wCB05], a
-	ld [wCB06], a
+	ld [wPrinterStatus], a
+	ld [wPrinterKeepAlive], a
 	ld [wCDE0], a
 	ld [wC401], a
 	ld [wCDF6], a
@@ -1512,11 +1514,11 @@ Jump_15_57e2:
 	ld a, $01
 	ld [wC3FF], a
 	ld a, $01
-	ld [wCB17], a
+	ld [wPrinterSheets], a
 	ld a, $e4
-	ld [wCB18], a
+	ld [wPrinterPalette], a
 	ld a, $7f
-	ld [wCB07], a
+	ld [wPrinterExposure], a
 	ld a, [wCDF3]
 	and $7f
 	ld [wCDE1], a
@@ -1527,7 +1529,7 @@ Jump_15_57e2:
 	ld b, $13
 Jump_15_5826:
 	ld a, b
-	ld [wCB16], a
+	ld [wPrinterMargins], a
 	ld a, $07
 	ldh [hGameSubState], a
 	ret
@@ -1541,12 +1543,12 @@ Jump_15_5830:
 	sub b
 	ld [wC40F], a
 	jr z, Jump_15_5848
-	call Call_15_5bef
+	call PrintCheckCancel
 	ld a, [wCDF6]
 	and a
 	jr nz, Jump_15_5871
 Jump_15_5848:
-	call Call_15_5d21
+	call PrinterTrySendInit
 	cp $f0
 	jr z, Jump_15_5870
 	cp $ff
@@ -1554,7 +1556,7 @@ Jump_15_5848:
 	ld a, [wC40F]
 	and a
 	jr nz, Jump_15_5862
-	call Call_15_5bef
+	call PrintCheckCancel
 	ld a, [wCDF6]
 	and a
 	jr nz, Jump_15_5871
@@ -1588,14 +1590,14 @@ Jump_15_5886:
 	inc [hl]
 	ret
 Jump_15_588f:
-	call Call_15_5bef
+	call PrintCheckCancel
 	ld a, [wCDF6]
 	and a
 	jr nz, Jump_15_58d6
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
-	ld a, [wCB0A]
+	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_58b8
 	ld a, [wCB03]
@@ -1609,10 +1611,10 @@ Jump_15_588f:
 Jump_15_58b8:
 	ld a, $01
 	ld [wCB4E], a
-	ld hl, wCB60
+	ld hl, wPrinterBandTiles
 	ld a, [wCDE0]
 	ld a, [wCDF4]
-	call Call_15_5df6
+	call PrinterTrySendImageData
 	cp $ff
 	jp z, Jump_15_57cf
 	cp $f0
@@ -1635,14 +1637,14 @@ Jump_15_58e1:
 	ldh [hGameSubState], a
 	ret
 Jump_15_58eb:
-	call Call_15_5bef
+	call PrintCheckCancel
 	ld a, [wCDF6]
 	and a
 	jr nz, Jump_15_5939
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
-	ld a, [wCB0A]
+	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_590f
 	ld a, [wCB03]
@@ -1652,10 +1654,10 @@ Jump_15_58eb:
 	jr z, Jump_15_590f
 	jr Jump_15_5938
 Jump_15_590f:
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	bit 1, a
 	jr nz, Jump_15_5938
-	call Call_15_5daf
+	call PrinterTrySendPrint
 	cp $ff
 	jp z, Jump_15_57cf
 	cp $f0
@@ -1677,11 +1679,11 @@ Jump_15_5939:
 	ldh [hGameSubState], a
 	ret
 Jump_15_593e:
-	call Call_15_5bb5
-	ld a, [wCB05]
+	call PrintDrawStatusSprites
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
-	ld a, [wCB0A]
+	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_595c
 	ld a, [wCB03]
@@ -1691,15 +1693,15 @@ Jump_15_593e:
 	jr z, Jump_15_595c
 	jr Jump_15_597c
 Jump_15_595c:
-	call Call_15_5d3c
+	call PrinterTrySendInitAfterData
 	cp $f0
 	jr z, Jump_15_597c
 	cp $ff
 	jr z, Jump_15_597d
 	xor a
-	ld [wCB17], a
+	ld [wPrinterSheets], a
 	ld a, $03
-	ld [wCB16], a
+	ld [wPrinterMargins], a
 	ld [wCB5F], a
 	ld a, $15
 	ldh [hGameSubState], a
@@ -1714,11 +1716,11 @@ Jump_15_597d:
 	inc [hl]
 	ret
 Jump_15_5986:
-	call Call_15_5bb5
-	ld a, [wCB05]
+	call PrintDrawStatusSprites
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
-	ld a, [wCB0A]
+	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_59a9
 	ld a, [wCB03]
@@ -1732,10 +1734,10 @@ Jump_15_5986:
 Jump_15_59a9:
 	ld a, $01
 	ld [wCB4E], a
-	ld hl, wCB60
+	ld hl, wPrinterBandTiles
 	ld a, [wCDE0]
 	ld a, $00
-	call Call_15_5df6
+	call PrinterTrySendImageData
 	cp $ff
 	jp z, Jump_15_57cf
 	cp $f0
@@ -1747,14 +1749,14 @@ Jump_15_59a9:
 Jump_15_59c9:
 	ret
 Jump_15_59ca:
-	call Call_15_5bb5
+	call PrintDrawStatusSprites
 	ld a, [wC411]
 	and a
 	jr nz, Jump_15_5a05
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
-	ld a, [wCB0A]
+	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_59ee
 	ld a, [wCB03]
@@ -1764,10 +1766,10 @@ Jump_15_59ca:
 	jr z, Jump_15_59ee
 	jr Jump_15_5a2d
 Jump_15_59ee:
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	bit 1, a
 	jr nz, Jump_15_5a2d
-	call Call_15_5daf
+	call PrinterTrySendPrint
 	cp $ff
 	jp z, Jump_15_57cf
 	cp $f0
@@ -1788,14 +1790,14 @@ Jump_15_5a05:
 	ld [wCB5E], a
 	xor a
 	ld [wCDE0], a
-	ld [wCB05], a
-	ld [wCB06], a
+	ld [wPrinterStatus], a
+	ld [wPrinterKeepAlive], a
 	ld [wCB03], a
 	ld [wCDE1], a
 Jump_15_5a2d:
 	ret
 Jump_15_5a2e:
-	call Call_15_5bb5
+	call PrintDrawStatusSprites
 	ld hl, wCB5F
 	inc [hl]
 	ld a, [hl]
@@ -1808,8 +1810,8 @@ Jump_15_5a2e:
 Jump_15_5a41:
 	ret
 Jump_15_5a42:
-	call Call_15_5bb5
-	ld a, [wCB05]
+	call PrintDrawStatusSprites
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
 	bit 3, a
@@ -1818,8 +1820,8 @@ Jump_15_5a42:
 	jp nz, Jump_15_5a6b
 	xor a
 	ld [wCDE0], a
-	ld [wCB05], a
-	ld [wCB06], a
+	ld [wPrinterStatus], a
+	ld [wPrinterKeepAlive], a
 	ld [wCB03], a
 	ld [wCDE1], a
 	ld a, $0e
@@ -1827,56 +1829,56 @@ Jump_15_5a42:
 Jump_15_5a6b:
 	ret
 Jump_15_5a6c:
-	call Call_15_5bb5
+	call PrintDrawStatusSprites
 	ld a, [wC40D]
 	and a
 	jr nz, Jump_15_5a8f
 	xor a
 	ld [wCDE0], a
-	ld [wCB05], a
-	ld [wCB06], a
+	ld [wPrinterStatus], a
+	ld [wPrinterKeepAlive], a
 	ld [wCB03], a
 	ld [wCDE1], a
-	ld [wCB0A], a
+	ld [wPrinterBusy], a
 	ld [wCB08], a
 	ld a, $0e
 	ldh [hGameSubState], a
 Jump_15_5a8f:
 	ret
 Jump_15_5a90:
-	call Call_15_5bb5
-	ld a, [wCB05]
+	call PrintDrawStatusSprites
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
-	ld a, [wCB0A]
+	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_5aa3
 	jr Jump_15_5abe
 Jump_15_5aa3:
-	call Call_15_5f42
+	call PrinterTrySendBreak
 	cp $ff
 	jp z, Jump_15_57cf
 	cp $f0
 	ret z
 	xor a
-	ld [wCB17], a
+	ld [wPrinterSheets], a
 	ld [wC411], a
 	ld a, $03
-	ld [wCB16], a
+	ld [wPrinterMargins], a
 	ld a, $10
 	ldh [hGameSubState], a
 Jump_15_5abe:
 	ret
 Jump_15_5abf:
-	call Call_15_5bb5
+	call PrintDrawStatusSprites
 	ld a, [wC411]
 	and a
 	jr nz, Jump_15_5af6
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
 Data_15_5ad0:
-	ld a, [wCB0A]
+	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_5adf
 	ld a, [wCB03]
@@ -1884,10 +1886,10 @@ Data_15_5ad0:
 	jr z, Jump_15_5adf
 	jr Jump_15_5b10
 Jump_15_5adf:
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	bit 1, a
 	jr nz, Jump_15_5b10
-	call Call_15_5daf
+	call PrinterTrySendPrint
 	cp $ff
 	jp z, Jump_15_57cf
 	cp $f0
@@ -1900,8 +1902,8 @@ Jump_15_5af6:
 	jr nz, Jump_15_5b10
 	xor a
 	ld [wCDE0], a
-	ld [wCB05], a
-	ld [wCB06], a
+	ld [wPrinterStatus], a
+	ld [wPrinterKeepAlive], a
 	ld [wCB03], a
 	ld [wCDE1], a
 	ld a, $0e
@@ -1909,11 +1911,11 @@ Jump_15_5af6:
 Jump_15_5b10:
 	ret
 Jump_15_5b11:
-	call Call_15_5bef
+	call PrintCheckCancel
 	ld a, [wCDF6]
 	and a
 	jr nz, Jump_15_5b6c
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
 	bit 3, a
@@ -1931,11 +1933,11 @@ Jump_15_5b11:
 	jr nz, Jump_15_5b41
 	ld a, $03
 Jump_15_5b41:
-	ld [wCB16], a
+	ld [wPrinterMargins], a
 	xor a
 	ld [wCDE0], a
-	ld [wCB05], a
-	ld [wCB06], a
+	ld [wPrinterStatus], a
+	ld [wPrinterKeepAlive], a
 	ld [wCB03], a
 Jump_15_5b51:
 	ld a, b
@@ -1960,7 +1962,7 @@ Jump_15_5b6c:
 	ldh [hGameSubState], a
 	ret
 Jump_15_5b71:
-	call Call_15_5bef
+	call PrintCheckCancel
 	ld a, [wCDF6]
 	and a
 	jr nz, Jump_15_5b8b
@@ -1992,7 +1994,7 @@ Data_15_5ba0:
 	db $50, $40, $d0, $0e, $50, $48, $d2, $0e, $50, $50, $d4, $0e, $50, $58, $d6, $0e
 	db $50, $60, $d8, $0e, $ff
 
-Call_15_5bb5:
+PrintDrawStatusSprites:
 	ld a, [wC40D]
 	and a
 	jr z, Jump_15_5bbf
@@ -2021,7 +2023,7 @@ Data_15_5bd6:
 	db $50, $3e, $e0, $0e, $50, $46, $e2, $0e, $50, $4e, $e4, $0e, $50, $56, $e6, $0e
 	db $53, $5e, $e8, $0e, $53, $66, $ea, $0e, $ff
 
-Call_15_5bef:
+PrintCheckCancel:
 	ld a, [wMusicRequest]
 	cp $77
 	jr z, Jump_15_5bfb
@@ -2113,7 +2115,7 @@ Jump_15_5cd6:
 	ld a, $30
 	ldh [hSFX2Request], a
 Jump_15_5ce9:
-	ld a, [wCB5D]
+	ld a, [wPrinterErrorCode]
 	sla a
 	add a, $c4
 	ld l, a
@@ -2154,50 +2156,50 @@ Jump_15_5d18:
 	ld [wCB03], a
 	ret
 
-Call_15_5d21:
-	ld a, [wCB0A]
+PrinterTrySendInit:
+	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_5d2b
-	call Call_15_5d57
+	call PrinterCheckPacketDone
 	ret nc
 Jump_15_5d2b:
 	ld a, [wCB2A]
 	cp $01
 	jr nz, Jump_15_5d36
-	call Call_15_5d57
+	call PrinterCheckPacketDone
 	ret nc
 Jump_15_5d36:
-	call Call_15_5ff2
+	call PrinterSetupInitPacket
 	jp Jump_15_60b2
 
-Call_15_5d3c:
-	ld a, [wCB0A]
+PrinterTrySendInitAfterData:
+	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_5d46
-	call Call_15_5d57
+	call PrinterCheckPacketDone
 	ret nc
 Jump_15_5d46:
 	ld a, [wCB03]
 	cp $03
 	jr nz, Jump_15_5d51
-	call Call_15_5d57
+	call PrinterCheckPacketDone
 	ret nc
 Jump_15_5d51:
-	call Call_15_5ff2
+	call PrinterSetupInitPacket
 	jp Jump_15_60b2
 
-Call_15_5d57:
+PrinterCheckPacketDone:
 	ld a, [wCB08]
 	cp $02
 	jr c, Jump_15_5da1
-	call Call_15_5da5
+	call PrinterTickReplyWait
 	jr nz, Jump_15_5da1
 	xor a
 	ld [wCB1A], a
 	ld [wCB2A], a
 	inc a
 	ld [wCB03], a
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jr z, Jump_15_5d97
 	bit 0, a
@@ -2209,8 +2211,8 @@ Call_15_5d57:
 	xor a
 	ld [wCB03], a
 	ld [wCB2A], a
-	ld a, [wCB05]
-	call Call_15_60ee
+	ld a, [wPrinterStatus]
+	call PrinterSetErrorCode
 	jr Jump_15_5d9f
 Jump_15_5d90:
 	scf
@@ -2220,7 +2222,7 @@ Jump_15_5d97:
 	inc a
 	ld [wCB03], a
 	dec a
-	call Call_15_60ee
+	call PrinterSetErrorCode
 Jump_15_5d9f:
 	and a
 	ret
@@ -2229,7 +2231,7 @@ Jump_15_5da1:
 	ld a, $f0
 	ret
 
-Call_15_5da5:
+PrinterTickReplyWait:
 	ld hl, wCB08
 	ld a, [hl]
 	cp $03
@@ -2238,7 +2240,7 @@ Call_15_5da5:
 	ld [hl], a
 	ret
 
-Call_15_5daf:
+PrinterTrySendPrint:
 	ld a, [wCB03]
 	cp $01
 	jr z, Jump_15_5dc9
@@ -2258,10 +2260,10 @@ Jump_15_5dc9:
 	ld a, [wCB15]
 	and a
 	jr nz, Jump_15_5dc6
-	ld a, [wCB0A]
+	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_5dd9
-	call Call_15_5d57
+	call PrinterCheckPacketDone
 	ret nc
 Jump_15_5dd9:
 	ld a, [wCB2A]
@@ -2270,21 +2272,21 @@ Jump_15_5dd9:
 	cp $02
 	jr nz, Jump_15_5de8
 Jump_15_5de4:
-	call Call_15_5d57
+	call PrinterCheckPacketDone
 	ret nc
 Jump_15_5de8:
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	cp $ff
-	jp z, Call_15_60ee
-	call Call_15_5fff
+	jp z, PrinterSetErrorCode
+	call PrinterSetupPrintPacket
 	jp Jump_15_60b2
 
-Call_15_5df6:
+PrinterTrySendImageData:
 	ld c, a
 	ld a, [wCB03]
 	and a
-	ld a, [wCB05]
-	jp z, Call_15_60ee
+	ld a, [wPrinterStatus]
+	jp z, PrinterSetErrorCode
 	ld a, [wCB03]
 	cp $01
 	jr z, Jump_15_5e0f
@@ -2293,15 +2295,15 @@ Call_15_5df6:
 	ld a, $f0
 	ret
 Jump_15_5e0f:
-	ld a, [wCB0A]
+	ld a, [wPrinterBusy]
 	and a
 	jr nz, Jump_15_5e5f
 	ld a, c
 	inc a
 	ld [wCB2C], a
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	cp $ff
-	jp z, Call_15_60ee
+	jp z, PrinterSetErrorCode
 	ld a, [wCB2C]
 	cp $01
 	jp z, Jump_15_5f04
@@ -2331,19 +2333,19 @@ Jump_15_5e0f:
 Jump_15_5e53:
 	ld bc, $0280
 Jump_15_5e56:
-	call Call_15_6120
-	call Call_15_6056
+	call PrinterBuildBandTiles
+	call PrinterSetupDataPacket
 	jp Jump_15_60b2
 Jump_15_5e5f:
 	ld a, [wCB08]
 	cp $02
 	ld a, $f0
 	jp c, Jump_15_5f03
-	call Call_15_5da5
+	call PrinterTickReplyWait
 	ld a, $f0
 	jp nz, Jump_15_5f03
 	ld hl, wCB2C
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	ld c, a
 	and $f0
 	ld a, c
@@ -2354,7 +2356,7 @@ Jump_15_5e5f:
 	jp nz, Jump_15_5ea2
 	ld a, [hl]
 	and a
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	jr z, Jump_15_5efa
 	ld a, [hl]
 	cp $01
@@ -2363,7 +2365,7 @@ Jump_15_5e5f:
 	ld a, [wCDE0]
 	inc a
 	ld [wCDE0], a
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	jr z, Jump_15_5efa
 Jump_15_5ea2:
 	ld a, [hl]
@@ -2394,7 +2396,7 @@ Jump_15_5ea2:
 	pop hl
 	ld c, a
 Jump_15_5ed3:
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	bit 1, a
 	jp nz, Jump_15_5ee5
 	ld a, $60
@@ -2412,41 +2414,41 @@ Jump_15_5ef0:
 	ld a, $01
 	ld [wCB14], a
 	pop af
-	call Call_15_60ee
+	call PrinterSetErrorCode
 Jump_15_5efa:
 	push af
 	xor a
 	ld [wCB28], a
-	ld [wCB0A], a
+	ld [wPrinterBusy], a
 	pop af
 Jump_15_5f03:
 	ret
 Jump_15_5f04:
 	ld a, [wCB4E]
 	and a
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	jr z, Jump_15_5efa
 	dec [hl]
-	call Call_15_60a4
+	call PrinterSetupEmptyDataPacket
 	jp Jump_15_60b2
 	db $fa, $03, $cb, $fe, $01, $28, $0f, $fe, $03, $28, $0b, $fe, $06, $28, $07, $a7
 	db $3e, $ff, $c8, $3e
 
-Func_15_5f28:
+PrinterTrySendEmptyData:
 	ldh a, [hFFC9]
-	ld a, [wCB0A]
+	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_5f34
-	call Call_15_5d57
+	call PrinterCheckPacketDone
 	ret nc
 Jump_15_5f34:
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	cp $ff
-	jp z, Call_15_60ee
-	call Call_15_60a4
+	jp z, PrinterSetErrorCode
+	call PrinterSetupEmptyDataPacket
 	jp Jump_15_60b2
 
-Call_15_5f42:
+PrinterTrySendBreak:
 	ld a, [wCB03]
 	cp $01
 	jr z, Jump_15_5f54
@@ -2458,25 +2460,25 @@ Call_15_5f42:
 	ld a, $f0
 	ret
 Jump_15_5f54:
-	ld a, [wCB0A]
+	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_5f5e
-	call Call_15_5d57
+	call PrinterCheckPacketDone
 	ret nc
 Jump_15_5f5e:
 	ld a, [wCB2A]
 	cp $04
 	jr nz, Jump_15_5f69
-	call Call_15_5d57
+	call PrinterCheckPacketDone
 	ret nc
 Jump_15_5f69:
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	cp $ff
-	jp z, Call_15_60ee
-	call Call_15_608a
+	jp z, PrinterSetErrorCode
+	call PrinterSetupBreakPacket
 	jp Jump_15_60b2
 
-Call_15_5f77:
+PrinterTrySendStatus:
 	ld a, [wCB03]
 	cp $01
 	jr z, Jump_15_5f89
@@ -2488,19 +2490,19 @@ Call_15_5f77:
 	ld a, $f0
 	ret
 Jump_15_5f89:
-	ld a, [wCB0A]
+	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_5f93
-	call Call_15_5d57
+	call PrinterCheckPacketDone
 	ret nc
 Jump_15_5f93:
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	cp $ff
-	jp z, Call_15_60ee
-	call Call_15_6097
+	jp z, PrinterSetErrorCode
+	call PrinterSetupStatusPacket
 	jp Jump_15_60b2
 
-Call_15_5fa1:
+PrinterSetupPacket:
 	ld [wCB29], a
 	ld a, d
 	ld [wCB28], a
@@ -2518,9 +2520,10 @@ Call_15_5fa1:
 	ld [wCB24], a
 	xor a
 	ld [wCB08], a
-	call Call_15_633a
+	call PrinterClearCounters
 	ret
-Data_15_5fcc:
+
+PrinterMagicBytes:
 	db $88, $33
 Data_15_5fce:
 	db $01, $00, $00, $00, $01, $00, $00, $00
@@ -2533,36 +2536,36 @@ Data_15_5fe2:
 Data_15_5fea:
 	db $0f, $00, $00, $00, $0f, $00, $00, $00
 
-Call_15_5ff2:
+PrinterSetupInitPacket:
 	ld a, $01
 	ld d, $00
 	ld hl, Data_15_5fce
 	ld bc, $0008
-	jp Call_15_5fa1
+	jp PrinterSetupPacket
 
-Call_15_5fff:
+PrinterSetupPrintPacket:
 	ld a, $02
 	ld d, $00
 	ld hl, wCB4F
 	ld bc, $000c
-	call Call_15_5fa1
+	call PrinterSetupPacket
 	ld hl, Data_15_5fd6
 	ld de, wCB4F
 	ld bc, $0004
 	call CopyBytes
 	ld de, $0006
-	ld a, [wCB17]
+	ld a, [wPrinterSheets]
 	ld [wCB53], a
-	call Call_15_604f
-	ld a, [wCB16]
+	call PrinterAddToChecksum
+	ld a, [wPrinterMargins]
 	ld [wCB54], a
-	call Call_15_604f
-	ld a, [wCB18]
+	call PrinterAddToChecksum
+	ld a, [wPrinterPalette]
 	ld [wCB55], a
-	call Call_15_604f
-	ld a, [wCB07]
+	call PrinterAddToChecksum
+	ld a, [wPrinterExposure]
 	ld [wCB56], a
-	call Call_15_604f
+	call PrinterAddToChecksum
 	ld a, e
 	ld [wCB57], a
 	ld a, d
@@ -2572,7 +2575,7 @@ Call_15_5fff:
 	ld [wCB5A], a
 	ret
 
-Call_15_604f:
+PrinterAddToChecksum:
 	add a, e
 	ld e, a
 	ld a, d
@@ -2580,7 +2583,7 @@ Call_15_604f:
 	ld d, a
 	ret
 
-Call_15_6056:
+PrinterSetupDataPacket:
 	ld a, l
 	ld [wCB1F], a
 	ld a, h
@@ -2594,7 +2597,7 @@ Call_15_6056:
 	ld d, $01
 	ld hl, wCB4F
 	ld bc, $0004
-	call Call_15_5fa1
+	call PrinterSetupPacket
 	ld a, [$5fda]
 	ld [wCB4F], a
 	ld a, [wCB4D]
@@ -2606,26 +2609,26 @@ Call_15_6056:
 	ld [wCB52], a
 	ret
 
-Call_15_608a:
+PrinterSetupBreakPacket:
 	ld a, $04
 	ld d, $00
 	ld hl, Data_15_5fe2
 	ld bc, $0008
-	jp Call_15_5fa1
+	jp PrinterSetupPacket
 
-Call_15_6097:
+PrinterSetupStatusPacket:
 	ld a, $05
 	ld d, $00
 	ld hl, Data_15_5fea
 	ld bc, $0008
-	jp Call_15_5fa1
+	jp PrinterSetupPacket
 
-Call_15_60a4:
+PrinterSetupEmptyDataPacket:
 	ld a, $06
 	ld d, $01
 	ld hl, Data_15_5fda
 	ld bc, $0008
-	jp Call_15_5fa1
+	jp PrinterSetupPacket
 	db $c9
 Jump_15_60b2:
 	ld a, [wCB03]
@@ -2650,7 +2653,7 @@ Jump_15_60cf:
 	ld [wCB2A], a
 	ld a, $01
 	ld [wCB12], a
-	ld [wCB0A], a
+	ld [wPrinterBusy], a
 	ld a, [$5fcc]
 	ldh [rSB], a
 	ld a, $01
@@ -2660,9 +2663,9 @@ Jump_15_60cf:
 	ld a, $f0
 	ret
 
-Call_15_60ee:
+PrinterSetErrorCode:
 	push af
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jr z, Jump_15_610e
 	bit 7, a
@@ -2680,7 +2683,7 @@ Jump_15_6106:
 	ld a, $02
 	jr Jump_15_611b
 Jump_15_610e:
-	ld a, [wCB06]
+	ld a, [wPrinterKeepAlive]
 	cp $81
 	jr z, Jump_15_6119
 	ld a, $01
@@ -2688,11 +2691,11 @@ Jump_15_610e:
 Jump_15_6119:
 	ld a, $01
 Jump_15_611b:
-	ld [wCB5D], a
+	ld [wPrinterErrorCode], a
 	pop af
 	ret
 
-Call_15_6120:
+PrinterBuildBandTiles:
 	push af
 	push hl
 	push de
@@ -2711,14 +2714,14 @@ JumpTable_15_6128:
 	dw Jump_15_613a
 Jump_15_613a:
 	di
-	call Call_1783
+	call PrintGetBandMapPointer
 	ld c, $28
-	ld de, wCB60
+	ld de, wPrinterBandTiles
 Jump_15_6143:
-	call Call_17aa
+	call PrintNextMapTile
 	push hl
 	push bc
-	call Call_16c4
+	call PrintCopyBandTile
 	pop bc
 	pop hl
 	dec c
@@ -2730,24 +2733,24 @@ Jump_15_6143:
 	pop af
 	ret
 
-Call_15_6156:
+PrinterSerialInterrupt:
 	ldh a, [rSC]
 	bit 7, a
 	jr nz, Jump_15_6164
 	ld a, $01
 	ld [wCB09], a
-	call Call_15_6187
+	call PrinterSerialNextByte
 Jump_15_6164:
 	ret
 
-Call_15_6165:
+PrinterVBlankPoll:
 	ld a, [wCB03]
 	cp $01
 	ret nz
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	ret z
-	ld a, [wCB0A]
+	ld a, [wPrinterBusy]
 	and a
 	ret nz
 	ld hl, wCB1A
@@ -2758,10 +2761,10 @@ Call_15_6165:
 	xor a
 	ld [hl], a
 	ld [wCB15], a
-	call Call_15_5f77
+	call PrinterTrySendStatus
 	ret
 
-Call_15_6187:
+PrinterSerialNextByte:
 	ld a, [wCB14]
 	and a
 	jp nz, Jump_15_6314
@@ -2771,7 +2774,7 @@ Call_15_6187:
 	ld a, [wCB0B]
 	and a
 	jr nz, Jump_15_61a0
-	call Call_15_61bf
+	call PrinterSendMagicByte
 	ret
 Jump_15_61a0:
 	ld a, [wCB0C]
@@ -2783,21 +2786,21 @@ Jump_15_61a0:
 	ld a, [wCB0E]
 	cp $02
 	jr z, Jump_15_61b7
-	call Call_15_629d
+	call PrinterSendChecksumByte
 	ret
 Jump_15_61b7:
-	call Call_15_62b4
+	call PrinterReceiveReplyByte
 	ret
 Jump_15_61bb:
-	call Call_15_61e4
+	call PrinterSendPacketByte
 	ret
 
-Call_15_61bf:
+PrinterSendMagicByte:
 	ld hl, wCB12
 	ld c, [hl]
 	inc [hl]
 	ld b, $00
-	ld hl, Data_15_5fcc
+	ld hl, PrinterMagicBytes
 	add hl, bc
 	ld a, [hl]
 	ldh [rSB], a
@@ -2814,7 +2817,7 @@ Call_15_61bf:
 	ld [wCB0B], a
 	ret
 
-Call_15_61e4:
+PrinterSendPacketByte:
 	ld a, [wCB12]
 	ld c, a
 	ld a, [wCB13]
@@ -2886,19 +2889,19 @@ Jump_15_6238:
 	ld [wCB22], a
 	ret
 Jump_15_626d:
-	call Call_15_6284
+	call PrinterRewindPacketBuffer
 	ret
 Jump_15_6271:
 	ld a, [wCB27]
-	ld [wCB06], a
+	ld [wPrinterKeepAlive], a
 Jump_15_6277:
 	ld a, $07
 	ld [wCB03], a
 	ld a, $01
 	ld [wCB08], a
-	call Call_15_633a
+	call PrinterClearCounters
 
-Call_15_6284:
+PrinterRewindPacketBuffer:
 	ld a, [wCB23]
 	ld [wCB21], a
 	ld a, [wCB24]
@@ -2909,7 +2912,7 @@ Call_15_6284:
 	ld [wCB1C], a
 	ret
 
-Call_15_629d:
+PrinterSendChecksumByte:
 	ld c, a
 	ld b, $00
 	ld hl, wCB10
@@ -2924,9 +2927,9 @@ Call_15_629d:
 	inc [hl]
 	ret
 
-Call_15_62b4:
+PrinterReceiveReplyByte:
 	ldh a, [rSB]
-	ld [wCB06], a
+	ld [wPrinterKeepAlive], a
 	xor a
 	ldh [rSB], a
 	ld a, $01
@@ -2942,14 +2945,14 @@ Call_15_62b4:
 Jump_15_62ce:
 	ld a, [wCB29]
 	ld [wCB2A], a
-	ld a, [wCB05]
+	ld a, [wPrinterStatus]
 	ld [wCB2B], a
 	ldh a, [rSB]
-	ld [wCB05], a
+	ld [wPrinterStatus], a
 	cp $ff
 	jr nz, Jump_15_62ef
 	ld a, $00
-	ld [wCB0A], a
+	ld [wPrinterBusy], a
 	ld [wCB03], a
 	ld a, $02
 	jr Jump_15_6307
@@ -2973,30 +2976,30 @@ Jump_15_6307:
 	and a
 	jr nz, Jump_15_6314
 	xor a
-	ld [wCB0A], a
+	ld [wPrinterBusy], a
 Jump_15_6314:
 	ret
 	db $af, $e0, $02, $e0, $01
 
-Call_15_631a:
+PrinterInit:
 	xor a
 	ldh [rSB], a
 	ldh [rSC], a
 	ld [wCB03], a
 	ld [wCB04], a
 	dec a
-	ld [wCB05], a
-	ld [wCB06], a
-	call Call_15_6330
+	ld [wPrinterStatus], a
+	ld [wPrinterKeepAlive], a
+	call PrinterClearState
 	ret
 
-Call_15_6330:
+PrinterClearState:
 	xor a
 	ld [wCB08], a
 	ld [wCB09], a
-	ld [wCB0A], a
+	ld [wPrinterBusy], a
 
-Call_15_633a:
+PrinterClearCounters:
 	xor a
 	ld [wCB0B], a
 	ld [wCB0C], a
@@ -3034,10 +3037,10 @@ Jump_15_63ea:
 	xor a
 	ldh [rIE], a
 	ldh [hFF93], a
-	ld [wC4DF], a
+	ld [wMysteryRoomDesign], a
 	ld a, $15
 	rst $10
-	dwb Call_07_56d9
+	dwb LoadGlobalSaveData
 	ld c, $00
 	ld b, $01
 	ld hl, wC191
@@ -3051,9 +3054,9 @@ Jump_15_6402:
 	ld c, $ff
 Jump_15_640d:
 	ld a, c
-	ld [wC500], a
+	ld [wMysteryRoomItem], a
 	ld b, $00
-	ld hl, Data_15_66dd
+	ld hl, MysteryRoomItemOrder
 	add hl, bc
 	ld b, $00
 Jump_15_6419:
@@ -3066,7 +3069,7 @@ Jump_15_6419:
 Jump_15_6421:
 	ld a, b
 	ld [wC4FF], a
-	call Call_15_647d
+	call MysteryRoomNextSubState
 	jr Jump_15_6438
 Jump_15_642a:
 	call SilenceAndDisableLCD
@@ -3075,11 +3078,11 @@ Jump_15_642a:
 	ldh [hFF93], a
 	ld a, $15
 	rst $10
-	dwb Call_07_56d9
+	dwb LoadGlobalSaveData
 Jump_15_6438:
 	ld a, $3c
 	ld [wCopyBank], a
-	ld hl, Call_15_4000
+	ld hl, PrintPopup
 	ld de, $8000
 	ld bc, $1700
 	ld a, $15
@@ -3088,7 +3091,7 @@ Jump_15_6438:
 	ld b, $15
 	ld de, $9800
 	call CopyScreenTilemap
-	call Call_15_6646
+	call MysteryRoomDrawUnlockedItems
 	ld a, $15
 	ld b, $15
 	ld de, Data_15_636a
@@ -3107,7 +3110,7 @@ Jump_15_6438:
 	ld a, $c7
 	ldh [rLCDC], a
 
-Call_15_647d:
+MysteryRoomNextSubState:
 	ld hl, hGameSubState
 	inc [hl]
 	ret
@@ -3125,7 +3128,7 @@ Data_15_6636:
 Data_15_663e:
 	INCBIN "data/bank_15_6482.bin", $1bc, $8
 
-Call_15_6646:
+MysteryRoomDrawUnlockedItems:
 	ld a, $01
 	ldh [hFF97], a
 	xor a
@@ -3232,7 +3235,8 @@ Jump_15_66cc:
 	cp $08
 	jp nz, Jump_15_664d
 	ret
-Data_15_66dd:
+
+MysteryRoomItemOrder:
 	INCBIN "data/bank_15_66dd.bin", $0, $8
 Data_15_66e5:
 	INCBIN "data/bank_15_66dd.bin", $8, $40
@@ -3262,7 +3266,7 @@ Jump_15_6855:
 	ldh [hGameSubState], a
 	ret
 Jump_15_6868:
-	ld a, [wC500]
+	ld a, [wMysteryRoomItem]
 	cp $ff
 	jr nz, Jump_15_6884
 	ldh a, [hJoypadPressed]
@@ -3280,7 +3284,7 @@ Jump_15_6884:
 	bit 0, a
 	jr z, Jump_15_6893
 	call PlaySelectSound
-	call Call_15_647d
+	call MysteryRoomNextSubState
 	jp Jump_15_6937
 Jump_15_6893:
 	bit 2, a
@@ -3294,10 +3298,10 @@ Jump_15_689c:
 	ld [wC4FF], a
 	ld c, a
 	ld b, $00
-	ld hl, Data_15_66dd
+	ld hl, MysteryRoomItemOrder
 	add hl, bc
 	ld a, [hl]
-	ld [wC500], a
+	ld [wMysteryRoomItem], a
 	add a, $e5
 	ld e, a
 	ld a, $67
@@ -3314,10 +3318,10 @@ Jump_15_689c:
 	cp e
 	jr z, Jump_15_6937
 	ld d, $00
-	ld hl, Data_15_66dd
+	ld hl, MysteryRoomItemOrder
 	add hl, de
 	ld a, [hl]
-	ld [wC500], a
+	ld [wMysteryRoomItem], a
 	jp Jump_15_692f
 Jump_15_68d6:
 	ld hl, Data_15_66e5
@@ -3333,7 +3337,7 @@ Jump_15_68d6:
 	bit 4, a
 	jr z, Jump_15_6937
 Jump_15_68f2:
-	ld a, [wC500]
+	ld a, [wMysteryRoomItem]
 	sla a
 	sla a
 	sla a
@@ -3360,8 +3364,8 @@ Jump_15_6901:
 	jr Jump_15_6901
 Jump_15_691b:
 	ld a, [hl]
-	ld [wC500], a
-	ld hl, Data_15_66dd
+	ld [wMysteryRoomItem], a
+	ld hl, MysteryRoomItemOrder
 	ld c, $00
 Jump_15_6924:
 	cp [hl]
@@ -3374,11 +3378,11 @@ Jump_15_692b:
 	ld [wC4FF], a
 Jump_15_692f:
 	xor a
-	ld [wC4DF], a
+	ld [wMysteryRoomDesign], a
 	ld a, $47
 	ldh [hSFX1Request], a
 Jump_15_6937:
-	ld a, [wC500]
+	ld a, [wMysteryRoomItem]
 	cp $ff
 	ret z
 	ld c, a
@@ -3465,12 +3469,12 @@ Jump_15_6aec:
 	ldh [hFF93], a
 	ld a, $3c
 	ld [wCopyBank], a
-	ld hl, Call_15_4000
+	ld hl, PrintPopup
 	ld de, $8000
 	ld bc, $0800
 	ld a, $15
 	call CopyBytesFromBank
-	call Call_15_6baa
+	call MysteryRoomLoadItemTiles
 	ld a, $02
 	ldh [rSVBK], a
 	ld hl, $8800
@@ -3482,8 +3486,8 @@ Jump_15_6aec:
 	call CopyBytes
 	ld a, $00
 	ldh [rSVBK], a
-	call Call_15_6df6
-	call Call_15_6e7c
+	call MysteryRoomLoadExtraTiles
+	call MysteryRoomBuildItemTilemap
 	ld hl, wD000
 	ld de, $9800
 	ld bc, $0240
@@ -3495,17 +3499,17 @@ Jump_15_6aec:
 	call CopyBytes
 	xor a
 	ldh [rVBK], a
-	call Call_15_73b2
+	call MysteryRoomLoadPreviewMap
 	ld a, $15
-	call Call_0fcf
+	call LoadBank25TilesToVRAM1
 	ld a, $15
 	ld b, $15
 	ld de, Data_15_6984
 	call LoadPalettes
-	ld a, [wC500]
+	ld a, [wMysteryRoomItem]
 	cp $07
 	jr nz, Jump_15_6b7a
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	ld c, a
 	ld b, $00
@@ -3538,10 +3542,10 @@ Jump_15_6b7a:
 	ldh [hFF93], a
 	ld a, $e7
 	ldh [rLCDC], a
-	jp Call_15_647d
+	jp MysteryRoomNextSubState
 
-Call_15_6baa:
-	ld a, [wC500]
+MysteryRoomLoadItemTiles:
+	ld a, [wMysteryRoomItem]
 	rst $00
 JumpTable_15_6bae:
 	dw Jump_15_6bbe
@@ -3568,7 +3572,7 @@ Data_15_6bd5:
 Jump_15_6bee:
 	ld a, $01
 	ld [wC4EC], a
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -3584,7 +3588,7 @@ Jump_15_6bee:
 	ld [wCopyBank], a
 	ld l, e
 	ld h, d
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	add a, $e4
 	ld e, a
@@ -3619,8 +3623,8 @@ Jump_15_6c5b:
 	ld [wC4E0], a
 	ld a, $15
 	rst $10
-	dwb Call_07_5f15
-	ld a, [wC4DF]
+	dwb LoadRecordC471ByC500
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -3641,8 +3645,8 @@ Jump_15_6c5b:
 	ld a, $15
 	call CopyBytesFromBank
 
-Call_15_6c8d:
-	ld hl, wC471
+LoadMessageFontTiles:
+	ld hl, wMessageText
 	ld de, $9100
 	ld a, $6c
 	ldh [hFF97], a
@@ -3680,7 +3684,7 @@ Data_15_6cc8:
 Jump_15_6cf0:
 	ld a, $01
 	ld [wC4EC], a
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -3696,7 +3700,7 @@ Jump_15_6cf0:
 	ld [wCopyBank], a
 	ld l, e
 	ld h, d
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	add a, $e0
 	ld e, a
@@ -3721,8 +3725,8 @@ Jump_15_6d3b:
 	ld [wC4E0], a
 	ld a, $15
 	rst $10
-	dwb Call_07_5f15
-	ld a, [wC4DF]
+	dwb LoadRecordC471ByC500
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -3738,7 +3742,7 @@ Jump_15_6d3b:
 	ld [wCopyBank], a
 	ld l, e
 	ld h, d
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	add a, $33
 	ld e, a
@@ -3753,7 +3757,7 @@ Jump_15_6d3b:
 	ld de, $8800
 	ld a, $15
 	call CopyBytesFromBank
-	jp Call_15_6c8d
+	jp LoadMessageFontTiles
 Jump_15_6d7f:
 	ld a, $01
 	ld [wC4EC], a
@@ -3774,8 +3778,8 @@ Jump_15_6dab:
 	ld [wC4E0], a
 	ld a, $15
 	rst $10
-	dwb Call_07_5f15
-	ld a, [wC4DF]
+	dwb LoadRecordC471ByC500
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -3791,7 +3795,7 @@ Jump_15_6dab:
 	ld [wCopyBank], a
 	ld l, e
 	ld h, d
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	add a, $a3
 	ld e, a
@@ -3806,13 +3810,13 @@ Jump_15_6dab:
 	ld de, $8800
 	ld a, $15
 	call CopyBytesFromBank
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	inc a
 	ld [wC4FB], a
-	jp Call_15_6c8d
+	jp LoadMessageFontTiles
 
-Call_15_6df6:
-	ld a, [wC500]
+MysteryRoomLoadExtraTiles:
+	ld a, [wMysteryRoomItem]
 	rst $00
 JumpTable_15_6dfa:
 	dw Jump_15_6e0a
@@ -3835,7 +3839,7 @@ Data_15_6e1d:
 	db $00, $40, $38, $20, $45, $38, $50, $4b, $38, $d0, $50, $38, $b0, $56, $38, $20
 	db $05, $30, $06, $80, $05, $e0, $05, $20, $06
 Jump_15_6e36:
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -3851,7 +3855,7 @@ Jump_15_6e36:
 	ld [wCopyBank], a
 	ld l, e
 	ld h, d
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	add a, $2c
 	ld e, a
@@ -3877,8 +3881,8 @@ Jump_15_6e69:
 	ld a, $15
 	jp CopyBytesFromBank
 
-Call_15_6e7c:
-	ld a, [wC500]
+MysteryRoomBuildItemTilemap:
+	ld a, [wMysteryRoomItem]
 	rst $00
 JumpTable_15_6e80:
 	dw Jump_15_6e9a
@@ -3897,8 +3901,8 @@ Jump_15_6e9a:
 	ld [wC4E0], a
 	ld a, $15
 	rst $10
-	dwb Call_07_5f15
-	call Call_15_6ff9
+	dwb LoadRecordC471ByC500
+	call BannerMeasureMessage
 	ld a, $40
 	ld [wC427], a
 	ld a, $d2
@@ -3920,11 +3924,11 @@ Jump_15_6ec5:
 	ld a, b
 	or c
 	jr nz, Jump_15_6ec5
-	call Call_15_7078
+	call BannerDrawDesign
 	ld a, [wC4E5]
 	and a
 	ret z
-	ld hl, wC471
+	ld hl, wMessageText
 	ld de, wD04A
 	ld a, $4a
 	ldh [hFFA5], a
@@ -3969,7 +3973,7 @@ Jump_15_6f21:
 	adc a, $00
 	ld b, a
 	push bc
-	ld hl, Call_15_4000
+	ld hl, PrintPopup
 	add hl, bc
 	ldh a, [hFFA5]
 	ld e, a
@@ -3998,7 +4002,7 @@ Jump_15_6f37:
 	pop bc
 	ld a, $33
 	ld [wCopyBank], a
-	ld hl, Call_15_4000
+	ld hl, PrintPopup
 	add hl, bc
 	ldh a, [hFFA3]
 	ld e, a
@@ -4043,7 +4047,7 @@ Jump_15_6f68:
 	rl b
 	ld c, a
 	push bc
-	ld hl, Call_15_4000
+	ld hl, PrintPopup
 	add hl, bc
 	ldh a, [hFFA5]
 	ld e, a
@@ -4068,7 +4072,7 @@ Jump_15_6fb6:
 	ld a, $33
 	ld [wCopyBank], a
 	pop bc
-	ld hl, Call_15_4000
+	ld hl, PrintPopup
 	add hl, bc
 	ldh a, [hFFA3]
 	ld e, a
@@ -4092,7 +4096,7 @@ Jump_15_6fe1:
 	jr nz, Jump_15_6fe1
 	ret
 
-Call_15_6ff9:
+BannerMeasureMessage:
 	ld hl, wC4DB
 	ld d, $00
 	ld b, $36
@@ -4165,10 +4169,10 @@ Jump_15_7071:
 	ld [wCDF3], a
 	ret
 
-Call_15_7078:
+BannerDrawDesign:
 	ld a, $3b
 	ld [wCopyBank], a
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	swap a
 	add a, $90
@@ -4194,7 +4198,7 @@ Call_15_7078:
 	call CopyBytesFromBank
 	ld a, $3b
 	ld [wCopyBank], a
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	swap a
 	add a, $30
@@ -4218,7 +4222,7 @@ Call_15_7078:
 	ld bc, $0008
 	ld a, $15
 	call CopyBytesFromBank
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	ld c, a
 	ld b, $00
@@ -4255,7 +4259,7 @@ Jump_15_7113:
 	ld a, [wC4E5]
 	and a
 	ret nz
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	ld c, a
 	ld b, $00
@@ -4299,7 +4303,7 @@ Data_15_7178:
 Data_15_7187:
 	db $85, $01, $84, $02, $85, $03, $88, $04, $83, $04
 Jump_15_7191:
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	ld c, a
 	ld b, $00
@@ -4309,7 +4313,7 @@ Jump_15_7191:
 	ld [wCDF3], a
 	ld a, [hl]
 	ld [wC4E1], a
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -4348,7 +4352,7 @@ Jump_15_71e8:
 	ld a, $d0
 	ld [wC426], a
 Jump_15_7201:
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	ld c, a
 	ld b, $00
@@ -4375,7 +4379,7 @@ Jump_15_7238:
 	ld [wC425], a
 	ld a, $d0
 	ld [wC426], a
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -4407,7 +4411,7 @@ Jump_15_7286:
 	ld [wC425], a
 	ld a, $d0
 	ld [wC426], a
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -4430,7 +4434,7 @@ Data_15_72bc:
 Data_15_72c8:
 	db $04, $03, $82, $09, $82, $09, $06, $09
 Jump_15_72d0:
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	ld c, a
 	ld b, $00
@@ -4448,7 +4452,7 @@ Jump_15_72d0:
 	ld [wC425], a
 	ld a, $d0
 	ld [wC426], a
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -4488,7 +4492,7 @@ Jump_15_734e:
 	ld a, $d0
 	ld [wC426], a
 Jump_15_7367:
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -4511,7 +4515,7 @@ Data_15_7384:
 Jump_15_7390:
 	ld a, $01
 	ld [wCDF3], a
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -4530,8 +4534,8 @@ Jump_15_7390:
 	ld a, $15
 	jp ExpandScreenTilemap
 
-Call_15_73b2:
-	ld a, [wC500]
+MysteryRoomLoadPreviewMap:
+	ld a, [wMysteryRoomItem]
 	rst $00
 JumpTable_15_73b6:
 	dw Jump_15_73d5
@@ -4545,7 +4549,7 @@ JumpTable_15_73b6:
 Data_15_73c6:
 	db $90, $78, $18, $60, $7b, $18, $60, $76, $19, $30, $79, $19, $00, $7c, $19
 Jump_15_73d5:
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -4562,7 +4566,7 @@ Jump_15_73d5:
 	ld l, e
 	ld h, d
 	ld a, $15
-	call Call_156b
+	call ExpandScreenTilemapToD480
 	ld a, $c0
 	ld [wC427], a
 	ld a, $d6
@@ -4583,7 +4587,7 @@ Jump_15_73d5:
 Data_15_741f:
 	db $d0, $71, $0e, $a0, $74, $0e, $70, $77, $0e, $40, $7a, $0e, $10, $7d, $0e
 Jump_15_742e:
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -4607,7 +4611,7 @@ Jump_15_744e:
 Data_15_744f:
 	db $00, $5f, $3d, $d0, $61, $3d, $a0, $64, $3d, $70, $67, $3d
 Jump_15_745b:
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	ld c, a
 	sla a
 	add a, c
@@ -4629,7 +4633,7 @@ Jump_15_745b:
 Data_15_747b:
 	db $54, $10, $08, $04, $54, $98, $08, $24
 Jump_15_7483:
-	call Call_15_7a3b
+	call PlayMessageAsMelody
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_15_749d
@@ -4639,10 +4643,10 @@ Jump_15_7483:
 	ldh [hGameSubState], a
 	ld a, $15
 	rst $10
-	dwb Call_07_57ef
+	dwb SaveGlobalSaveData
 	jp Jump_15_74a0
 Jump_15_749d:
-	call Call_15_74c4
+	call MysteryRoomItemInput
 Jump_15_74a0:
 	ld a, [wC4E9]
 	inc a
@@ -4671,8 +4675,8 @@ Jump_15_74b2:
 Data_15_74c2:
 	db $ff, $01
 
-Call_15_74c4:
-	ld a, [wC500]
+MysteryRoomItemInput:
+	ld a, [wMysteryRoomItem]
 	rst $00
 JumpTable_15_74c8:
 	dw Jump_15_74dc
@@ -4694,13 +4698,13 @@ Jump_15_74dc:
 Jump_15_74e2:
 	xor a
 Jump_15_74e3:
-	ld [wC418], a
+	ld [wPopupChoice], a
 	ld a, $31
 	ldh [hSFX2Request], a
 	ldh a, [hGameState]
-	ld [wC416], a
+	ld [wPopupReturnState], a
 	ldh a, [hGameSubState]
-	ld [wC417], a
+	ld [wPopupReturnSubState], a
 	ld a, $2e
 	ldh [hGameState], a
 	xor a
@@ -4715,7 +4719,7 @@ Jump_15_74fe:
 	ld b, $00
 	ld hl, Data_15_74c2
 	add hl, bc
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	add a, [hl]
 	ld hl, Data_15_74d8
 	add hl, bc
@@ -4725,7 +4729,7 @@ Jump_15_74fe:
 	add hl, bc
 	ld a, [hl]
 Jump_15_751c:
-	ld [wC4DF], a
+	ld [wMysteryRoomDesign], a
 	ld c, a
 	sla a
 	add a, c
@@ -4742,14 +4746,14 @@ Jump_15_751c:
 	ld l, e
 	ld h, d
 	ld a, $15
-	call Call_156b
+	call ExpandScreenTilemapToD480
 	xor a
 	ld [wC4E9], a
 	ld a, $47
 	ldh [hSFX1Request], a
 	ld a, $01
 	ld [wC423], a
-	jp Call_15_7078
+	jp BannerDrawDesign
 Data_15_7549:
 	db $ff, $05
 Data_15_754b:
@@ -4769,7 +4773,7 @@ Jump_15_7557:
 	ld b, $00
 	ld hl, Data_15_74c2
 	add hl, bc
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	add a, [hl]
 	ld hl, Data_15_7549
 	add hl, bc
@@ -4779,7 +4783,7 @@ Jump_15_7557:
 	add hl, bc
 	ld a, [hl]
 Jump_15_7575:
-	ld [wC4DF], a
+	ld [wMysteryRoomDesign], a
 	xor a
 	ld [wC4E9], a
 	ld a, $47
@@ -4807,7 +4811,7 @@ Jump_15_7594:
 	ld b, $00
 	ld hl, Data_15_74c2
 	add hl, bc
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	add a, [hl]
 	ld hl, Data_15_7585
 	add hl, bc
@@ -4817,7 +4821,7 @@ Jump_15_7594:
 	add hl, bc
 	ld a, [hl]
 Jump_15_75b4:
-	ld [wC4DF], a
+	ld [wMysteryRoomDesign], a
 	xor a
 	ld [wC4E9], a
 	ld a, $47
@@ -4843,7 +4847,7 @@ Jump_15_75cd:
 	ld b, $00
 	ld hl, Data_15_75c7
 	add hl, bc
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	add a, [hl]
 	ld hl, Data_15_75c9
 	add hl, bc
@@ -4853,7 +4857,7 @@ Jump_15_75cd:
 	add hl, bc
 	ld a, [hl]
 Jump_15_75f3:
-	ld [wC4DF], a
+	ld [wMysteryRoomDesign], a
 	xor a
 	ld [wC4E9], a
 	ld a, $03
@@ -4882,7 +4886,7 @@ Jump_15_7612:
 	ld hl, Data_15_75c7
 	add hl, bc
 Data_15_7620:
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	add a, [hl]
 	ld hl, Data_15_7603
 	add hl, bc
@@ -4892,7 +4896,7 @@ Data_15_7620:
 	add hl, bc
 	ld a, [hl]
 Jump_15_7630:
-	ld [wC4DF], a
+	ld [wMysteryRoomDesign], a
 	xor a
 	ld [wC4E9], a
 	ld a, $03
@@ -4916,7 +4920,7 @@ Jump_15_7644:
 	ld b, $00
 	ld hl, Data_15_75c7
 	add hl, bc
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	add a, [hl]
 	ld hl, Data_15_7640
 	add hl, bc
@@ -4926,7 +4930,7 @@ Jump_15_7644:
 	add hl, bc
 	ld a, [hl]
 Jump_15_7669:
-	ld [wC4DF], a
+	ld [wMysteryRoomDesign], a
 	xor a
 	ld [wC4E9], a
 	ld a, $03
@@ -4953,7 +4957,7 @@ Jump_15_7689:
 	ld b, $00
 	ld hl, Data_15_75c7
 	add hl, bc
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	add a, [hl]
 	ld hl, Data_15_7679
 	add hl, bc
@@ -4963,7 +4967,7 @@ Jump_15_7689:
 	add hl, bc
 	ld a, [hl]
 Jump_15_76a7:
-	ld [wC4DF], a
+	ld [wMysteryRoomDesign], a
 	xor a
 	ld [wC4E9], a
 	ld a, $47
@@ -4989,7 +4993,7 @@ Jump_15_76c0:
 	ld b, $00
 	ld hl, Data_15_76ba
 	add hl, bc
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	add a, [hl]
 	ld hl, Data_15_76bc
 	add hl, bc
@@ -4999,7 +5003,7 @@ Jump_15_76c0:
 	add hl, bc
 	ld a, [hl]
 Jump_15_76e5:
-	ld [wC4DF], a
+	ld [wMysteryRoomDesign], a
 	inc a
 	ld [wC4FB], a
 	xor a
@@ -5010,10 +5014,10 @@ Jump_15_76e5:
 	ldh [hSFX1Request], a
 	ret
 
-Call_15_76f9:
+BannerRenderPrintPage:
 	ld a, $3b
 	ld [wCopyBank], a
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	swap a
 	add a, $90
@@ -5021,7 +5025,7 @@ Call_15_76f9:
 	ld a, $64
 	adc a, $00
 	ldh [hFFA6], a
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	swap a
 	add a, $30
@@ -5162,7 +5166,7 @@ Jump_15_77df:
 	ld a, [wC4E5]
 	cp e
 	jp z, Jump_15_798d
-	ld hl, wC471
+	ld hl, wMessageText
 	ld a, e
 	sla a
 	ld c, a
@@ -5206,7 +5210,7 @@ Jump_15_7840:
 	add a, c
 	ld c, a
 	push bc
-	ld hl, Call_15_4000
+	ld hl, PrintPopup
 	add hl, bc
 	ld a, $08
 	sub e
@@ -5244,7 +5248,7 @@ Jump_15_785d:
 	ld a, $33
 	ld [wCopyBank], a
 	pop bc
-	ld hl, Call_15_4000
+	ld hl, PrintPopup
 	add hl, bc
 	ldh a, [hFFA3]
 	ld e, a
@@ -5295,7 +5299,7 @@ Jump_15_7899:
 	add a, c
 	ld c, a
 	push bc
-	ld hl, Call_15_4000
+	ld hl, PrintPopup
 	add hl, bc
 	ld a, $3e
 	ld [wCopyBank], a
@@ -5332,7 +5336,7 @@ Jump_15_78f7:
 	ld a, $33
 	ld [wCopyBank], a
 	pop bc
-	ld hl, Call_15_4000
+	ld hl, PrintPopup
 	add hl, bc
 	ldh a, [hFFA3]
 	ld e, a
@@ -5395,7 +5399,7 @@ Jump_15_797f:
 Jump_15_798d:
 	ld a, $3b
 	ld [wCopyBank], a
-	ld a, [wC4DF]
+	ld a, [wMysteryRoomDesign]
 	sla a
 	ld c, a
 	ld b, $00
@@ -5481,12 +5485,14 @@ Jump_15_7a14:
 	ret
 Data_15_7a19:
 	db $c0, $db, $dc, $0c, $18, $06
-Data_15_7a1f:
+
+MelodyNoteChars:
 	db $0d, $0e, $0f, $10, $11, $0b, $0c, $cf, $82, $84, $86, $87, $89, $8b, $8d, $81
-Data_15_7a2f:
+
+MelodyAccidentalChars:
 	db $f5, $f6, $f7, $f8, $f9, $00, $0d, $18, $00, $19, $01, $0c
 
-Call_15_7a3b:
+PlayMessageAsMelody:
 	ld a, [wC191]
 	and $a0
 	ret z
@@ -5525,7 +5531,7 @@ Jump_15_7a70:
 	sla a
 	ld c, a
 	ld b, $00
-	ld hl, wC471
+	ld hl, wMessageText
 	add hl, bc
 	ld de, Data_15_7a19
 	ld c, b
@@ -5557,7 +5563,7 @@ Jump_15_7a97:
 	inc a
 	ld [wC4F6], a
 Jump_15_7aad:
-	ld de, Data_15_7a1f
+	ld de, MelodyNoteChars
 	ld c, $00
 Jump_15_7ab2:
 	ld a, [de]
@@ -5590,7 +5596,7 @@ Jump_15_7ad2:
 	jr z, Jump_15_7b03
 	ldh [hSFX1Request], a
 	inc hl
-	ld de, Data_15_7a2f
+	ld de, MelodyAccidentalChars
 	ld c, $00
 Jump_15_7ae8:
 	ld a, [de]
@@ -5622,7 +5628,7 @@ Jump_15_7b03:
 	ld [wC4F6], a
 	ret
 
-Call_15_7b13:
+LoadCustomOpeningScreen:
 	ld a, [wC4FB]
 	dec a
 	ld c, a
@@ -5645,7 +5651,7 @@ Call_15_7b13:
 	ld bc, $1000
 	ld a, $15
 	call CopyBytesFromBank
-	call Call_15_6c8d
+	call LoadMessageFontTiles
 	pop bc
 	ld hl, Data_15_7384
 	add hl, bc

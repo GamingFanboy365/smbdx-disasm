@@ -31,7 +31,7 @@ JumpTable_14_4003:
 	dw Jump_14_691c
 	dw Jump_14_4fbd
 	dw Jump_14_50b5
-	dw Call_14_5110
+	dw RouletteSpin
 	dw Jump_14_5262
 	dw Jump_14_52d4
 Data_14_4037:
@@ -65,7 +65,7 @@ Jump_14_40b7:
 	call ClearMemory
 	ld a, $14
 	rst $10
-	dwb Call_07_56d9
+	dwb LoadGlobalSaveData
 	ld a, [wC191]
 	ld [wC4F9], a
 	xor a
@@ -73,8 +73,8 @@ Jump_14_40b7:
 Jump_14_40d8:
 	ld a, $14
 	rst $10
-	dwb Call_07_5b10
-	ld a, [wC194]
+	dwb LoadLevelChallengeRecord
+	ld a, [wChallengeHasEgg]
 	and a
 	jr nz, Jump_14_40ef
 	ld a, [wLevel]
@@ -84,12 +84,12 @@ Jump_14_40d8:
 	jr nz, Jump_14_40d8
 Jump_14_40ef:
 	ld [wC4FA], a
-	ld hl, wD905
+	ld hl, wCalendarYear
 	ld [hl], $cf
 	inc hl
 	ld [hl], $07
 	ld a, $04
-	ld [wD907], a
+	ld [wCalendarMonth], a
 	ld [wD909], a
 	ld a, $04
 	ld [wD90D], a
@@ -122,7 +122,7 @@ Jump_14_4118:
 	ld de, Data_14_4037
 	call LoadPalettes
 	ld a, $90
-	ld [wC178], a
+	ld [wWindowY], a
 	xor a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
@@ -143,7 +143,7 @@ Jump_14_4118:
 	ld bc, $0240
 	call CopyBytes
 	ld a, $02
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ld a, $01
 	ldh [rIE], a
 	ldh [hFF93], a
@@ -154,9 +154,11 @@ NextSubState:
 	ld hl, hGameSubState
 	inc [hl]
 	ret
-Data_14_418e:
+
+ToyBoxItemSubStates:
 	db $09, $03, $ff, $15
-Data_14_4192:
+
+ToyBoxItemContexts:
 	db $03, $04, $05, $06, $01, $ff, $03, $ff, $00, $02
 Data_14_419c:
 	db $58, $18, $00, $00, $58, $20, $02, $00
@@ -174,7 +176,7 @@ Jump_14_41d4:
 	ldh [hGameState], a
 	xor a
 	ldh [hGameSubState], a
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ld a, $63
 	ldh [hSFX1Request], a
 	jp Jump_14_4286
@@ -188,11 +190,11 @@ Jump_14_41eb:
 	or c
 	ld c, a
 	ld b, $00
-	ld hl, Data_14_4192
+	ld hl, ToyBoxItemContexts
 	add hl, bc
 	ld a, [hl]
-	ld [wC432], a
-	ld hl, Data_14_418e
+	ld [wPopupContext], a
+	ld hl, ToyBoxItemSubStates
 	add hl, bc
 	ld a, [hl]
 	cp $ff
@@ -389,7 +391,7 @@ Jump_14_4373:
 	call LoadPalettes
 	ld a, $00
 	ld [wC4EC], a
-	call Call_14_4412
+	call LoadPopupWindowGfx
 	ld a, $fc
 	ldh [hCameraX], a
 	xor a
@@ -417,7 +419,7 @@ Data_14_4402:
 Data_14_4410:
 	db $60, $7f
 
-Call_14_4412:
+LoadPopupWindowGfx:
 	ld a, $01
 	ldh [rVBK], a
 	ld a, $25
@@ -450,7 +452,7 @@ Call_14_4412:
 	add a, $0c
 	jr Jump_14_445e
 Jump_14_4459:
-	ld a, [wC432]
+	ld a, [wPopupContext]
 	sla a
 Jump_14_445e:
 	ld c, a
@@ -478,7 +480,7 @@ Jump_14_445e:
 	ld a, $14
 	call CopyBytesFromBank
 	ld a, $90
-	ld [wC178], a
+	ld [wWindowY], a
 	xor a
 	ld [wC177], a
 	ret
@@ -793,7 +795,7 @@ Jump_14_4921:
 	ld hl, Data_14_4746
 	add hl, bc
 	ld de, wD286
-	call Call_14_4ace
+	call FortuneCopyCardTilemap
 	call Random
 	ld c, a
 	ld b, $00
@@ -866,7 +868,7 @@ Jump_14_4921:
 	ld de, $9800
 	ld bc, $0240
 	call CopyBytes
-	call Call_14_4a8e
+	call FortunePlayResultEffect
 	ld a, $01
 	ld [wCDF3], a
 	ld a, $00
@@ -890,7 +892,7 @@ Jump_14_4921:
 	ldh [rLCDC], a
 	jp NextSubState
 
-Call_14_4a8e:
+FortunePlayResultEffect:
 	ldh a, [hFF97]
 	rst $00
 JumpTable_14_4a91:
@@ -931,7 +933,7 @@ Jump_14_4ac8:
 	ld [wMusicRequest], a
 	ret
 
-Call_14_4ace:
+FortuneCopyCardTilemap:
 	ld b, $09
 Jump_14_4ad0:
 	ld c, $08
@@ -965,14 +967,14 @@ Jump_14_4af3:
 	ld a, $31
 	ldh [hSFX2Request], a
 	ldh a, [hGameState]
-	ld [wC416], a
+	ld [wPopupReturnState], a
 	ldh a, [hGameSubState]
-	ld [wC417], a
+	ld [wPopupReturnSubState], a
 	ld a, $2e
 	ldh [hGameState], a
 	xor a
 	ldh [hGameSubState], a
-	ld [wC418], a
+	ld [wPopupChoice], a
 	jp RumbleShort
 Jump_14_4b12:
 	ret
@@ -1065,13 +1067,15 @@ Jump_14_4fbd:
 	ld a, $e3
 	ldh [rLCDC], a
 	jp NextSubState
-Data_14_5014:
+
+RouletteStepDelays:
 	db $01, $02, $04, $08, $10, $20, $40, $80, $3c
 Data_14_501d:
 	db $18, $28, $10, $00, $18, $30, $11, $00, $18, $38, $12, $00, $18, $40, $13, $00
 	db $18, $50, $15, $00, $18, $58, $16, $00, $18, $68, $19, $00, $18, $70, $1a, $00
 	db $18, $78, $1b, $00, $18, $80, $1c, $00, $28, $48, $34, $00, $28, $58, $36, $00
-Data_14_504d:
+
+RouletteFrameSprites:
 	db $80, $08, $20, $01, $80, $10, $21, $01, $88, $08, $30, $01, $88, $10, $31, $01
 	db $88, $18, $32, $01, $90, $08, $40, $01, $90, $10, $41, $01, $90, $18, $42, $01
 	db $90, $20, $43, $01, $98, $08, $50, $01, $98, $10, $51, $01, $98, $18, $52, $01
@@ -1080,7 +1084,7 @@ Data_14_504d:
 	db $90, $98, $4e, $01, $90, $a0, $4f, $01, $98, $88, $5c, $01, $98, $90, $5d, $01
 	db $98, $98, $5e, $01, $98, $a0, $5f, $01
 Jump_14_50b5:
-	call Call_14_5110
+	call RouletteSpin
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_14_50c7
@@ -1143,7 +1147,7 @@ Jump_14_5100:
 	jr nz, Jump_14_5100
 	ret
 
-Call_14_5110:
+RouletteSpin:
 	ld a, [wD90C]
 	dec a
 	ld [wD90C], a
@@ -1186,8 +1190,8 @@ Jump_14_5136:
 Jump_14_515f:
 	ld a, $14
 	rst $10
-	dwb Call_07_5b10
-	ld a, [wC194]
+	dwb LoadLevelChallengeRecord
+	ld a, [wChallengeHasEgg]
 	and a
 	jr z, Jump_14_517d
 	call Random
@@ -1212,20 +1216,22 @@ Jump_14_5191:
 	ld a, [wD912]
 	ld c, a
 	ld b, $00
-	ld hl, Data_14_5014
+	ld hl, RouletteStepDelays
 	add hl, bc
 	ld a, [hl]
 	ld [wD90C], a
 Jump_14_519f:
 	jp Jump_14_50d8
-Data_14_51a2:
+
+RouletteCourseTilemaps:
 	db $00, $40, $26, $d0, $42, $26, $a0, $45, $26, $70, $48, $26, $40, $4b, $26, $10
 	db $4e, $26, $e0, $50, $26, $b0, $53, $26, $80, $56, $26, $50, $59, $26, $20, $5c
 	db $26, $f0, $5e, $26, $c0, $61, $26, $90, $64, $26, $60, $67, $26, $30, $6a, $26
 	db $00, $6d, $26, $d0, $6f, $26, $a0, $72, $26, $70, $75, $26, $40, $78, $26, $10
 	db $7b, $26, $00, $40, $27, $d0, $42, $27, $a0, $45, $27, $70, $48, $27, $40, $4b
 	db $27, $10, $4e, $27, $e0, $50, $27, $b0, $53, $27, $80, $56, $27, $50, $59, $27
-Data_14_5202:
+
+RouletteCoursePalettes:
 	db $00, $40, $04, $40, $40, $04, $00, $40, $04, $c0, $40, $04, $00, $40, $04, $80
 	db $40, $04, $00, $40, $04, $c0, $40, $04, $00, $41, $04, $00, $41, $04, $80, $41
 	db $04, $c0, $40, $04, $00, $40, $04, $40, $40, $04, $40, $43, $04, $c0, $40, $04
@@ -1249,7 +1255,7 @@ Jump_14_5262:
 	ld c, a
 	ld b, $00
 	push bc
-	ld hl, Data_14_51a2
+	ld hl, RouletteCourseTilemaps
 	add hl, bc
 	ld c, [hl]
 	inc hl
@@ -1272,7 +1278,7 @@ Jump_14_5262:
 	ld a, $d2
 	ld [wC428], a
 	pop bc
-	ld hl, Data_14_5202
+	ld hl, RouletteCoursePalettes
 	add hl, bc
 	ld c, [hl]
 	inc hl
@@ -1290,7 +1296,7 @@ Jump_14_5262:
 	ldh [hPalettesDirty], a
 	ld a, $70
 	ldh [hSFX1Request], a
-	call Call_14_5306
+	call RouletteDrawFrameSprites
 	jp NextSubState
 Jump_14_52d4:
 	ldh a, [hJoypadPressed]
@@ -1303,7 +1309,7 @@ Jump_14_52d4:
 	ret
 Jump_14_52e3:
 	bit 0, a
-	jr z, Call_14_5306
+	jr z, RouletteDrawFrameSprites
 	ld b, $40
 	ld hl, wBGPalettes
 	xor a
@@ -1321,15 +1327,15 @@ Jump_14_52ed:
 	ld a, $16
 	ldh [hGameSubState], a
 
-Call_14_5306:
-	ld hl, Data_14_504d
+RouletteDrawFrameSprites:
+	ld hl, RouletteFrameSprites
 	ld de, wShadowOAM
 	ld b, $1a
 	jp Jump_14_5100
 
-Func_14_5311:
+Bank14UpdateSound:
 	ld a, $14
-	call Call_0f0a
+	call UpdateSoundThenSetBank
 	ret
 Data_14_5317:
 	INCBIN "data/bank_14_5317.bin", $0, $80
@@ -1399,12 +1405,12 @@ Jump_14_5667:
 	call CopyBytes
 	ld a, $14
 	rst $10
-	dwb Call_07_56d9
+	dwb LoadGlobalSaveData
 	xor a
 	ld [wC4EC], a
 	ld a, $03
-	ld [wC432], a
-	call Call_14_4412
+	ld [wPopupContext], a
+	call LoadPopupWindowGfx
 	xor a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
@@ -1414,16 +1420,16 @@ Jump_14_5667:
 	ld [wD975], a
 	ld [wD976], a
 	dec a
-	ld [wD928], a
-	call Call_14_57d3
-	call Call_14_5d0c
-	call Call_14_5f36
-	call Call_14_5ef1
+	ld [wCalendarEntry], a
+	call CalendarSaveViewDate
+	call CalendarDrawYearMonth
+	call CalendarBuildMonth
+	call CalendarQueueTilemapCopy
 	ldh a, [hGameSubState]
 	cp $0c
 	jr z, Jump_14_573c
 	ld a, $01
-	ld [wD908], a
+	ld [wCalendarDay], a
 Jump_14_573c:
 	ld a, $14
 	ld [wD92B], a
@@ -1447,14 +1453,14 @@ Jump_14_573c:
 	ld a, $e7
 	ldh [rLCDC], a
 
-Call_14_576e:
+CalendarNextSubState:
 	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_14_5773:
 	ld a, $47
 	ldh [hSFX1Request], a
-	ld a, [wD928]
+	ld a, [wCalendarEntry]
 	ldh [hFF97], a
 	xor a
 	ld b, a
@@ -1465,7 +1471,7 @@ Jump_14_577f:
 	inc a
 	cp $0e
 	jr nz, Jump_14_57a5
-	ld [wD928], a
+	ld [wCalendarEntry], a
 	ld a, e
 	cp $0f
 	jp nz, Jump_14_5797
@@ -1478,7 +1484,7 @@ Jump_14_5797:
 	ld a, [hli]
 	ld [wD906], a
 	ld a, [hli]
-	ld [wD905], a
+	ld [wCalendarYear], a
 	ld a, [hl]
 	jr Jump_14_57ca
 Jump_14_57a5:
@@ -1498,26 +1504,26 @@ Jump_14_57aa:
 	dec hl
 	dec hl
 	ldh a, [hFF97]
-	ld [wD928], a
+	ld [wCalendarEntry], a
 	ld a, [hli]
 	ld [wD906], a
 	ld a, [hli]
-	ld [wD905], a
+	ld [wCalendarYear], a
 	ld a, [hl]
 	dec a
 Jump_14_57ca:
-	ld [wD907], a
-	call Call_14_576e
+	ld [wCalendarMonth], a
+	call CalendarNextSubState
 	jp Jump_14_5842
 
-Call_14_57d3:
+CalendarSaveViewDate:
 	ld a, [wD906]
 	ld [wD92D], a
-	ld a, [wD905]
+	ld a, [wCalendarYear]
 	ld [wD92E], a
-	ld a, [wD907]
+	ld a, [wCalendarMonth]
 	ld [wD92F], a
-	ld a, [wD908]
+	ld a, [wCalendarDay]
 	ld [wD930], a
 	ret
 	db $10, $28, $00, $10, $30, $02, $20, $28, $04, $20, $30, $06, $ff, $10, $38, $00
@@ -1595,8 +1601,8 @@ Jump_14_587e:
 	ld [wC017], a
 	ret
 
-Call_14_58ab:
-	ld hl, wD907
+CalendarChangeMonth:
+	ld hl, wCalendarMonth
 	inc [hl]
 	ld a, c
 	and a
@@ -1608,7 +1614,7 @@ Jump_14_58b5:
 	bit 7, a
 	jr z, Jump_14_58c7
 	ld [hl], $00
-	ld a, [wD905]
+	ld a, [wCalendarYear]
 	cp $01
 	ret z
 	ld a, $0b
@@ -1622,7 +1628,7 @@ Jump_14_58c7:
 	ld a, [wD906]
 	cp $0b
 	jr c, Jump_14_58dd
-	ld a, [wD905]
+	ld a, [wCalendarYear]
 	cp $b8
 	jr c, Jump_14_58dd
 	ld [hl], $0b
@@ -1655,7 +1661,7 @@ Jump_14_5901:
 	jr z, Jump_14_590b
 	ld de, $fc18
 Jump_14_590b:
-	ld a, [wD905]
+	ld a, [wCalendarYear]
 	ld l, a
 	ld a, [wD906]
 	ld h, a
@@ -1673,12 +1679,12 @@ Jump_14_590b:
 	ret c
 Jump_14_5922:
 	ld a, l
-	ld [wD905], a
+	ld [wCalendarYear], a
 	ld a, h
 	ld [wD906], a
 	ret
 
-Call_14_592b:
+CalendarAdjustField:
 	ld a, [wD90D]
 	rst $00
 JumpTable_14_592f:
@@ -1686,7 +1692,7 @@ JumpTable_14_592f:
 	dw Jump_14_58f5
 	dw Jump_14_58e9
 	dw Jump_14_58dd
-	dw Call_14_58ab
+	dw CalendarChangeMonth
 Data_14_5939:
 	dw Jump_01ff
 Data_14_593b:
@@ -1703,7 +1709,7 @@ Jump_14_593f:
 	jr nz, Jump_14_5972
 	xor a
 	ld [wD95F], a
-	ld a, [wD928]
+	ld a, [wCalendarEntry]
 	bit 7, a
 	jr nz, Jump_14_595f
 	cp $0e
@@ -1716,7 +1722,7 @@ Jump_14_595f:
 	ld a, [wD92A]
 	xor $01
 	ld [wD92A], a
-	call Call_14_5ebd
+	call CalendarDrawMonthStamps
 	ld a, $01
 	ld [wC423], a
 Jump_14_5972:
@@ -1736,7 +1742,7 @@ Jump_14_598a:
 	jr z, Jump_14_59d0
 	xor a
 	ld [wD92A], a
-	call Call_14_5ebd
+	call CalendarDrawMonthStamps
 	ld a, $01
 	ld [wC423], a
 	xor a
@@ -1744,22 +1750,22 @@ Jump_14_598a:
 	ld a, [wD92C]
 	ld [wD95D], a
 	ld a, $01
-	ld [wD908], a
+	ld [wCalendarDay], a
 	ld a, $31
 	ldh [hSFX2Request], a
 	ldh a, [hGameState]
-	ld [wC416], a
+	ld [wPopupReturnState], a
 	ldh a, [hGameSubState]
-	ld [wC417], a
+	ld [wPopupReturnSubState], a
 	ld hl, wC43B
 	ld c, $00
 	ld a, c
-	ld [wD928], a
+	ld [wCalendarEntry], a
 	ld a, $2e
 	ldh [hGameState], a
 	xor a
 	ldh [hGameSubState], a
-	ld [wC418], a
+	ld [wPopupChoice], a
 	call RumbleShort
 	jp Jump_14_5842
 Jump_14_59d0:
@@ -1782,11 +1788,11 @@ Jump_14_59ec:
 	and $80
 	rlca
 	ld c, a
-	call Call_14_592b
+	call CalendarAdjustField
 	ld a, $47
 	ldh [hSFX1Request], a
-	call Call_14_57d3
-	call Call_14_576e
+	call CalendarSaveViewDate
+	call CalendarNextSubState
 	jp Jump_14_5842
 Jump_14_5a01:
 	ldh a, [hJoypadPressed]
@@ -1815,13 +1821,15 @@ Jump_14_5a29:
 	jp Jump_14_5842
 	db $00, $03, $03, $06, $01, $04, $06, $02, $05, $00, $03, $05, $00, $03, $04, $00
 	db $02, $05, $00, $03, $06, $01, $04, $06
-Data_14_5a44:
+
+CalendarFirstWeekdayTable:
 	db $00, $01, $02, $03, $04, $05, $06, $06, $00, $01, $02, $03, $04, $05
-Data_14_5a52:
+
+CalendarMonthLengths:
 	db $31, $28, $31, $30, $31, $30, $31, $31, $30, $31, $30, $31, $29
 Jump_14_5a5f:
-	call Call_14_5d0c
-	call Call_14_5f36
+	call CalendarDrawYearMonth
+	call CalendarBuildMonth
 	ld a, $01
 	ld [wC423], a
 	ldh a, [hGameSubState]
@@ -1871,7 +1879,7 @@ Jump_14_5aaa:
 	ld [wD95D], a
 	ld a, $01
 Jump_14_5ab6:
-	ld [wD908], a
+	ld [wCalendarDay], a
 	ld a, $0d
 	ldh [hGameSubState], a
 	ret
@@ -1880,7 +1888,7 @@ Data_14_5abe:
 Data_14_5ac5:
 	db $00, $00, $01, $02, $01
 
-Call_14_5aca:
+CalendarDrawDayCursor:
 	ld hl, wD975
 	inc [hl]
 	ld a, [hl]
@@ -1961,7 +1969,7 @@ Jump_14_5ae1:
 	ld [wC01F], a
 	ret
 
-Call_14_5b78:
+CalendarGetCursorDay:
 	ld a, [wD95E]
 	ld bc, $0007
 	ld hl, $0000
@@ -1978,10 +1986,10 @@ Jump_14_5b88:
 	ld bc, wD933
 	add hl, bc
 	ld a, [hl]
-	ld [wD908], a
+	ld [wCalendarDay], a
 	ret
 
-Call_14_5b96:
+CalendarMoveDayCursor:
 	ld a, $47
 	ldh [hSFX1Request], a
 	ldh a, [hFF97]
@@ -2002,15 +2010,15 @@ Jump_14_5bb2:
 	xor a
 Jump_14_5bb6:
 	ld [de], a
-	call Call_14_5b78
+	call CalendarGetCursorDay
 	and a
 	ret nz
 	ld c, $00
-	call Call_14_58ab
+	call CalendarChangeMonth
 	ld a, $47
 	ldh [hSFX1Request], a
-	call Call_14_57d3
-	call Call_14_576e
+	call CalendarSaveViewDate
+	call CalendarNextSubState
 	ret
 Jump_14_5bcc:
 	bit 5, a
@@ -2029,15 +2037,15 @@ Jump_14_5be0:
 	ld a, $06
 Jump_14_5be5:
 	ld [de], a
-	call Call_14_5b78
+	call CalendarGetCursorDay
 	and a
 	ret nz
 	ld c, $01
-	call Call_14_58ab
+	call CalendarChangeMonth
 	ld a, $47
 	ldh [hSFX1Request], a
-	call Call_14_57d3
-	call Call_14_576e
+	call CalendarSaveViewDate
+	call CalendarNextSubState
 	ret
 Jump_14_5bfb:
 	ld de, wD95E
@@ -2051,7 +2059,7 @@ Jump_14_5c02:
 	ld a, $05
 Jump_14_5c0a:
 	ld [de], a
-	call Call_14_5b78
+	call CalendarGetCursorDay
 	and a
 	jr z, Jump_14_5c02
 	ret
@@ -2066,34 +2074,34 @@ Jump_14_5c15:
 	xor a
 Jump_14_5c1c:
 	ld [de], a
-	call Call_14_5b78
+	call CalendarGetCursorDay
 	and a
 	jr z, Jump_14_5c15
 	ret
 
-Call_14_5c24:
-	ld hl, wC439
+CalendarFindMarkedDate:
+	ld hl, wCalendarEntries
 	ld c, $0e
 Jump_14_5c29:
 	ld a, [wD906]
 	cp [hl]
 	jr nz, Jump_14_5c4e
 	inc hl
-	ld a, [wD905]
+	ld a, [wCalendarYear]
 	cp [hl]
 	jr nz, Jump_14_5c4f
 	inc hl
-	ld a, [wD907]
+	ld a, [wCalendarMonth]
 	inc a
 	cp [hl]
 	jr nz, Jump_14_5c50
 	inc hl
-	ld a, [wD908]
+	ld a, [wCalendarDay]
 	cp [hl]
 	jr nz, Jump_14_5c51
 	ld a, $0e
 	sub c
-	ld [wD928], a
+	ld [wCalendarEntry], a
 	ld c, $00
 	ret
 Jump_14_5c4e:
@@ -2109,7 +2117,7 @@ Jump_14_5c51:
 	ld c, $ff
 	ret
 Jump_14_5c58:
-	call Call_14_5aca
+	call CalendarDrawDayCursor
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_14_5c8f
@@ -2132,17 +2140,17 @@ Jump_14_5c58:
 	ld [wD976], a
 	ld [wC4EC], a
 	ld a, $03
-	ld [wC432], a
+	ld [wPopupContext], a
 	ret
 Jump_14_5c8f:
 	bit 0, a
 	jr z, Jump_14_5ce2
-	call Call_14_57d3
+	call CalendarSaveViewDate
 	ldh a, [hGameState]
-	ld [wC416], a
+	ld [wPopupReturnState], a
 	ldh a, [hGameSubState]
-	ld [wC417], a
-	call Call_14_5c24
+	ld [wPopupReturnSubState], a
+	call CalendarFindMarkedDate
 	ld a, c
 	and a
 	jr nz, Jump_14_5cd9
@@ -2152,11 +2160,11 @@ Jump_14_5c8f:
 	ldh [hGameState], a
 	xor a
 	ldh [hGameSubState], a
-	ld [wC418], a
+	ld [wPopupChoice], a
 	ld a, $05
 	ld [wC4EC], a
 	ld a, $08
-	ld [wC432], a
+	ld [wPopupContext], a
 	ld hl, Data_14_4410
 	ld a, [hli]
 	ld [wD973], a
@@ -2195,17 +2203,18 @@ Jump_14_5cfe:
 	ld a, $0c
 Jump_14_5d00:
 	ld [hl], a
-	call Call_14_5b96
+	call CalendarMoveDayCursor
 	ret
 Jump_14_5d05:
 	ret
-Data_14_5d06:
+
+CalendarYearDigitDivisors:
 	db $e8, $03, $64, $00, $0a, $00
 
-Call_14_5d0c:
-	ld hl, Data_14_5d06
+CalendarDrawYearMonth:
+	ld hl, CalendarYearDigitDivisors
 	ld de, hFF9A
-	ld a, [wD905]
+	ld a, [wCalendarYear]
 	ldh [hFF97], a
 	ld a, [wD906]
 	ldh [hFF98], a
@@ -2285,7 +2294,7 @@ Jump_14_5d7b:
 	jr nz, Jump_14_5d56
 	ld hl, wObjectXHi
 	ld b, $03
-	ld a, [wD907]
+	ld a, [wCalendarMonth]
 	ld b, a
 	sla a
 	add a, b
@@ -2305,7 +2314,7 @@ Jump_14_5d7b:
 	ld [hl], a
 	ret
 
-Call_14_5da0:
+CalendarDrawDayDigit:
 	ld bc, $0020
 	bit 7, a
 	jr z, Jump_14_5db0
@@ -2347,13 +2356,15 @@ Jump_14_5dd4:
 	db $bc, $bd, $cc, $cd, $b0, $b1, $c0, $c1, $b4, $b5, $c4, $c5, $b6, $b7, $c6, $c7
 	db $b8, $b9, $c8, $c9, $ba, $bb, $ca, $cb, $88, $89, $98, $99, $8a, $8b, $9a, $9b
 	db $b2, $b3, $c2, $c3, $9e, $9f, $ae, $af
-Data_14_5e03:
+
+CalendarStampPalettes:
 	db $00, $00, $00, $00, $00, $02, $02, $02, $00, $00
-Data_14_5e0d:
+
+CalendarStampTilePtrs:
 	db $db, $5d, $df, $5d, $e3, $5d, $e7, $5d, $eb, $5d, $ef, $5d, $f3, $5d, $f7, $5d
 	db $fb, $5d, $ff, $5d
 
-Call_14_5e21:
+CalendarDrawDayStamp:
 	push af
 	ld c, $ff
 	ld a, [hl]
@@ -2392,7 +2403,7 @@ Jump_14_5e35:
 	ld c, a
 	ld b, $00
 	add hl, bc
-	ld a, [wD928]
+	ld a, [wCalendarEntry]
 	sla a
 	sla a
 	cp e
@@ -2406,25 +2417,25 @@ Jump_14_5e35:
 	or $80
 Jump_14_5e77:
 	push hl
-	call Call_14_5da0
+	call CalendarDrawDayDigit
 	pop hl
 	inc hl
 	ldh a, [hFF9C]
-	call Call_14_5da0
+	call CalendarDrawDayDigit
 	jr Jump_14_5ebc
 Jump_14_5e84:
 	push hl
 	srl e
 	srl e
-	ld hl, wD960
+	ld hl, wCalendarStamps
 	add hl, de
 	ld e, [hl]
-	ld hl, Data_14_5e03
+	ld hl, CalendarStampPalettes
 	add hl, de
 	ld a, [hl]
 	ldh [hFF9C], a
 	sla e
-	ld hl, Data_14_5e0d
+	ld hl, CalendarStampTilePtrs
 	add hl, de
 	ld a, [hli]
 	ld e, a
@@ -2456,22 +2467,22 @@ Data_14_5ea0:
 Jump_14_5ebc:
 	ret
 
-Call_14_5ebd:
+CalendarDrawMonthStamps:
 	xor a
 	ld e, a
 	ld d, a
 Jump_14_5ec0:
-	ld hl, wC439
+	ld hl, wCalendarEntries
 	add hl, de
 	ld a, [wD906]
 	cp [hl]
 	jr nz, Jump_14_5ee6
 	inc hl
-	ld a, [wD905]
+	ld a, [wCalendarYear]
 	cp [hl]
 	jr nz, Jump_14_5ee6
 	inc hl
-	ld a, [wD907]
+	ld a, [wCalendarMonth]
 	inc a
 	cp [hl]
 	jr nz, Jump_14_5ee6
@@ -2481,7 +2492,7 @@ Jump_14_5ec0:
 	ld a, [wD92C]
 	add a, [hl]
 	dec a
-	call Call_14_5e21
+	call CalendarDrawDayStamp
 	pop de
 	pop bc
 Jump_14_5ee6:
@@ -2494,7 +2505,7 @@ Jump_14_5ee6:
 	jr c, Jump_14_5ec0
 	ret
 
-Call_14_5ef1:
+CalendarQueueTilemapCopy:
 	ld a, $01
 	ld [wC423], a
 	ld a, $00
@@ -2507,7 +2518,7 @@ Call_14_5ef1:
 	ld [wC428], a
 	ret
 
-Call_14_5f0b:
+CalendarFillDayGrid:
 	ld hl, wD933
 	xor a
 	ld b, $2a
@@ -2538,11 +2549,11 @@ Jump_14_5f32:
 	jr nz, Jump_14_5f27
 	ret
 
-Call_14_5f36:
+CalendarBuildMonth:
 	xor a
 	ld [wD909], a
 	ld [wD92A], a
-	ld a, [wD905]
+	ld a, [wCalendarYear]
 	ld e, a
 	ld a, [wD906]
 	ld d, a
@@ -2603,7 +2614,7 @@ Jump_14_5f8b:
 	ld d, $00
 	ld a, [wD909]
 	and a
-	ld a, [wD907]
+	ld a, [wCalendarMonth]
 	jr z, Jump_14_5f9b
 	add a, $0c
 Jump_14_5f9b:
@@ -2629,12 +2640,12 @@ Jump_14_5fad:
 	add a, $07
 	ld c, a
 Jump_14_5fba:
-	ld hl, Data_14_5a44
+	ld hl, CalendarFirstWeekdayTable
 	add hl, bc
 	ld e, [hl]
 	ld a, e
 	ld [wD92C], a
-	ld a, [wD907]
+	ld a, [wCalendarMonth]
 	ld c, a
 	ld b, $00
 	cp $01
@@ -2646,7 +2657,7 @@ Jump_14_5fba:
 	add a, $0b
 	ld c, a
 Jump_14_5fd7:
-	ld hl, Data_14_5a52
+	ld hl, CalendarMonthLengths
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
@@ -2796,11 +2807,11 @@ Jump_14_60a8:
 	ld a, $e0
 	cp e
 	jr nz, Jump_14_608b
-	call Call_14_5ebd
-	call Call_14_5f0b
+	call CalendarDrawMonthStamps
+	call CalendarFillDayGrid
 	ret
 
-Call_14_60b8:
+CalendarMemoBuildTilemap:
 	ld hl, wD000
 	ld de, wD240
 	ld bc, $0240
@@ -2857,7 +2868,7 @@ Jump_14_60f5:
 	ldh a, [hGameSubState]
 	cp $12
 	jr z, Jump_14_6118
-	ld a, [wD928]
+	ld a, [wCalendarEntry]
 	cp $0e
 	ret c
 Jump_14_6118:
@@ -2873,7 +2884,7 @@ Jump_14_6122:
 	jr nz, Jump_14_6122
 	ret
 
-Call_14_6129:
+CalendarMemoCopyDigitTile:
 	ld hl, Data_14_5ea0
 	bit 0, c
 	jr nz, Jump_14_613b
@@ -2896,14 +2907,14 @@ Jump_14_613b:
 	ldh [rSVBK], a
 	ret
 
-Call_14_614d:
+CalendarMemoDrawDateTiles:
 	ld a, $3a
 	ld [wCopyBank], a
 	xor a
 	ldh [hFFA3], a
 	ld a, [wD906]
 	ldh [hFFA4], a
-	ld a, [wD905]
+	ld a, [wCalendarYear]
 	ldh [hFFA5], a
 	ld hl, hFF97
 	call NumberToDigits
@@ -2914,30 +2925,30 @@ Call_14_614d:
 	inc c
 Jump_14_616e:
 	ld de, wVRAMBufferSize
-	call Call_14_6129
+	call CalendarMemoCopyDigitTile
 	ldh a, [hFF9A]
 	and $0f
 	jr z, Jump_14_617c
 	ld c, $00
 Jump_14_617c:
 	ld de, wDF10
-	call Call_14_6129
+	call CalendarMemoCopyDigitTile
 	ldh a, [hFF9B]
 	and $0f
 	jr z, Jump_14_618a
 	ld c, $00
 Jump_14_618a:
 	ld de, wDF20
-	call Call_14_6129
+	call CalendarMemoCopyDigitTile
 	ld c, $00
 	ldh a, [hFF9C]
 	and $0f
 	ld de, wDF30
-	call Call_14_6129
+	call CalendarMemoCopyDigitTile
 	xor a
 	ldh [hFFA4], a
 	ldh [hFFA3], a
-	ld a, [wD907]
+	ld a, [wCalendarMonth]
 	inc a
 	ldh [hFFA5], a
 	ld hl, hFF97
@@ -2949,17 +2960,17 @@ Jump_14_618a:
 	inc c
 Jump_14_61b6:
 	ld de, wDF40
-	call Call_14_6129
+	call CalendarMemoCopyDigitTile
 	ld c, $00
 	ldh a, [hFF9C]
 Data_14_61c0:
 	and $0f
 	ld de, wDF50
-	call Call_14_6129
+	call CalendarMemoCopyDigitTile
 	xor a
 	ldh [hFFA4], a
 	ldh [hFFA3], a
-	ld a, [wD908]
+	ld a, [wCalendarDay]
 	ldh [hFFA5], a
 	ld hl, hFF97
 	call NumberToDigits
@@ -2970,20 +2981,20 @@ Data_14_61c0:
 	inc c
 Jump_14_61e1:
 	ld de, wDF60
-	call Call_14_6129
+	call CalendarMemoCopyDigitTile
 	ld c, $00
 	ldh a, [hFF9C]
 	and $0f
 	ld de, wDF70
-	call Call_14_6129
+	call CalendarMemoCopyDigitTile
 	ret
 Data_14_61f4:
 	db $0c, $01, $00, $01, $08, $01, $14, $01, $18, $01, $1c, $02, $20, $02, $24, $02
 	db $04, $01, $10, $01
 
-Call_14_6208:
+CalendarMemoDrawStamp:
 	ld d, $00
-	ld a, [wD96E]
+	ld a, [wCalendarStamp]
 	bit 7, a
 	jr z, Jump_14_6212
 	xor a
@@ -2992,7 +3003,7 @@ Jump_14_6212:
 	jr c, Jump_14_6217
 	xor a
 Jump_14_6217:
-	ld [wD96E], a
+	ld [wCalendarStamp], a
 	sla a
 	ld e, a
 	ld hl, Data_14_61f4
@@ -3027,22 +3038,22 @@ Jump_14_6217:
 	ld [hl], a
 	ret
 
-Call_14_624a:
-	ld a, [wD928]
+CalendarMemoLoadMessage:
+	ld a, [wCalendarEntry]
 	push af
 	cp $0e
 	jr c, Jump_14_6256
 	xor a
-	ld [wD928], a
+	ld [wCalendarEntry], a
 Jump_14_6256:
 	ld a, $14
 	rst $10
-	dwb Call_07_5e6d
+	dwb LoadRecordC471ByD928
 	pop af
-	ld [wD928], a
+	ld [wCalendarEntry], a
 	ld a, $25
 	ld [wCopyBank], a
-	ld bc, wC471
+	ld bc, wMessageText
 	ld de, wD800
 	ld a, e
 	ldh [hFF97], a
@@ -3108,13 +3119,13 @@ Jump_14_6273:
 	ld [wC4F4], a
 	ret
 
-Call_14_62d8:
+CalendarFindDateEntry:
 	xor a
-	ld [wD928], a
+	ld [wCalendarEntry], a
 	ld b, a
 	dec a
 	ld c, a
-	ld hl, wC439
+	ld hl, wCalendarEntries
 Jump_14_62e2:
 	inc c
 	ld a, c
@@ -3124,25 +3135,25 @@ Jump_14_62e2:
 	cp [hl]
 	jr nz, Jump_14_6312
 	inc hl
-	ld a, [wD905]
+	ld a, [wCalendarYear]
 	cp [hl]
 	jr nz, Jump_14_6313
 	inc hl
-	ld a, [wD907]
+	ld a, [wCalendarMonth]
 	inc a
 	cp [hl]
 	jr nz, Jump_14_6314
 	inc hl
-	ld a, [wD908]
+	ld a, [wCalendarDay]
 	cp [hl]
 	inc hl
 	jr nz, Jump_14_62e2
-	ld hl, wD960
+	ld hl, wCalendarStamps
 	add hl, bc
 	ld a, [hl]
-	ld [wD96E], a
+	ld [wCalendarStamp], a
 	ld a, c
-	ld [wD928], a
+	ld [wCalendarEntry], a
 	ret
 Jump_14_6312:
 	inc hl
@@ -3154,7 +3165,7 @@ Jump_14_6314:
 	jr Jump_14_62e2
 Jump_14_6318:
 	xor a
-	ld [wD96E], a
+	ld [wCalendarStamp], a
 	ld b, a
 	dec a
 	ld c, a
@@ -3174,10 +3185,10 @@ Jump_14_6322:
 	jr Jump_14_6322
 Jump_14_6332:
 	ld a, $ff
-	ld [wD96E], a
+	ld [wCalendarStamp], a
 Jump_14_6337:
 	ld a, c
-	ld [wD928], a
+	ld [wCalendarEntry], a
 	ret
 Data_14_633c:
 	db $42, $11, $02, $4f, $42, $11, $ff, $7f, $ff, $7f, $ff, $03, $1f, $00, $00, $00
@@ -3192,7 +3203,8 @@ Data_14_63bc:
 	db $42
 	ds 18, $41
 	db $42, $43
-Data_14_63d1:
+
+CalendarMemoTitleRow:
 	db $3d, $3c, $3c, $3c, $3d, $44, $45, $46, $47, $48, $49, $4a, $4b, $3d, $3c, $3c
 	db $3c, $3d, $43, $43
 Data_14_63e5:
@@ -3252,31 +3264,31 @@ Jump_14_668c:
 	ldh [hFF93], a
 	ld a, $14
 	rst $10
-	dwb Call_07_56d9
-	call Call_14_62d8
-	ld a, [wD96E]
+	dwb LoadGlobalSaveData
+	call CalendarFindDateEntry
+	ld a, [wCalendarStamp]
 	cp $ff
 	jr nz, Jump_14_66bd
 	ld a, [wC43A]
-	ld [wD905], a
-	ld a, [wC439]
+	ld [wCalendarYear], a
+	ld a, [wCalendarEntries]
 	ld [wD906], a
 	ld a, [wC43B]
 	dec a
-	ld [wD907], a
+	ld [wCalendarMonth], a
 	ld a, [wC43C]
-	ld [wD908], a
+	ld [wCalendarDay], a
 Jump_14_66bd:
-	ld hl, wD960
-	ld a, [wD928]
+	ld hl, wCalendarStamps
+	ld a, [wCalendarEntry]
 	ld c, a
 	ld b, $00
 	add hl, bc
 	ld a, [hl]
-	ld [wD96E], a
-	call Call_14_60b8
-	call Call_14_614d
-	call Call_14_6208
+	ld [wCalendarStamp], a
+	call CalendarMemoBuildTilemap
+	call CalendarMemoDrawDateTiles
+	call CalendarMemoDrawStamp
 	ld a, $01
 	ldh [rVBK], a
 	ld a, $00
@@ -3316,7 +3328,7 @@ Jump_14_66bd:
 	call CopyBytesFromBank
 	xor a
 	ldh [rSVBK], a
-	call Call_14_624a
+	call CalendarMemoLoadMessage
 	xor a
 	ld [wC424], a
 	ld a, $02
@@ -3338,13 +3350,13 @@ Jump_14_66bd:
 	call UpdatePalettes
 	ld a, $02
 	ld [wC4EC], a
-	ld a, [wD928]
+	ld a, [wCalendarEntry]
 	cp $0e
 	jr nz, Jump_14_6771
 	ld a, $04
 	ld [wC4EC], a
 Jump_14_6771:
-	call Call_14_4412
+	call LoadPopupWindowGfx
 	ld a, $01
 	ld [wCDF3], a
 	ld a, $00
@@ -3367,7 +3379,7 @@ Jump_14_6771:
 	ld a, $14
 	ld [wD92B], a
 	ld a, $02
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ld a, $09
 	ldh [rIE], a
 	ldh [hFF93], a
@@ -3376,14 +3388,14 @@ Jump_14_6771:
 	ldh a, [hGameSubState]
 	cp $12
 	jr z, Jump_14_67c3
-	ld a, [wD928]
+	ld a, [wCalendarEntry]
 	cp $0e
 	jr c, Jump_14_67cf
 Jump_14_67c3:
 	ld a, $30
 	ldh [hSFX2Request], a
 	xor a
-	ld [wD928], a
+	ld [wCalendarEntry], a
 	ld a, $13
 	jr Jump_14_67d1
 Jump_14_67cf:
@@ -3392,7 +3404,7 @@ Jump_14_67d1:
 	ldh [hGameSubState], a
 	ret
 
-Call_14_67d4:
+CalendarMemoBlinkCursor:
 	ld a, [wD92A]
 	ld c, a
 	ld hl, wD92B
@@ -3444,41 +3456,41 @@ Jump_14_6818:
 	ld [wC007], a
 	ret
 
-Call_14_683c:
+CalendarMemoExit:
 	ld a, $63
 	ldh [hSFX1Request], a
 	ld a, $09
 	ldh [hGameSubState], a
 	ld a, $03
-	ld [wC432], a
+	ld [wPopupContext], a
 	ld a, $14
 	rst $10
-	dwb Call_07_57ef
+	dwb SaveGlobalSaveData
 	ret
 Jump_14_6850:
 	ld a, $90
-	ld [wC178], a
-	ld hl, wD960
-	ld a, [wD928]
+	ld [wWindowY], a
+	ld hl, wCalendarStamps
+	ld a, [wCalendarEntry]
 	ld c, a
 	ld b, $00
 	add hl, bc
-	ld a, [wD96E]
+	ld a, [wCalendarStamp]
 	ld [hl], a
-	ld hl, wC439
+	ld hl, wCalendarEntries
 	sla c
 	sla c
 	add hl, bc
 	ld a, [wD906]
 	ld [hli], a
-	ld a, [wD905]
+	ld a, [wCalendarYear]
 	ld [hli], a
-	ld a, [wD907]
+	ld a, [wCalendarMonth]
 	inc a
 	ld [hli], a
-	ld a, [wD908]
+	ld a, [wCalendarDay]
 	ld [hli], a
-	call Call_14_67d4
+	call CalendarMemoBlinkCursor
 	ldh a, [hJoypadPressed]
 	and $34
 	jr z, Jump_14_68cf
@@ -3494,7 +3506,7 @@ Jump_14_688d:
 	ld [wD92A], a
 	ld a, $20
 	ld [wD92B], a
-	ld a, [wD96E]
+	ld a, [wCalendarStamp]
 	add a, b
 	bit 7, a
 	jr z, Jump_14_68a5
@@ -3504,7 +3516,7 @@ Jump_14_68a5:
 	jr c, Jump_14_68aa
 	xor a
 Jump_14_68aa:
-	ld [wD96E], a
+	ld [wCalendarStamp], a
 	cp $09
 	jr nz, Jump_14_68bc
 	ld a, [wC429]
@@ -3519,7 +3531,7 @@ Jump_14_68bc:
 	and $f8
 	jr z, Jump_14_688d
 Jump_14_68c7:
-	call Call_14_6208
+	call CalendarMemoDrawStamp
 	ld hl, hGameSubState
 	inc [hl]
 	ret
@@ -3527,7 +3539,7 @@ Jump_14_68cf:
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_14_68e4
-	call Call_14_683c
+	call CalendarMemoExit
 	ld a, $0c
 	ldh [hGameSubState], a
 	xor a
@@ -3538,46 +3550,46 @@ Jump_14_68cf:
 Jump_14_68e4:
 	and $01
 	ret z
-	call Call_14_68eb
+	call CalendarMemoOpenPopup
 	ret
 
-Call_14_68eb:
+CalendarMemoOpenPopup:
 	ld a, $31
 	ldh [hSFX2Request], a
 	ldh a, [hGameState]
-	ld [wC416], a
+	ld [wPopupReturnState], a
 	ldh a, [hGameSubState]
-	ld [wC417], a
+	ld [wPopupReturnSubState], a
 	ld a, $2e
 	ldh [hGameState], a
 	xor a
 	ldh [hGameSubState], a
-	ld [wC418], a
+	ld [wPopupChoice], a
 	ld a, $06
-	ld [wC432], a
+	ld [wPopupContext], a
 	ld a, $e7
 	ldh [rLCDC], a
 	call RumbleShort
 	ld a, $14
 	rst $10
-	dwb Call_07_57ef
+	dwb SaveGlobalSaveData
 	ld a, $14
 	rst $10
-	dwb Call_07_5e6d
+	dwb LoadRecordC471ByD928
 	ret
 Jump_14_691c:
-	call Call_14_5ef1
+	call CalendarQueueTilemapCopy
 	ldh a, [hGameSubState]
 	cp $13
 	jr c, Jump_14_6928
-	call Call_14_6930
+	call CalendarMemoDrawBobbingSign
 Jump_14_6928:
-	call Call_14_67d4
+	call CalendarMemoBlinkCursor
 	ld hl, hGameSubState
 	dec [hl]
 	ret
 
-Call_14_6930:
+CalendarMemoDrawBobbingSign:
 	ld a, [wD970]
 	ld e, a
 	ld hl, wD96F
@@ -3662,32 +3674,32 @@ Jump_14_6949:
 	ld [wC02B], a
 	ret
 
-Call_14_69e1:
+CalendarLoadDateEntry:
 	push af
 	ld b, $00
-	ld hl, wD960
+	ld hl, wCalendarStamps
 	ld c, a
 	add hl, bc
 	ld a, [hl]
-	ld [wD96E], a
+	ld [wCalendarStamp], a
 	pop af
 	sla a
 	sla a
 	ld c, a
-	ld hl, wC439
+	ld hl, wCalendarEntries
 	add hl, bc
 	ld a, [hli]
 	ld [wD906], a
 	ld a, [hli]
-	ld [wD905], a
+	ld [wCalendarYear], a
 	ld a, [hli]
 	dec a
-	ld [wD907], a
+	ld [wCalendarMonth], a
 	ld a, [hli]
-	ld [wD908], a
+	ld [wCalendarDay], a
 	ret
 
-Call_14_6a09:
+CalendarMemoBlankTitleRow:
 	ld hl, wD021
 	ld de, wD041
 	ld c, $12
@@ -3700,9 +3712,9 @@ Jump_14_6a13:
 	jr nz, Jump_14_6a13
 	ret
 
-Call_14_6a1a:
+CalendarMemoDrawTitleRow:
 	ld hl, wD021
-	ld de, Data_14_63d1
+	ld de, CalendarMemoTitleRow
 	ld c, $12
 Jump_14_6a22:
 	ld a, [de]
@@ -3722,9 +3734,9 @@ Jump_14_6a30:
 	ret
 Jump_14_6a37:
 	ld a, $90
-	ld [wC178], a
-	call Call_14_6930
-	call Call_14_67d4
+	ld [wWindowY], a
+	call CalendarMemoDrawBobbingSign
+	call CalendarMemoBlinkCursor
 	ldh a, [hJoypadPressed]
 	and $30
 	jr z, Jump_14_6a8d
@@ -3738,7 +3750,7 @@ Jump_14_6a50:
 	ld a, $47
 	ldh [hSFX1Request], a
 Jump_14_6a57:
-	ld a, [wD928]
+	ld a, [wCalendarEntry]
 	add a, b
 	bit 7, a
 	jr z, Jump_14_6a61
@@ -3748,7 +3760,7 @@ Jump_14_6a61:
 	jr c, Jump_14_6a66
 	xor a
 Jump_14_6a66:
-	ld [wD928], a
+	ld [wCalendarEntry], a
 	ld e, a
 	sla e
 	sla e
@@ -3757,12 +3769,12 @@ Jump_14_6a66:
 	ld a, [hl]
 	and a
 	jr z, Jump_14_6a57
-	ld a, [wD928]
-	call Call_14_69e1
-	call Call_14_614d
-	call Call_14_624a
-	call Call_14_6208
-	call Call_14_6a09
+	ld a, [wCalendarEntry]
+	call CalendarLoadDateEntry
+	call CalendarMemoDrawDateTiles
+	call CalendarMemoLoadMessage
+	call CalendarMemoDrawStamp
+	call CalendarMemoBlankTitleRow
 	ld hl, hGameSubState
 	inc [hl]
 	ret
@@ -3770,24 +3782,24 @@ Jump_14_6a8d:
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_14_6a98
-	call Call_14_683c
+	call CalendarMemoExit
 	jr Jump_14_6aa7
 Jump_14_6a98:
 	bit 0, a
 	jr z, Jump_14_6abe
-	call Call_14_6a1a
-	call Call_14_68eb
+	call CalendarMemoDrawTitleRow
+	call CalendarMemoOpenPopup
 	ld a, $07
-	ld [wC432], a
+	ld [wPopupContext], a
 Jump_14_6aa7:
 	ld a, [wD92D]
 	ld [wD906], a
 	ld a, [wD92E]
-	ld [wD905], a
+	ld [wCalendarYear], a
 	ld a, [wD92F]
-	ld [wD907], a
+	ld [wCalendarMonth], a
 	ld a, $00
-	ld a, [wD908]
+	ld a, [wCalendarDay]
 Jump_14_6abe:
 	ret
 
@@ -3803,7 +3815,7 @@ JumpTable_14_6ac2:
 	dw Jump_14_6ba1
 	dw Jump_14_7213
 
-Call_14_6ad0:
+RankingTableCopyTilemapHDMA:
 	ld a, $01
 	ldh [rVBK], a
 	ld a, $00
@@ -3836,11 +3848,11 @@ Jump_14_6b76:
 	call ClearMemory
 	ld a, $14
 	rst $10
-	dwb Call_07_56d9
+	dwb LoadGlobalSaveData
 	xor a
-	ld [wC432], a
+	ld [wPopupContext], a
 	ld [wC4EC], a
-	call Call_14_6c52
+	call RankingTableNextSubState
 	jr Jump_14_6ba9
 Jump_14_6ba1:
 	call SilenceAndDisableLCD
@@ -3849,9 +3861,9 @@ Jump_14_6ba1:
 	ldh [hFF93], a
 Jump_14_6ba9:
 	xor a
-	ld [wC418], a
+	ld [wPopupChoice], a
 	ld [wC4EC], a
-	call Call_14_4412
+	call LoadPopupWindowGfx
 	ld a, $31
 	ld bc, ToyBoxScreen
 	ld de, $8000
@@ -3881,8 +3893,8 @@ Jump_14_6ba9:
 	call CopyBytes
 	xor a
 	ldh [rSVBK], a
-	call Call_14_6ef2
-	call Call_14_6ad0
+	call RankingTableBuildScreen
+	call RankingTableCopyTilemapHDMA
 	ld hl, Data_14_6af6
 	ld de, wBGPalettes
 	ld bc, $0080
@@ -3897,7 +3909,7 @@ Jump_14_6ba9:
 	ldh [hFFBB], a
 	ld [wD90C], a
 	ld a, $02
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ld a, $01
 	ld [wCDF3], a
 	ld a, $00
@@ -3918,7 +3930,7 @@ Jump_14_6ba9:
 	xor a
 	ld [wD92A], a
 
-Call_14_6c52:
+RankingTableNextSubState:
 	ld hl, hGameSubState
 	inc [hl]
 	ret
@@ -3954,11 +3966,12 @@ Jump_14_6d35:
 	dec c
 	jr nz, Jump_14_6d35
 	ret
-Data_14_6d3c:
+
+RankingRowFlagMasks:
 	db $00, $80, $00, $40, $00, $20, $00, $10, $00, $08, $00, $04, $00, $02, $00, $01
 	db $80, $00, $40, $00
 
-Call_14_6d50:
+RankingMergeCopyEntry:
 	push bc
 	push de
 	push hl
@@ -3971,7 +3984,7 @@ Call_14_6d50:
 	ldh [rSVBK], a
 	sla c
 	ld b, $00
-	ld hl, Data_14_6d3c
+	ld hl, RankingRowFlagMasks
 	add hl, bc
 	ld a, [wD931]
 	or [hl]
@@ -4101,7 +4114,7 @@ Data_14_6e0c:
 	db $ec, $da, $ef, $de, $f4, $ed, $e1, $de, $ec, $de, $f4, $ec, $dc, $e8, $eb, $de
 	db $ec, $fe
 
-Call_14_6e1e:
+RankingTableDrawSavePrompt:
 	ld hl, $9c00
 	ld a, $01
 	ldh [rVBK], a
@@ -4142,11 +4155,11 @@ Jump_14_6e41:
 	ld a, $ec
 	ld [hl], a
 	ld a, $74
-	ld [wC178], a
+	ld [wWindowY], a
 	ret
 
-Call_14_6e62:
-	call Call_14_6e1e
+RankingTableMergeLists:
+	call RankingTableDrawSavePrompt
 	ld hl, hFF97
 	ld bc, wD800
 	ld [hl], c
@@ -4169,7 +4182,7 @@ Call_14_6e62:
 	ld [hl], b
 	inc hl
 	xor a
-	ld [wD928], a
+	ld [wCalendarEntry], a
 	dec a
 	ld [hli], a
 	ld [hl], a
@@ -4235,7 +4248,7 @@ Jump_14_6ed1:
 	inc de
 	ld b, $01
 Jump_14_6edb:
-	call Call_14_6d50
+	call RankingMergeCopyEntry
 	inc c
 	ld a, c
 	cp $0a
@@ -4245,7 +4258,7 @@ Jump_14_6edb:
 	ret
 	db $c4, $c6, $70, $72, $74, $76, $78, $7a, $7c, $c2
 
-Call_14_6ef2:
+RankingTableBuildScreen:
 	ld bc, $0240
 	ld hl, wD000
 	ld de, wD240
@@ -4295,18 +4308,18 @@ Jump_14_6efb:
 	ld de, Data_14_6d1f
 	ld hl, wD460
 	call Copy20Bytes
-	call Call_1558
+	call ValidateRankingSave
 	ld a, $14
 	rst $10
-	dwb Call_07_588c
+	dwb LoadRankingTable
 	xor a
 	ld [wD931], a
 	ld [wD932], a
 	ldh a, [hGameSubState]
 	cp $05
-	call z, Call_14_6e62
+	call z, RankingTableMergeLists
 
-Call_14_6f89:
+RankingTableDrawEntries:
 	ld hl, wD080
 	ld de, wD2C0
 	xor a
@@ -4334,12 +4347,12 @@ Jump_14_6fa9:
 	inc de
 	push hl
 	push de
-	call Call_14_7053
+	call RankingLoadEntry
 	ld de, wD922
 	call FormatNumber
 	pop de
 	pop hl
-	call Call_14_70d3
+	call RankingDrawScoreDigits
 	ld bc, wD916
 	ld a, $06
 	ldh [hFF9C], a
@@ -4398,7 +4411,7 @@ Data_14_7000:
 	jp nz, Jump_14_6f92
 	ret
 
-Call_14_7010:
+RankingCopyFromWRAM7:
 	ld hl, rSVBK
 Jump_14_7013:
 	ld [hl], $07
@@ -4417,7 +4430,7 @@ Data_14_7023:
 	db $40, $41, $42, $43, $50, $51, $52, $53, $60, $61, $62, $63, $70, $71, $72, $73
 	db $80, $81, $82, $83, $90, $91, $92, $93, $a0, $a1, $a2, $a3, $b0, $b1, $b2, $b3
 
-Call_14_7053:
+RankingLoadEntry:
 	ldh a, [hFF9B]
 	sla a
 	sla a
@@ -4433,7 +4446,7 @@ Call_14_7053:
 	ld de, wD916
 	ld a, $0c
 	ldh [hFF9C], a
-	call Call_14_7010
+	call RankingCopyFromWRAM7
 	ldh a, [hFF9B]
 	ld c, a
 	sla a
@@ -4447,7 +4460,7 @@ Call_14_7053:
 	ld de, wD922
 	ld a, $03
 	ldh [hFF9C], a
-	call Call_14_7010
+	call RankingCopyFromWRAM7
 	ldh a, [hFF9B]
 	ld c, a
 	sla a
@@ -4461,7 +4474,7 @@ Call_14_7053:
 	ld de, wD925
 	ld a, $03
 	ldh [hFF9C], a
-	call Call_14_7010
+	call RankingCopyFromWRAM7
 	ldh a, [hFF9B]
 	ld c, a
 	ld b, $00
@@ -4491,7 +4504,7 @@ Call_14_7053:
 	ld [wD926], a
 	ret
 
-Call_14_70d3:
+RankingDrawScoreDigits:
 	ld a, $06
 	ldh [hFF9F], a
 	ld bc, wNumberString
@@ -4515,7 +4528,7 @@ Jump_14_70da:
 	inc de
 	ret
 
-Call_14_70f0:
+RankingTableBlinkPageArrow:
 	ld hl, wD92B
 	dec [hl]
 	ld a, [hl]
@@ -4548,7 +4561,7 @@ Jump_14_711c:
 	ld [hl], b
 	ret
 Jump_14_7123:
-	call Call_14_70f0
+	call RankingTableBlinkPageArrow
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_14_713b
@@ -4556,7 +4569,7 @@ Jump_14_7123:
 	ldh [hGameState], a
 	xor a
 	ldh [hGameSubState], a
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ld a, $63
 	ldh [hSFX1Request], a
 	ret
@@ -4568,14 +4581,14 @@ Jump_14_713b:
 	bit 0, a
 	jr z, Jump_14_7163
 	xor a
-	ld [wC418], a
+	ld [wPopupChoice], a
 Jump_14_714b:
 	ld a, $31
 	ldh [hSFX2Request], a
 	ldh a, [hGameState]
-	ld [wC416], a
+	ld [wPopupReturnState], a
 	ldh a, [hGameSubState]
-	ld [wC417], a
+	ld [wPopupReturnSubState], a
 	ld a, $2e
 	ldh [hGameState], a
 	xor a
@@ -4594,9 +4607,9 @@ Jump_14_716d:
 	ld a, $01
 Jump_14_7175:
 	ldh [hGameSubState], a
-	ld a, [wC432]
+	ld a, [wPopupContext]
 	xor $01
-	ld [wC432], a
+	ld [wPopupContext], a
 	ld a, $47
 	ldh [hSFX1Request], a
 Jump_14_7183:
@@ -4604,17 +4617,17 @@ Jump_14_7183:
 	bit 0, a
 	jr z, Jump_14_7190
 	ld a, $01
-	ld [wC418], a
+	ld [wPopupChoice], a
 	jr Jump_14_714b
 Jump_14_7190:
 	ret
 
-Call_14_7191:
+RankingTableHideNewEntries:
 	xor a
 	ld c, a
 	ld b, a
 Jump_14_7194:
-	ld hl, Data_14_6d3c
+	ld hl, RankingRowFlagMasks
 	add hl, bc
 	add hl, bc
 	ld a, [wD931]
@@ -4646,7 +4659,7 @@ Jump_14_71bc:
 	jr nz, Jump_14_7194
 	ret
 
-Call_14_71c3:
+RankingTableBlinkNewEntries:
 	ld hl, wD92B
 	dec [hl]
 	ld a, [hl]
@@ -4659,10 +4672,10 @@ Call_14_71c3:
 	ld [wD92A], a
 	and a
 	jr nz, Jump_14_71dd
-	call Call_14_6f89
+	call RankingTableDrawEntries
 	jr Jump_14_71e0
 Jump_14_71dd:
-	call Call_14_7191
+	call RankingTableHideNewEntries
 Jump_14_71e0:
 	ld a, $01
 	ld [wC423], a
@@ -4676,9 +4689,9 @@ Jump_14_71e0:
 	ld [wC428], a
 	ret
 
-Call_14_71fa:
+RankingTableDrawSaveCursor:
 	ld hl, wShadowOAM
-	ld a, [wD928]
+	ld a, [wCalendarEntry]
 	sla a
 	sla a
 	sla a
@@ -4692,8 +4705,8 @@ Call_14_71fa:
 	ld [hl], a
 	ret
 Jump_14_7213:
-	call Call_14_71c3
-	call Call_14_71fa
+	call RankingTableBlinkNewEntries
+	call RankingTableDrawSaveCursor
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_14_7225
@@ -4705,22 +4718,22 @@ Jump_14_7225:
 	jr z, Jump_14_7236
 	ld a, $47
 	ldh [hSFX1Request], a
-	ld a, [wD928]
+	ld a, [wCalendarEntry]
 	xor $01
-	ld [wD928], a
+	ld [wCalendarEntry], a
 	ret
 Jump_14_7236:
 	ldh a, [hJoypadPressed]
 	and $01
 	ret z
-	ld a, [wD928]
+	ld a, [wCalendarEntry]
 	and a
 	jr z, Jump_14_724b
 	ld a, $44
 	ldh [hSFX1Request], a
 	ld a, $14
 	rst $10
-	dwb Call_07_59ea
+	dwb SaveRankingTable
 Jump_14_724b:
 	xor a
 	ldh [hGameSubState], a
@@ -4731,9 +4744,9 @@ Jump_14_724f:
 	ldh [rIE], a
 	ldh [hFF93], a
 	ld a, $01
-	ld [wC418], a
+	ld [wPopupChoice], a
 	ld [wC4EC], a
-	call Call_14_4412
+	call LoadPopupWindowGfx
 	ld a, $31
 	ld bc, ToyBoxScreen
 	ld de, $8000
@@ -4781,8 +4794,8 @@ Jump_14_72c1:
 	add hl, de
 	dec b
 	jr nz, Jump_14_72bf
-	call Call_14_7358
-	call Call_14_6ad0
+	call RankingRecordsDrawCourseMarks
+	call RankingTableCopyTilemapHDMA
 	ld a, $0e
 	ld [wCopyBank], a
 	ld hl, $5ad0
@@ -4802,14 +4815,14 @@ Jump_14_72c1:
 	ldh [hCameraX], a
 	ld a, $fe
 	ldh [hCameraY], a
-	call Call_14_741a
+	call RankingRecordsDrawTotalScore
 	ld a, $09
 	ldh [rIE], a
 	ldh [hFF93], a
 	ldh a, [rLCDC]
 	or $a0
 	ldh [rLCDC], a
-	jp Call_14_6c52
+	jp RankingTableNextSubState
 Data_14_7310:
 	db $02, $00, $06, $00, $0a, $00, $0e, $00, $42, $00, $46, $00, $4a, $00, $4e, $00
 	db $82, $00, $86, $00, $8a, $00, $8e, $00, $c2, $00, $c6, $00, $ca, $00, $ce, $00
@@ -4817,18 +4830,18 @@ Data_14_7310:
 	db $82, $01, $86, $01, $8a, $01, $8e, $01, $c2, $01, $c6, $01, $ca, $01, $ce, $01
 	db $01, $02, $04, $08, $10, $20, $40, $80
 
-Call_14_7358:
+RankingRecordsDrawCourseMarks:
 	xor a
 	ld [wLevel], a
 Jump_14_735c:
 	ld a, $14
 	rst $10
-	dwb Call_07_5b10
+	dwb LoadLevelChallengeRecord
 	ld a, [wLevel]
 	and $03
 	ld c, a
 	ld b, $00
-	ld hl, wC18E
+	ld hl, wChallengeOpenLevels
 	add hl, bc
 	ld a, [wLevel]
 	srl a
@@ -4884,7 +4897,7 @@ Jump_14_735c:
 	ld a, d
 	adc a, $00
 	ld d, a
-	ld a, [wC189]
+	ld a, [wChallengeRedCoins]
 	cp $05
 	jr nc, Jump_14_73ce
 	ld a, $71
@@ -4900,7 +4913,7 @@ Jump_14_73ce:
 	ld [de], a
 	inc de
 Jump_14_73d5:
-	ld a, [wC18D]
+	ld a, [wChallengeScoreGoalMet]
 	and a
 	jr nz, Jump_14_73e4
 	ld a, $71
@@ -4916,7 +4929,7 @@ Jump_14_73e4:
 	ld [de], a
 	inc de
 Jump_14_73eb:
-	ld a, [wC194]
+	ld a, [wChallengeHasEgg]
 	and a
 	jr nz, Jump_14_73f9
 	ld a, $71
@@ -4942,11 +4955,11 @@ Jump_14_73ff:
 	ld [hl], a
 	ld a, $14
 	rst $10
-	dwb Call_07_5b10
+	dwb LoadLevelChallengeRecord
 	ret
 
-Call_14_741a:
-	call Call_14_7457
+RankingRecordsDrawTotalScore:
+	call RankingRecordsDrawScoreGauge
 	ld de, wC1A1
 	call FormatNumber
 	ld hl, wD20C
@@ -4980,7 +4993,7 @@ Data_14_744f:
 Data_14_7453:
 	db $0f, $7f, $2d, $7d
 
-Call_14_7457:
+RankingRecordsDrawScoreGauge:
 	ld hl, wC1A1
 	ld a, [hli]
 	cp [hl]

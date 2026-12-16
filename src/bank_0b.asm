@@ -4,7 +4,7 @@
 SECTION "ROM Bank $0b", ROMX[$4000], BANK[$0b]
 
 
-Call_0b_4000:
+CountBooRaceTime:
 	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_0b_401e
@@ -14,7 +14,7 @@ Call_0b_4000:
 	ld a, [wPlayerState]
 	cp $05
 	jr z, Jump_0b_401e
-	ld hl, wC3AE
+	ld hl, wBooRaceTime
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
@@ -25,13 +25,13 @@ Call_0b_4000:
 Jump_0b_401e:
 	ret
 
-Call_0b_401f:
+ClearBooRaceTime:
 	xor a
-	ld [wC3AE], a
+	ld [wBooRaceTime], a
 	ld [wC3AF], a
 	ret
 
-Call_0b_4027:
+KillPlayerTimeUp:
 	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_0b_4047
@@ -40,7 +40,7 @@ Call_0b_4027:
 	ld a, $e0
 	ldh [hPlayerYSpeed], a
 	ld a, $18
-	ld [wC1CF], a
+	ld [wPlayerDeathTimer], a
 	xor a
 	ldh [hPlayerXSpeed], a
 	ld [wPlayerBig], a
@@ -67,13 +67,13 @@ Jump_0b_4047:
 	ld [wC5BB], a
 	ret
 
-Call_0b_4074:
+HurtPlayer:
 	ld a, [wGameMode]
 	cp $02
 	jp z, Jump_0b_40ff
 
-Call_0b_407c:
-	ld a, [wC1D5]
+HurtMainPlayer:
+	ld a, [wPlayerBlinkTimer]
 	and a
 	jr nz, Jump_0b_40fe
 	ld a, [wC1F3]
@@ -102,12 +102,12 @@ Call_0b_407c:
 	ld a, $04
 	ld [wC1C4], a
 	ld a, $a0
-	ld [wC1D5], a
+	ld [wPlayerBlinkTimer], a
 	ld a, [wPlayerFire]
 	push af
 	xor a
 	ld [wPlayerFire], a
-	call Call_0b_4222
+	call LoadPlayerPalette
 	pop af
 	ld [wPlayerFire], a
 	ld a, $25
@@ -122,16 +122,16 @@ Jump_0b_40d8:
 	ld a, $c8
 	ldh [hPlayerYSpeed], a
 	xor a
-	ldh [hFFAE], a
+	ldh [hPlayerYFraction], a
 	ld [wC200], a
 	ldh [hPlayerXSpeed], a
-	ldh [hFFAD], a
+	ldh [hPlayerXFraction], a
 	ld [wC1FD], a
 	ld [wTimerRunning], a
 	inc a
 	ld [wC1F3], a
 	ld a, $30
-	ld [wC1CF], a
+	ld [wPlayerDeathTimer], a
 	ld a, $49
 	ldh [hSFX1Request], a
 Jump_0b_40fe:
@@ -185,12 +185,12 @@ Jump_0b_40ff:
 	add hl, de
 	ld [hl], $a0
 	ld a, [wD2F5]
-	ld [wC366], a
+	ld [wVsCurrentPlayer], a
 	ld a, [wPlayerFire]
 	push af
 	xor a
 	ld [wPlayerFire], a
-	call Call_0b_4222
+	call LoadPlayerPalette
 	pop af
 	ld [wPlayerFire], a
 	ld a, $25
@@ -219,20 +219,22 @@ Jump_0b_417d:
 	ldh [hSFX1Request], a
 Jump_0b_4199:
 	rst $18
-Data_0b_419a:
+
+PlayerPaletteColours:
 	INCBIN "data/bank_0b_419a.bin", $0, $80
-Data_0b_421a:
+
+PlayerPaletteOffsets:
 	INCBIN "data/bank_0b_419a.bin", $80, $4
 
-Call_0b_421e:
-	call Call_0b_4222
+FarLoadPlayerPalette:
+	call LoadPlayerPalette
 	rst $18
 
-Call_0b_4222:
+LoadPlayerPalette:
 	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_0b_4260
-	ld a, [wC383]
+	ld a, [wPlayerCharacter]
 	sla a
 	ld e, a
 Jump_0b_422f:
@@ -240,13 +242,13 @@ Jump_0b_422f:
 	add a, e
 	ld e, a
 	ld d, $00
-	ld hl, Data_0b_421a
+	ld hl, PlayerPaletteOffsets
 	add hl, de
 Jump_0b_423a:
 	ld a, [hl]
 	ld l, a
 	ld h, $00
-	ld de, Data_0b_419a
+	ld de, PlayerPaletteColours
 	add hl, de
 	ld a, [hli]
 	ld [wDFE2], a
@@ -264,29 +266,29 @@ Jump_0b_423a:
 	set 0, [hl]
 	ret
 Jump_0b_4260:
-	ld hl, wC366
-	ld a, [wDA6A]
+	ld hl, wVsCurrentPlayer
+	ld a, [wLinkMaster]
 	xor $01
 	xor [hl]
-	jr nz, Call_0b_426f
+	jr nz, LoadLuigiObjPalette
 
-Call_0b_426b:
+LoadMarioObjPalette:
 	ld e, $00
 	jr Jump_0b_422f
 
-Call_0b_426f:
+LoadLuigiObjPalette:
 	ld e, $02
 	ld a, [wPlayerFire]
 	add a, e
 	ld e, a
 	ld d, $00
-	ld hl, Data_0b_421a
+	ld hl, PlayerPaletteOffsets
 	add hl, de
 Jump_0b_427c:
 	ld a, [hl]
 	ld l, a
 	ld h, $00
-	ld de, Data_0b_419a
+	ld de, PlayerPaletteColours
 	add hl, de
 	ld a, [hli]
 	ld [wDFDA], a
@@ -304,53 +306,55 @@ Jump_0b_427c:
 	set 0, [hl]
 	ret
 
-Call_0b_42a2:
-	call Call_0b_426b
+FarLoadMarioObjPalette:
+	call LoadMarioObjPalette
 	rst $18
 
-Call_0b_42a6:
-	call Call_0b_426f
+FarLoadLuigiObjPalette:
+	call LoadLuigiObjPalette
 	rst $18
 
-Call_0b_42aa:
-	call Call_0b_426b
-	call Call_0b_426f
+FarLoadMarioLuigiPalettes:
+	call LoadMarioObjPalette
+	call LoadLuigiObjPalette
 	rst $18
 
-Call_0b_42b1:
-	call Call_0b_426b
-	call Call_0b_426f
+LoadMarioLuigiPalettes:
+	call LoadMarioObjPalette
+	call LoadLuigiObjPalette
 	ret
 
-Call_0b_42b8:
-	ld a, [wDA6A]
+LoadVsPlayerPalettes:
+	ld a, [wLinkMaster]
 	and a
 	jr z, Jump_0b_42d1
 	ld a, [wC516]
 	ld [wPlayerFire], a
-	call Call_0b_426b
+	call LoadMarioObjPalette
 	ld a, [wC596]
 	ld [wPlayerFire], a
-	call Call_0b_426f
+	call LoadLuigiObjPalette
 	ret
 Jump_0b_42d1:
 	ld a, [wC516]
 	ld [wPlayerFire], a
-	call Call_0b_426f
+	call LoadLuigiObjPalette
 	ld a, [wC596]
 	ld [wPlayerFire], a
-	call Call_0b_426b
+	call LoadMarioObjPalette
 	ret
-Data_0b_42e4:
+
+StarPaletteOffsets:
 	db $02, $0a, $12, $1a, $22, $2a, $32, $3a
-Data_0b_42ec:
+
+PowerUpFlashOffsets:
 	db $02, $0a, $52, $1a, $22, $2a, $72, $3a
 
-Call_0b_42f4:
-	call Call_0b_42f8
+FarLoadPowerUpFlashPalette:
+	call LoadPowerUpFlashPalette
 	rst $18
 
-Call_0b_42f8:
+LoadPowerUpFlashPalette:
 	ld a, [wC1D4]
 	and $03
 	ld e, a
@@ -358,24 +362,24 @@ Call_0b_42f8:
 	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_0b_4317
-	ld a, [wC383]
+	ld a, [wPlayerCharacter]
 	sla a
 	sla a
 	add a, e
 	ld e, a
-	ld hl, Data_0b_42ec
+	ld hl, PowerUpFlashOffsets
 	add hl, de
 	jp Jump_0b_423a
 Jump_0b_4317:
-	ld a, [wC366]
+	ld a, [wVsCurrentPlayer]
 	and a
 	jr z, Jump_0b_4325
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	and a
 	jr z, Jump_0b_4338
 	jr Jump_0b_432d
 Jump_0b_4325:
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	xor $01
 	and a
 	jr z, Jump_0b_4338
@@ -383,19 +387,19 @@ Jump_0b_432d:
 	ld a, $04
 	add a, e
 	ld e, a
-	ld hl, Data_0b_42ec
+	ld hl, PowerUpFlashOffsets
 	add hl, de
 	jp Jump_0b_427c
 Jump_0b_4338:
-	ld hl, Data_0b_42ec
+	ld hl, PowerUpFlashOffsets
 	add hl, de
 	jp Jump_0b_423a
 
-Call_0b_433f:
-	call Call_0b_4343
+FarLoadStarPalette:
+	call LoadStarPalette
 	rst $18
 
-Call_0b_4343:
+LoadStarPalette:
 	ld a, [wC1DC]
 	ld e, a
 	ld a, [wPlayerFire]
@@ -408,51 +412,52 @@ Call_0b_4343:
 	ld a, [wGameMode]
 	cp $02
 	jr nz, Jump_0b_4368
-	ld hl, wC366
-	ld a, [wDA6A]
+	ld hl, wVsCurrentPlayer
+	ld a, [wLinkMaster]
 	xor $01
 	xor [hl]
 	jr nz, Jump_0b_4378
 	jr Jump_0b_4371
 Jump_0b_4368:
-	ld a, [wC383]
+	ld a, [wPlayerCharacter]
 	sla a
 	sla a
 	add a, e
 	ld e, a
 Jump_0b_4371:
-	ld hl, Data_0b_42e4
+	ld hl, StarPaletteOffsets
 	add hl, de
 	jp Jump_0b_423a
 Jump_0b_4378:
 	ld a, $04
 	add a, e
 	ld e, a
-	ld hl, Data_0b_42e4
+	ld hl, StarPaletteOffsets
 	add hl, de
 	jp Jump_0b_427c
 
-Call_0b_4383:
+ResetDemoInput:
 	xor a
 	ld [wC3EF], a
 	ldh [hFrameCounter], a
-	ld hl, wC3EB
+	ld hl, wDemoInputIndex
 	ld [hli], a
 	ld [hl], a
 	ret
-Data_0b_438f:
+
+LevelDemoInputs:
 	INCBIN "data/bank_0b_438f.bin"
 	ds 87, $00
 	INCBIN "data/bank_0b_453c.bin"
 
-Call_0b_488f:
+ReadLevelDemoJoypad:
 	ld a, [wC3EF]
 	ld b, a
-	ld hl, wC3EB
+	ld hl, wDemoInputIndex
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-	ld hl, Data_0b_438f
+	ld hl, LevelDemoInputs
 	add hl, de
 	ld a, [hl]
 	ldh [hJoypadHeld], a
@@ -463,7 +468,7 @@ Call_0b_488f:
 	and c
 	ldh [hJoypadPressed], a
 Jump_0b_48a9:
-	ld hl, wC3EB
+	ld hl, wDemoInputIndex
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
@@ -483,12 +488,14 @@ Jump_0b_48a9:
 	ldh [hGameSubState], a
 Jump_0b_48c4:
 	rst $18
-Data_0b_48c5:
+
+VsDemoInputs1:
 	INCBIN "data/bank_0b_48c5.bin", $0, $500
-Data_0b_4dc5:
+
+VsDemoInputs2:
 	INCBIN "data/bank_0b_48c5.bin", $500, $500
 
-Call_0b_52c5:
+ReadVsDemoJoypads:
 	ld a, [wC38D]
 	and a
 	jp nz, Jump_0b_52cd
@@ -496,36 +503,36 @@ Call_0b_52c5:
 Jump_0b_52cd:
 	ld a, [wC3EF]
 	ld b, a
-	ld hl, wC3EB
+	ld hl, wDemoInputIndex
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-	ld hl, Data_0b_48c5
+	ld hl, VsDemoInputs1
 	add hl, de
 	ld a, [hl]
-	ld [wDA74], a
+	ld [wVsJoypadHeld1], a
 	ld [wC3EF], a
 	ld c, a
 	ld a, b
 	xor c
 	and c
-	ld [wDA76], a
+	ld [wVsJoypadPressed1], a
 	ld a, [wC3F0]
 	ld b, a
-	ld hl, Data_0b_4dc5
+	ld hl, VsDemoInputs2
 	add hl, de
 	ld a, [hl]
-	ld [wDA75], a
+	ld [wVsJoypadHeld2], a
 	ld [wC3F0], a
 	ld c, a
 	ld a, b
 	xor c
 	and c
-	ld [wDA77], a
+	ld [wVsJoypadPressed2], a
 	jp Jump_0b_48a9
 
-Call_0b_5302:
-	ld hl, wC3ED
+RecordDemoJoypad:
+	ld hl, wDemoRecordIndex
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
@@ -545,15 +552,15 @@ Jump_0b_5312:
 	xor a
 	ldh [rSVBK], a
 	inc de
-	ld hl, wC3ED
+	ld hl, wDemoRecordIndex
 	ld [hl], e
 	inc hl
 	ld [hl], d
 Jump_0b_5327:
 	rst $18
 
-Call_0b_5328:
-	ld a, [wC366]
+CheckVsGoalWinner:
+	ld a, [wVsCurrentPlayer]
 	srl a
 	rr a
 	xor $80
@@ -565,7 +572,7 @@ Call_0b_5328:
 	cp $0a
 	jp z, Jump_0b_5360
 	ld e, $00
-	ld a, [wC366]
+	ld a, [wVsCurrentPlayer]
 	and a
 	jr nz, Jump_0b_5347
 	inc e
@@ -589,10 +596,11 @@ Jump_0b_5360:
 	ld a, $01
 	ldh [hFFA6], a
 	rst $18
-Data_0b_5365:
+
+BowserObjPalette:
 	db $2b, $7f, $ff, $7f, $df, $0a, $00, $0a
 
-Call_0b_536d:
+LoadBowserPalette:
 	ld a, [wLostLevels]
 	and a
 	jr z, Jump_0b_5383
@@ -609,7 +617,7 @@ Jump_0b_5383:
 	ld bc, $0000
 	ld de, $0038
 Jump_0b_538a:
-	ld hl, Data_0b_5365
+	ld hl, BowserObjPalette
 	add hl, bc
 	ld a, [hl]
 	ld hl, wObjPalettes
@@ -625,20 +633,25 @@ Jump_0b_538a:
 	pop bc
 Jump_0b_53a1:
 	rst $18
-Data_0b_53a2:
+
+VsCourseSelectTilemap:
 	INCBIN "data/bank_0b_53a2.bin"
 	ds 108, $00
 	INCBIN "data/bank_0b_5576.bin", $0, $fc
-Data_0b_5672:
+
+VsCourseSelectBGPalettes:
 	INCBIN "data/bank_0b_5576.bin", $fc, $40
-Data_0b_56b2:
+
+VsCourseSelectObjPalettes:
 	INCBIN "data/bank_0b_5576.bin", $13c, $40
-Data_0b_56f2:
+
+VsTallyStripTemplate:
 	INCBIN "data/bank_0b_5576.bin", $17c, $20
-Data_0b_5712:
+
+BooTallyStripTemplate:
 	INCBIN "data/bank_0b_5576.bin", $19c, $1c
 
-Call_0b_572e:
+ResetVsTallies:
 	ld a, $00
 	ld [wC38F], a
 	ld [wC390], a
@@ -657,7 +670,7 @@ Jump_0b_5741:
 	cp $07
 	jr z, Jump_0b_575d
 	ld e, $00
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	and a
 	jr nz, Jump_0b_5759
 	inc e
@@ -667,7 +680,7 @@ Jump_0b_5759:
 Jump_0b_575d:
 	rst $18
 
-Call_0b_575e:
+LoadVsCourseSelect:
 	call DisableLCD
 	xor a
 	ldh [rIE], a
@@ -691,29 +704,29 @@ Call_0b_575e:
 	call LoadTilesetBothBanks
 	ld a, $0b
 	ld b, a
-	ld de, Data_0b_5672
+	ld de, VsCourseSelectBGPalettes
 	call LoadPalettes
 	ld a, $0b
 	ld b, a
-	ld de, Data_0b_56b2
+	ld de, VsCourseSelectObjPalettes
 	call LoadObjPalettes
-	call Call_0b_600c
-	ld a, [wC36C]
-	ld [wC36D], a
+	call SelectVsCourse
+	ld a, [wVsPowerUp1]
+	ld [wVsPowerUp2], a
 	ld a, $0b
 	rst $10
-	dwb Call_0b_42aa
+	dwb FarLoadMarioLuigiPalettes
 	ld a, $0b
 	ld b, a
 	ld de, $9820
-	ld hl, Data_0b_53a2
+	ld hl, VsCourseSelectTilemap
 	call CopyScreenTilemap
 	ld a, $7c
 	ld [wMusicRequest], a
 	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_0b_57ea
-	call Call_0b_5834
+	call DrawVsTallies
 	ld a, $0b
 	call DrawVRAMStripsThenBankswitch
 	ld hl, wC168
@@ -728,16 +741,16 @@ Call_0b_575e:
 	ld a, $82
 	ldh [rSC], a
 	ld a, $01
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ret
 Jump_0b_57ea:
 	ld a, $0b
 	rst $10
-	dwb Call_0b_421e
-	call Call_0b_58ad
+	dwb FarLoadPlayerPalette
+	call DrawBooTallies
 	ld a, $0b
 	call DrawVRAMStripsThenBankswitch
-	call Call_0b_5fa3
+	call LoadBooPalette
 	xor a
 	ld [wD087], a
 	ld [wObjectYHi], a
@@ -764,12 +777,12 @@ Jump_0b_57ea:
 	ldh [rLCDC], a
 	ret
 
-Call_0b_5834:
+DrawVsTallies:
 	ld hl, wVRAMBuffer
 	ld de, $0000
 Jump_0b_583a:
 	push hl
-	ld hl, Data_0b_56f2
+	ld hl, VsTallyStripTemplate
 	add hl, de
 	ld a, [hl]
 	pop hl
@@ -781,7 +794,7 @@ Jump_0b_583a:
 	dec a
 	ld [wVRAMBufferSize], a
 	ld a, [wC38F]
-	call Call_0b_5906
+	call VsSplitTwoDigits
 	ld a, d
 	cp $00
 	jr z, Jump_0b_5861
@@ -796,7 +809,7 @@ Jump_0b_5861:
 	ld a, $06
 	ld [wDF06], a
 	ld a, [wC390]
-	call Call_0b_5906
+	call VsSplitTwoDigits
 	ld a, d
 	cp $00
 	jr z, Jump_0b_5881
@@ -811,7 +824,7 @@ Jump_0b_5881:
 	ld a, $06
 	ld [wDF12], a
 	ld a, [wC391]
-	call Call_0b_5906
+	call VsSplitTwoDigits
 	ld a, d
 	cp $00
 	jr z, Jump_0b_58a1
@@ -827,12 +840,12 @@ Jump_0b_58a1:
 	ld [wDF1E], a
 	ret
 
-Call_0b_58ad:
+DrawBooTallies:
 	ld hl, wVRAMBuffer
 	ld de, $0000
 Jump_0b_58b3:
 	push hl
-	ld hl, Data_0b_5712
+	ld hl, BooTallyStripTemplate
 	add hl, de
 	ld a, [hl]
 	pop hl
@@ -844,7 +857,7 @@ Jump_0b_58b3:
 	dec a
 	ld [wVRAMBufferSize], a
 	ld a, [wC38F]
-	call Call_0b_5906
+	call VsSplitTwoDigits
 	ld a, d
 	cp $00
 	jr z, Jump_0b_58da
@@ -859,7 +872,7 @@ Jump_0b_58da:
 	ld a, $06
 	ld [wDF06], a
 	ld a, [wC390]
-	call Call_0b_5906
+	call VsSplitTwoDigits
 	ld a, d
 	cp $00
 	jr z, Jump_0b_58fa
@@ -875,7 +888,7 @@ Jump_0b_58fa:
 	ld [wDF18], a
 	ret
 
-Call_0b_5906:
+VsSplitTwoDigits:
 	ld d, $00
 Jump_0b_5908:
 	cp $0a
@@ -886,11 +899,14 @@ Jump_0b_5908:
 Jump_0b_5911:
 	ld e, a
 	ret
-Data_0b_5913:
+
+CourseCursorY:
 	db $57, $67
-Data_0b_5915:
+
+CourseCursorX:
 	db $18, $38, $58, $78
-Data_0b_5919:
+
+CourseCursorFrames:
 	db $00, $00, $6e, $61, $00, $08, $6c, $61, $00, $10, $6a, $61, $00, $18, $68, $61
 	db $10, $00, $66, $61, $10, $08, $64, $61, $10, $10, $62, $61, $10, $18, $60, $61
 	db $00, $00, $76, $21, $00, $08, $74, $21, $00, $10, $72, $21, $00, $18, $70, $21
@@ -926,7 +942,7 @@ Data_0b_5a3f:
 Data_0b_5a4b:
 	db $18, $78
 
-Call_0b_5a4d:
+VsCourseSelect:
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_0b_5a50:
@@ -937,15 +953,15 @@ Jump_0b_5a54:
 	cp $07
 	jr nz, Jump_0b_5ab2
 	ldh a, [hJoypadPressed]
-	ld [wDA76], a
+	ld [wVsJoypadPressed1], a
 	xor a
-	ld [wDA77], a
+	ld [wVsJoypadPressed2], a
 	inc a
-	ld [wDA6A], a
+	ld [wLinkMaster], a
 	ldh a, [hFrameCounter]
 	ld [wDA79], a
-	ld hl, wDA76
-	ld a, [wDA77]
+	ld hl, wVsJoypadPressed1
+	ld a, [wVsJoypadPressed2]
 	or [hl]
 	bit 3, a
 	jr z, Jump_0b_5a98
@@ -953,7 +969,7 @@ Jump_0b_5a54:
 	ld [wC177], a
 	ldh [rWX], a
 	ld a, $90
-	ld [wC178], a
+	ld [wWindowY], a
 	ldh [rWY], a
 	ld a, $e7
 	ldh [rLCDC], a
@@ -963,10 +979,10 @@ Jump_0b_5a54:
 	ld [wC360], a
 	inc a
 	ldh [hGameSubState], a
-	jp Call_0b_5be3
+	jp DrawCourseSelectSprites
 Jump_0b_5a98:
-	ld hl, wDA76
-	ld a, [wDA77]
+	ld hl, wVsJoypadPressed1
+	ld a, [wVsJoypadPressed2]
 	or [hl]
 	bit 1, a
 	jr z, Jump_0b_5ab2
@@ -976,10 +992,10 @@ Jump_0b_5a98:
 	ldh [hGameState], a
 	xor a
 	ld [wC168], a
-	jp Call_0b_5be3
+	jp DrawCourseSelectSprites
 Jump_0b_5ab2:
-	ld hl, wDA76
-	ld a, [wDA77]
+	ld hl, wVsJoypadPressed1
+	ld a, [wVsJoypadPressed2]
 	or [hl]
 	and $01
 	jr z, Jump_0b_5ae1
@@ -993,15 +1009,15 @@ Jump_0b_5ab2:
 	ld [wC168], a
 	ld a, $01
 	ld [wC0C3], a
-	jp Call_0b_5be3
+	jp DrawCourseSelectSprites
 Jump_0b_5ad7:
 	call PlaySelectSound
 	ld hl, hGameState
 	inc [hl]
-	jp Call_0b_5be3
+	jp DrawCourseSelectSprites
 Jump_0b_5ae1:
 	ld e, $00
-	ld a, [wDA76]
+	ld a, [wVsJoypadPressed1]
 	and $04
 	jr z, Jump_0b_5b2e
 	ld a, $45
@@ -1010,13 +1026,13 @@ Jump_0b_5ae1:
 	push de
 	xor a
 	ld [wPlayerFire], a
-	ld a, [wC36C]
+	ld a, [wVsPowerUp1]
 	inc a
 	cp $03
 	jr c, Jump_0b_5afd
 	xor a
 Jump_0b_5afd:
-	ld [wC36C], a
+	ld [wVsPowerUp1], a
 	cp $02
 	jr nz, Jump_0b_5b09
 	ld a, $01
@@ -1027,24 +1043,24 @@ Jump_0b_5b09:
 	jr nz, Jump_0b_5b18
 	ld a, $0b
 	rst $10
-	dwb Call_0b_421e
+	dwb FarLoadPlayerPalette
 	jr Jump_0b_5b2d
 Jump_0b_5b18:
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	cp $01
 	jr nz, Jump_0b_5b27
 	ld a, $0b
 	rst $10
-	dwb Call_0b_42a2
+	dwb FarLoadMarioObjPalette
 	jr Jump_0b_5b2d
 Jump_0b_5b27:
 	ld a, $0b
 	rst $10
-	dwb Call_0b_42a6
+	dwb FarLoadLuigiObjPalette
 Jump_0b_5b2d:
 	pop de
 Jump_0b_5b2e:
-	ld a, [wDA77]
+	ld a, [wVsJoypadPressed2]
 	and $04
 	jr z, Jump_0b_5b6a
 	ld a, $45
@@ -1053,37 +1069,37 @@ Jump_0b_5b2e:
 	push de
 	xor a
 	ld [wPlayerFire], a
-	ld a, [wC36D]
+	ld a, [wVsPowerUp2]
 	inc a
 	cp $03
 	jr c, Jump_0b_5b48
 	xor a
 Jump_0b_5b48:
-	ld [wC36D], a
+	ld [wVsPowerUp2], a
 	cp $02
 	jr nz, Jump_0b_5b54
 	ld a, $01
 	ld [wPlayerFire], a
 Jump_0b_5b54:
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	cp $00
 	jr nz, Jump_0b_5b63
 	ld a, $0b
 	rst $10
-	dwb Call_0b_42a2
+	dwb FarLoadMarioObjPalette
 	jr Jump_0b_5b69
 Jump_0b_5b63:
 	ld a, $0b
 	rst $10
-	dwb Call_0b_42a6
+	dwb FarLoadLuigiObjPalette
 Jump_0b_5b69:
 	pop de
 Jump_0b_5b6a:
 	ld a, e
 	and a
-	jr nz, Call_0b_5be3
-	ld hl, wDA76
-	ld a, [wDA77]
+	jr nz, DrawCourseSelectSprites
+	ld hl, wVsJoypadPressed1
+	ld a, [wVsJoypadPressed2]
 	or [hl]
 	and $30
 	jr z, Jump_0b_5b96
@@ -1092,7 +1108,7 @@ Jump_0b_5b6a:
 	jr z, Jump_0b_5b81
 	ld e, $ff
 Jump_0b_5b81:
-	ld a, [wC36B]
+	ld a, [wVsCourse]
 	push af
 	add a, e
 	and $03
@@ -1100,22 +1116,22 @@ Jump_0b_5b81:
 	pop af
 	and $f0
 	or e
-	ld [wC36B], a
+	ld [wVsCourse], a
 	ld a, $47
 	ldh [hSFX1Request], a
 	jr Jump_0b_5bc2
 Jump_0b_5b96:
-	ld hl, wDA76
-	ld a, [wDA77]
+	ld hl, wVsJoypadPressed1
+	ld a, [wVsJoypadPressed2]
 	or [hl]
 	and $c0
-	jr z, Call_0b_5be3
+	jr z, DrawCourseSelectSprites
 	ld e, $01
 	bit 7, a
 	jr nz, Jump_0b_5ba9
 	ld e, $ff
 Jump_0b_5ba9:
-	ld a, [wC36B]
+	ld a, [wVsCourse]
 	push af
 	and $f0
 	swap a
@@ -1126,41 +1142,41 @@ Jump_0b_5ba9:
 	pop af
 	and $0f
 	or e
-	ld [wC36B], a
+	ld [wVsCourse], a
 	ld a, $47
 	ldh [hSFX1Request], a
 Jump_0b_5bc2:
-	call Call_0b_600c
-	ld a, [wC36C]
-	ld [wC36D], a
+	call SelectVsCourse
+	ld a, [wVsPowerUp1]
+	ld [wVsPowerUp2], a
 	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_0b_5bda
 	ld a, $0b
 	rst $10
-	dwb Call_0b_42aa
+	dwb FarLoadMarioLuigiPalettes
 	jr Jump_0b_5be0
 Jump_0b_5bda:
 	ld a, $0b
 	rst $10
-	dwb Call_0b_421e
+	dwb FarLoadPlayerPalette
 Jump_0b_5be0:
-	call Call_0b_5fa3
+	call LoadBooPalette
 
-Call_0b_5be3:
+DrawCourseSelectSprites:
 	ld hl, wC3A4
 	inc [hl]
 	ld a, [hl]
 	and $0e
 	srl a
 	ld [wC3A3], a
-	ld a, [wC36B]
+	ld a, [wVsCourse]
 	push af
 	and $f0
 	swap a
 	ld e, a
 	ld d, $00
-	ld hl, Data_0b_5913
+	ld hl, CourseCursorY
 	add hl, de
 	ld a, [hl]
 	ldh [hFF97], a
@@ -1168,7 +1184,7 @@ Call_0b_5be3:
 	and $0f
 	ld e, a
 	ld d, $00
-	ld hl, Data_0b_5915
+	ld hl, CourseCursorX
 	add hl, de
 	ld a, [hl]
 	ldh [hFF98], a
@@ -1181,7 +1197,7 @@ Call_0b_5be3:
 	ld hl, wC038
 Jump_0b_5c1e:
 	push hl
-	ld hl, Data_0b_5919
+	ld hl, CourseCursorFrames
 	add hl, bc
 	ld a, [hli]
 	ldh [hFF9B], a
@@ -1234,7 +1250,7 @@ Jump_0b_5c5a:
 	ldh a, [hFF97]
 	ld [hli], a
 	push hl
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	xor $01
 	ld e, a
 	ld d, $00
@@ -1274,7 +1290,7 @@ Jump_0b_5c9c:
 	ldh a, [hFF97]
 	ld [hli], a
 	push hl
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	ld e, a
 	ld d, $00
 	ld hl, Data_0b_5a3d
@@ -1292,7 +1308,7 @@ Jump_0b_5c9c:
 	ld c, a
 	cp $10
 	jr nz, Jump_0b_5c9c
-	jr Call_0b_5d0a
+	jr DrawCourseSelectPlayers
 Jump_0b_5cd1:
 	ld bc, $0000
 	ld hl, wC064
@@ -1312,7 +1328,7 @@ Jump_0b_5cd7:
 	ldh a, [hFF97]
 	ld [hli], a
 	push hl
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	ld e, a
 	ld d, $00
 	ld hl, Data_0b_5a4b
@@ -1331,8 +1347,8 @@ Jump_0b_5cd7:
 	cp $10
 	jr nz, Jump_0b_5cd7
 
-Call_0b_5d0a:
-	ld a, [wDA6A]
+DrawCourseSelectPlayers:
+	ld a, [wLinkMaster]
 	xor $01
 	ld e, a
 	ld d, $00
@@ -1343,8 +1359,8 @@ Call_0b_5d0a:
 	ld hl, Data_0b_5a1d
 	add hl, de
 	ld a, [hl]
-	ld [wC1C3], a
-	ld a, [wC36C]
+	ld [wPlayerFacing], a
+	ld a, [wVsPowerUp1]
 	cp $02
 	jr nz, Jump_0b_5d29
 	dec a
@@ -1360,18 +1376,18 @@ Jump_0b_5d29:
 	ldh [hFFAA], a
 	ld [wC1E3], a
 	ld [wC369], a
-	ld [wC1C2], a
-	ld [wC1D5], a
-	ld a, [wDA6A]
+	ld [wPlayerAnimFrame], a
+	ld [wPlayerBlinkTimer], a
+	ld a, [wLinkMaster]
 	xor $01
 	ldh [hFF97], a
 	ld a, $0b
 	rst $10
-	dwb Call_03_7370
+	dwb FarDrawPlayerSprites
 	ld a, [wGameMode]
 	cp $07
-	jr z, Call_0b_5dd1
-	ld a, [wC36D]
+	jr z, UpdateMenuBoo
+	ld a, [wVsPowerUp2]
 	cp $02
 	jr nz, Jump_0b_5d61
 	dec a
@@ -1383,24 +1399,24 @@ Jump_0b_5d61:
 	add hl, de
 	ld a, [hl]
 	ldh [hPlayerY], a
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	ld e, a
 	ld hl, Data_0b_5a19
 	add hl, de
 	ld a, [hl]
 	ldh [hPlayerX], a
-	ld a, [wC1C3]
+	ld a, [wPlayerFacing]
 	xor $02
-	ld [wC1C3], a
+	ld [wPlayerFacing], a
 	xor a
 	ld [wC1E3], a
 	inc a
 	ld [wC369], a
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	ldh [hFF97], a
 	ld a, $0b
 	rst $10
-	dwb Call_03_7370
+	dwb FarDrawPlayerSprites
 	ret
 Data_0b_5d95:
 	db $40, $03, $42, $03, $58, $03, $5a, $03, $5c, $03, $5e, $03, $46, $23, $44, $23
@@ -1409,11 +1425,11 @@ Data_0b_5db1:
 	db $42, $23, $40, $23, $5a, $23, $58, $23, $5e, $23, $5c, $23, $44, $03, $46, $03
 	db $52, $23, $50, $23, $56, $23, $54, $23, $4c, $23, $4a, $23
 
-Call_0b_5dcd:
-	call Call_0b_5dd1
+FarUpdateMenuBoo:
+	call UpdateMenuBoo
 	rst $18
 
-Call_0b_5dd1:
+UpdateMenuBoo:
 	ldh a, [hFrameCounter]
 	bit 0, a
 	jr nz, Jump_0b_5e19
@@ -1476,7 +1492,8 @@ Jump_0b_5e43:
 	add hl, de
 	call DrawSpritePairAt
 	ret
-Data_0b_5e52:
+
+BooResetDialogStrips:
 	db $9a, $22, $0f, $01, $c0, $06, $eb, $06, $e0, $06, $e1, $06, $e2, $06, $eb, $01
 	db $c0, $06, $e3, $06, $e5, $06, $e4, $06, $e2, $06, $e7, $06, $ea, $01, $c0, $01
 	db $c0, $9a, $40, $13, $01, $d3, $01, $c0, $01, $c0, $01, $c0, $01, $c0, $06, $ec
@@ -1485,7 +1502,7 @@ Data_0b_5e52:
 Data_0b_5e9c:
 	db $9a, $45, $01, $06, $ec, $9a, $48, $01, $01, $c0, $00
 Jump_0b_5ea7:
-	call Call_0b_5be3
+	call DrawCourseSelectSprites
 	ld a, [wC360]
 	rst $00
 JumpTable_0b_5eae:
@@ -1493,7 +1510,7 @@ JumpTable_0b_5eae:
 	dw Jump_0b_5edc
 	dw Jump_0b_5f51
 Jump_0b_5eb4:
-	ld hl, Data_0b_5e52
+	ld hl, BooResetDialogStrips
 	ld de, wVRAMBuffer
 	ld bc, $0055
 	call CopyBytes
@@ -1531,10 +1548,10 @@ Jump_0b_5f09:
 	ld a, [wC361]
 	and a
 	jr z, Jump_0b_5f48
-	ld a, [wC36B]
+	ld a, [wVsCourse]
 	and $03
 	ld e, a
-	ld a, [wC36B]
+	ld a, [wVsCourse]
 	and $10
 	srl a
 	srl a
@@ -1542,15 +1559,15 @@ Jump_0b_5f09:
 	sla a
 	ld e, a
 	ld d, $00
-	ld hl, wC3D6
+	ld hl, wBooLevels
 	add hl, de
 	xor a
 	ld [hli], a
 	ld [hl], a
 	ld a, $0b
 	rst $10
-	dwb Call_07_5cce
-	call Call_0b_5fa3
+	dwb ResetBooCourseRecord
+	call LoadBooPalette
 	ld a, $24
 	ldh [hSFX2Request], a
 	ld hl, wC360
@@ -1567,7 +1584,7 @@ Jump_0b_5f48:
 	inc [hl]
 	ret
 Jump_0b_5f51:
-	call Call_0b_58ad
+	call DrawBooTallies
 	ld hl, Data_0b_5f68
 	ld de, wDF1C
 	ld bc, $0017
@@ -1580,19 +1597,20 @@ Jump_0b_5f51:
 Data_0b_5f68:
 	db $9a, $22, $02, $06, $c1, $06, $c2, $9a, $40, $01, $41, $d1, $9a, $41, $52, $41
 	db $d2, $9a, $52, $01, $61, $d1, $00
-Data_0b_5f7f:
+
+BooPalettes:
 	db $09, $60, $ff, $7f, $19, $00, $00, $34, $09, $60, $80, $2f, $19, $00, $20, $01
 	db $09, $60, $5f, $51, $11, $00, $08, $20, $09, $60, $00, $34, $1f, $00, $fe, $03
 
-Call_0b_5f9f:
-	call Call_0b_5fa3
+FarLoadBooPalette:
+	call LoadBooPalette
 	rst $18
 
-Call_0b_5fa3:
+LoadBooPalette:
 	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_0b_5ff1
-	ld a, [wC36B]
+	ld a, [wVsCourse]
 	push af
 	and $f0
 	srl a
@@ -1603,14 +1621,14 @@ Call_0b_5fa3:
 	or e
 	ld e, a
 	ld d, $00
-	ld hl, wC3D6
+	ld hl, wBooLevels
 	add hl, de
 	ld a, [hl]
 	ld e, a
 	sla e
 	sla e
 	sla e
-	ld hl, Data_0b_5f7f
+	ld hl, BooPalettes
 	add hl, de
 	ld a, [hli]
 	ld [wDFD8], a
@@ -1632,28 +1650,30 @@ Call_0b_5fa3:
 	ld [wC179], a
 Jump_0b_5ff1:
 	ret
-Data_0b_5ff2:
+
+VsCourseAreaOffsets:
 	db $00, $01, $02, $03, $04, $05, $06, $07
-Data_0b_5ffa:
+
+VsCourseDefaultPowerUps:
 	db $00, $00, $00, $02, $00, $01, $02, $02
 
-Call_0b_6002:
-	call Call_0b_602d
-	ld a, [wC36C]
-	call Call_0b_601c
+FarApplyVsCourseChoice:
+	call SetVsCourseArea
+	ld a, [wVsPowerUp1]
+	call ApplyVsPowerUpChoice
 	rst $18
 
-Call_0b_600c:
-	call Call_0b_602d
+SelectVsCourse:
+	call SetVsCourseArea
 	sub $3a
 	ld e, a
 	ld d, $00
-	ld hl, Data_0b_5ffa
+	ld hl, VsCourseDefaultPowerUps
 	add hl, de
 	ld a, [hl]
-	ld [wC36C], a
+	ld [wVsPowerUp1], a
 
-Call_0b_601c:
+ApplyVsPowerUpChoice:
 	ld e, $00
 	cp $02
 	jr nz, Jump_0b_6025
@@ -1665,11 +1685,11 @@ Jump_0b_6025:
 	ld [wPlayerFire], a
 	ret
 
-Call_0b_602d:
-	ld a, [wC36B]
+SetVsCourseArea:
+	ld a, [wVsCourse]
 	and $03
 	ld e, a
-	ld a, [wC36B]
+	ld a, [wVsCourse]
 	and $f0
 	swap a
 	sla a
@@ -1677,15 +1697,15 @@ Call_0b_602d:
 	add a, e
 	ld e, a
 	ld d, $00
-	ld hl, Data_0b_5ff2
+	ld hl, VsCourseAreaOffsets
 	add hl, de
 	ld a, $3a
 	add a, [hl]
 	ld [wArea], a
 	ret
 
-Call_0b_604d:
-	ld a, [wC36C]
+SetVsPlayersPowerUps:
+	ld a, [wVsPowerUp1]
 	ld e, $00
 	cp $02
 	jr nz, Jump_0b_6059
@@ -1695,7 +1715,7 @@ Jump_0b_6059:
 	ld [wC50D], a
 	ld a, e
 	ld [wC516], a
-	ld a, [wC36D]
+	ld a, [wVsPowerUp2]
 	ld e, $00
 	cp $02
 	jr nz, Jump_0b_606c
@@ -1707,9 +1727,9 @@ Jump_0b_606c:
 	ld [wC596], a
 	ret
 
-Call_0b_6074:
-	call Call_0b_6176
-	call Call_11f9
+InitGameOnReset:
+	call ClearRAMAndBGMaps
+	call CopyOAMDMARoutine
 	call ClearBGMaps
 	ld b, $a0
 	ld a, $00
@@ -1722,10 +1742,10 @@ Jump_0b_6084:
 	ldh [rVBK], a
 	ld [wC0C2], a
 	ld [wC0C3], a
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ld [wC0C4], a
 	ldh [hGameState], a
-	ld [wC172], a
+	ld [wVBlankJob], a
 	ld [wLevel], a
 	ld [wSecondQuest], a
 	ld [wC169], a
@@ -1745,9 +1765,9 @@ Jump_0b_6084:
 	ld [wC28B], a
 	ld [wC28C], a
 	ld [wC28E], a
-	ld [wC16B], a
+	ld [wSaveFile], a
 	ld [wChallengeMode], a
-	ld [wC18E], a
+	ld [wChallengeOpenLevels], a
 	ld [wC18F], a
 	ld [wC190], a
 	ld [wC191], a
@@ -1755,7 +1775,7 @@ Jump_0b_6084:
 	ld [wC380], a
 	ld [wGameMode], a
 	ld [wC376], a
-	ld [wC375], a
+	ld [wToggleBlockState], a
 	ld [wC164], a
 	ld [wC1B2], a
 	ld [wC1B1], a
@@ -1782,7 +1802,7 @@ Jump_0b_6084:
 	ldh [hCameraY], a
 	ld a, $0b
 	rst $10
-	dwb Call_0b_572e
+	dwb ResetVsTallies
 	ld hl, $0000
 	ld [hl], $0a
 	ld hl, sB6C5
@@ -1817,13 +1837,13 @@ Jump_0b_6151:
 Jump_0b_6167:
 	ld hl, $0000
 	ld [hl], $ff
-	call Call_0b_7580
+	call InitSRAMDefaultTable
 	ld a, $0b
 	rst $10
-	dwb Call_07_53bb
+	dwb ClearInvalidSaveData
 	ret
 
-Call_0b_6176:
+ClearRAMAndBGMaps:
 	ld hl, hFF97
 	ld bc, $0030
 	call ClearMemory
@@ -1845,7 +1865,7 @@ Call_0b_6176:
 	call ClearMemory
 	ret
 
-Call_0b_61ac:
+PrepareLevelScreen:
 	call DisableLCD
 	ld a, $00
 	ldh [rIE], a
@@ -1865,15 +1885,15 @@ Call_0b_61ac:
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld [wC177], a
-	ld [wC1F8], a
+	ld [wPendingCoins], a
 	ld [wC1F9], a
 	ld [wC170], a
-	ld [wC3ED], a
+	ld [wDemoRecordIndex], a
 	ld [wC3EE], a
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $90
-	ld [wC178], a
+	ld [wWindowY], a
 	xor a
 	ldh [hFrameCounter], a
 	ld a, $0f
@@ -1883,7 +1903,7 @@ Call_0b_61ac:
 	call CopyScreenTilemap
 	ret
 
-Call_0b_6204:
+PrepareVsRaceScreen:
 	call DisableLCD
 	ld a, $00
 	ldh [rIE], a
@@ -1899,12 +1919,12 @@ Call_0b_6204:
 	ld [wC3A9], a
 	ld [wC3A6], a
 	ld [wC3A7], a
-	ld [wC1F8], a
+	ld [wPendingCoins], a
 	ld [wC1F9], a
 	ld [wPlayerFire], a
 	ld [wPlayerBig], a
 	ld [wC174], a
-	ld [wC375], a
+	ld [wToggleBlockState], a
 	ld [wC384], a
 	ld [wC385], a
 	ld [wC37C], a
@@ -1915,10 +1935,10 @@ Call_0b_6204:
 	ld [wC368], a
 	ldh [hFFBB], a
 	ld [wC177], a
-	ld [wC1EF], a
+	ld [wFurthestScreen], a
 	ld [wC182], a
 	ld [wC1B3], a
-	ld [wC1ED], a
+	ld [wCameraMaxX], a
 	ld [wC1EE], a
 	ld [wChallengeMode], a
 	ld [wC38D], a
@@ -1927,7 +1947,7 @@ Call_0b_6204:
 	ldh [hCameraY], a
 	ld [wC176], a
 	ld a, $90
-	ld [wC178], a
+	ld [wWindowY], a
 	xor a
 	ldh [hFrameCounter], a
 	ld a, $0f
@@ -1937,7 +1957,7 @@ Call_0b_6204:
 	call CopyScreenTilemap
 	ld a, $0b
 	rst $10
-	dwb Call_0b_6002
+	dwb FarApplyVsCourseChoice
 	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_0b_62b2
@@ -1946,18 +1966,20 @@ Call_0b_6204:
 	jr z, Jump_0b_62b2
 	ld a, $0b
 	rst $10
-	dwb Call_07_56d9
+	dwb LoadGlobalSaveData
 	ld a, [wC42A]
 	or $80
 	ld [wC42A], a
 	ld a, $0b
 	rst $10
-	dwb Call_07_57ef
+	dwb SaveGlobalSaveData
 Jump_0b_62b2:
 	ret
-Data_0b_62b3:
+
+CycledPaletteColours:
 	db $ff, $22, $16, $0d, $ac, $0c, $16, $0d
-Data_0b_62bb:
+
+CycledPaletteDelays:
 	db $10, $08, $08, $08
 
 CyclePaletteColour:
@@ -1974,12 +1996,12 @@ Jump_0b_62c8:
 	ld [wC3A8], a
 	ld e, a
 	ld d, $00
-	ld hl, Data_0b_62bb
+	ld hl, CycledPaletteDelays
 	add hl, de
 	ld a, [hl]
 	ld [wC3A9], a
 	sla e
-	ld hl, Data_0b_62b3
+	ld hl, CycledPaletteColours
 	add hl, de
 	ld a, [hli]
 	ld [wDF8A], a
@@ -1988,7 +2010,8 @@ Jump_0b_62c8:
 	ld a, $01
 	ld [wC3AA], a
 	ret
-Data_0b_62f0:
+
+SRAMDefaultTable:
 	INCBIN "data/bank_0b_62f0.bin"
 	ds 69, $00
 	db $17, $00, $0b, $00, $1c, $00, $13, $00, $19, $00, $00, $00, $0c, $00, $1c, $00
@@ -2030,7 +2053,7 @@ Data_0b_62f0:
 	db $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b, $00, $1e, $00, $0f
 	ds 91, $00
 
-Call_0b_7580:
+InitSRAMDefaultTable:
 	ld hl, $0000
 	ld [hl], $0a
 	ld hl, sB6B5
@@ -2039,7 +2062,7 @@ Call_0b_7580:
 	jr z, Jump_0b_75a0
 	ld [hl], $01
 	ld de, sA425
-	ld hl, Data_0b_62f0
+	ld hl, SRAMDefaultTable
 	ld bc, $1290
 Jump_0b_7598:
 	ld a, [hli]
@@ -2054,7 +2077,7 @@ Jump_0b_75a0:
 	ld [hl], $ff
 	ret
 
-Call_0b_75a6:
+ResetSRAMDefaultTable:
 	ld hl, $0000
 	ld [hl], $0a
 	xor a
@@ -2062,6 +2085,6 @@ Call_0b_75a6:
 	ld [sA37C], a
 	ld hl, $0000
 	ld [hl], $ff
-	call Call_0b_7580
+	call InitSRAMDefaultTable
 	rst $18
 	ds 2629, $00

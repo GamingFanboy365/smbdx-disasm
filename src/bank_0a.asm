@@ -32,7 +32,7 @@ JumpTable_0a_4ea7:
 	dw Jump_0a_7396
 	dw Jump_0a_749f
 
-Call_0a_4ec1:
+AlbumNextSubState:
 	ld hl, hGameSubState
 	inc [hl]
 	ret
@@ -46,7 +46,7 @@ Jump_0a_4ec6:
 	call ClearMemory
 	ld a, $0a
 	rst $10
-	dwb Call_07_56d9
+	dwb LoadGlobalSaveData
 	ld a, [wC42C]
 	and $01
 	jr nz, Jump_0a_4f08
@@ -69,13 +69,13 @@ Jump_0a_4ec6:
 	ld [hl], a
 	ld a, $0a
 	rst $10
-	dwb Call_07_57ef
+	dwb SaveGlobalSaveData
 Jump_0a_4f08:
 	ld a, $02
-	ld [wC432], a
+	ld [wPopupContext], a
 	ld a, $0a
-	call Call_1813
-	call Call_0a_4ec1
+	call ResetPrinterLink
+	call AlbumNextSubState
 	jp Jump_0a_4f20
 Jump_0a_4f18:
 	call DisableLCD
@@ -83,7 +83,7 @@ Jump_0a_4f18:
 	ldh [rIE], a
 	ldh [hFF93], a
 Jump_0a_4f20:
-	call Call_0a_4fe2
+	call AlbumBuildPageTilemap
 	ld hl, wD000
 	ld de, $9800
 	ld bc, $0240
@@ -119,7 +119,7 @@ Jump_0a_4f20:
 	ld bc, $0500
 	ld a, $0a
 	call CopyBytesFromBank
-	call Call_0a_51b0
+	call AlbumLoadPagePictureTiles
 	ld a, $02
 	ldh [rSVBK], a
 	ld hl, $9000
@@ -144,7 +144,7 @@ Jump_0a_4f20:
 	call LoadPalettes
 	call UpdatePalettes
 	ld a, $90
-	ld [wC178], a
+	ld [wWindowY], a
 	xor a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
@@ -154,7 +154,7 @@ Jump_0a_4f20:
 	ld a, $08
 	ld [wD90C], a
 	ld a, $02
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ld a, $6d
 	ld [wMusicRequest], a
 	ld a, $01
@@ -162,9 +162,9 @@ Jump_0a_4f20:
 	ldh [hFF93], a
 	ld a, $e7
 	ldh [rLCDC], a
-	jp Call_0a_4ec1
+	jp AlbumNextSubState
 
-Call_0a_4fe2:
+AlbumBuildPageTilemap:
 	ld a, [wD900]
 	sla a
 	ld c, a
@@ -453,7 +453,7 @@ Jump_0a_51a1:
 	jr nz, Jump_0a_5144
 	ret
 
-Call_0a_51b0:
+AlbumLoadPagePictureTiles:
 	ld a, $17
 	ld [wCopyBank], a
 	ld a, [wD900]
@@ -730,7 +730,7 @@ Jump_0a_53f8:
 	ld a, $18
 	ldh [hGameState], a
 	xor a
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ret
 Jump_0a_540b:
 	bit 0, a
@@ -1052,7 +1052,7 @@ Jump_0a_55ee:
 	xor a
 	ld [wD902], a
 	ld [wD903], a
-	jp Call_0a_4ec1
+	jp AlbumNextSubState
 	INCBIN "data/bank_0a_5628.bin", $0, $20
 Data_0a_5648:
 	INCBIN "data/bank_0a_5628.bin", $20, $a
@@ -1129,7 +1129,7 @@ Jump_0a_5c4f:
 	ld a, [wD900]
 	cp $03
 	jr c, Jump_0a_5c83
-	call Call_0a_5ce2
+	call AlbumGetCursorSprite
 	jp Jump_0a_5caf
 Jump_0a_5c83:
 	xor a
@@ -1194,7 +1194,7 @@ Jump_0a_5cc4:
 	ldh [hPalettesDirty], a
 	ret
 
-Call_0a_5ce2:
+AlbumGetCursorSprite:
 	ld a, [wD900]
 	sla a
 	ld c, a
@@ -1308,11 +1308,11 @@ Jump_0a_5d68:
 	ld bc, wShadowOAM
 	ret
 Jump_0a_5d97:
-	call Call_0a_5dc4
+	call AlbumQueuePictureDMA
 	ld a, [wD904]
 	and a
 	jr z, Jump_0a_5db2
-	call Call_0a_6117
+	call AlbumSlidePageLeftStep
 	ld a, [wD903]
 	inc a
 	ld [wD903], a
@@ -1322,7 +1322,7 @@ Jump_0a_5d97:
 	ldh [hGameSubState], a
 	ret
 Jump_0a_5db2:
-	call Call_0a_626d
+	call AlbumSlidePageRightStep
 	ld a, [wD903]
 	inc a
 	ld [wD903], a
@@ -1332,7 +1332,7 @@ Jump_0a_5db2:
 	ldh [hGameSubState], a
 	ret
 
-Call_0a_5dc4:
+AlbumQueuePictureDMA:
 	ld a, [wD900]
 	rst $00
 JumpTable_0a_5dc8:
@@ -1743,11 +1743,11 @@ Data_0a_6103:
 	db $13, $12, $11, $10, $0f, $0e, $0d, $0c, $0b, $0a, $09, $08, $07, $06, $05, $04
 	db $03, $02, $01, $00
 
-Call_0a_6117:
+AlbumSlidePageLeftStep:
 	ld a, [wD903]
 	cp $13
 	jr nz, Jump_0a_6124
-	call Call_0a_4fe2
+	call AlbumBuildPageTilemap
 	jp Jump_0a_6227
 Jump_0a_6124:
 	ld c, a
@@ -1966,11 +1966,11 @@ Data_0a_6259:
 	db $00, $01, $02, $03, $04, $05, $06, $07, $08, $09, $0a, $0b, $0c, $0d, $0e, $0f
 	db $10, $11, $12, $13
 
-Call_0a_626d:
+AlbumSlidePageRightStep:
 	ld a, [wD903]
 	cp $13
 	jr nz, Jump_0a_627a
-	call Call_0a_4fe2
+	call AlbumBuildPageTilemap
 	jp Jump_0a_6355
 Jump_0a_627a:
 	ld c, a
@@ -2306,10 +2306,10 @@ Jump_0a_6c67:
 	ldh [hFF93], a
 	ld a, $0a
 	rst $10
-	dwb Call_07_57ef
+	dwb SaveGlobalSaveData
 	ld a, $0a
 	rst $10
-	dwb Call_07_5d90
+	dwb LoadRecordC471ByD900
 	ld a, [wD90F]
 	sla a
 	ld c, a
@@ -2358,7 +2358,7 @@ Jump_0a_6c67:
 	ld b, $0a
 	ld de, $9800
 	call CopyScreenTilemap
-	call Call_0a_6e12
+	call AlbumSetupPrint
 	ld hl, $9800
 	ld de, wD480
 	ld bc, $0240
@@ -2392,14 +2392,14 @@ Jump_0a_6c67:
 	xor a
 	ld [wC4EC], a
 	ld a, $0a
-	call Call_0fcf
+	call LoadBank25TilesToVRAM1
 	xor a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld [wC431], a
-	ld [wC418], a
+	ld [wPopupChoice], a
 	ld a, $0f
 	ld [wD90C], a
 	ld a, $ff
@@ -2409,7 +2409,7 @@ Jump_0a_6c67:
 	ldh [hFF93], a
 	ld a, $e7
 	ldh [rLCDC], a
-	jp Call_0a_4ec1
+	jp AlbumNextSubState
 Data_0a_6d49:
 	db $00, $66, $2d, $50, $70, $2d, $00, $40, $35, $00, $40, $2e, $d0, $4d, $2e, $f0
 	db $58, $2e, $60, $4a, $35, $f0, $63, $2e, $40, $6f, $2e, $00, $40, $2f, $40, $4b
@@ -2429,7 +2429,7 @@ Data_0a_6e03:
 Data_0a_6e08:
 	db $02, $08, $03, $07, $03, $01, $03, $04, $03, $02
 
-Call_0a_6e12:
+AlbumSetupPrint:
 	ld a, [wD900]
 	ld c, a
 	ld b, $00
@@ -2463,7 +2463,7 @@ Jump_0a_6e39:
 	ld a, c
 	cp $03
 	jr c, Jump_0a_6e7f
-	call Call_0a_6ef0
+	call AlbumBlankMissingQuarters
 	ld a, [wD927]
 	cp $03
 	jr nz, Jump_0a_6e7f
@@ -2548,7 +2548,7 @@ Jump_0a_6e7f:
 Data_0a_6ee8:
 	db $00, $98, $20, $99, $0a, $98, $2a, $99
 
-Call_0a_6ef0:
+AlbumBlankMissingQuarters:
 	ld a, [wD900]
 	sla a
 	ld c, a
@@ -2646,7 +2646,7 @@ Jump_0a_6f77:
 	ret
 Jump_0a_6f7e:
 	ld a, $0a
-	call Call_160f
+	call UpdateSoundSequencePlayback
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_0a_6f92
@@ -2661,9 +2661,9 @@ Jump_0a_6f92:
 	ld a, $31
 	ldh [hSFX2Request], a
 	ldh a, [hGameState]
-	ld [wC416], a
+	ld [wPopupReturnState], a
 	ldh a, [hGameSubState]
-	ld [wC417], a
+	ld [wPopupReturnSubState], a
 	ld a, $06
 	ldh [hGameSubState], a
 	jp RumbleShort
@@ -2682,7 +2682,7 @@ Data_0a_7000:
 	db $20, $61, $52, $0f, $20, $69, $56, $0f, $20, $71, $5a, $0f, $20, $79, $5e, $0f
 	db $20, $81, $62, $0f, $20, $89, $66, $0f, $20, $91, $1e, $0f
 Jump_0a_702c:
-	ld hl, wC178
+	ld hl, wWindowY
 	dec [hl]
 	dec [hl]
 	ld a, [hl]
@@ -2692,13 +2692,13 @@ Jump_0a_702c:
 	inc [hl]
 Jump_0a_703a:
 	ld hl, Data_0a_6fac
-	ld a, [wC418]
+	ld a, [wPopupChoice]
 	and a
 	jr z, Jump_0a_7046
 	ld hl, Data_0a_6fec
 Jump_0a_7046:
 	ld de, wShadowOAM
-	ld a, [wC178]
+	ld a, [wWindowY]
 	ld c, a
 	ld b, $10
 Jump_0a_704f:
@@ -2731,7 +2731,7 @@ Jump_0a_7071:
 	bit 0, a
 	jr z, Jump_0a_7099
 	call PlaySelectSound
-	ld a, [wC418]
+	ld a, [wPopupChoice]
 	and a
 	jr z, Jump_0a_7092
 	ld a, $09
@@ -2754,7 +2754,7 @@ Jump_0a_7099:
 	and $10
 	swap a
 	ld c, a
-	ld a, [wC418]
+	ld a, [wPopupChoice]
 	cp c
 	jr nz, Jump_0a_70af
 	ld a, $30
@@ -2762,13 +2762,13 @@ Jump_0a_7099:
 	jp Jump_0a_703a
 Jump_0a_70af:
 	ld a, c
-	ld [wC418], a
+	ld [wPopupChoice], a
 	ld a, $47
 	ldh [hSFX1Request], a
 Jump_0a_70b7:
 	jp Jump_0a_703a
 Jump_0a_70ba:
-	ld hl, wC178
+	ld hl, wWindowY
 	inc [hl]
 	inc [hl]
 	ld a, [hl]
@@ -2801,7 +2801,7 @@ Jump_0a_714b:
 	call CopyBytesFromBank
 	ld a, $25
 	ld [wCopyBank], a
-	ld hl, wC471
+	ld hl, wMessageText
 	ld de, $8800
 	ld a, $6c
 	ldh [hFF97], a
@@ -2864,7 +2864,7 @@ Jump_0a_71c6:
 	ld bc, $0100
 	ld a, $0a
 	call CopyBytesFromBank
-	call Call_0a_7268
+	call AlbumLoadOverlayMap
 	ld hl, wD000
 	ld de, $9800
 	ld bc, $0240
@@ -2879,7 +2879,7 @@ Jump_0a_71c6:
 	ld a, $03
 	ld [wC4EC], a
 	ld a, $0a
-	call Call_0fcf
+	call LoadBank25TilesToVRAM1
 	ld a, $0a
 	ld b, $0a
 	ld de, Data_0a_70cb
@@ -2891,7 +2891,7 @@ Jump_0a_71c6:
 	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld [wC4EC], a
-	ld [wC418], a
+	ld [wPopupChoice], a
 	ld a, $01
 	ld [wCDF3], a
 	ld a, $80
@@ -2915,7 +2915,7 @@ Jump_0a_71c6:
 Data_0a_7262:
 	db $00, $58, $00, $5a, $00, $5c
 
-Call_0a_7268:
+AlbumLoadOverlayMap:
 	ld a, $24
 	ld [wCopyBank], a
 	ld a, [wC4FD]
@@ -2961,7 +2961,7 @@ Jump_0a_72ad:
 	ret
 Jump_0a_72b4:
 	ld a, $0a
-	call Call_160f
+	call UpdateSoundSequencePlayback
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_0a_72c9
@@ -2976,14 +2976,14 @@ Jump_0a_72c9:
 	ld a, $31
 	ldh [hSFX2Request], a
 	ldh a, [hGameState]
-	ld [wC416], a
+	ld [wPopupReturnState], a
 	ldh a, [hGameSubState]
-	ld [wC417], a
+	ld [wPopupReturnSubState], a
 	ld a, $2e
 	ldh [hGameState], a
 	xor a
 	ldh [hGameSubState], a
-	ld [wC418], a
+	ld [wPopupChoice], a
 	jp RumbleShort
 Jump_0a_72e8:
 	and $30
@@ -2992,7 +2992,7 @@ Jump_0a_72e8:
 	inc a
 	and $03
 	ld [wC4FD], a
-	call Call_0a_7268
+	call AlbumLoadOverlayMap
 	ld a, $01
 	ld [wC423], a
 	ld a, $00
@@ -3025,7 +3025,7 @@ Jump_0a_7396:
 	ldh [hFF93], a
 	ld a, $0a
 	rst $10
-	dwb Call_07_5d90
+	dwb LoadRecordC471ByD900
 	ld a, $21
 	ld [wCopyBank], a
 	ld hl, Data_0a_7c00
@@ -3040,7 +3040,7 @@ Jump_0a_7396:
 	ld bc, $0400
 	ld a, $0a
 	call CopyBytesFromBank
-	call Call_0a_7464
+	call AlbumDrawC471Tiles
 	ld a, $02
 	ldh [rSVBK], a
 	ld hl, $9000
@@ -3076,7 +3076,7 @@ Jump_0a_7396:
 	ld a, $03
 	ld [wC4EC], a
 	ld a, $0a
-	call Call_0fcf
+	call LoadBank25TilesToVRAM1
 	xor a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
@@ -3102,10 +3102,10 @@ Jump_0a_7396:
 	ldh [hFF93], a
 	ld a, $e7
 	ldh [rLCDC], a
-	jp Call_0a_4ec1
+	jp AlbumNextSubState
 
-Call_0a_7464:
-	ld hl, wC471
+AlbumDrawC471Tiles:
+	ld hl, wMessageText
 	ld de, $9100
 	ld a, $6c
 	ldh [hFF97], a
@@ -3145,7 +3145,7 @@ Jump_0a_749f:
 	ld a, $18
 	ldh [hGameState], a
 	xor a
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ret
 Jump_0a_74b2:
 	bit 0, a
@@ -3153,14 +3153,14 @@ Jump_0a_74b2:
 	ld a, $31
 	ldh [hSFX2Request], a
 	ldh a, [hGameState]
-	ld [wC416], a
+	ld [wPopupReturnState], a
 	ldh a, [hGameSubState]
-	ld [wC417], a
+	ld [wPopupReturnSubState], a
 	ld a, $2e
 	ldh [hGameState], a
 	xor a
 	ldh [hGameSubState], a
-	ld [wC418], a
+	ld [wPopupChoice], a
 	jp RumbleShort
 Jump_0a_74d1:
 	and $30

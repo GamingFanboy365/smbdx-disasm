@@ -39,7 +39,7 @@ Data_13_651c:
 Data_13_651e:
 	db $00, $08
 
-Call_13_6520:
+LoadVsResultScreen:
 	call DisableLCD
 	xor a
 	ldh [rIE], a
@@ -48,12 +48,12 @@ Call_13_6520:
 	call ClearBGMaps
 	xor a
 	ldh [rVBK], a
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	ld [wC3E8], a
 	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_13_6546
-	ld a, [wC383]
+	ld a, [wPlayerCharacter]
 	xor $01
 	ld [wC3E8], a
 Jump_13_6546:
@@ -77,7 +77,7 @@ Jump_13_6546:
 	ld a, [hli]
 	ld b, a
 	ld a, [hl]
-	call Call_13_6a7b
+	call VsResultLoadTiles
 	ld a, [wC3E8]
 	xor $01
 	ld e, a
@@ -142,7 +142,7 @@ Jump_13_65cc:
 	ld a, [hl]
 	or e
 	jr nz, Jump_13_661b
-	call Call_13_6a67
+	call VsDrawTimeOutBanner
 	ld a, $13
 	call DrawVRAMStripsThenBankswitch
 	jr Jump_13_661b
@@ -163,7 +163,7 @@ Jump_13_65e4:
 	add hl, de
 	ld a, [hl]
 	ld [wC38B], a
-	call Call_13_67d0
+	call VsDrawWinCountLeft
 	pop af
 	inc a
 	ld e, a
@@ -175,7 +175,7 @@ Jump_13_65e4:
 	add hl, de
 	ld a, [hl]
 	ld [wC38B], a
-	call Call_13_67ee
+	call VsDrawWinCountRight
 Jump_13_661b:
 	ld a, $01
 	ldh [hPalettesDirty], a
@@ -192,7 +192,7 @@ Jump_13_661b:
 	cp $02
 	jr z, Jump_13_6649
 	ld [hl], $03
-	call Call_13_683e
+	call VsAddResultTally
 	ld a, $82
 	ldh [rSC], a
 	ldh a, [rIE]
@@ -204,15 +204,15 @@ Jump_13_6649:
 	or $01
 	ldh [rIE], a
 	ld a, $00
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ld a, $40
 	ld [wC389], a
 	ret
 Jump_13_665a:
-	call Call_13_683e
+	call VsAddResultTally
 	ld a, $13
 	rst $10
-	dwb Call_0b_5f9f
+	dwb FarLoadBooPalette
 	xor a
 	ld [wD087], a
 	ld [wD078], a
@@ -241,7 +241,7 @@ Jump_13_665a:
 	jr nz, Jump_13_66b5
 	ld a, $03
 	ld [wD177], a
-	call Call_13_68dc
+	call UpdateBooRaceRank
 	jr c, Jump_13_66b5
 	ld a, $02
 	ld [wD186], a
@@ -250,7 +250,7 @@ Jump_13_66b5:
 	or $01
 	ldh [rIE], a
 	ld a, $00
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ld hl, hGameState
 	inc [hl]
 	ret
@@ -261,7 +261,7 @@ Data_13_66cd:
 Data_13_66d5:
 	db $00, $80, $80, $00
 
-Call_13_66d9:
+VsResultCountUpWins:
 	ld a, [wC16C]
 	rst $00
 JumpTable_13_66dd:
@@ -317,7 +317,7 @@ Jump_13_6720:
 Jump_13_6734:
 	inc [hl]
 Jump_13_6735:
-	call Call_13_67d0
+	call VsDrawWinCountLeft
 	ret
 Jump_13_6739:
 	ld hl, wC389
@@ -364,7 +364,7 @@ Jump_13_6770:
 Jump_13_6784:
 	inc [hl]
 Jump_13_6785:
-	call Call_13_67ee
+	call VsDrawWinCountRight
 	ret
 Jump_13_6789:
 	ld hl, wC389
@@ -392,7 +392,7 @@ Jump_13_67a7:
 	ld [wC3E7], a
 	ld a, $00
 	ld [wC16C], a
-	call Call_13_6520
+	call LoadVsResultScreen
 	ret
 Jump_13_67bb:
 	ld a, [wC36A]
@@ -401,12 +401,12 @@ Jump_13_67bb:
 	ld [wC36A], a
 	ld a, $00
 	ld [wC16C], a
-	call Call_13_6520
+	call LoadVsResultScreen
 	pop af
 	ld [wC36A], a
 	ret
 
-Call_13_67d0:
+VsDrawWinCountLeft:
 	ld a, [wVRAMBufferSize]
 	ld e, a
 	ld d, $00
@@ -428,7 +428,7 @@ Jump_13_67de:
 	jr nz, Jump_13_67de
 	jr Jump_13_680a
 
-Call_13_67ee:
+VsDrawWinCountRight:
 	ld a, [wVRAMBufferSize]
 	ld e, a
 	ld d, $00
@@ -452,7 +452,7 @@ Jump_13_680a:
 	dec a
 	ld [wVRAMBufferSize], a
 	ld a, [wC38B]
-	call Call_13_6829
+	call VsResultSplitDigits
 	ld a, d
 	and a
 	jr z, Jump_13_6820
@@ -469,7 +469,7 @@ Jump_13_6820:
 	ld [hl], a
 	ret
 
-Call_13_6829:
+VsResultSplitDigits:
 	ld d, $00
 Jump_13_682b:
 	cp $0a
@@ -483,7 +483,7 @@ Jump_13_6834:
 Data_13_6836:
 	db $90, $c3, $8f, $c3, $91, $c3, $91, $c3
 
-Call_13_683e:
+VsAddResultTally:
 	ld a, [wC36A]
 	sla a
 	ld e, a
@@ -505,16 +505,16 @@ Jump_13_6858:
 	ld [hl], a
 	ret
 
-Call_13_685a:
+VsResultScreen:
 	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_13_6891
-	ld hl, wDA76
-	ld a, [wDA77]
+	ld hl, wVsJoypadPressed1
+	ld a, [wVsJoypadPressed2]
 	or [hl]
 	and $01
 	jr z, Jump_13_68ab
-	ld a, [wDA70]
+	ld a, [wLinkErrorCode]
 	and a
 	jr z, Jump_13_6887
 	ld a, $18
@@ -533,7 +533,7 @@ Jump_13_6887:
 	ld [wC168], a
 	ret
 Jump_13_6891:
-	call Call_13_6957
+	call UpdateBooResultSprite
 	ld a, [wD186]
 	sub $02
 	bit 7, a
@@ -554,8 +554,8 @@ Data_13_68bc:
 Data_13_68cc:
 	db $28, $08, $54, $07, $16, $07, $0a, $07, $f0, $08, $50, $0b, $a3, $06, $1a, $07
 
-Call_13_68dc:
-	ld a, [wC36B]
+UpdateBooRaceRank:
+	ld a, [wVsCourse]
 	push af
 	and $03
 	ld e, a
@@ -592,7 +592,7 @@ Call_13_68dc:
 	ldh [hFF9D], a
 	ld a, [hl]
 	ldh [hFF9E], a
-	ld hl, wC3D6
+	ld hl, wBooLevels
 	add hl, de
 	ld a, [hl]
 	cp $03
@@ -629,7 +629,7 @@ Jump_13_6946:
 	ld [hl], a
 	ld a, $13
 	rst $10
-	dwb Call_07_5d06
+	dwb SaveBooCourseRecord
 	scf
 	ccf
 	ret
@@ -637,15 +637,15 @@ Jump_13_6955:
 	scf
 	ret
 
-Call_13_6957:
-	call Call_13_6964
+UpdateBooResultSprite:
+	call BooResultSpriteStep
 	ld bc, $0000
 	ld a, $13
 	rst $10
-	dwb Call_0b_5dcd
+	dwb FarUpdateMenuBoo
 	ret
 
-Call_13_6964:
+BooResultSpriteStep:
 	ld a, [wD186]
 	rst $00
 JumpTable_13_6968:
@@ -732,7 +732,7 @@ Jump_13_69c0:
 	inc [hl]
 	ld a, $13
 	rst $10
-	dwb Call_0b_5f9f
+	dwb FarLoadBooPalette
 	ret
 Jump_13_69f8:
 	ld hl, wD096
@@ -779,7 +779,7 @@ Data_13_6a40:
 	db $56, $00, $57, $98, $66, $08, $00, $58, $00, $59, $00, $5a, $00, $5b, $00, $5c
 	db $00, $5d, $00, $5e, $00, $5f, $00
 
-Call_13_6a67:
+VsDrawTimeOutBanner:
 	ld de, $0000
 Jump_13_6a6a:
 	ld hl, Data_13_6a40
@@ -794,7 +794,7 @@ Jump_13_6a6a:
 	jr nz, Jump_13_6a6a
 	ret
 
-Call_13_6a7b:
+VsResultLoadTiles:
 	push af
 	push bc
 	ld de, $8800

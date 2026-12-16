@@ -239,7 +239,7 @@ wC070:: ; c070
 	ds 80
 wNotCGB:: ; c0c0
 	ds 1
-wC0C1:: ; c0c1
+wVBlankMode:: ; c0c1
 	ds 1
 wC0C2:: ; c0c2
 	ds 1
@@ -287,11 +287,11 @@ wC169:: ; c169
 	ds 1
 wC16A:: ; c16a
 	ds 1
-wC16B:: ; c16b
+wSaveFile:: ; c16b
 	ds 1
 wC16C:: ; c16c
 	ds 1
-wC16D:: ; c16d
+wFileHighScore:: ; c16d
 	ds 1
 wC16E:: ; c16e
 	ds 1
@@ -301,7 +301,7 @@ wC170:: ; c170
 	ds 1
 wVRAMStripList:: ; c171
 	ds 1
-wC172:: ; c172
+wVBlankJob:: ; c172
 	ds 2
 wC174:: ; c174
 	ds 1
@@ -311,7 +311,7 @@ wC176:: ; c176
 	ds 1
 wC177:: ; c177
 	ds 1
-wC178:: ; c178
+wWindowY:: ; c178
 	ds 1
 wC179:: ; c179
 	ds 1
@@ -343,19 +343,19 @@ wC186:: ; c186
 	ds 1
 wC187:: ; c187
 	ds 1
-wC188:: ; c188
+wRedCoinCount:: ; c188
 	ds 1
-wC189:: ; c189
+wChallengeRedCoins:: ; c189
 	ds 1
-wC18A:: ; c18a
+wChallengeBestScore:: ; c18a
 	ds 1
 wC18B:: ; c18b
 	ds 1
 wC18C:: ; c18c
 	ds 1
-wC18D:: ; c18d
+wChallengeScoreGoalMet:: ; c18d
 	ds 1
-wC18E:: ; c18e
+wChallengeOpenLevels:: ; c18e
 	ds 1
 wC18F:: ; c18f
 	ds 1
@@ -363,23 +363,23 @@ wC190:: ; c190
 	ds 1
 wC191:: ; c191
 	ds 1
-wC192:: ; c192
+wUnlockedModes:: ; c192
 	ds 1
-wC193:: ; c193
+wYoshiEggFound:: ; c193
 	ds 1
-wC194:: ; c194
+wChallengeHasEgg:: ; c194
 	ds 1
 wC195:: ; c195
 	ds 1
 wC196:: ; c196
 	ds 1
-wC197:: ; c197
+wNewChallengeGoals:: ; c197
 	ds 1
-wC198:: ; c198
+wChallengeRedCoinLevels:: ; c198
 	ds 4
-wC19C:: ; c19c
+wChallengeScoreLevels:: ; c19c
 	ds 1
-wC19D:: ; c19d
+wChallengeEggLevels:: ; c19d
 	ds 1
 wC19E:: ; c19e
 	ds 1
@@ -403,7 +403,7 @@ wC1A7:: ; c1a7
 	ds 1
 wGameMode:: ; c1a8
 	ds 1
-wC1A9:: ; c1a9
+wClearedLevels:: ; c1a9
 	ds 1
 wC1AA:: ; c1aa
 	ds 1
@@ -415,9 +415,9 @@ wC1AD:: ; c1ad
 	ds 1
 wC1AE:: ; c1ae
 	ds 1
-wC1AF:: ; c1af
+wPausedPlayerFire:: ; c1af
 	ds 1
-wC1B0:: ; c1b0
+wEndingType:: ; c1b0
 	ds 1
 wC1B1:: ; c1b1
 	ds 1
@@ -427,9 +427,9 @@ wC1B3:: ; c1b3
 	ds 1
 wC1B4:: ; c1b4
 	ds 1
-wC1B5:: ; c1b5
+wCopyEraseChoice:: ; c1b5
 	ds 1
-wC1B6:: ; c1b6
+wFileConfirmChoice:: ; c1b6
 	ds 1
 wC1B7:: ; c1b7
 	ds 1
@@ -451,9 +451,9 @@ wC1C0:: ; c1c0
 	ds 1
 wPlayerState:: ; c1c1
 	ds 1
-wC1C2:: ; c1c2
+wPlayerAnimFrame:: ; c1c2
 	ds 1
-wC1C3:: ; c1c3
+wPlayerFacing:: ; c1c3
 	ds 1
 wC1C4:: ; c1c4
 	ds 1
@@ -463,7 +463,7 @@ wC1C6:: ; c1c6
 	ds 1
 wC1C7:: ; c1c7
 	ds 1
-wC1C8:: ; c1c8
+wPlayerInputPressed:: ; c1c8
 	ds 1
 wC1C9:: ; c1c9
 	ds 1
@@ -477,35 +477,35 @@ wC1CD:: ; c1cd
 	ds 1
 wPlayerFire:: ; c1ce
 	ds 1
-wC1CF:: ; c1cf
+wPlayerDeathTimer:: ; c1cf
 	ds 1
 wC1D0:: ; c1d0
 	ds 1
 wC1D1:: ; c1d1
 	ds 2
-wC1D3:: ; c1d3
+wPlayerSubState:: ; c1d3
 	ds 1
 wC1D4:: ; c1d4
 	ds 1
-wC1D5:: ; c1d5
+wPlayerBlinkTimer:: ; c1d5
 	ds 1
 wPlayerDX:: ; c1d6
 	ds 1
 wPlayerDY:: ; c1d7
 	ds 1
-wC1D8:: ; c1d8
+wPlayerOnGround:: ; c1d8
 	ds 1
-wC1D9:: ; c1d9
+wPlayerSavedState:: ; c1d9
 	ds 1
-wC1DA:: ; c1da
+wStarTimer:: ; c1da
 	ds 1
 wC1DB:: ; c1db
 	ds 1
 wC1DC:: ; c1dc
 	ds 1
-wC1DD:: ; c1dd
+wPlayerDucking:: ; c1dd
 	ds 1
-wC1DE:: ; c1de
+wPointsChain:: ; c1de
 	ds 2
 wC1E0:: ; c1e0
 	ds 1
@@ -533,11 +533,11 @@ wC1EB:: ; c1eb
 	ds 1
 wC1EC:: ; c1ec
 	ds 1
-wC1ED:: ; c1ed
+wCameraMaxX:: ; c1ed
 	ds 1
 wC1EE:: ; c1ee
 	ds 1
-wC1EF:: ; c1ef
+wFurthestScreen:: ; c1ef
 	ds 1
 wC1F0:: ; c1f0
 	ds 2
@@ -553,7 +553,7 @@ wC1F6:: ; c1f6
 	ds 1
 wC1F7:: ; c1f7
 	ds 1
-wC1F8:: ; c1f8
+wPendingCoins:: ; c1f8
 	ds 1
 wC1F9:: ; c1f9
 	ds 1
@@ -595,9 +595,9 @@ wC20B:: ; c20b
 	ds 1
 wC20C:: ; c20c
 	ds 1
-wC20D:: ; c20d
+wAirBubbleTimer:: ; c20d
 	ds 2
-wC20F:: ; c20f
+wBlockContacts:: ; c20f
 	ds 1
 wC210:: ; c210
 	ds 1
@@ -655,9 +655,9 @@ wC246:: ; c246
 	ds 16
 wC256:: ; c256
 	ds 8
-wC25E:: ; c25e
+wPlayerInput:: ; c25e
 	ds 1
-wC25F:: ; c25f
+wCameraLook:: ; c25f
 	ds 1
 wC260:: ; c260
 	ds 1
@@ -681,7 +681,7 @@ wC269:: ; c269
 	ds 1
 wC26A:: ; c26a
 	ds 1
-wC26B:: ; c26b
+wPlayerOnLift:: ; c26b
 	ds 1
 wC26C:: ; c26c
 	ds 1
@@ -763,7 +763,7 @@ wC29D:: ; c29d
 	ds 12
 wC2A9:: ; c2a9
 	ds 121
-wC322:: ; c322
+wPauseMenuCursor:: ; c322
 	ds 1
 wC323:: ; c323
 	ds 1
@@ -813,7 +813,7 @@ wC364:: ; c364
 	ds 1
 wC365:: ; c365
 	ds 1
-wC366:: ; c366
+wVsCurrentPlayer:: ; c366
 	ds 1
 wC367:: ; c367
 	ds 1
@@ -823,17 +823,17 @@ wC369:: ; c369
 	ds 1
 wC36A:: ; c36a
 	ds 1
-wC36B:: ; c36b
+wVsCourse:: ; c36b
 	ds 1
-wC36C:: ; c36c
+wVsPowerUp1:: ; c36c
 	ds 1
-wC36D:: ; c36d
+wVsPowerUp2:: ; c36d
 	ds 2
-wC36F:: ; c36f
+wAreaMusic:: ; c36f
 	ds 1
 wC370:: ; c370
 	ds 5
-wC375:: ; c375
+wToggleBlockState:: ; c375
 	ds 1
 wC376:: ; c376
 	ds 1
@@ -859,7 +859,7 @@ wC380:: ; c380
 	ds 1
 wC381:: ; c381
 	ds 2
-wC383:: ; c383
+wPlayerCharacter:: ; c383
 	ds 1
 wC384:: ; c384
 	ds 1
@@ -909,17 +909,17 @@ wC3A9:: ; c3a9
 	ds 1
 wC3AA:: ; c3aa
 	ds 1
-wC3AB:: ; c3ab
+wBalanceLiftCounter:: ; c3ab
 	ds 1
 wC3AC:: ; c3ac
 	ds 1
 wC3AD:: ; c3ad
 	ds 1
-wC3AE:: ; c3ae
+wBooRaceTime:: ; c3ae
 	ds 1
 wC3AF:: ; c3af
 	ds 1
-wC3B0:: ; c3b0
+wBooX:: ; c3b0
 	ds 1
 wC3B1:: ; c3b1
 	ds 1
@@ -935,7 +935,7 @@ wC3B6:: ; c3b6
 	ds 16
 wC3C6:: ; c3c6
 	ds 16
-wC3D6:: ; c3d6
+wBooLevels:: ; c3d6
 	ds 16
 wC3E6:: ; c3e6
 	ds 1
@@ -947,9 +947,9 @@ wC3E9:: ; c3e9
 	ds 1
 wC3EA:: ; c3ea
 	ds 1
-wC3EB:: ; c3eb
+wDemoInputIndex:: ; c3eb
 	ds 2
-wC3ED:: ; c3ed
+wDemoRecordIndex:: ; c3ed
 	ds 1
 wC3EE:: ; c3ee
 	ds 1
@@ -1023,15 +1023,15 @@ wC412:: ; c412
 	ds 1
 wC413:: ; c413
 	ds 1
-wC414:: ; c414
+wCurrentObject:: ; c414
 	ds 1
 wCopyBank:: ; c415
 	ds 1
-wC416:: ; c416
+wPopupReturnState:: ; c416
 	ds 1
-wC417:: ; c417
+wPopupReturnSubState:: ; c417
 	ds 1
-wC418:: ; c418
+wPopupChoice:: ; c418
 	ds 1
 wC419:: ; c419
 	ds 1
@@ -1083,7 +1083,7 @@ wC430:: ; c430
 	ds 1
 wC431:: ; c431
 	ds 1
-wC432:: ; c432
+wPopupContext:: ; c432
 	ds 1
 wC433:: ; c433
 	ds 1
@@ -1097,7 +1097,7 @@ wC437:: ; c437
 	ds 1
 wC438:: ; c438
 	ds 1
-wC439:: ; c439
+wCalendarEntries:: ; c439
 	ds 1
 wC43A:: ; c43a
 	ds 1
@@ -1105,13 +1105,13 @@ wC43B:: ; c43b
 	ds 1
 wC43C:: ; c43c
 	ds 53
-wC471:: ; c471
+wMessageText:: ; c471
 	ds 1
 wC472:: ; c472
 	ds 105
 wC4DB:: ; c4db
 	ds 4
-wC4DF:: ; c4df
+wMysteryRoomDesign:: ; c4df
 	ds 1
 wC4E0:: ; c4e0
 	ds 1
@@ -1173,7 +1173,7 @@ wC4FE:: ; c4fe
 	ds 1
 wC4FF:: ; c4ff
 	ds 1
-wC500:: ; c500
+wMysteryRoomItem:: ; c500
 	ds 1
 wC501:: ; c501
 	ds 1
@@ -1313,17 +1313,17 @@ wCB03:: ; cb03
 	ds 1
 wCB04:: ; cb04
 	ds 1
-wCB05:: ; cb05
+wPrinterStatus:: ; cb05
 	ds 1
-wCB06:: ; cb06
+wPrinterKeepAlive:: ; cb06
 	ds 1
-wCB07:: ; cb07
+wPrinterExposure:: ; cb07
 	ds 1
 wCB08:: ; cb08
 	ds 1
 wCB09:: ; cb09
 	ds 1
-wCB0A:: ; cb0a
+wPrinterBusy:: ; cb0a
 	ds 1
 wCB0B:: ; cb0b
 	ds 1
@@ -1347,11 +1347,11 @@ wCB14:: ; cb14
 	ds 1
 wCB15:: ; cb15
 	ds 1
-wCB16:: ; cb16
+wPrinterMargins:: ; cb16
 	ds 1
-wCB17:: ; cb17
+wPrinterSheets:: ; cb17
 	ds 1
-wCB18:: ; cb18
+wPrinterPalette:: ; cb18
 	ds 2
 wCB1A:: ; cb1a
 	ds 1
@@ -1425,13 +1425,13 @@ wCB59:: ; cb59
 	ds 1
 wCB5A:: ; cb5a
 	ds 3
-wCB5D:: ; cb5d
+wPrinterErrorCode:: ; cb5d
 	ds 1
 wCB5E:: ; cb5e
 	ds 1
 wCB5F:: ; cb5f
 	ds 1
-wCB60:: ; cb60
+wPrinterBandTiles:: ; cb60
 	ds 640
 wCDE0:: ; cde0
 	ds 1
@@ -1575,7 +1575,7 @@ wD20A:: ; d20a
 	ds 2
 wD20C:: ; d20c
 	ds 1
-wD20D:: ; d20d
+wObjectHitDelay:: ; d20d
 	ds 2
 wD20F:: ; d20f
 	ds 13
@@ -1709,13 +1709,13 @@ wWarpRecords:: ; d2fa
 	ds 6
 wD300:: ; d300
 	ds 10
-wD30A:: ; d30a
+wRedCoinsFound:: ; d30a
 	ds 1
 wD30B:: ; d30b
 	ds 1
-wD30C:: ; d30c
+wRedCoinScreens:: ; d30c
 	ds 16
-wD31C:: ; d31c
+wRedCoinColumns:: ; d31c
 	ds 16
 wD32C:: ; d32c
 	ds 22
@@ -1779,7 +1779,7 @@ wD8AE:: ; d8ae
 	ds 1
 wD8AF:: ; d8af
 	ds 1
-wD8B0:: ; d8b0
+wIRStatus:: ; d8b0
 	ds 1
 wD8B1:: ; d8b1
 	ds 1
@@ -1807,13 +1807,13 @@ wD903:: ; d903
 	ds 1
 wD904:: ; d904
 	ds 1
-wD905:: ; d905
+wCalendarYear:: ; d905
 	ds 1
 wD906:: ; d906
 	ds 1
-wD907:: ; d907
+wCalendarMonth:: ; d907
 	ds 1
-wD908:: ; d908
+wCalendarDay:: ; d908
 	ds 1
 wD909:: ; d909
 	ds 3
@@ -1847,7 +1847,7 @@ wD926:: ; d926
 	ds 1
 wD927:: ; d927
 	ds 1
-wD928:: ; d928
+wCalendarEntry:: ; d928
 	ds 1
 wD929:: ; d929
 	ds 1
@@ -1877,11 +1877,11 @@ wD95E:: ; d95e
 	ds 1
 wD95F:: ; d95f
 	ds 1
-wD960:: ; d960
+wCalendarStamps:: ; d960
 	ds 2
 wD962:: ; d962
 	ds 12
-wD96E:: ; d96e
+wCalendarStamp:: ; d96e
 	ds 1
 wD96F:: ; d96f
 	ds 1
@@ -1899,7 +1899,7 @@ wD975:: ; d975
 	ds 1
 wD976:: ; d976
 	ds 1
-wD977:: ; d977
+wLinkSendBuffer:: ; d977
 	ds 1
 wD978:: ; d978
 	ds 1
@@ -1907,7 +1907,7 @@ wD979:: ; d979
 	ds 45
 wD9A6:: ; d9a6
 	ds 1
-wD9A7:: ; d9a7
+wLinkRecvBuffer:: ; d9a7
 	ds 1
 wD9A8:: ; d9a8
 	ds 1
@@ -1941,7 +1941,7 @@ wDA68:: ; da68
 	ds 1
 wDA69:: ; da69
 	ds 1
-wDA6A:: ; da6a
+wLinkMaster:: ; da6a
 	ds 1
 wDA6B:: ; da6b
 	ds 1
@@ -1953,7 +1953,7 @@ wDA6E:: ; da6e
 	ds 1
 wDA6F:: ; da6f
 	ds 1
-wDA70:: ; da70
+wLinkErrorCode:: ; da70
 	ds 1
 wDA71:: ; da71
 	ds 1
@@ -1961,13 +1961,13 @@ wDA72:: ; da72
 	ds 1
 wDA73:: ; da73
 	ds 1
-wDA74:: ; da74
+wVsJoypadHeld1:: ; da74
 	ds 1
-wDA75:: ; da75
+wVsJoypadHeld2:: ; da75
 	ds 1
-wDA76:: ; da76
+wVsJoypadPressed1:: ; da76
 	ds 1
-wDA77:: ; da77
+wVsJoypadPressed2:: ; da77
 	ds 1
 wDA78:: ; da78
 	ds 1
@@ -2390,9 +2390,9 @@ hPlayerXSpeed:: ; ffab
 	ds 1
 hPlayerYSpeed:: ; ffac
 	ds 1
-hFFAD:: ; ffad
+hPlayerXFraction:: ; ffad
 	ds 1
-hFFAE:: ; ffae
+hPlayerYFraction:: ; ffae
 	ds 1
 hFFAF:: ; ffaf
 	ds 1

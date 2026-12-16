@@ -163,7 +163,7 @@ used in the enemy lists is identified:
 | `$1c` | Toad or Peach |
 | `$1f` | Podoboo |
 | `$22` | Flying Cheep-Cheep spawner |
-| `$24` | Bullet Bill |
+| `$24` | Bullet Bill launcher (fires type `$25`, at most two at once) |
 | `$26`, `$27` | Red Paratroopa, flying up and down |
 | `$29` | Green Paratroopa, hopping |
 | `$2b` | Green Paratroopa, flying across |

@@ -117,7 +117,7 @@ Jump_08_4077:
 	ld [hl], a
 	push bc
 	push hl
-	call Call_08_40ec
+	call SpawnFlyingCheepCheep
 	pop hl
 	pop bc
 Jump_08_40be:
@@ -131,7 +131,7 @@ Data_08_40d0:
 Data_08_40e0:
 	db $0e, $05, $06, $0e, $1e, $22, $12, $0e, $20, $24, $1a, $16
 
-Call_08_40ec:
+SpawnFlyingCheepCheep:
 	xor a
 	ldh [hFF97], a
 	ld de, $000e
@@ -264,7 +264,7 @@ Jump_08_41c5:
 Data_08_41c6:
 	db $4a, $06, $4c, $06, $4e, $06, $4c, $06, $4c, $26, $4a, $26, $4c, $26, $4e, $26
 
-Func_08_41d6:
+UpdateFlyingCheepCheep:
 	call CheckObjectsFrozen
 	jp c, Jump_08_428d
 	call DeleteObjectIfBehind
@@ -302,7 +302,7 @@ Jump_08_420f:
 	call CheckPlayerCollision
 	jr nc, Jump_08_4279
 	ld e, a
-	ld a, [wC1DA]
+	ld a, [wStarTimer]
 	ld hl, wC1DB
 	or [hl]
 	jr nz, Jump_08_426a
@@ -317,7 +317,7 @@ Jump_08_420f:
 	ld a, e
 	and a
 	jr z, Jump_08_4262
-	call Call_2189
+	call CheckStompAllowed
 	jr nc, Jump_08_4262
 Jump_08_423b:
 	ld a, $00
@@ -335,7 +335,7 @@ Jump_08_423b:
 	add hl, bc
 	ld a, $03
 	ld [hl], a
-	call Call_25f8
+	call RequestStompBounce
 	ld a, $01
 	call AwardPoints
 	ld hl, wC42B
@@ -344,7 +344,7 @@ Jump_08_423b:
 Jump_08_4262:
 	ld a, $08
 	rst $10
-	dwb Call_0b_4074
+	dwb HurtPlayer
 	jr Jump_08_4279
 Jump_08_426a:
 	ld hl, wD000
@@ -390,21 +390,21 @@ Jump_08_428d:
 	call DrawObjectSpritePair
 	ret
 
-InitBulletBill:
+InitBulletBillBlaster:
 	call Random
 	and $1f
 	add a, $20
 	ld hl, wD096
 	add hl, bc
 	ld [hl], a
-	call Call_08_42c8
+	call CheckBlasterFiresOnSpawn
 	ret nc
 	ld a, $01
 	ldh [hFFA6], a
-	call Call_08_43b7
+	call FireBulletBillAtPlayer
 	ret
 
-Call_08_42c8:
+CheckBlasterFiresOnSpawn:
 	ld a, [wD2F9]
 	bit 7, a
 	jr z, Jump_08_42da
@@ -475,7 +475,7 @@ Jump_08_432f:
 Data_08_4332:
 	db $0f, $07
 
-UpdateBulletBill:
+UpdateBulletBillBlaster:
 	call CheckObjectsFrozen
 	jp c, Jump_08_43eb
 	call DeleteObjectIfBehind
@@ -551,7 +551,7 @@ Jump_08_43b4:
 	xor a
 	ldh [hFFA6], a
 
-Call_08_43b7:
+FireBulletBillAtPlayer:
 	ld de, $0000
 	ld hl, wObjectXHi
 	add hl, bc
@@ -580,18 +580,18 @@ Jump_08_43d7:
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF9A], a
-	call Call_08_43ee
+	call SpawnBulletBillIfAllowed
 Jump_08_43eb:
 	ret
 Data_08_43ec:
 	db $f0, $10
 
-Call_08_43ee:
+SpawnBulletBillIfAllowed:
 	ldh a, [hFFA6]
 	and a
 	jr nz, Jump_08_441d
 
-Call_08_43f3:
+SpawnBulletBillLimited:
 	ld a, $00
 	ld [wD2E4], a
 	ld de, $0000
@@ -665,7 +665,7 @@ Jump_08_4468:
 Data_08_4469:
 	db $58, $29, $56, $29, $56, $09, $58, $09, $58, $a9, $56, $a9, $56, $89, $58, $89
 
-Func_08_4479:
+UpdateBulletBillShot:
 	call CheckObjectsFrozen
 	jp c, Jump_08_4491
 	call DeleteObjectIfBehind
@@ -673,7 +673,7 @@ Func_08_4479:
 	call DeleteObjectIfFallen
 	call ApplyObjectXSpeed
 	call ApplyObjectYSpeed
-	call Call_08_44fb
+	call UpdateBulletBillShotState
 Jump_08_4491:
 	ld de, $0000
 	ld hl, wD11D
@@ -737,7 +737,7 @@ Jump_08_44e6:
 	call DrawObjectSpritePair
 	ret
 
-Call_08_44fb:
+UpdateBulletBillShotState:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -749,16 +749,16 @@ Jump_08_4505:
 	call CheckPlayerCollision
 	jr nc, Jump_08_4568
 	ld e, a
-	ld a, [wC1DA]
+	ld a, [wStarTimer]
 	ld hl, wC1DB
 	or [hl]
 	jr nz, Jump_08_4538
 	ld a, e
 	cp $01
 	jr nz, Jump_08_452a
-	call Call_2189
+	call CheckStompAllowed
 	jr nc, Jump_08_452a
-	call Call_25f8
+	call RequestStompBounce
 	ld a, $00
 	ld hl, wObjectXSpeed
 	add hl, bc
@@ -770,7 +770,7 @@ Jump_08_452a:
 	jr nc, Jump_08_4568
 	ld a, $08
 	rst $10
-	dwb Call_0b_4074
+	dwb HurtPlayer
 	jr Jump_08_4568
 Jump_08_4538:
 	ld e, $12
@@ -863,10 +863,10 @@ Jump_08_45a0:
 	ld a, [hl]
 	adc a, $00
 	ld [hl], a
-	call Call_08_45c8
+	call InitParatroopaMotion
 	ret
 
-Call_08_45c8:
+InitParatroopaMotion:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -905,10 +905,10 @@ UpdateParatroopa:
 	jp c, Jump_08_4659
 	call DeleteObjectIfBehind
 	jp c, Jump_08_4659
-	call Call_29fc
+	call DeleteObjectOffBottom
 	call ApplyObjectXSpeed
 	call ApplyObjectYSpeed
-	call Call_08_46b1
+	call MoveParatroopa
 	ld hl, wD096
 	add hl, bc
 	ld a, [hl]
@@ -975,7 +975,7 @@ Jump_08_4659:
 	call DrawSpritePairAt
 	ret
 
-Call_08_46b1:
+MoveParatroopa:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -1051,7 +1051,7 @@ Jump_08_4722:
 	call CheckPlayerCollision
 	jr nc, Jump_08_476c
 	ld e, a
-	ld a, [wC1DA]
+	ld a, [wStarTimer]
 	ld hl, wC1DB
 	or [hl]
 	jr nz, Jump_08_4762
@@ -1070,10 +1070,10 @@ Jump_08_4722:
 	ld a, e
 	and a
 	jr z, Jump_08_4754
-	call Call_2189
+	call CheckStompAllowed
 	jr nc, Jump_08_4754
 Jump_08_4750:
-	call Call_08_476d
+	call TurnParatroopaIntoKoopa
 	ret
 Jump_08_4754:
 	ldh a, [hFrameCounter]
@@ -1081,7 +1081,7 @@ Jump_08_4754:
 	jr nc, Jump_08_476c
 	ld a, $08
 	rst $10
-	dwb Call_0b_4074
+	dwb HurtPlayer
 	jr Jump_08_476c
 Jump_08_4762:
 	ld hl, wD000
@@ -1092,7 +1092,7 @@ Jump_08_4762:
 Jump_08_476c:
 	ret
 
-Call_08_476d:
+TurnParatroopaIntoKoopa:
 	call ComparePlayerXToObject
 	ld a, $08
 	jr c, Jump_08_4776
@@ -1133,12 +1133,12 @@ Jump_08_4776:
 	ld hl, wD0E1
 	add hl, bc
 	ld [hl], a
-	ld hl, wD20D
+	ld hl, wObjectHitDelay
 	add hl, bc
 	ld [hl], $08
-	call Call_25f8
-	call Call_2e64
-	call Call_2707
+	call RequestStompBounce
+	call AwardStompPoints
+	call ReloadObjectProperties
 	ret
 Data_08_47c0:
 	db $00, $00, $00, $01, $00, $01
@@ -1157,7 +1157,7 @@ Jump_08_47d7:
 	call CheckPlayerCollision
 	jp nc, Jump_08_481a
 	ld e, a
-	ld a, [wC1DA]
+	ld a, [wStarTimer]
 	ld hl, wC1DB
 	or [hl]
 	jr nz, Jump_08_4810
@@ -1167,9 +1167,9 @@ Jump_08_47d7:
 	ld a, e
 	and a
 	jr z, Jump_08_47fa
-	call Call_2189
+	call CheckStompAllowed
 	jr nc, Jump_08_47fa
-	call Call_08_476d
+	call TurnParatroopaIntoKoopa
 	ret
 Jump_08_47fa:
 	ldh a, [hFrameCounter]
@@ -1178,9 +1178,9 @@ Jump_08_47fa:
 	push bc
 	ld a, $08
 	rst $10
-	dwb Call_0b_4074
+	dwb HurtPlayer
 	pop bc
-	call Call_26a8
+	call SetObjectHitDelay
 	call TurnObjectTowardPlayer
 	jr Jump_08_481a
 Jump_08_4810:
@@ -1198,7 +1198,7 @@ Jump_08_481a:
 	dec [hl]
 	jr Jump_08_4850
 Jump_08_4825:
-	call Call_218b
+	call CheckObjectBumpsObject
 	jr nc, Jump_08_4850
 	ld hl, wObjectType
 	add hl, de
@@ -1267,7 +1267,7 @@ Jump_08_4890:
 	call CheckPlayerCollision
 	jp nc, Jump_08_48d1
 	ld e, a
-	ld a, [wC1DA]
+	ld a, [wStarTimer]
 	ld hl, wC1DB
 	or [hl]
 	jr nz, Jump_08_48c7
@@ -1280,9 +1280,9 @@ Jump_08_4890:
 	jr z, Jump_08_48b9
 	and a
 	jr z, Jump_08_48b9
-	call Call_2189
+	call CheckStompAllowed
 	jr nc, Jump_08_48b9
-	call Call_08_476d
+	call TurnParatroopaIntoKoopa
 	ret
 Jump_08_48b9:
 	ldh a, [hFrameCounter]
@@ -1290,7 +1290,7 @@ Jump_08_48b9:
 	jr nc, Jump_08_48d1
 	ld a, $08
 	rst $10
-	dwb Call_0b_4074
+	dwb HurtPlayer
 	jr Jump_08_48d1
 Jump_08_48c7:
 	ld hl, wD000
@@ -1409,7 +1409,7 @@ UpdateBlooper:
 	ld a, [wArea]
 	cp $53
 	jr z, Jump_08_498a
-	ld a, [wC1C3]
+	ld a, [wPlayerFacing]
 	ld e, a
 	jr Jump_08_49a2
 Jump_08_498a:
@@ -1433,7 +1433,7 @@ Jump_08_49a2:
 	ld a, e
 	ld [hl], a
 Jump_08_49a8:
-	call Call_08_4a2a
+	call UpdateBlooperMotion
 	ld hl, wObjectYLo
 	add hl, bc
 	push hl
@@ -1518,7 +1518,7 @@ Jump_08_49e9:
 Jump_08_4a29:
 	ret
 
-Call_08_4a2a:
+UpdateBlooperMotion:
 	ld a, [wPlayerBig]
 	ld [wD2E4], a
 	ld a, $00
@@ -1528,7 +1528,7 @@ Call_08_4a2a:
 	ld a, [wD2E4]
 	ld [wPlayerBig], a
 	jr nc, Jump_08_4a9a
-	ld a, [wC1DA]
+	ld a, [wStarTimer]
 	ld hl, wC1DB
 	or [hl]
 	jr nz, Jump_08_4a8a
@@ -1556,7 +1556,7 @@ Call_08_4a2a:
 	add hl, bc
 	ld a, $03
 	ld [hl], a
-	call Call_25f8
+	call RequestStompBounce
 	ld a, $05
 	call AwardPoints
 	jr Jump_08_4a94
@@ -1566,7 +1566,7 @@ Jump_08_4a7c:
 	jr nc, Jump_08_4a9a
 	ld a, $08
 	rst $10
-	dwb Call_0b_4074
+	dwb HurtPlayer
 	jr Jump_08_4a9a
 Jump_08_4a8a:
 	ld hl, wD000
@@ -1723,7 +1723,7 @@ Jump_08_4b46:
 	add hl, bc
 	ld [hl], $70
 Jump_08_4b84:
-	call Call_08_4dd6
+	call SetLakituHeight
 	ret
 Jump_08_4b88:
 	ld hl, wD14A
@@ -1791,13 +1791,13 @@ Jump_08_4bcf:
 Jump_08_4bf6:
 	call ApplyObjectXSpeed
 	call ApplyObjectYSpeed
-	call Call_08_4c03
+	call RunLakituState
 Jump_08_4bff:
-	call Call_08_4c13
+	call DrawLakitu
 Jump_08_4c02:
 	ret
 
-Call_08_4c03:
+RunLakituState:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -1809,7 +1809,7 @@ JumpTable_08_4c09:
 	dw Jump_08_4dd2
 	dw Jump_08_4d3d
 
-Call_08_4c13:
+DrawLakitu:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -1823,7 +1823,7 @@ JumpTable_08_4c19:
 Data_08_4c23:
 	db $15, $21
 Jump_08_4c25:
-	call Call_08_4dd6
+	call SetLakituHeight
 	ld hl, wD0FF
 	add hl, bc
 	ld a, [hl]
@@ -1835,7 +1835,7 @@ Jump_08_4c25:
 	ld a, $15
 	jr Jump_08_4c3d
 Jump_08_4c3a:
-	call Call_08_4e04
+	call GetLakituXSpeed
 Jump_08_4c3d:
 	ld hl, wObjectXSpeed
 	add hl, bc
@@ -1924,7 +1924,7 @@ Jump_08_4cbf:
 	ld hl, wD177
 	add hl, bc
 	ld [hl], $00
-	call Call_08_4f35
+	call ThrowSpinyEgg
 Jump_08_4cc8:
 	ld hl, wD177
 	add hl, bc
@@ -1940,7 +1940,7 @@ Jump_08_4cc8:
 	call CheckPlayerCollision
 	jr nc, Jump_08_4d16
 	ld e, a
-	ld a, [wC1DA]
+	ld a, [wStarTimer]
 	ld hl, wC1DB
 	or [hl]
 	jr nz, Jump_08_4d07
@@ -1953,29 +1953,29 @@ Jump_08_4cc8:
 	bit 7, a
 	jr nz, Jump_08_4d10
 Jump_08_4cf7:
-	call Call_2189
+	call CheckStompAllowed
 	jr nc, Jump_08_4d10
-	call Call_08_4d17
-	call Call_25f8
-	call Call_2e64
+	call StompLakitu
+	call RequestStompBounce
+	call AwardStompPoints
 	jr Jump_08_4d16
 Jump_08_4d07:
 	ld a, $01
 	call AwardPoints
-	call Call_08_4d1a
+	call KnockOutLakitu
 	ret
 Jump_08_4d10:
 	ld a, $08
 	rst $10
-	dwb Call_0b_4074
+	dwb HurtPlayer
 Jump_08_4d16:
 	ret
 
-Call_08_4d17:
+StompLakitu:
 	xor a
 	jr Jump_08_4d1c
 
-Call_08_4d1a:
+KnockOutLakitu:
 	ld a, $dc
 Jump_08_4d1c:
 	ld hl, wObjectYSpeed
@@ -2085,14 +2085,14 @@ Jump_08_4d7f:
 	ld hl, wObjectYHi
 	add hl, bc
 	ld [hl], $00
-	call Call_08_4dd6
+	call SetLakituHeight
 Jump_08_4dd1:
 	ret
 Jump_08_4dd2:
-	call Call_08_4dd6
+	call SetLakituHeight
 	ret
 
-Call_08_4dd6:
+SetLakituHeight:
 	ld a, [wLostLevels]
 	and a
 	jr z, Jump_08_4de7
@@ -2121,7 +2121,7 @@ Jump_08_4dfb:
 Data_08_4e01:
 	db $15, $30, $40
 
-Call_08_4e04:
+GetLakituXSpeed:
 	ld de, $0000
 	ld hl, wObjectXHi
 	add hl, bc
@@ -2295,7 +2295,7 @@ Jump_08_4f30:
 Data_08_4f31:
 	db $e0, $dc, $d8, $d4
 
-Call_08_4f35:
+ThrowSpinyEgg:
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
@@ -2362,12 +2362,12 @@ Jump_08_4f9f:
 Data_08_4fa1:
 	db $50, $0e, $50, $6e, $52, $0e, $52, $6e
 
-Func_08_4fa9:
+UpdateSpinyEgg:
 	call CheckObjectsFrozen
 	jp c, Jump_08_4fe7
 	call DeleteObjectIfBehind
 	jp c, Jump_08_4fe7
-	call Call_29fc
+	call DeleteObjectOffBottom
 	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
@@ -2381,7 +2381,7 @@ Jump_08_4fc9:
 	ld [hl], a
 	call ApplyObjectXSpeed
 	call ApplyObjectYSpeed
-	call Call_08_4ffa
+	call UpdateSpinyEggLanding
 	ld hl, wD096
 	add hl, bc
 	ld a, [hl]
@@ -2407,10 +2407,10 @@ Jump_08_4fe7:
 	call DrawObjectSpritePair
 	ret
 
-Call_08_4ffa:
+UpdateSpinyEggLanding:
 	call CheckPlayerCollision
 	jr nc, Jump_08_5020
-	ld a, [wC1DA]
+	ld a, [wStarTimer]
 	ld hl, wC1DB
 	or [hl]
 	jr nz, Jump_08_5016
@@ -2419,7 +2419,7 @@ Call_08_4ffa:
 	jr nc, Jump_08_5020
 	ld a, $08
 	rst $10
-	dwb Call_0b_4074
+	dwb HurtPlayer
 	jr Jump_08_5020
 Jump_08_5016:
 	ld hl, wD000
@@ -2488,7 +2488,7 @@ Data_08_507e:
 	db $4a, $2e, $48, $2e, $4e, $2e, $4c, $2e, $48, $0e, $4a, $0e, $4c, $0e, $4e, $0e
 	db $4a, $6e, $48, $6e, $4a, $6e, $48, $6e, $48, $4e, $4a, $4e, $48, $4e, $4a, $4e
 
-Func_08_509e:
+UpdateSpiny:
 	call CheckObjectsFrozen
 	jp c, Jump_08_50f2
 	call DeleteObjectIfBehind
@@ -2520,7 +2520,7 @@ Jump_08_50d4:
 	ld [hl], a
 	call ApplyObjectXSpeed
 	call ApplyObjectYSpeed
-	call Call_08_5124
+	call RunSpinyState
 	ld hl, wD096
 	add hl, bc
 	ld a, [hl]
@@ -2567,7 +2567,7 @@ Jump_08_510f:
 	call DrawObjectSpritePair
 	ret
 
-Call_08_5124:
+RunSpinyState:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -2580,7 +2580,7 @@ JumpTable_08_512a:
 Jump_08_5132:
 	call CheckPlayerCollision
 	jr nc, Jump_08_5160
-	ld a, [wC1DA]
+	ld a, [wStarTimer]
 	ld hl, wC1DB
 	or [hl]
 	jr nz, Jump_08_5151
@@ -2589,7 +2589,7 @@ Jump_08_5132:
 	jr nc, Jump_08_5160
 	ld a, $08
 	rst $10
-	dwb Call_0b_4074
+	dwb HurtPlayer
 	call TurnObjectTowardPlayer
 	jr Jump_08_5160
 Jump_08_5151:
@@ -2601,7 +2601,7 @@ Jump_08_5151:
 	ld hl, wC42B
 	set 2, [hl]
 Jump_08_5160:
-	call Call_2597
+	call TurnAroundOnObjectBump
 	ld e, $00
 	ld hl, wObjectXSpeed
 	add hl, bc
@@ -2656,7 +2656,7 @@ Data_08_51b1:
 Data_08_51b3:
 	db $00, $00, $f4, $ff
 
-Call_08_51b7:
+SpawnAirBubble:
 	ld a, [wGameMode]
 	cp $02
 	jr nz, Jump_08_51e5
@@ -2674,7 +2674,7 @@ Jump_08_51c1:
 	jr nz, Jump_08_51dd
 	ld hl, wD159
 	add hl, de
-	ld a, [wC366]
+	ld a, [wVsCurrentPlayer]
 	cp [hl]
 	jr nz, Jump_08_51dd
 	rst $18
@@ -2717,7 +2717,7 @@ Jump_08_520d:
 	ld a, $35
 	call SpawnObject
 	jr c, Jump_08_5278
-	ld a, [wC1C3]
+	ld a, [wPlayerFacing]
 	srl a
 	ld c, a
 	ld b, $00
@@ -2736,7 +2736,7 @@ Jump_08_520d:
 	ldh a, [hFF97]
 	ld [hl], a
 	ld bc, $0000
-	ld a, [wC1DD]
+	ld a, [wPlayerDucking]
 	and a
 	jr nz, Jump_08_5248
 	ld a, [wPlayerBig]
@@ -2766,20 +2766,20 @@ Jump_08_5248:
 	jr nz, Jump_08_5278
 	ld hl, wD159
 	add hl, de
-	ld a, [wC366]
+	ld a, [wVsCurrentPlayer]
 	ld [hl], a
 Jump_08_5278:
 	rst $18
 Data_08_5279:
 	db $26, $06
 
-Func_08_527b:
+UpdateAirBubble:
 	call CheckObjectsFrozen
 	jp c, Jump_08_528d
 	call DeleteObjectIfBehind
 	jp c, Jump_08_528d
 	call ApplyObjectYSpeed
-	call Call_08_52a9
+	call AnimateAirBubble
 Jump_08_528d:
 	ld hl, wD177
 	add hl, bc
@@ -2800,7 +2800,7 @@ Jump_08_528d:
 	ld [hl], a
 	ret
 
-Call_08_52a9:
+AnimateAirBubble:
 	ld hl, wD096
 	add hl, bc
 	ld a, [hl]
@@ -2911,13 +2911,14 @@ UpdateBulletBillSpawner:
 	ld a, $00
 	ldh [hFF9A], a
 	ldh [hFF9B], a
-	call Call_08_43f3
+	call SpawnBulletBillLimited
 	ld hl, wD11D
 	add hl, de
 	ld [hl], $01
 Jump_08_5370:
 	ret
-Data_08_5371:
+
+CameraTriggerAreas:
 	INCBIN "data/bank_08_5371.bin", $0, $1e0
 Data_08_5551:
 	INCBIN "data/bank_08_5371.bin", $1e0, $7e
@@ -2938,7 +2939,7 @@ InitCameraTrigger:
 Jump_08_56dc:
 	ld de, $0000
 Jump_08_56df:
-	ld hl, Data_08_5371
+	ld hl, CameraTriggerAreas
 	add hl, de
 	ldh a, [hFF97]
 	cp [hl]
@@ -3033,7 +3034,7 @@ Jump_08_5741:
 UpdateCameraTrigger:
 	call DeleteObjectIfBehind
 	jp c, Jump_08_57ff
-	call Call_08_584b
+	call CheckPlayerInCameraTrigger
 	jr c, Jump_08_5780
 	ld hl, wD11D
 	add hl, bc
@@ -3045,10 +3046,10 @@ Jump_08_5780:
 	ld a, [hl]
 	and a
 	jr nz, Jump_08_57ff
-	ld a, [wC26B]
+	ld a, [wPlayerOnLift]
 	and a
 	jr nz, Jump_08_5794
-	ld a, [wC1D8]
+	ld a, [wPlayerOnGround]
 	and a
 	jr z, Jump_08_57ff
 Jump_08_5794:
@@ -3060,7 +3061,7 @@ Jump_08_5794:
 	ld a, [wCameraPan]
 	and a
 	jr nz, Jump_08_57ff
-	ld a, [wC25F]
+	ld a, [wCameraLook]
 	and a
 	jr nz, Jump_08_57ff
 	ld hl, hCameraY
@@ -3145,7 +3146,7 @@ Data_08_5829:
 	db $18, $0f, $18, $0f, $18, $0f, $18, $0f, $18, $0f, $18, $0f, $18, $0f, $18, $0f
 	db $10, $0f
 
-Call_08_584b:
+CheckPlayerInCameraTrigger:
 	ld a, [wPlayerState]
 	cp $11
 	jp z, Jump_08_57ff
@@ -3390,7 +3391,7 @@ Jump_08_59cf:
 	ld hl, wObjectXSpeed
 	add hl, bc
 	ld a, [hl]
-	call Call_08_5a32
+	call RotateFireBar
 Jump_08_59d7:
 	ld hl, wD096
 	add hl, bc
@@ -3423,7 +3424,7 @@ Jump_08_59ed:
 	jr nc, Jump_08_5a0e
 	ld a, $08
 	rst $10
-	dwb Call_0b_4074
+	dwb HurtPlayer
 Jump_08_5a0e:
 	ld hl, wD11D
 	add hl, bc
@@ -3436,10 +3437,10 @@ Jump_08_5a0e:
 	ld de, $0000
 Jump_08_5a20:
 	push de
-	call Call_08_5ad8
+	call GetFireBarBallOffset
 	pop de
 	push de
-	call Call_08_5b36
+	call DrawFireBarBall
 	pop de
 	inc e
 	ld a, [wD2E4]
@@ -3448,7 +3449,7 @@ Jump_08_5a20:
 Jump_08_5a31:
 	ret
 
-Call_08_5a32:
+RotateFireBar:
 	ldh [hFF97], a
 	ld hl, wD14A
 	add hl, bc
@@ -3497,7 +3498,7 @@ Data_08_5ac8:
 Data_08_5acc:
 	db $00, $09, $12, $1b, $24, $2d, $36, $3f, $48, $51, $5a, $63
 
-Call_08_5ad8:
+GetFireBarBallOffset:
 	ld hl, wD14A
 	add hl, bc
 	ld a, [hl]
@@ -3556,7 +3557,7 @@ Jump_08_5b0a:
 Data_08_5b2e:
 	db $5c, $06, $5e, $06, $c2, $06, $c4, $06
 
-Call_08_5b36:
+DrawFireBarBall:
 	ld hl, hFFA1
 	srl [hl]
 	jr nc, Jump_08_5b44
@@ -3651,7 +3652,7 @@ Jump_08_5b5d:
 	jr nc, Jump_08_5bdb
 	ld a, $08
 	rst $10
-	dwb Call_0b_4074
+	dwb HurtPlayer
 Jump_08_5bdb:
 	ld hl, wObjectXLo
 	add hl, bc
@@ -3675,7 +3676,7 @@ InitHighSpring:
 InitSpring:
 	ret
 
-Call_08_5bfb:
+PressSpringUnderPlayer:
 	ld de, $0000
 Jump_08_5bfe:
 	ld hl, wD000
@@ -3755,7 +3756,7 @@ UpdateSpring:
 	jp c, Jump_08_5cba
 	call DeleteObjectIfBehind
 	jp c, Jump_08_5cba
-	call Call_08_5d37
+	call BouncePlayerOnSpring
 Jump_08_5cba:
 	ld hl, wD177
 	add hl, bc
@@ -3835,7 +3836,7 @@ Jump_08_5d2f:
 Data_08_5d33:
 	db $00, $04, $04, $04
 
-Call_08_5d37:
+BouncePlayerOnSpring:
 	ld hl, wD14A
 	add hl, bc
 	ld a, [hl]
@@ -3917,7 +3918,7 @@ Jump_08_5d9e:
 	ld hl, wD14A
 	add hl, bc
 	ld [hl], $00
-	call Call_08_5e4a
+	call PutSpringBlockInMap
 	ld hl, wD13B
 	add hl, bc
 	ld e, [hl]
@@ -3970,7 +3971,7 @@ Jump_08_5e13:
 	and a
 	jr nz, Jump_08_5e1c
 	xor a
-	ld [wC1C2], a
+	ld [wPlayerAnimFrame], a
 Jump_08_5e1c:
 	ld hl, wD11D
 	add hl, bc
@@ -3979,7 +3980,7 @@ Jump_08_5e1c:
 	and $c0
 	jr z, Jump_08_5e2d
 	ld a, $02
-	ld [wC1C2], a
+	ld [wPlayerAnimFrame], a
 Jump_08_5e2d:
 	ld a, [wPlayerBig]
 	sla a
@@ -3998,7 +3999,7 @@ Jump_08_5e45:
 	ret
 	db $37, $3f, $c9
 
-Call_08_5e4a:
+PutSpringBlockInMap:
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
@@ -4038,7 +4039,8 @@ Jump_08_5e66:
 	xor a
 	ldh [rSVBK], a
 	ret
-Data_08_5e89:
+
+MazeCheckAreas:
 	db $0f, $0f, $1b, $1b, $1f, $36, $37, $52, $59, $5f, $93, $4b, $4b, $57, $57
 Data_08_5e98:
 	db $04, $08, $03, $07, $06, $03, $03, $04, $04, $04, $03, $02, $06, $02, $06
@@ -4066,7 +4068,7 @@ Jump_08_5f03:
 	ldh [hFF97], a
 	ld de, $0000
 Jump_08_5f0d:
-	ld hl, Data_08_5e89
+	ld hl, MazeCheckAreas
 	add hl, de
 	ldh a, [hFF99]
 	cp [hl]
@@ -4098,7 +4100,7 @@ Jump_08_5f29:
 	cp $0e
 	jr z, Jump_08_5f6f
 
-Call_08_5f3e:
+CopyMazeBlockScreen:
 	push bc
 	sla e
 	sla e
@@ -4143,10 +4145,10 @@ Data_08_5f8e:
 	db $20, $04, $20, $04, $10, $04, $20, $04, $20, $08, $20, $04, $20, $09
 
 UpdateMazeCheck:
-	call Call_08_5fb0
+	call RunMazeCheck
 	ret
 
-Call_08_5fb0:
+RunMazeCheck:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -4230,7 +4232,7 @@ Jump_08_603c:
 	ld a, $30
 	ldh [hSFX2Request], a
 Jump_08_6040:
-	call Call_08_60bc
+	call PatchMazeBlockMap
 	ldh a, [hFFA8]
 	ldh [hFF97], a
 	ld hl, wD11D
@@ -4302,7 +4304,7 @@ Jump_08_60b2:
 Jump_08_60bb:
 	ret
 
-Call_08_60bc:
+PatchMazeBlockMap:
 	push bc
 	ld hl, wD11D
 	add hl, bc
@@ -4457,7 +4459,7 @@ Jump_08_61a9:
 	jr nz, Jump_08_61d6
 	push de
 	srl e
-	call Call_08_5f3e
+	call CopyMazeBlockScreen
 	pop de
 Jump_08_61d6:
 	jp Jump_08_601d
@@ -4572,8 +4574,8 @@ UpdateWarpZoneText:
 	and a
 	ret nz
 	ld [hl], $01
-	call Call_08_646d
-	call Call_08_63ad
+	call PutWarpZoneBlocks
+	call QueueWarpZoneTextStrips
 	ld de, $0000
 Jump_08_629e:
 	ld hl, wD000
@@ -4612,7 +4614,7 @@ Data_08_63a2:
 Data_08_63a5:
 	INCBIN "data/bank_08_62be.bin", $e7, $8
 
-Call_08_63ad:
+QueueWarpZoneTextStrips:
 	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_08_63b8
@@ -4693,7 +4695,7 @@ Data_08_6457:
 Data_08_645d:
 	db $d0, $ff, $c0, $ff, $c0, $ff, $c0, $ff, $c0, $ff, $c0, $ff, $c0, $ff, $c0, $ff
 
-Call_08_646d:
+PutWarpZoneBlocks:
 	push bc
 	ld a, [wLostLevels]
 	and a

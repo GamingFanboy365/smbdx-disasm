@@ -12,7 +12,7 @@ LoadOpeningLogo:
 	call DisableLCD
 	ld a, $09
 	rst $10
-	dwb Call_07_56d9
+	dwb LoadGlobalSaveData
 	ld a, [wC191]
 	and $80
 	jr z, Jump_09_401d
@@ -59,14 +59,14 @@ Jump_09_401d:
 	jr Jump_09_4096
 Jump_09_406c:
 	ld a, $07
-	ld [wC500], a
+	ld [wMysteryRoomItem], a
 	ld a, $09
 	rst $10
-	dwb Call_07_5f15
+	dwb LoadRecordC471ByC500
 	ld a, $09
 	rst $10
-	dwb Call_15_7b13
-	ld hl, wC471
+	dwb LoadCustomOpeningScreen
+	ld hl, wMessageText
 	ld a, [hl]
 	cp $c0
 	jr z, Jump_09_408d
@@ -115,7 +115,7 @@ Jump_09_40c1:
 Jump_09_40cb:
 	ld a, $09
 	rst $10
-	dwb Call_04_51a4
+	dwb FarBrightenBGPalettes
 	ld a, [wC1AD]
 	dec a
 	ld [wC1AD], a
@@ -127,7 +127,7 @@ Jump_09_40db:
 	ret
 Jump_09_40e0:
 	ld a, $09
-	call Call_160f
+	call UpdateSoundSequencePlayback
 	ld a, [wC4F5]
 	and a
 	jr nz, Jump_09_40f4
@@ -202,7 +202,7 @@ Jump_09_413d:
 	ld [wC168], a
 	ldh [hGameSubState], a
 	ld [wGameMode], a
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ld [wC170], a
 	ld [wCoins], a
 	ld [wScore], a
@@ -217,7 +217,7 @@ Jump_09_413d:
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld [wC175], a
-	ld [wC178], a
+	ld [wWindowY], a
 	ld [wC177], a
 	ld a, $70
 	ldh [hCameraY], a
@@ -230,7 +230,7 @@ Jump_09_413d:
 	ld [wC1AD], a
 	ld a, $09
 	rst $10
-	dwb Call_07_56d9
+	dwb LoadGlobalSaveData
 	ld a, $0b
 	ldh [rIE], a
 	ld a, $87
@@ -309,7 +309,7 @@ Jump_09_439d:
 	jr z, Jump_09_43b7
 	ld a, $09
 	rst $10
-	dwb Call_04_5221
+	dwb FarFadeBGPalettesToTarget
 	ldh a, [hFrameCounter]
 	and $01
 	jr z, Jump_09_43b6
@@ -389,7 +389,7 @@ Jump_09_4420:
 Jump_09_4438:
 	ld a, b
 	ld [wC40F], a
-	call Call_09_453c
+	call TitleNextPaletteSet
 Jump_09_443f:
 	ld a, [wC3FE]
 	and a
@@ -448,7 +448,7 @@ Jump_09_4497:
 	ld d, h
 	ld e, l
 	ld hl, wShadowOAM
-	call Call_09_45bb
+	call TitleCopyOAMEntries
 	ld hl, wC401
 	dec [hl]
 Jump_09_44b5:
@@ -537,7 +537,7 @@ Jump_09_4532:
 	ld [wC1B4], a
 	ret
 
-Call_09_453c:
+TitleNextPaletteSet:
 	ld a, [wC409]
 	ld b, a
 	ld a, [wC407]
@@ -560,7 +560,7 @@ Jump_09_454e:
 	ld a, [wC40C]
 	and a
 	jr nz, Jump_09_4562
-	call Call_09_4577
+	call TitleNextPaletteIndex
 	jr Jump_09_456f
 Jump_09_4562:
 	ld a, $01
@@ -575,7 +575,7 @@ Jump_09_456f:
 	ld [wC409], a
 	ret
 
-Call_09_4577:
+TitleNextPaletteIndex:
 	push af
 	push bc
 	ld a, [wC40A]
@@ -619,12 +619,12 @@ Jump_09_45b1:
 	pop af
 	ret
 
-Call_09_45bb:
+TitleCopyOAMEntries:
 	ld a, [de]
 	ld [hli], a
 	inc de
 	dec c
-	jr nz, Call_09_45bb
+	jr nz, TitleCopyOAMEntries
 	ret
 Jump_09_45c2:
 	dec bc
@@ -679,10 +679,10 @@ Jump_09_460d:
 	ret z
 	ld a, $24
 	ldh [hSFX2Request], a
-	call Call_09_4624
+	call DebugEraseSaveData
 	ret
 
-Call_09_4624:
+DebugEraseSaveData:
 	ld hl, $0000
 	ld [hl], $0a
 	xor a
@@ -691,13 +691,13 @@ Call_09_4624:
 	ld [hl], $ff
 	ld a, $09
 	rst $10
-	dwb Call_0b_75a6
+	dwb ResetSRAMDefaultTable
 	ret
 	db $0e, $00, $f0, $8b, $cb, $4f, $28, $01, $0c, $79, $ea, $82, $c2, $c9, $9a, $a6
 	db $09, $00, $e0, $00, $da, $00, $e6, $00, $de, $00, $f4, $00, $e8, $00, $ef, $00
 	db $de, $00, $eb, $00
 
-Call_09_465d:
+LoadGameOverScreen:
 	call DisableLCD
 	ld a, $00
 	ldh [rIE], a
@@ -730,7 +730,7 @@ Call_09_465d:
 	ld a, [wLostLevels]
 	and a
 	jr z, Jump_09_46a7
-	call Call_09_46fb
+	call SaveSuperPlayersTopScore
 	jr Jump_09_46e9
 Jump_09_46a7:
 	ld a, [wC17C]
@@ -744,9 +744,9 @@ Jump_09_46a7:
 	cp $10
 	jr c, Jump_09_46e3
 Jump_09_46bd:
-	ld a, [wC192]
+	ld a, [wUnlockedModes]
 	or $02
-	ld [wC192], a
+	ld [wUnlockedModes], a
 	ld a, [wC17C]
 	and a
 	jr nz, Jump_09_46db
@@ -758,13 +758,13 @@ Jump_09_46bd:
 	cp $30
 	jr c, Jump_09_46e3
 Jump_09_46db:
-	ld a, [wC192]
+	ld a, [wUnlockedModes]
 	or $01
-	ld [wC192], a
+	ld [wUnlockedModes], a
 Jump_09_46e3:
 	ld a, $09
 	rst $10
-	dwb Call_07_57ef
+	dwb SaveGlobalSaveData
 Jump_09_46e9:
 	ld a, $69
 	ld [wMusicRequest], a
@@ -776,7 +776,7 @@ Jump_09_46e9:
 	inc [hl]
 	ret
 
-Call_09_46fb:
+SaveSuperPlayersTopScore:
 	ld hl, wC17C
 	ld a, [wC16F]
 	cp [hl]
@@ -792,25 +792,25 @@ Jump_09_4708:
 	jr c, Jump_09_4720
 Jump_09_4715:
 	ld hl, wScore
-	ld a, [wC16D]
+	ld a, [wFileHighScore]
 	cp [hl]
 	jr z, Jump_09_4735
 	jr nc, Jump_09_4735
 Jump_09_4720:
 	ld hl, wScore
 	ld a, [hli]
-	ld [wC16D], a
+	ld [wFileHighScore], a
 	ld a, [hli]
 	ld [wC16E], a
 	ld a, [hli]
 	ld [wC16F], a
 	ld a, $09
 	rst $10
-	dwb Call_07_5669
+	dwb SaveFileHighScore
 Jump_09_4735:
 	ret
 
-Call_09_4736:
+UpdateSuperPlayersTopScore:
 	ld hl, wC17C
 	ld a, [wC16F]
 	cp [hl]
@@ -826,14 +826,14 @@ Jump_09_4743:
 	jr c, Jump_09_475b
 Jump_09_4750:
 	ld hl, wScore
-	ld a, [wC16D]
+	ld a, [wFileHighScore]
 	cp [hl]
 	jr z, Jump_09_476a
 	jr nc, Jump_09_476a
 Jump_09_475b:
 	ld hl, wScore
 	ld a, [hli]
-	ld [wC16D], a
+	ld [wFileHighScore], a
 	ld a, [hli]
 	ld [wC16E], a
 	ld a, [hli]
@@ -841,7 +841,7 @@ Jump_09_475b:
 Jump_09_476a:
 	rst $18
 
-Call_09_476b:
+GameOverScreen:
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_09_476e:
@@ -896,7 +896,7 @@ Data_09_47bc:
 	db $9a, $a7, $07, $00, $ed, $00, $e2, $00, $e6, $00, $de, $00, $f4, $00, $ee, $00
 	db $e9, $00
 
-Call_09_47ce:
+LoadTimeUpScreen:
 	ld a, $00
 	ldh [rIE], a
 	ldh [hFF93], a
@@ -935,7 +935,7 @@ Call_09_47ce:
 	inc [hl]
 	ret
 
-Call_09_481f:
+TimeUpScreen:
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_09_4822:
@@ -1013,7 +1013,7 @@ Data_09_488e:
 	db $01, $01, $01, $01, $01, $01, $01, $61, $01, $01, $01, $01, $01, $01, $01, $01
 	db $01, $01, $01, $01, $01, $01, $01
 
-Call_09_4b5e:
+LoadRankingDemo:
 	call DisableLCD
 	ld a, $00
 	ldh [rIE], a
@@ -1056,7 +1056,7 @@ Jump_09_4b82:
 	call CopyScreenTilemap
 	ld a, $09
 	rst $10
-	dwb Call_07_588c
+	dwb LoadRankingTable
 	ld a, $01
 	ldh [rIE], a
 	ld a, $87
@@ -1085,7 +1085,7 @@ Jump_09_4bdd:
 	ld [wC326], a
 	and $1f
 	jp nz, Jump_09_4c09
-	call Call_09_4d0c
+	call DrawRankingRow
 	ld a, [wC356]
 	ld b, a
 	ld a, [wC357]
@@ -1104,7 +1104,7 @@ Jump_09_4bfa:
 Jump_09_4c09:
 	ret
 Jump_09_4c0a:
-	call Call_09_4d0c
+	call DrawRankingRow
 	ld a, [wC357]
 	dec a
 	ld [wC357], a
@@ -1125,10 +1125,10 @@ Jump_09_4c1d:
 	jr nz, Jump_09_4c37
 	ld a, [wC356]
 	ld [wC357], a
-	call Call_09_4d0c
+	call DrawRankingRow
 	jr Jump_09_4c3a
 Jump_09_4c37:
-	call Call_09_4d3e
+	call BlankRankingRow
 Jump_09_4c3a:
 	ldh a, [hJoypadPressed]
 	and $09
@@ -1151,7 +1151,7 @@ Jump_09_4c5b:
 Jump_09_4c5f:
 	ret
 
-Call_09_4c60:
+BuildRankingRow:
 	ld hl, $0000
 	ld [hl], $0a
 	ld a, $07
@@ -1269,10 +1269,10 @@ Jump_09_4ce6:
 	ldh [rSVBK], a
 	ret
 
-Call_09_4d0c:
+DrawRankingRow:
 	ld a, [wC357]
 	ldh [hFFA0], a
-	call Call_09_4c60
+	call BuildRankingRow
 	ld b, $00
 	ld a, [wC357]
 	swap a
@@ -1301,7 +1301,7 @@ Jump_09_4d35:
 	ld [hl], $00
 	ret
 
-Call_09_4d3e:
+BlankRankingRow:
 	ld b, $00
 	ld a, [wC356]
 	swap a
@@ -1341,7 +1341,7 @@ Jump_09_4d6a:
 	ld [wC326], a
 	and $1f
 	ret nz
-	call Call_09_4d0c
+	call DrawRankingRow
 	ld a, [wC357]
 	dec a
 	ld [wC357], a
@@ -1384,14 +1384,14 @@ Data_09_507f:
 Data_09_50a7:
 	INCBIN "data/bank_09_5057.bin", $50, $40
 
-Call_09_50e7:
+LoadRankingFindPlace:
 	ld a, $09
 	rst $10
-	dwb Call_07_588c
-	call Call_09_51d9
+	dwb LoadRankingTable
+	call FindRankingPlace
 	ret
 
-Call_09_50f1:
+LoadNameEntryScreen:
 	call DisableLCD
 	ld a, $00
 	ldh [rIE], a
@@ -1504,7 +1504,7 @@ Jump_09_51ae:
 	ld [hl], $00
 	ld a, $09
 	call DrawVRAMStripsThenBankswitch
-	call Call_09_521a
+	call InitNameEntryNames
 	ld a, $77
 	ld [wMusicRequest], a
 	ld a, $01
@@ -1515,7 +1515,7 @@ Jump_09_51ae:
 	inc [hl]
 	ret
 
-Call_09_51d9:
+FindRankingPlace:
 	ld hl, $0000
 	ld [hl], $0a
 	ld a, $07
@@ -1557,7 +1557,7 @@ Jump_09_5211:
 	ld [hl], $ff
 	ret
 
-Call_09_521a:
+InitNameEntryNames:
 	ld de, wC291
 	ld hl, wC29D
 	ld b, $0c
@@ -1592,14 +1592,14 @@ Data_09_535e:
 Data_09_5364:
 	INCBIN "data/bank_09_523e.bin", $126, $c
 
-Call_09_5370:
+NameEntryScreen:
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_09_5373:
 	dw Jump_09_5377
 	dw Jump_09_54e1
 Jump_09_5377:
-	call Call_09_54f9
+	call NameEntryMoveCursor
 	ld a, [wC28F]
 	and $f0
 	cp $f0
@@ -1670,7 +1670,7 @@ Jump_09_53ea:
 	jr z, Jump_09_5424
 	ld a, $47
 	ldh [hSFX1Request], a
-	call Call_09_55a5
+	call NameEntryKeepTypedName
 	ld a, [wC325]
 	inc a
 	cp $0b
@@ -1678,7 +1678,7 @@ Jump_09_53ea:
 	ld a, $00
 Jump_09_5401:
 	ld [wC325], a
-	call Call_09_55ba
+	call NameEntryLoadListName
 	ld a, [wC325]
 	and a
 	jr nz, Jump_09_5417
@@ -1809,7 +1809,7 @@ Jump_09_54e1:
 	jr nz, Jump_09_54f8
 	ld a, $09
 	rst $10
-	dwb Call_07_5a04
+	dwb InsertRankingEntry
 	ld a, $00
 	ldh [hGameSubState], a
 	ld a, $12
@@ -1817,7 +1817,7 @@ Jump_09_54e1:
 Jump_09_54f8:
 	ret
 
-Call_09_54f9:
+NameEntryMoveCursor:
 	ldh a, [hJoypadHeld]
 	ld c, a
 	ld b, $04
@@ -1918,7 +1918,7 @@ Jump_09_559f:
 Jump_09_55a4:
 	ret
 
-Call_09_55a5:
+NameEntryKeepTypedName:
 	ld a, [wC325]
 	and a
 	jr nz, Jump_09_55b9
@@ -1934,7 +1934,7 @@ Jump_09_55b3:
 Jump_09_55b9:
 	ret
 
-Call_09_55ba:
+NameEntryLoadListName:
 	ld a, [wC325]
 	sla a
 	sla a
@@ -1970,7 +1970,7 @@ Jump_09_55e2:
 	ldh [rIE], a
 	ldh [hFF93], a
 	ldh [rSCY], a
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ld a, $e4
 	ldh [rBGP], a
 	ld hl, Data_09_7750
@@ -2029,9 +2029,9 @@ Jump_09_5af4:
 	ldh [rSCX], a
 	ld a, $09
 	rst $10
-	dwb Call_07_5485
-	call Call_09_5cb9
-	call Call_09_5d37
+	dwb LoadSaveFile
+	call LoadSuperPlayersTitleGfx
+	call SetupSuperPlayersMenu
 	ld a, $01
 	ldh [rIE], a
 	ldh [hFF97], a
@@ -2042,7 +2042,7 @@ Jump_09_5af4:
 	ld a, $81
 	ldh [rLCDC], a
 	ld a, $04
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ld a, $14
 	ld [wC40F], a
 	ld hl, hGameSubState
@@ -2066,10 +2066,10 @@ Jump_09_5b4b:
 	ldh a, [hFF99]
 	and a
 	jr z, Jump_09_5b54
-	call Call_09_5c00
+	call SuperPlayersPickLevel
 	ret
 Jump_09_5b54:
-	call Call_09_5b66
+	call SuperPlayersTitleMenu
 	ret
 Jump_09_5b58:
 	ld a, [wC40F]
@@ -2081,7 +2081,7 @@ Jump_09_5b58:
 Jump_09_5b65:
 	ret
 
-Call_09_5b66:
+SuperPlayersTitleMenu:
 	ldh a, [hJoypadPressed]
 	ld b, a
 	bit 2, a
@@ -2092,14 +2092,14 @@ Jump_09_5b70:
 	jp z, Jump_09_5bcb
 	call PlaySelectSound
 	xor a
-	ld [wC1EF], a
+	ld [wFurthestScreen], a
 	ldh a, [hFF97]
 	and a
 	jr nz, Jump_09_5ba7
 	xor a
 	ld [wArea], a
 	ld [wLevel], a
-	ld [wC1A9], a
+	ld [wClearedLevels], a
 	ld [wC1AA], a
 	ld [wC1AB], a
 	ld [wC1AC], a
@@ -2166,7 +2166,7 @@ Jump_09_5bef:
 	ldh [hFF9B], a
 	ret
 
-Call_09_5c00:
+SuperPlayersPickLevel:
 	ldh a, [hJoypadPressed]
 	ld b, a
 	ldh a, [hJoypadHeld]
@@ -2199,7 +2199,7 @@ Jump_09_5c35:
 	jr z, Jump_09_5c50
 	call PlaySelectSound
 	xor a
-	ld [wC1EF], a
+	ld [wFurthestScreen], a
 	ld a, [wC3F1]
 	ld [wArea], a
 	ld [wLevel], a
@@ -2255,7 +2255,7 @@ Data_09_5ca4:
 	db $fa, $f1, $c3, $3d, $e6, $1f, $c3, $ad, $5c, $ea, $f1, $c3, $3e, $08, $e0, $9b
 	db $3e, $47, $e0, $f2, $c9
 
-Call_09_5cb9:
+LoadSuperPlayersTitleGfx:
 	ld hl, Data_09_5da0
 	ld de, $8800
 	ld bc, $1000
@@ -2288,11 +2288,11 @@ Jump_09_5cf4:
 	jr nz, Jump_09_5cf4
 	ret
 
-Call_09_5cfe:
+DrawSuperPlayersTopScore:
 	xor a
 	ld hl, $9a30
 	ld [hl], a
-	ld a, [wC16D]
+	ld a, [wFileHighScore]
 	ldh [hFFA5], a
 	ld a, [wC16E]
 	ldh [hFFA4], a
@@ -2324,7 +2324,7 @@ Jump_09_5d30:
 Jump_09_5d36:
 	ret
 
-Call_09_5d37:
+SetupSuperPlayersMenu:
 	xor a
 	ldh [hFFA6], a
 	ld a, $00
@@ -2332,7 +2332,7 @@ Call_09_5d37:
 	jr nz, Jump_09_5d51
 	ld hl, $0000
 	ld [hl], $0a
-	ld a, [wC16B]
+	ld a, [wSaveFile]
 	call CheckSaveFile
 	ld hl, $0000
 	ld [hl], $ff
@@ -2340,7 +2340,7 @@ Call_09_5d37:
 Jump_09_5d51:
 	ld a, $01
 	ldh [hFFA6], a
-	call Call_09_5cfe
+	call DrawSuperPlayersTopScore
 	ld de, $99ec
 	ld a, [wLevel]
 	ld [wC3F1], a

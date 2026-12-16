@@ -137,15 +137,16 @@ Jump_06_40c9:
 	ldh a, [hFFA5]
 	cp $03
 	jr nc, Jump_06_40d8
-	call Call_06_40e9
+	call SpawnSwimmingCheepCheep
 Jump_06_40d8:
 	ret
-Data_06_40d9:
+
+CheepCheepSpawnRows:
 	db $70, $60, $c0, $80, $50, $90, $d0, $a0
 Data_06_40e1:
 	db $01, $02, $04, $08, $10, $20, $40, $80
 
-Call_06_40e9:
+SpawnSwimmingCheepCheep:
 	ld a, $05
 	call SpawnObject
 	jp c, Jump_06_4196
@@ -188,7 +189,7 @@ Jump_06_410e:
 	ld [hl], $00
 Jump_06_412b:
 	ld d, $00
-	ld hl, Data_06_40d9
+	ld hl, CheepCheepSpawnRows
 	add hl, de
 	ld a, [hl]
 	pop de
@@ -224,7 +225,7 @@ Jump_06_415c:
 	ld a, [hl]
 	add a, c
 	ld [hl], a
-	ld hl, Data_06_4197
+	ld hl, CheepCheepXSpeeds
 	add hl, bc
 	ld a, [hl]
 	pop bc
@@ -253,20 +254,21 @@ Jump_06_415c:
 	ld [hl], $ff
 Jump_06_4196:
 	ret
-Data_06_4197:
+
+CheepCheepXSpeeds:
 	db $f8, $fc
 
-Func_06_4199:
+UpdateSwimmingCheepCheep:
 	call CheckObjectsFrozen
 	jp c, Jump_06_41a8
 	call ApplyObjectXSpeed
 	call ApplyObjectYSpeed
-	call Call_06_41ac
+	call MoveSwimmingCheepCheep
 Jump_06_41a8:
-	call Call_06_41b4
+	call DrawSwimmingCheepCheep
 	ret
 
-Call_06_41ac:
+MoveSwimmingCheepCheep:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -274,7 +276,7 @@ Call_06_41ac:
 JumpTable_06_41b2:
 	dw Jump_06_41bc
 
-Call_06_41b4:
+DrawSwimmingCheepCheep:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -291,7 +293,7 @@ Jump_06_41bc:
 	jr nc, Jump_06_41d3
 	ld a, $06
 	rst $10
-	dwb Call_0b_4074
+	dwb HurtPlayer
 Jump_06_41d3:
 	ld hl, wD096
 	add hl, bc
@@ -392,7 +394,7 @@ UpdatePodoboo:
 	jp c, Jump_06_4282
 	call ApplyObjectXSpeed
 	call ApplyObjectYSpeed
-	call Call_06_429b
+	call MovePodoboo
 Jump_06_4282:
 	ld hl, wD096
 	add hl, bc
@@ -408,10 +410,10 @@ Jump_06_4282:
 	and $01
 	ld [hl], a
 Jump_06_4297:
-	call Call_06_42a5
+	call DrawPodoboo
 	ret
 
-Call_06_429b:
+MovePodoboo:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -420,7 +422,7 @@ JumpTable_06_42a1:
 	dw Jump_06_42af
 	dw Jump_06_42e4
 
-Call_06_42a5:
+DrawPodoboo:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -438,7 +440,7 @@ Jump_06_42af:
 	jr nc, Jump_06_42c6
 	ld a, $06
 	rst $10
-	dwb Call_0b_4074
+	dwb HurtPlayer
 Jump_06_42c6:
 	ld hl, wObjectYSpeed
 	add hl, bc
@@ -557,7 +559,7 @@ UpdateUpsideDownPiranhaPlant:
 	jr z, Jump_06_43bc
 	call CheckPlayerCollision
 	jr nc, Jump_06_43bc
-	ld a, [wC1DA]
+	ld a, [wStarTimer]
 	ld hl, wC1DB
 	or [hl]
 	jr nz, Jump_06_43aa
@@ -566,12 +568,12 @@ UpdateUpsideDownPiranhaPlant:
 	jr nc, Jump_06_43bc
 	ld a, $06
 	rst $10
-	dwb Call_0b_4074
+	dwb HurtPlayer
 	jr Jump_06_43bc
 Jump_06_43aa:
 	ld a, $45
 	ldh [hSFX1Request], a
-	call Call_192c
+	call AwardObjectDefeatPoints
 	xor a
 	ld hl, wD000
 	add hl, bc
@@ -580,7 +582,7 @@ Jump_06_43aa:
 	add hl, bc
 	ld [hl], a
 Jump_06_43bc:
-	call Call_06_43d7
+	call MoveUpsideDownPiranhaPlant
 	ld hl, wD096
 	add hl, bc
 	ld a, [hl]
@@ -595,10 +597,10 @@ Jump_06_43bc:
 	and $01
 	ld [hl], a
 Jump_06_43d3:
-	call Call_06_4475
+	call DrawUpsideDownPiranhaPlant
 	ret
 
-Call_06_43d7:
+MoveUpsideDownPiranhaPlant:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -697,7 +699,7 @@ Data_06_4461:
 Data_06_4471:
 	db $22, $c6, $22, $e6
 
-Call_06_4475:
+DrawUpsideDownPiranhaPlant:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -835,10 +837,10 @@ UpdateCaptive:
 	cp $3a
 	jp z, Jump_06_4662
 	ld de, $0000
-	ld a, [wC1D3]
+	ld a, [wPlayerSubState]
 	cp $06
 	jr c, Jump_06_458e
-	call Call_06_4618
+	call UpdateCaptiveHop
 	ld d, $00
 	ldh a, [hFrameCounter]
 	and $08
@@ -920,7 +922,7 @@ Jump_06_45be:
 	ldh [hOAMIndex], a
 	ret
 
-Call_06_4618:
+UpdateCaptiveHop:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -948,7 +950,7 @@ Jump_06_4634:
 	cp $d0
 	jr c, Jump_06_464c
 	ld [hl], $d0
-	call Call_06_4655
+	call SetCaptiveHopDelay
 	ld hl, wD186
 	add hl, bc
 	ld [hl], $00
@@ -961,7 +963,7 @@ Jump_06_464c:
 	ld [hl], a
 	ret
 
-Call_06_4655:
+SetCaptiveHopDelay:
 	call Random
 	and $1f
 	ld hl, wD096
@@ -971,11 +973,11 @@ Call_06_4655:
 	ret
 Jump_06_4662:
 	call ApplyObjectXSpeed
-	call Call_06_466c
-	call Call_06_47ba
+	call UpdatePeachScene
+	call DrawPeach
 	ret
 
-Call_06_466c:
+UpdatePeachScene:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -988,7 +990,7 @@ JumpTable_06_4672:
 	dw Jump_06_472e
 	dw Jump_06_4769
 Jump_06_467e:
-	ld a, [wC1D3]
+	ld a, [wPlayerSubState]
 	cp $06
 	ret c
 	ld hl, wD096
@@ -1113,7 +1115,7 @@ Jump_06_472e:
 	push af
 	cp $02
 	jr nz, Jump_06_4744
-	call Call_06_482c
+	call SpawnPeachFloatSprite
 Jump_06_4744:
 	pop af
 	cp $03
@@ -1150,7 +1152,7 @@ Data_06_47aa:
 Data_06_47b2:
 	db $08, $08, $01, $01, $0a, $0a, $08, $08
 
-Call_06_47ba:
+DrawPeach:
 	ld hl, wD177
 	add hl, bc
 	ld a, [hl]
@@ -1218,7 +1220,7 @@ Call_06_47ba:
 Data_06_482a:
 	db $d4, $cc
 
-Call_06_482c:
+SpawnPeachFloatSprite:
 	ld a, $48
 	call SpawnObject
 	ret c
@@ -1265,20 +1267,20 @@ Jump_06_483c:
 	ld [hl], $78
 	ret
 
-Func_06_487b:
+UpdatePeachFloatSprite:
 	call ApplyObjectXSpeed
 	call ApplyObjectYSpeed
-	call Call_06_4888
-	call Call_06_48d8
+	call SwayPeachFloatSprite
+	call DrawPeachFloatSprite
 	ret
 
-Call_06_4888:
+SwayPeachFloatSprite:
 	ld hl, wD096
 	add hl, bc
 	dec [hl]
 	jr nz, Jump_06_4897
 	call DeleteObject
-	ld hl, wC1D3
+	ld hl, wPlayerSubState
 	inc [hl]
 	ret
 Jump_06_4897:
@@ -1327,7 +1329,7 @@ Jump_06_48cb:
 Data_06_48d6:
 	db $24, $06
 
-Call_06_48d8:
+DrawPeachFloatSprite:
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -1409,12 +1411,12 @@ Jump_06_4940:
 	jr nz, Jump_06_495d
 	ld a, $06
 	rst $10
-	dwb Call_02_4e89
+	dwb FarInitKoopaTroopa
 	jr Jump_06_4963
 Jump_06_495d:
 	ld a, $06
 	rst $10
-	dwb Call_02_5754
+	dwb FarInitGoomba
 Jump_06_4963:
 	pop de
 	pop bc
@@ -1457,7 +1459,7 @@ Jump_06_499b:
 	call DeleteObject
 	ret
 
-Call_06_499f:
+SpawnCastleFlag:
 	ld a, $0a
 	call SpawnObject
 	jr c, Jump_06_49db
@@ -1495,13 +1497,13 @@ Jump_06_49db:
 Data_06_49dc:
 	db $30, $86, $32, $86
 
-Func_06_49e0:
-	call Call_06_49ea
+UpdateCastleFlag:
+	call RaiseCastleFlag
 	ld hl, Data_06_49dc
 	call DrawObjectSpritePair
 	ret
 
-Call_06_49ea:
+RaiseCastleFlag:
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
@@ -1530,7 +1532,7 @@ Jump_06_49f4:
 Jump_06_4a0e:
 	ret
 
-Call_06_4a0f:
+SpawnFirework:
 	push bc
 	ld a, $21
 	call SpawnObject
@@ -1558,7 +1560,7 @@ Jump_06_4a36:
 Data_06_4a38:
 	db $20, $06, $20, $26, $1e, $06, $1e, $26, $1c, $06, $1c, $26
 
-Func_06_4a44:
+UpdateFirework:
 	ld hl, wD096
 	add hl, bc
 	dec [hl]
@@ -1591,12 +1593,13 @@ Jump_06_4a66:
 	add hl, de
 	call DrawObjectSpritePair
 	ret
-Data_06_4a79:
+
+LinkErrorScreenStrips:
 	db $9a, $a8, $05, $00, $de, $00, $eb, $00, $eb, $00, $e8, $00, $eb, $9a, $ea, $02
 	db $00, $f4, $00, $f4, $9b, $28, $04, $00, $e6, $00, $e8, $00, $dd, $00, $de, $9b
 	db $6a, $02, $00, $f4, $00, $f4, $00
 
-Call_06_4aa0:
+SetupLinkErrorScreen:
 	call DisableLCD
 	ld a, $00
 	ldh [rIE], a
@@ -1611,7 +1614,7 @@ Call_06_4aa0:
 	ldh [hFFBB], a
 	ld a, $70
 	ldh [hCameraY], a
-	call Call_06_4ad1
+	call DrawLinkErrorCodes
 	ld a, $01
 	ldh [rIE], a
 	ldh [hFF93], a
@@ -1621,7 +1624,7 @@ Call_06_4aa0:
 	inc [hl]
 	ret
 
-Call_06_4ad1:
+DrawLinkErrorCodes:
 	ld a, $00
 	ld hl, wBGPalettes
 	ld [hli], a
@@ -1629,18 +1632,18 @@ Call_06_4ad1:
 	inc a
 	ldh [hPalettesDirty], a
 	ld de, wVRAMBuffer
-	ld hl, Data_06_4a79
+	ld hl, LinkErrorScreenStrips
 	ld bc, $0027
 	call CopyBytes
-	ld a, [wDA70]
+	ld a, [wLinkErrorCode]
 	cp $01
 	jp nz, Jump_06_4af8
 	ld a, [wDA68]
 	inc a
 	add a, $10
-	ld [wDA70], a
+	ld [wLinkErrorCode], a
 Jump_06_4af8:
-	ld a, [wDA70]
+	ld a, [wLinkErrorCode]
 	ld b, a
 	and $f0
 	swap a
@@ -1677,7 +1680,7 @@ ErrorScreen:
 Jump_06_4b32:
 	ret
 
-Call_06_4b33:
+InitLinkState:
 	ld a, $01
 	ldh [rSB], a
 	ld a, $00
@@ -1692,13 +1695,13 @@ Call_06_4b33:
 	ld [wDA67], a
 	xor a
 	ld [wDA69], a
-	ld [wDA6A], a
+	ld [wLinkMaster], a
 	ld [wDA6B], a
 	ld [wDA6C], a
 	ld [wDA6D], a
 	ld [wDA68], a
 	ld [wDA6F], a
-	ld [wDA70], a
+	ld [wLinkErrorCode], a
 	ld [wDA71], a
 	ld [wDA73], a
 	ld [wDA79], a
@@ -1706,7 +1709,7 @@ Call_06_4b33:
 	ld [wDA7B], a
 	ld [wDA7C], a
 	ld [wDA7D], a
-	ld hl, wD977
+	ld hl, wLinkSendBuffer
 	ld b, $f0
 	xor a
 Jump_06_4b81:
@@ -1715,11 +1718,11 @@ Jump_06_4b81:
 	jp nz, Jump_06_4b81
 	ret
 
-Call_06_4b87:
+ExchangeLinkInput:
 	ld a, [wDA79]
 	inc a
 	ld [wDA79], a
-	ld a, [wDA70]
+	ld a, [wLinkErrorCode]
 	and a
 	jp nz, Jump_06_4c2f
 	ld b, $01
@@ -1786,7 +1789,7 @@ Jump_06_4c05:
 	ldh a, [hJoypadPressed]
 	ld [wDA09], a
 Jump_06_4c0f:
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	and a
 	jp z, Jump_06_4c21
 	ld a, $60
@@ -1801,7 +1804,7 @@ Jump_06_4c21:
 	jp Jump_06_4c65
 Jump_06_4c2a:
 	ld b, $05
-	call Call_06_5156
+	call RaiseLinkError
 Jump_06_4c2f:
 	ldh a, [hGameState]
 	cp $26
@@ -1841,7 +1844,7 @@ Jump_06_4c65:
 	cp b
 	jp z, Jump_06_4c75
 	ld b, $03
-	call Call_06_5156
+	call RaiseLinkError
 Jump_06_4c75:
 	ldh a, [hGameState]
 	cp $26
@@ -1852,34 +1855,34 @@ Jump_06_4c75:
 Jump_06_4c84:
 	ld hl, wD9D9
 	ld a, [hl]
-	ld [wDA74], a
-	ld [wDA76], a
+	ld [wVsJoypadHeld1], a
+	ld [wVsJoypadPressed1], a
 	ld hl, wDA39
 	ld a, [hl]
-	ld [wDA75], a
-	ld [wDA77], a
+	ld [wVsJoypadHeld2], a
+	ld [wVsJoypadPressed2], a
 	jp Jump_06_4cbf
 Jump_06_4c9b:
-	ld a, [wDA74]
+	ld a, [wVsJoypadHeld1]
 	ld b, a
 	ld hl, wD9D9
 	ld a, [hl]
-	ld [wDA74], a
+	ld [wVsJoypadHeld1], a
 	ld c, a
 	ld a, b
 	xor c
 	and c
-	ld [wDA76], a
-	ld a, [wDA75]
+	ld [wVsJoypadPressed1], a
+	ld a, [wVsJoypadHeld2]
 	ld b, a
 	ld hl, wDA39
 	ld a, [hl]
-	ld [wDA75], a
+	ld [wVsJoypadHeld2], a
 	ld c, a
 	ld a, b
 	xor c
 	and c
-	ld [wDA77], a
+	ld [wVsJoypadPressed2], a
 Jump_06_4cbf:
 	ld hl, wDA3A
 	ld a, [hli]
@@ -1895,7 +1898,7 @@ Jump_06_4cbf:
 	ld a, $00
 	ret
 
-Call_06_4cd3:
+RequestLinkConnection:
 	ld a, $fe
 	ldh [rSB], a
 	ld a, $03
@@ -1903,12 +1906,12 @@ Call_06_4cd3:
 	ld a, $83
 	ldh [rSC], a
 	ld bc, $00ff
-	call Call_06_503d
+	call LinkDelayBC
 	ld a, $01
 	ld [wDA73], a
 	rst $18
 
-Call_06_4ceb:
+ClearLinkSessionFlags:
 	ld a, $00
 	ld [wDA6B], a
 	ld [wDA69], a
@@ -1932,7 +1935,7 @@ PollLinkCable:
 	ld a, [wDA6E]
 	and a
 	jp z, Jump_06_4d49
-	ld a, [wD9A7]
+	ld a, [wLinkRecvBuffer]
 	cp $fe
 	jr z, Jump_06_4d4f
 	cp $dd
@@ -1942,7 +1945,7 @@ PollLinkCable:
 	ld a, $82
 	ldh [rSC], a
 	ld a, $00
-	ld [wD9A7], a
+	ld [wLinkRecvBuffer], a
 	ld a, [wDA73]
 	cp $01
 	jp z, Jump_06_4d39
@@ -1975,7 +1978,7 @@ Jump_06_4d5d:
 	ld [wDA6C], a
 	ld a, $01
 Jump_06_4d64:
-	ld [wDA6A], a
+	ld [wLinkMaster], a
 	ld a, $01
 	ld [wDA6B], a
 	ld a, $01
@@ -2011,24 +2014,24 @@ Jump_06_4d9d:
 	ld [wC168], a
 	xor a
 	ld b, $e0
-	ld hl, wD977
+	ld hl, wLinkSendBuffer
 Jump_06_4dac:
 	ld [hli], a
 	dec b
 	jp nz, Jump_06_4dac
 	xor a
-	ld [wD9A7], a
+	ld [wLinkRecvBuffer], a
 	ld a, $00
 	ldh [rSB], a
 	ld a, $82
 	ldh [rSC], a
 	ret
 
-Call_06_4dbe:
-	ld a, [wDA6A]
+LinkHandshakeReady:
+	ld a, [wLinkMaster]
 	cp $01
 	jp z, Jump_06_4e23
-	ld a, [wD9A7]
+	ld a, [wLinkRecvBuffer]
 	cp $da
 	jp z, Jump_06_4e04
 	and a
@@ -2060,7 +2063,7 @@ Jump_06_4df5:
 	ld a, $01
 	ret
 Jump_06_4e04:
-	ld hl, wD977
+	ld hl, wLinkSendBuffer
 	ld b, $f0
 	xor a
 Jump_06_4e0a:
@@ -2078,7 +2081,7 @@ Jump_06_4e0a:
 	ld a, $00
 	ret
 Jump_06_4e23:
-	ld a, [wD9A7]
+	ld a, [wLinkRecvBuffer]
 	cp $fa
 	jp z, Jump_06_4e4e
 	and a
@@ -2091,7 +2094,7 @@ Jump_06_4e32:
 	dec a
 	ld [wDA6C], a
 	ld a, $00
-	ld [wD9A7], a
+	ld [wLinkRecvBuffer], a
 	ld a, $da
 	ldh [rSB], a
 	ld a, $82
@@ -2099,7 +2102,7 @@ Jump_06_4e32:
 	ld a, $01
 	ret
 Jump_06_4e4e:
-	ld hl, wD977
+	ld hl, wLinkSendBuffer
 	ld b, $f0
 	xor a
 Jump_06_4e54:
@@ -2131,32 +2134,32 @@ Jump_06_4e78:
 	ld a, $02
 	ret
 
-Call_06_4e88:
+LinkHandshakeStart:
 	ld a, $00
 	ld [wDA6D], a
 	ld [wDA69], a
 	ld [wDA68], a
 	ld bc, $0fff
-	call Call_06_503d
+	call LinkDelayBC
 	ld hl, $0020
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	cp $01
 	jp z, Jump_06_4ed9
 	ld a, $dc
 	ldh [rSB], a
 	ld a, $82
 	ldh [rSC], a
-	ld hl, wD977
+	ld hl, wLinkSendBuffer
 	ld b, $f0
 	xor a
 Jump_06_4eb2:
 	ld [hli], a
 	dec b
 	jp nz, Jump_06_4eb2
-	ld [wDA74], a
-	ld [wDA76], a
-	ld [wDA75], a
-	ld [wDA77], a
+	ld [wVsJoypadHeld1], a
+	ld [wVsJoypadPressed1], a
+	ld [wVsJoypadHeld2], a
+	ld [wVsJoypadPressed2], a
 	ld a, $e0
 	ld [wDA6C], a
 	ld a, [wC168]
@@ -2175,26 +2178,26 @@ Jump_06_4ed9:
 	ld a, $83
 	ldh [rSC], a
 	ld bc, $00ff
-	call Call_06_503d
+	call LinkDelayBC
 	ld a, h
 	or l
 	jp z, Jump_06_4ef9
 	dec hl
-	ld a, [wD9A7]
+	ld a, [wLinkRecvBuffer]
 	cp $dc
 	jp nz, Jump_06_4ed9
 Jump_06_4ef9:
-	ld hl, wD977
+	ld hl, wLinkSendBuffer
 	ld b, $f0
 	xor a
 Jump_06_4eff:
 	ld [hli], a
 	dec b
 	jp nz, Jump_06_4eff
-	ld [wDA74], a
-	ld [wDA76], a
-	ld [wDA75], a
-	ld [wDA77], a
+	ld [wVsJoypadHeld1], a
+	ld [wVsJoypadPressed1], a
+	ld [wVsJoypadHeld2], a
+	ld [wVsJoypadPressed2], a
 	ld a, $e0
 	ld [wDA6C], a
 	ld a, [wC168]
@@ -2209,10 +2212,10 @@ Jump_06_4f23:
 	ld [wDA6B], a
 	ret
 
-Call_06_4f29:
+LinkHandshakeSync:
 	ld a, $01
 	ld [wDA69], a
-	ld a, [wDA70]
+	ld a, [wLinkErrorCode]
 	and a
 	jp nz, Jump_06_4f6d
 	ld a, [wDA6C]
@@ -2220,10 +2223,10 @@ Call_06_4f29:
 	jp z, Jump_06_4f74
 	dec a
 	ld [wDA6C], a
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	cp $01
 	jp z, Jump_06_4f56
-	ld a, [wD9A7]
+	ld a, [wLinkRecvBuffer]
 	cp $fb
 	jr z, Jump_06_4f9e
 	ld a, $82
@@ -2231,12 +2234,12 @@ Call_06_4f29:
 	jr Jump_06_4f79
 Jump_06_4f56:
 	ld a, $fb
-	ld [wD977], a
+	ld [wLinkSendBuffer], a
 	ld a, $03
 	ldh [rSC], a
 	ld a, $83
 	ldh [rSC], a
-	ld a, [wD9A7]
+	ld a, [wLinkRecvBuffer]
 	cp $db
 	jr z, Jump_06_4f7a
 	jp Jump_06_4f79
@@ -2246,7 +2249,7 @@ Jump_06_4f6d:
 	jp Jump_06_4f79
 Jump_06_4f74:
 	ld b, $04
-	call Call_06_5156
+	call RaiseLinkError
 Jump_06_4f79:
 	ret
 Jump_06_4f7a:
@@ -2255,10 +2258,10 @@ Jump_06_4f7a:
 	ld a, $01
 	ld [wDA6B], a
 	ld a, $00
-	ld hl, wD9A7
+	ld hl, wLinkRecvBuffer
 	ld [hli], a
 	ld [hl], a
-	ld hl, wD977
+	ld hl, wLinkSendBuffer
 	ld [hli], a
 	ld [hl], a
 	ldh [rSB], a
@@ -2272,10 +2275,10 @@ Jump_06_4f9e:
 	ld a, $03
 	ld [wDA6C], a
 	ld a, $00
-	ld hl, wD9A7
+	ld hl, wLinkRecvBuffer
 	ld [hli], a
 	ld [hl], a
-	ld hl, wD977
+	ld hl, wLinkSendBuffer
 	ld [hli], a
 	ld [hl], a
 	ld a, $db
@@ -2287,8 +2290,8 @@ Jump_06_4f9e:
 	ld [wC168], a
 	ret
 
-Call_06_4fbf:
-	ld a, [wDA70]
+LinkHandshakeFinish:
+	ld a, [wLinkErrorCode]
 	and a
 	jp nz, Jump_06_5032
 	ldh a, [rIE]
@@ -2312,16 +2315,16 @@ Call_06_4fbf:
 Jump_06_4fea:
 	ld b, $f0
 	xor a
-	ld hl, wD977
+	ld hl, wLinkSendBuffer
 Jump_06_4ff0:
 	ld [hli], a
 	dec b
 	jp nz, Jump_06_4ff0
 	ld a, $00
-	ld [wDA74], a
-	ld [wDA75], a
-	ld [wDA76], a
-	ld [wDA77], a
+	ld [wVsJoypadHeld1], a
+	ld [wVsJoypadHeld2], a
+	ld [wVsJoypadPressed1], a
+	ld [wVsJoypadPressed2], a
 	ld a, $00
 	ldh [rSB], a
 	ld a, $82
@@ -2353,11 +2356,11 @@ Jump_06_5032:
 Jump_06_503c:
 	ret
 
-Call_06_503d:
+LinkDelayBC:
 	dec bc
 	ld a, b
 	or c
-	jr nz, Call_06_503d
+	jr nz, LinkDelayBC
 	ret
 	db $af, $ea, $69, $da, $ea, $6a, $da, $ea, $6b, $da, $ea, $6c, $da, $ea, $6d, $da
 	db $ea, $68, $da, $21, $77, $d9, $06, $f0, $af, $22, $05, $c2, $5c, $50, $f0, $ff
@@ -2378,11 +2381,11 @@ Call_06_503d:
 	db $47, $e6, $f0, $cb, $37, $c6, $d0, $ea, $12, $c1, $78, $e6, $0f, $c6, $d0, $ea
 	db $13, $c1, $c9
 
-Call_06_5156:
-	ld a, [wDA70]
+RaiseLinkError:
+	ld a, [wLinkErrorCode]
 	push af
 	ld a, b
-	ld [wDA70], a
+	ld [wLinkErrorCode], a
 	ldh a, [hGameState]
 	ld [wDA71], a
 	ld a, [wDA39]
@@ -2405,9 +2408,9 @@ Call_06_5156:
 	ld [hli], a
 	ld a, $52
 	ld [hli], a
-	ld a, [wDA6A]
+	ld a, [wLinkMaster]
 	ld [hli], a
-	ld a, [wDA70]
+	ld a, [wLinkErrorCode]
 	ld [hli], a
 	ld a, [wDA71]
 	ld [hli], a
@@ -2529,18 +2532,18 @@ Jump_06_5227:
 	ld [hl], a
 	ld b, $f0
 	xor a
-	ld hl, wD977
+	ld hl, wLinkSendBuffer
 Jump_06_5233:
 	ld [hli], a
 	dec b
 	jp nz, Jump_06_5233
 	ret
 
-Call_06_5239:
+InitIRPort:
 	ld a, $c0
 	ldh [rRP], a
 	ld a, $ff
-	ld [wD8B0], a
+	ld [wIRStatus], a
 	xor a
 	ld b, a
 Jump_06_5244:
@@ -2606,7 +2609,7 @@ Jump_06_528b:
 	jr nz, Jump_06_528b
 	ret
 
-Call_06_528f:
+IRConnect:
 	ld hl, rIE
 	ld d, $00
 	ld e, d
@@ -2620,7 +2623,7 @@ Jump_06_529a:
 	bit 1, a
 	jr z, Jump_06_52ab
 	ld a, $ff
-	ld [wD8B0], a
+	ld [wIRStatus], a
 	ret
 Jump_06_52ab:
 	ld a, [wD8B7]
@@ -2650,7 +2653,7 @@ Jump_06_52c8:
 	jr Jump_06_52de
 Jump_06_52d8:
 	ld a, $04
-	ld [wD8B0], a
+	ld [wIRStatus], a
 	ret
 Jump_06_52de:
 	ld a, $02
@@ -2681,7 +2684,7 @@ Jump_06_52de:
 	cp $2a
 	jp nc, Jump_06_544f
 	ld a, $00
-	ld [wD8B0], a
+	ld [wIRStatus], a
 	ld d, b
 	call IRLightOffFor
 	ld d, b
@@ -2734,17 +2737,17 @@ Jump_06_532f:
 	ld d, $1a
 	call IRLightOffFor
 	ld a, $00
-	ld [wD8B0], a
+	ld [wIRStatus], a
 	ret
 
-Call_06_5382:
+DisableIRPort:
 	xor a
 	ldh [rRP], a
 	ld a, $ff
-	ld [wD8B0], a
+	ld [wIRStatus], a
 	ret
 
-Call_06_538b:
+IRSendPacket:
 	xor a
 	ld [wD8AA], a
 	ld [wD8AB], a
@@ -2758,28 +2761,28 @@ Call_06_538b:
 	ld b, $02
 	ld d, $1e
 	call IRLightOffFor
-	call Call_06_53d7
+	call IRSendBytes
 	pop bc
 	pop hl
-	call Call_06_5554
-	call Call_06_53d7
+	call IRDelayNone
+	call IRSendBytes
 	ld a, [wD8AA]
 	ld [wD8AC], a
 	ld a, [wD8AB]
 	ld [wD8AD], a
 	ld hl, wD8AC
 	ld b, $02
-	call Call_06_53d7
-	ld hl, wD8B0
+	call IRSendBytes
+	ld hl, wIRStatus
 	ld b, $01
-	call Call_06_54c2
+	call IRReceiveBytes
 	ld a, [wD8AC]
 	ld [wD8AA], a
 	ld a, [wD8AD]
 	ld [wD8AB], a
 	ret
 
-Call_06_53d7:
+IRSendBytes:
 	ld c, $56
 	ld d, $16
 	call IRLightOnFor
@@ -2804,7 +2807,7 @@ Jump_06_53e6:
 	ld [wD8AB], a
 	jr Jump_06_5405
 Jump_06_5402:
-	call Call_06_5554
+	call IRDelayNone
 Jump_06_5405:
 	ld a, e
 	rlca
@@ -2829,15 +2832,15 @@ Jump_06_5428:
 	dec a
 	ld [wD8B6], a
 	jr z, Jump_06_5439
-	call Call_06_5555
-	call Call_06_5555
+	call IRDelayShort
+	call IRDelayShort
 	jr Jump_06_5405
 Jump_06_5439:
 	jr Jump_06_53e6
 Jump_06_543b:
-	call Call_06_5554
-	call Call_06_5554
-	call Call_06_5555
+	call IRDelayNone
+	call IRDelayNone
+	call IRDelayShort
 	ld d, $16
 	call IRLightOnFor
 	ld d, $16
@@ -2845,23 +2848,23 @@ Jump_06_543b:
 	ret
 Jump_06_544f:
 	ld a, $02
-	ld [wD8B0], a
+	ld [wIRStatus], a
 	ret
 	db $fa, $b0, $d8, $f6, $01, $ea, $b0, $d8, $c9
 Jump_06_545e:
-	ld a, [wD8B0]
+	ld a, [wIRStatus]
 	or $04
-	ld [wD8B0], a
+	ld [wIRStatus], a
 	ret
 
-Call_06_5467:
+IRReceivePacket:
 	xor a
 	ld [wD8AA], a
 	ld [wD8AB], a
 	push hl
 	ld hl, wD8AC
 	ld b, $02
-	call Call_06_54c2
+	call IRReceiveBytes
 	ld a, [wD8AD]
 	ld [wD8AE], a
 	ld b, a
@@ -2869,7 +2872,7 @@ Call_06_5467:
 	ld a, [wD8AC]
 	cp $5a
 	jp nz, Jump_06_545e
-	call Call_06_54c2
+	call IRReceiveBytes
 	ld a, [wD8AA]
 	ld d, a
 	ld a, [wD8AB]
@@ -2877,7 +2880,7 @@ Call_06_5467:
 	push de
 	ld hl, wD8AC
 	ld b, $02
-	call Call_06_54c2
+	call IRReceiveBytes
 	pop de
 	ld hl, wD8AC
 	ld a, [hli]
@@ -2887,14 +2890,14 @@ Call_06_5467:
 	xor e
 	or b
 	jr z, Jump_06_54af
-	ld a, [wD8B0]
+	ld a, [wIRStatus]
 	or $01
-	ld [wD8B0], a
+	ld [wIRStatus], a
 Jump_06_54af:
 	push de
-	ld hl, wD8B0
+	ld hl, wIRStatus
 	ld b, $01
-	call Call_06_53d7
+	call IRSendBytes
 	pop de
 	ld a, d
 	ld [wD8AA], a
@@ -2902,7 +2905,7 @@ Jump_06_54af:
 	ld [wD8AB], a
 	ret
 
-Call_06_54c2:
+IRReceiveBytes:
 	ld c, $56
 	ld d, $00
 	call WaitIRLight
@@ -2919,8 +2922,8 @@ Call_06_54c2:
 	ld a, d
 	or a
 	jp z, Jump_06_544f
-	call Call_06_5555
-	call Call_06_5555
+	call IRDelayShort
+	call IRDelayShort
 	push af
 	pop af
 	ld a, b
@@ -2954,8 +2957,8 @@ Jump_06_550d:
 	ld a, e
 	rlca
 	ld e, a
-	call Call_06_5555
-	call Call_06_5555
+	call IRDelayShort
+	call IRDelayShort
 	jr Jump_06_54f5
 Jump_06_5521:
 	ld a, e
@@ -2969,7 +2972,7 @@ Jump_06_5521:
 	ld [wD8AB], a
 	jr Jump_06_5538
 Jump_06_5535:
-	call Call_06_5554
+	call IRDelayNone
 Jump_06_5538:
 	jr Jump_06_54ed
 Jump_06_553a:
@@ -2982,18 +2985,18 @@ Jump_06_553a:
 	call IRLightOffFor
 	ret
 
-Call_06_554a:
+IRSendEmptyPacket:
 	ld b, $00
-	jp Call_06_538b
+	jp IRSendPacket
 
-Call_06_554f:
+IRReceiveEmptyPacket:
 	ld b, $00
-	jp Call_06_5467
+	jp IRReceivePacket
 
-Call_06_5554:
+IRDelayNone:
 	ret
 
-Call_06_5555:
+IRDelayShort:
 	jr z, Jump_06_5557
 Jump_06_5557:
 	jr nz, Jump_06_5559
@@ -3042,7 +3045,7 @@ Jump_06_5566:
 	ldh [hCameraY], a
 	ld a, $06
 	rst $10
-	dwb Call_07_588c
+	dwb LoadRankingTable
 	ld a, $07
 	ldh [rSVBK], a
 	ld de, wD800
@@ -3062,7 +3065,7 @@ Jump_06_55c6:
 	dec b
 	jp nz, Jump_06_55c6
 	xor a
-	ld [wD8B0], a
+	ld [wIRStatus], a
 	ld a, $01
 	ldh [rIE], a
 	ldh [hFF93], a
@@ -3073,7 +3076,7 @@ Jump_06_55c6:
 	ld hl, hGameSubState
 	inc [hl]
 	ld a, $00
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ret
 Jump_06_55e7:
 	ld a, $07
@@ -3130,7 +3133,7 @@ Jump_06_5672:
 	ldh [rSVBK], a
 	xor a
 	ld [wD8B7], a
-	call Call_06_5239
+	call InitIRPort
 	ld a, $00
 	ldh [rSVBK], a
 	ld hl, hGameSubState
@@ -3146,26 +3149,26 @@ Jump_06_56e6:
 	di
 	ld a, $07
 	ldh [rSVBK], a
-	call Call_06_528f
-	ld a, [wD8B0]
+	call IRConnect
+	ld a, [wIRStatus]
 	cp $ff
 	jr z, Jump_06_56fc
 	cp $00
 	jr z, Jump_06_5713
 	jp Jump_06_572e
 Jump_06_56fc:
-	call Call_06_5382
+	call DisableIRPort
 	ld a, $7d
 	ld [wMusicRequest], a
 	ld a, $02
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ld a, $2b
 	ldh [hGameState], a
 	xor a
 	ldh [hGameSubState], a
 	jp Jump_06_5753
 Jump_06_5713:
-	call Call_06_5382
+	call DisableIRPort
 	ld a, $00
 	ldh [rSVBK], a
 	ld de, wVRAMBuffer
@@ -3177,7 +3180,7 @@ Jump_06_5713:
 	ldh [hGameSubState], a
 	jp Jump_06_5753
 Jump_06_572e:
-	call Call_06_5382
+	call DisableIRPort
 	ld a, $20
 	ld [wDA0C], a
 	ld a, $00
@@ -3203,7 +3206,7 @@ Jump_06_5759:
 	di
 	ld a, $07
 	ldh [rSVBK], a
-	call Call_06_5239
+	call InitIRPort
 	ld a, [wD8B7]
 	cp $01
 	jp nz, Jump_06_5772
@@ -3214,8 +3217,8 @@ Jump_06_576c:
 	or l
 	jp nz, Jump_06_576c
 Jump_06_5772:
-	call Call_06_528f
-	ld a, [wD8B0]
+	call IRConnect
+	ld a, [wIRStatus]
 	cp $ff
 	jr z, Jump_06_5783
 	cp $00
@@ -3235,63 +3238,63 @@ Jump_06_5792:
 	jp z, Jump_06_57d6
 	ld hl, wD962
 	ld b, $aa
-	call Call_06_538b
-	ld a, [wD8B0]
+	call IRSendPacket
+	ld a, [wIRStatus]
 	cp $00
 	jp nz, Jump_06_583f
-	call Call_06_554a
-	ld a, [wD8B0]
+	call IRSendEmptyPacket
+	ld a, [wIRStatus]
 	cp $00
 	jp nz, Jump_06_583f
 	ld a, $01
 	ld [wD8AF], a
 	ld hl, wD8B8
-	call Call_06_5467
-	ld a, [wD8B0]
+	call IRReceivePacket
+	ld a, [wIRStatus]
 	cp $00
 	jp nz, Jump_06_583f
-	call Call_06_554f
-	ld a, [wD8B0]
+	call IRReceiveEmptyPacket
+	ld a, [wIRStatus]
 	cp $00
 	jp nz, Jump_06_583f
 	jp Jump_06_580b
 Jump_06_57d6:
 	ld hl, wD8B8
-	call Call_06_5467
-	ld a, [wD8B0]
+	call IRReceivePacket
+	ld a, [wIRStatus]
 	cp $00
 	jr nz, Jump_06_583f
-	call Call_06_554f
-	ld a, [wD8B0]
+	call IRReceiveEmptyPacket
+	ld a, [wIRStatus]
 	cp $00
 	jr nz, Jump_06_583f
 	ld a, $02
 	ld [wD8AF], a
 	ld hl, wD962
 	ld b, $aa
-	call Call_06_538b
-	ld a, [wD8B0]
+	call IRSendPacket
+	ld a, [wIRStatus]
 	cp $00
 	jr nz, Jump_06_583f
-	call Call_06_554a
-	ld a, [wD8B0]
+	call IRSendEmptyPacket
+	ld a, [wIRStatus]
 	cp $00
 	jr nz, Jump_06_583f
 Jump_06_580b:
-	call Call_06_5382
+	call DisableIRPort
 	ld a, $20
 	ld [wDA0C], a
 	ld a, $00
 	ldh [rSVBK], a
 	ld a, $06
 	rst $10
-	dwb Call_07_56d9
+	dwb LoadGlobalSaveData
 	ld a, [wC42A]
 	or $20
 	ld [wC42A], a
 	ld a, $06
 	rst $10
-	dwb Call_07_57ef
+	dwb SaveGlobalSaveData
 	ld a, $07
 	ldh [rSVBK], a
 	ld a, $7d
@@ -3303,7 +3306,7 @@ Jump_06_580b:
 	ldh [hGameSubState], a
 	jr Jump_06_5853
 Jump_06_583f:
-	call Call_06_5382
+	call DisableIRPort
 	ld a, $20
 	ld [wDA0C], a
 	ld a, $30
@@ -3345,8 +3348,8 @@ Jump_06_5896:
 	jp Jump_06_58ad
 Jump_06_589f:
 	ld a, $02
-	ld [wC0C1], a
-	ld a, [wC416]
+	ld [wVBlankMode], a
+	ld a, [wPopupReturnState]
 	ldh [hGameState], a
 	ld a, $05
 	ldh [hGameSubState], a
@@ -3475,7 +3478,7 @@ Jump_06_599f:
 Jump_06_59ad:
 	ret
 
-Call_06_59ae:
+EndingScene:
 	ld a, [wC168]
 	rst $00
 JumpTable_06_59b2:
@@ -3486,7 +3489,7 @@ JumpTable_06_59b2:
 Jump_06_59ba:
 	ld a, $06
 	rst $10
-	dwb Call_04_51a4
+	dwb FarBrightenBGPalettes
 	ld a, [wC1AD]
 	dec a
 	ld [wC1AD], a
@@ -3506,7 +3509,7 @@ Jump_06_59ed:
 	ldh [rIE], a
 	xor a
 	ldh [rVBK], a
-	ld a, [wC1B0]
+	ld a, [wEndingType]
 	dec a
 	ld c, a
 	sla a
@@ -3527,7 +3530,7 @@ Jump_06_59ed:
 	ld bc, $0800
 	ld a, $06
 	call CopyBytesFromBank
-	ld a, [wC383]
+	ld a, [wPlayerCharacter]
 	and a
 	jr nz, Jump_06_5a2a
 	ld hl, InitCheepCheepSpawner
@@ -3562,7 +3565,7 @@ Jump_06_5a31:
 	call CopyBytesFromBank
 	xor a
 	ldh [rVBK], a
-	ld a, [wC383]
+	ld a, [wPlayerCharacter]
 	sla a
 	sla a
 	sla a
@@ -3592,7 +3595,7 @@ Jump_06_5a8a:
 	ld a, $00
 	ld [wC0C4], a
 	ldh [hGameSubState], a
-	ld [wC0C1], a
+	ld [wVBlankMode], a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
@@ -3608,20 +3611,20 @@ Jump_06_5a8a:
 	inc [hl]
 	ret
 Jump_06_5ab9:
-	call Call_06_5c52
+	call DrawEndingSprites
 	ld a, $06
 	rst $10
-	dwb Call_04_5221
+	dwb FarFadeBGPalettesToTarget
 	ld a, $06
 	rst $10
-	dwb Call_04_5237
+	dwb FarFadeObjColoursToTarget
 	ld a, [wC1AD]
 	dec a
 	ld [wC1AD], a
 	jr z, Jump_06_5ad2
 	ret
 Jump_06_5ad2:
-	call Call_06_5c52
+	call DrawEndingSprites
 	ld a, $d0
 	ld [wC326], a
 	ld hl, wC168
@@ -3637,7 +3640,7 @@ JumpTable_06_5ae2:
 	dw Jump_06_5bb2
 	dw Jump_06_5bc4
 Jump_06_5aec:
-	call Call_06_5c52
+	call DrawEndingSprites
 	ld a, [wC326]
 	cp $6d
 	jr nz, Jump_06_5afb
@@ -3663,7 +3666,7 @@ Jump_06_5b13:
 	ldh [hCameraY], a
 	cp $70
 	jr nc, Jump_06_5b1f
-	call Call_06_5c52
+	call DrawEndingSprites
 Jump_06_5b1f:
 	ldh a, [hFFC5]
 	ld b, a
@@ -3714,7 +3717,7 @@ Jump_06_5b62:
 	jp nc, Jump_06_5b9f
 	cp $70
 	jr nz, Jump_06_5b8e
-	ld a, [wC1B0]
+	ld a, [wEndingType]
 	dec a
 	ld c, a
 	sla a
@@ -3739,7 +3742,7 @@ Jump_06_5b8e:
 	jr z, Jump_06_5b9f
 	ldh [hFFC5], a
 	ld a, $03
-	ld [wC172], a
+	ld [wVBlankJob], a
 Jump_06_5b9f:
 	ldh a, [hCameraY]
 	cp $e0
@@ -3771,7 +3774,7 @@ Jump_06_5bc4:
 	ldh a, [hJoypadPressed]
 	and $01
 	ret z
-	ld a, [wC1B0]
+	ld a, [wEndingType]
 	cp $05
 	jr z, Jump_06_5be9
 	cp $04
@@ -3787,7 +3790,7 @@ Jump_06_5be0:
 	ldh [hGameState], a
 	xor a
 	ldh [hGameSubState], a
-	ld [wC1B0], a
+	ld [wEndingType], a
 	ret
 Jump_06_5be9:
 	ld a, $ff
@@ -3805,8 +3808,8 @@ Data_06_5c15:
 	db $a0, $20, $2c, $29, $a0, $28, $28, $29, $a0, $30, $24, $29, $b0, $28, $2a, $29
 	db $b0, $30, $26, $28, $a8, $38, $20, $29, $b8, $38, $22, $2a, $ff
 
-Call_06_5c52:
-	ld a, [wC383]
+DrawEndingSprites:
+	ld a, [wPlayerCharacter]
 	and a
 	jr nz, Jump_06_5c5d
 	ld de, Data_06_5bf4
@@ -3840,7 +3843,7 @@ Jump_06_5c7c:
 	jr nz, Jump_06_5c7c
 	ret
 
-Call_06_5c84:
+AfterCastleScreen:
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_06_5c87:
@@ -3851,7 +3854,7 @@ JumpTable_06_5c87:
 Jump_06_5c8f:
 	ld a, $06
 	rst $10
-	dwb Call_04_51a4
+	dwb FarBrightenBGPalettes
 	ld a, [wC1AD]
 	dec a
 	ld [wC1AD], a
@@ -3932,7 +3935,7 @@ Jump_06_62b2:
 Jump_06_62eb:
 	ld a, $06
 	rst $10
-	dwb Call_04_5221
+	dwb FarFadeBGPalettesToTarget
 	ld a, [wC1AD]
 	dec a
 	ld [wC1AD], a
@@ -3947,7 +3950,7 @@ Jump_06_62fe:
 	ld a, $00
 	and a
 	jr nz, Jump_06_6313
-	ld a, [wC1B0]
+	ld a, [wEndingType]
 	and a
 	jr nz, Jump_06_6323
 	ld a, $14
@@ -3962,7 +3965,7 @@ Jump_06_6313:
 Jump_06_631e:
 	ld a, $04
 Jump_06_6320:
-	ld [wC1B0], a
+	ld [wEndingType], a
 Jump_06_6323:
 	ld a, $ff
 	ld [wMusicRequest], a
@@ -3979,10 +3982,10 @@ ObjectInitPointers:
 	dwb InitKoopaTroopa
 	dwb InitKoopaTroopa
 	dwb InitGoomba
-	dwb Call_06_40e9
-	dwb Call_06_40e9
-	dwb Call_06_40e9
-	dwb Call_06_40e9
+	dwb SpawnSwimmingCheepCheep
+	dwb SpawnSwimmingCheepCheep
+	dwb SpawnSwimmingCheepCheep
+	dwb SpawnSwimmingCheepCheep
 	dwb InitGoalFlag
 	dwb ObjectNoop
 	dwb ObjectNoop
@@ -3998,10 +4001,10 @@ ObjectInitPointers:
 	dwb InitFireBar
 	dwb InitFireBar
 	dwb InitHammerBro
-	dwb Call_02_5ef4
+	dwb ThrowHammer
 	dwb InitPiranhaPlant
 	dwb InitBowser
-	dwb Func_02_6d38
+	dwb InitBowserFlame
 	dwb InitCaptive
 	dwb ObjectNoop
 	dwb ObjectNoop
@@ -4010,7 +4013,7 @@ ObjectInitPointers:
 	dwb ObjectNoop
 	dwb InitFlyingCheepCheepSpawner
 	dwb ObjectNoop
-	dwb InitBulletBill
+	dwb InitBulletBillBlaster
 	dwb ObjectNoop
 	dwb InitParatroopa
 	dwb InitParatroopa
@@ -4044,7 +4047,7 @@ ObjectInitPointers:
 	dwb ObjectNoop
 	dwb ObjectNoop
 	dwb ObjectNoop
-	dwb Func_07_511a
+	dwb InitBooRacer
 	dwb InitUpsideDownPiranhaPlant
 	dwb ObjectNoop
 	dwb SpawnEnemyGroup
@@ -4077,20 +4080,20 @@ ObjectInitPointers:
 	dwb InitLift
 
 ObjectUpdatePointers:
-	dwb Func_02_44f5
+	dwb UpdateBumpedBlock
 	dwb UpdateKoopaTroopa
 	dwb UpdateKoopaTroopa
 	dwb UpdateGoomba
-	dwb Func_06_4199
-	dwb Func_06_4199
-	dwb Func_06_4199
-	dwb Func_06_4199
+	dwb UpdateSwimmingCheepCheep
+	dwb UpdateSwimmingCheepCheep
+	dwb UpdateSwimmingCheepCheep
+	dwb UpdateSwimmingCheepCheep
 	dwb UpdateGoalFlag
-	dwb Func_06_49e0
-	dwb Func_02_480f
-	dwb Func_02_4a1d
-	dwb Func_02_40a6
-	dwb Func_02_5905
+	dwb UpdateCastleFlag
+	dwb UpdateBlockCoin
+	dwb UpdateBlockItem
+	dwb UpdatePlayerFireball
+	dwb UpdateBrickDebris
 	dwb UpdateFireBar
 	dwb UpdateFireBar
 	dwb UpdateFireBar
@@ -4100,20 +4103,20 @@ ObjectUpdatePointers:
 	dwb UpdateFireBar
 	dwb UpdateFireBar
 	dwb UpdateHammerBro
-	dwb Func_02_5f66
+	dwb UpdateHammer
 	dwb UpdatePiranhaPlant
 	dwb UpdateBowser
-	dwb Func_02_6d6a
+	dwb UpdateBowserFlame
 	dwb UpdateCaptive
-	dwb Func_02_75e4
+	dwb UpdateBumpedCoinBlock
 	dwb UpdateScorePopup
 	dwb UpdatePodoboo
-	dwb Func_02_7835
-	dwb Func_06_4a44
+	dwb UpdateVine
+	dwb UpdateFirework
 	dwb UpdateFlyingCheepCheepSpawner
-	dwb Func_08_41d6
-	dwb UpdateBulletBill
-	dwb Func_08_4479
+	dwb UpdateFlyingCheepCheep
+	dwb UpdateBulletBillBlaster
+	dwb UpdateBulletBillShot
 	dwb UpdateParatroopa
 	dwb UpdateParatroopa
 	dwb UpdateParatroopa
@@ -4123,13 +4126,13 @@ ObjectUpdatePointers:
 	dwb UpdateBlooper
 	dwb UpdateSpring
 	dwb UpdateLakitu
-	dwb Func_08_4fa9
-	dwb Func_08_509e
+	dwb UpdateSpinyEgg
+	dwb UpdateSpiny
 	dwb UpdateKoopaTroopa
 	dwb UpdateBowserFlameSpawner
 	dwb UpdateWaterCurrent
 	dwb UpdateWarpZoneText
-	dwb Func_08_527b
+	dwb UpdateAirBubble
 	dwb UpdateBulletBillSpawner
 	dwb UpdateMazeCheck
 	dwb UpdateCheepCheepSpawner
@@ -4137,18 +4140,18 @@ ObjectUpdatePointers:
 	dwb UpdateCameraTrigger
 	dwb UpdateCameraTrigger
 	dwb UpdateFlagpoleWall
-	dwb Func_02_7a75
-	dwb Func_02_7afd
-	dwb Func_02_7bd4
-	dwb Func_06_658e
-	dwb Func_07_4079
+	dwb UpdateObject3DStub
+	dwb UpdateBumpedBlock81
+	dwb UpdateStationaryItem
+	dwb UpdateUnusedObject40
+	dwb UpdateBlockToggler
 	dwb UpdateRaceCountdown
-	dwb Func_07_43f3
-	dwb Func_07_444e
-	dwb Func_07_494e
-	dwb Func_07_512b
+	dwb UpdateObject43
+	dwb UpdateSpringBlock
+	dwb UpdateCoinBonusTally
+	dwb UpdateBooRacer
 	dwb UpdateUpsideDownPiranhaPlant
-	dwb Func_06_487b
+	dwb UpdatePeachFloatSprite
 	dwb ObjectNoop
 	dwb ObjectNoop
 	dwb ObjectNoop
@@ -4178,7 +4181,7 @@ ObjectUpdatePointers:
 	dwb UpdateBalanceLift
 	dwb UpdateLift
 
-Func_06_658e:
+UpdateUnusedObject40:
 	nop
 	nop
 	nop

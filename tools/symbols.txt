@@ -102,7 +102,7 @@
 00:d2fa wWarpRecords          ; 4 records x 4 bytes from the area header
 00:ffa2 hObjectScreen         ; screen being drawn (level loader); other code reuses it as scratch
 00:ffc2 hAreaFlags            ; area header byte 2: start row << 4 | area type
-00:c1c1 wPlayerState          ; 0 on ground, 1 in the air, 2 free movement (unused debug mode)
+00:c1c1 wPlayerState          ; 0 ground, 1 jump, 2 free movement (debug), 3 dying, 4 lose a life, 5 flagpole, 6 shrink, 7 grow, 8 side pipe, 9 get fire, $0a castle end, $0b down pipe, $0c-$0e vine, $11 fell in a pit
 00:c1ca wPlayerX              ; 16-bit, pixels from the left edge of the area
 00:c1cc wPlayerY              ; 16-bit
 00:ffa7 hPlayerX              ; 16-bit working copy of wPlayerX
@@ -137,8 +137,8 @@
 06:4273 UpdatePodoboo         
 08:4000 InitFlyingCheepCheepSpawner
 08:403a UpdateFlyingCheepCheepSpawner
-08:42b0 InitBulletBill        
-08:4334 UpdateBulletBill      
+08:42b0 InitBulletBillBlaster  ; type $24: the launcher; it fires type $25
+08:4334 UpdateBulletBillBlaster
 08:4582 InitParatroopa         ; types $26-$2b
 08:462d UpdateParatroopa      
 08:494a InitBlooper           
@@ -266,7 +266,7 @@
 00:0b87 GameState_ChallengeResults     ; state $21
 00:0b90 GameState_YoshiHatchScreen     ; state $1f
 00:0b99 GameState_ChallengeMissScreen  ; state $22
-00:0ba2 GameState_LuigiLosesScreen     ; state $25
+00:0ba2 GameState_VsResultScreen       ; state $25: link VS result (who won)
 00:0bf2 GameState_LoadRankingTrade     ; state $2f
 00:0bfb GameState_RankingTrade         ; state $30
 00:0c0d GameState_CGBOnlyScreen        ; state $37
@@ -294,7 +294,7 @@
 11:407e ContinueScreen         ; game state handler body
 11:52d2 LoadChallengeMenu      ; game state handler body
 11:54c6 ChallengeMenu          ; game state handler body
-04:48e8 LoadChallengeResults   ; game state handler body
+04:48e8 LoadAreaObjPalettes    ; OBJ palettes for wArea (LoadAreaPalettes falls into it)
 11:68f5 ChallengeResults       ; game state handler body
 11:6e2f YoshiHatchScreen       ; game state handler body
 06:590e ChallengeMissScreen    ; game state handler body
@@ -304,7 +304,7 @@
 09:5ae9 SuperPlayersTitle      ; game state handler body
 04:681b CongratulationsScreen  ; game state handler body
 15:635d MysteryRoom            ; game state handler body
-04:5096 WorldMap               ; game state handler body
+04:5096 DrawLivesSprites       ; Mario icon and lives count as sprites (world intro, map, pause)
 11:6ebb LoadLevelSelect        ; game state handler body
 06:4d0c PollLinkCable         ; menus call this every frame: link-cable handshake over rSB/rSC
 09:4000 LoadOpeningLogo
@@ -333,7 +333,7 @@
 00:ffab hPlayerXSpeed
 00:ffac hPlayerYSpeed
 00:1258 SilenceAndDisableLCD  ; stop the music (wMusicRequest = $ff), then DisableLCD
-00:1124 GetMetatilePointer    ; de = metatile number: pointer into Metatiles (bank $12)
+00:1124 QueueMetatileDraw     ; queue metatile de at area position hFF97/hFF98 in wVRAMBuffer (tiles from bank $12)
 00:1027 SumBytes              ; c = count, hl = data: 16-bit sum in hFF97/hFF98
 00:1025 SumSaveFileBytes      ; SumBytes over the $19 bytes of a save file
 00:0ff6 CheckSaveFile         ; a = file: compare its sum with the stored checksum at +$19
@@ -430,3 +430,956 @@
 14:4189 NextSubState          ; hGameSubState += 1
 14:6d33 Copy20Bytes           ; de -> hl
 11:50dc CopyUntilFF           ; de -> hl up to a $ff byte (not copied)
+
+; --- home (remaining routines) ----------------------------------------------
+00:03a4 LoadLevelForGameState         ; hGameState $06/$0a: SetupLevelArea; $09: lighter reload (clears wC182/wC1B3, no 03:4a86)
+00:03b1 SetupLevelArea                ; init player (03:71c5, 03:4a86), CheckPipeIntro, LoadArea (+Challenge overlay), LoadEnemies, DrawMapToBG
+00:04ee VsLoadLevelStep               ; state $23: jump table on wC168 (link handshake, load the VS course, sync, finish)
+00:0529 VsStartLinkHandshake          ; wDA78 = 0, then 06:4e88 (reset link buffers, start the serial handshake)
+00:05ca VsLinkSyncStep                ; 06:4f29: one step of the link-cable sync
+00:05f2 VsLinkEndSync                 ; 06:4fbf: finish the link-cable sync
+00:067e CheckVsSoftReset              ; disabled (ld a,0 / ret z): would reset if a player holds A+B+Select+Start
+00:069f VsLinkSyncThenLoadMenuStep    ; state $27: jump table on wC168, ends with 0b:5d0a (purpose unclear)
+00:0ba6 VsResultScreenStep            ; state $25: wC168 steps: link handshake, LoadVsResultScreen, VsResultCountUpWins, sync
+00:0e02 UpdateAllPalettesFast         ; if hPalettesDirty: write all 32 BG then 32 OBJ colour words (VBlank mode 2)
+00:0e4f UpdatePartialPalettes         ; wC179 bit 0: OBJ palette 4 (3-4 in VS), bit 1: OBJ palette 7; wC3AA: BG palette 1 colour 1
+00:0ebe RunVBlankJob                  ; if wC172: run job wC172 then clear it
+00:0ece DoVBlankJob                   ; a = job: 1 ClearBGMaps, 2 draw map column (wC120), 3 copy one 20-tile row
+00:0f0a UpdateSoundThenSetBank        ; a = ROM bank to map (rROMB only) after UpdateSound
+00:0fbd CopyTilemapToWD000            ; a = bank, hl = source: 720 bytes to wD000, then map bank b (no callers)
+00:0fcf LoadBank25TilesToVRAM1        ; a = bank to return to: far call 14:4412 (HDMA tile blocks from bank $25 into VRAM bank 1)
+00:0fe1 VsPlayerIndexTable            ; 4 bytes for GetVsPlayerIndex
+00:0fe5 GetVsPlayerIndex              ; e = 0/1: a = VS player number as seen from this Game Boy (VsPlayerIndexTable, wDA6A)
+00:1048 UpdateRumble                  ; returns at once: the rumble code after it never runs (see StartRumble)
+00:1101 ResetSoundIfRequested         ; wC28B set: clear sound/music requests and re-init the sound engine (1f:4000)
+00:11b6 WriteTwoTileStrip             ; hl = buffer, bc = VRAM: strip record of 2 (attr, tile) pairs: (d, e), (hFF9B, hFF9C)
+00:11f9 CopyOAMDMARoutine             ; copy OAMDMARoutine (10 bytes) to $ff80
+00:1207 OAMDMARoutine                 ; copied to $ff80
+00:12cc DMATilesFromBank1             ; GDMA 128 bytes from bank 1 at hFFB0:hFFAF to VRAM bank 1 $8000
+00:12f5 DMATwoTileSetsFromBank1       ; as DMATilesFromBank1, plus bank 1 wC365:wC364 to VRAM bank 1 $8080 (VBlank mode 1)
+00:1334 DMAAnimTilesTo8800            ; wC376 set: GDMA 64 bytes from bank $0f at wC378:wC377 to VRAM bank 1 $8800
+00:1368 DMAAnimTilesTo9380            ; wC379 / wC37D set: GDMA 16 bytes from bank $0f to VRAM bank 0 $9380 / $93f0
+00:13cb DMAAnimTilesVsMode            ; You vs Boo / VS: wC376 -> VRAM1 $8800 (192 bytes), wC388 -> VRAM1 $88c0 (64 bytes)
+00:1558 ValidateRankingSave           ; 07:58b4 checks the ranking block at sA200; if bad, 07:5997 rewrites the defaults
+00:156b ExpandScreenTilemapToD480     ; ExpandScreenTilemap with the destination wD480
+00:15fd PrintCopyTileRowsFromBank3B   ; a = bank to return to: 15:76f9 (copies 8-byte rows from bank $3b, by wC4DF, to wD000) (purpose unclear)
+00:160f UpdateSoundSequencePlayback   ; a = bank to return to: 15:7a3b: Start plays the note list at wC471, a button stops it (purpose unclear)
+00:1627 SuperPlayersCursorPositions   ; BG map addresses for the 3 menu cursor positions
+00:162d SuperPlayersVBlankCursor      ; VBlank mode 4: move the cursor tile ($24) and draw the world-level digits from wC3F1
+00:1677 CongratsVBlankScrollRow       ; VBlank mode 3: SCY = wC3F2; when wC3F4 is 0 copy the next 32-tile row (tiles + attrs)
+00:16c4 PrintCopyBandTile             ; a = tile, de = dest: 16 bytes from the WRAM tile buffer; wCDE2 bit 4 blank, 5 X flip, 6 Y flip
+00:173f PrintMirrorTileByte           ; a = tile byte: bits reversed ($00/$66/$99/$ff left as is)
+00:1756 PrintRotateTile               ; de = dest: write the 8x8 tile in wCDE3 rotated (rows become columns)
+00:1771 PrintGetBufferTileAddress     ; a = tile: hl = wD000 + a * 16, a = WRAM bank (wD915)
+00:1783 PrintGetBandMapPointer        ; hl = map at wD913 + band wCDE0 (rotated layout when wCDF3 bit 7)
+00:17aa PrintNextMapTile              ; hl = map entry: a = tile, wCDE2 = its attribute (+$240), hl moves on
+00:1813 ResetPrinterLink              ; a = bank to return to: 15:631a clears rSB/rSC and the printer link state
+00:192c AwardObjectDefeatPoints       ; bc = slot: points from byte 3 of the kind's ObjectScoreIndexes entry, plus popup
+00:19c1 LaunchDefeatedObject          ; bc = slot, hFF97 = X speed: Y speed $cc, state 3 (defeated), wD1A4 = 1
+00:1d55 CheckOnePlayerCollision       ; bc = slot: CheckPlayerCollision for the player now in the working vars; carry, e = contact kind
+00:1d9f CheckPlayerCollisionBox       ; like CheckOnePlayerCollision with the hitbox already in hFF97-hFF9A
+00:1f75 LoadVsPlayerVars              ; e = player record offset ($00/$80): copy that player's position and state into the working vars
+00:1fc9 CheckPlayerLiftCollision      ; bc = slot: carry if the player touches a lift; e = 1 standing on top
+00:2189 CheckStompAllowed             ; stub: always sets carry
+00:218b CheckObjectBumpsObject        ; bc = slot: carry and e = other slot when it overlaps another object it should bump
+00:23b8 CheckBumpMovingLeft           ; carry (and wD22B set) if the other object's X is at or past this one's (moving left)
+00:23d9 CheckBumpMovingRight          ; mirror of CheckBumpMovingLeft for an object moving right
+00:240a CheckObjectsApproaching       ; unreferenced: compare X and speed sign of objects bc and de
+00:243a CheckObjectOverlapsObject     ; bc = slot: carry and e = other slot when their hitboxes overlap (fewer filters)
+00:2597 TurnAroundOnObjectBump        ; bc = slot: CheckObjectBumpsObject, reverse X speed on contact
+00:25f8 RequestStompBounce            ; wD2F4 += 1 (an object was stomped this frame)
+00:25fd ApplyStompBounce              ; end of RunObjects: if wD2F4, bounce the player up (state $13, Y speed $b6), sound $44
+00:26a8 SetObjectHitDelay             ; bc = slot: player state 3 or 6: wD20D = 8 (ignore the player for 8 frames)
+00:26ba SpawnObjectInSlot             ; a = type, de = slot: SpawnObject without the free-slot search
+00:2707 ReloadObjectProperties        ; bc = slot: after a type change; wD13B = 2, wD10E low bits = 3, wC1DE = 0
+00:29fc DeleteObjectOffBottom         ; bc = slot: delete it when Y + 8 (low byte only) reaches $fc or wraps
+00:2a14 CarriedSpawnerTypes           ; wC182 bit n: Lakitu, Bullet Bill spawner, flying Cheep Cheep spawner, Cheep Cheep spawner
+00:2b9d ClearWRAMBank                 ; a = WRAM bank: zero $d000-$dfff
+00:2bae StopCarriedSpawners           ; Lost Levels: clear wC182 in areas where the carried Lakitu / flying Cheep Cheeps stop
+00:2be1 PlaceCarriedSpawner           ; de = slot: Lakitu gets a fixed X; flying Cheep Cheep spawner is put in the enemy map
+00:2c52 DeleteFlyingCheepSpawner      ; delete the type $22 object (index uses d as the high byte)
+00:2d92 RedCoinSounds                 ; sound per red coin count
+00:2d9c CollectRedCoin                ; Challenge: MarkRedCoin (de = entry of wC221/wC229), then rising sound, rumble, wC188 + 1
+00:2da1 CollectRedCoinFromBlock       ; CollectRedCoin using entry 4 of wC221/wC229
+00:2ddc MarkRedCoin                   ; de = entry: set the wD30A bit of the red coin at that position, HUD blink wD32C = $70
+00:2de0 MarkRedCoinFromBlock          ; MarkRedCoin with de = 4
+00:2e64 AwardStompPoints              ; bc = slot: chain counter wC1DE: first hit uses AwardObjectBasePoints, then rising points
+00:2e73 AwardObjectBasePoints         ; bc = slot: points from byte 0 of the kind's ObjectScoreIndexes entry
+00:2ec0 AdvancePointsChain            ; wC1DE += 1 (max 10); carry on the first, else a = chain - 1
+00:2efc DigitDivisors                 ; 100, 10
+00:2efe ReduceToLastDigit             ; de = number: e = de mod 10 (subtracts 100s, then 10s); used on wTime at the flag
+00:2f1e ObjectScoreIndexes            ; 4 bytes per object kind (wD2B2 low nibble): ScoreValues index + 1
+00:2f63 ObjectHitboxes                ; 4 bytes per hitbox id (wD285): X offset, X size, Y offset, Y size
+00:36b9 BuildMapColumnTiles           ; hl = map column (WRAM 6/7): 16 metatiles' left or right tiles (hFFC8) to wC120
+00:3bbb UpdateVsHUD                   ; coins, time, and the arrow sprite (wC030) pointing at the other player
+00:3cef DrawHUDScore                  ; FormatNumber(wScore) -> wC101
+00:3d04 DrawHUDCoins                  ; hl = dest: wCoins as 2 digit tiles
+00:3d0d DrawHUDTime                   ; hl = dest: wTime as 3 digit tiles
+00:3d1b CopyHUDToBGMap                ; GDMA wHUDTiles to $9800 (skipped in some game states)
+00:3dc5 HundredsToDigits              ; hFFA4:hFFA5 < 1000: 3 digit tiles at hl (NumberToDigits tail)
+00:3de4 TensToDigits                  ; hFFA5 < 100: 2 digit tiles at hl
+
+; --- bank 02 (remaining routines) -------------------------------------------
+02:4001 FireballXOffsets            ; 16-bit X offset from the player, per side
+02:4005 FireballXSpeeds             ; per side
+02:4007 ThrowFireball               ; farcall: SpawnPlayerFireball unless 2 type $0d objects are already out
+02:4030 SpawnPlayerFireball         ; farcall: type $0d beside the player (side by wC1C3), X speed +-$40, sound $48
+02:40a6 UpdatePlayerFireball        ; type $0d update: fly, or play the burst once wD186 is set
+02:40d6 CheckFireballHitsBowser     ; de = Bowser slot: test his two hitboxes (wD285) against the fireball; carry if hit
+02:4183 MovePlayerFireball          ; gravity, hit objects (points, sound $45), bounce on floors, burst on walls
+02:4359 AnimateFireballBurst        ; step the burst frame (wD177) every 2 frames; delete the fireball after 3
+02:437b FireballSprites
+02:4383 DrawPlayerFireball          ; one spinning sprite, skipped above the top of the screen
+02:43e3 FireballBurstSprites
+02:43ef DrawFireballBurst
+02:4407 BumpableBlockMetatiles      ; metatile id -> contents index (position in this list)
+02:442b SpawnBumpedBlock            ; farcall: type $01 at hFF97/98 (X), hFF99 (Y); hFF9B = metatile, hFF9D-9F = map pointer, WRAM bank; coin contents pay out at once
+02:44e7 BumpedBlockSprites
+02:44f3 BumpKnockXSpeeds            ; X speed of a knocked object, by side
+02:44f5 UpdateBumpedBlock           ; type $01: bounce, knock objects on top, then restore the metatile and release the contents
+02:45df BumpObjectOnBlock           ; bc = bumping object: knock the object touching it (de) up and away, defeating it
+02:4686 CheckBumpSkipsObject        ; de = object hit by a bump: carry to leave it alone (type $30 rising, shell in state 3); Koopa/Buzzy set wC42B bits
+02:46d7 CheckObjectOffScreenX       ; bc = slot: hFF97-99 = X lo, Y lo, X hi; hFF9D/9E = X - camera; carry unless -40 <= that < 216
+02:470c ReleaseBlockContents        ; bc = bumped block: jump table on its contents (wD186): item, vine or nothing; contents 1/3/4 delete older type $0c items first
+02:4775 MoveBumpedBlock             ; bc = slot: gravity and Y move; carry once it is back below its start height (wD12C)
+02:4797 SpawnBlockCoin              ; type $0b at hFF97/98 (X), hFF99 (Y); hFF9B = kind (2: no points); 200 points outside the VS modes
+02:47f3 FarSpawnBlockCoin           ; farcall wrapper for SpawnBlockCoin
+02:47f7 BlockCoinSprites
+02:480f UpdateBlockCoin             ; type $0b: rise and fall, spin, then a 200 score popup
+02:48a3 BlockItemKinds              ; per contents index: item kind, 0 = by player size
+02:48b5 SpawnBlockItem              ; bc = bumped block: type $0c, kind from BlockItemKinds or by size (wPlayerBig; per player in VS); sound $26
+02:4983 VsDenyStarToLeader          ; VS: a star hit by the player 128+ px ahead usually (wDA79 & 3) becomes his size-based item
+02:49e5 BlockItemSprites            ; 8 bytes per item kind
+02:4a1d UpdateBlockItem             ; type $0c update
+02:4a69 RunBlockItemState           ; jump table on wD186: 0 sprout, 1 walk (mushrooms), 2 stay (flower), 3 bounce (star)
+02:4a77 FireFlowerSprites           ; palette-cycling frames
+02:4a97 StarSprites                 ; palette-cycling frames
+02:4adb BlockItemXSpeeds
+02:4c87 CheckItemCollected          ; bc = item: carry if the player took it (item deleted, GiveItemEffect run)
+02:4cbb CheckVsPlayerCantCollect    ; VS: carry if player wD2F5's state (wC509) is 7 or 9
+02:4ce2 GiveItemEffect              ; jump table on the item kind (wD11D): 0/1 power up, 2 star, 3 1-up, 4 sets wC193, 5, 6
+02:4e89 FarInitKoopaTroopa          ; farcall wrapper for InitKoopaTroopa (used by SpawnEnemyGroup)
+02:4f2a RunKoopaTroopaState         ; jump table on wD186 (walk, shell, sliding shell, ...)
+02:4f38 DrawKoopaTroopa             ; jump table on wD186
+02:5525 KickKoopaShell              ; bc = shell: state 2, X speed away from the kicker (wD2D4/5 vs hFF9B/9C), sound $45
+02:5754 FarInitGoomba               ; farcall wrapper for InitGoomba (used by SpawnEnemyGroup)
+02:579c RunGoombaState              ; jump table on wD186: walking, squashed
+02:57a6 DrawGoomba                  ; jump table on wD186
+02:5894 SpawnBrickDebris            ; farcall: type $0e at hFF97/98 (X), hFF99 (Y); frees a score popup slot if needed
+02:58fd BrickDebrisSprites
+02:5905 UpdateBrickDebris           ; type $0e: two pairs of falling pieces; first frame knocks objects above
+02:5b2f RunHammerBroState           ; jump table on wD186
+02:5d9f DrawHammerBro               ; jump table on wD186
+02:5ea0 DrawDefeatedHammerBro       ; upside down, two sprite pairs; also used for the fake Bowser
+02:5ef0 HammerXSpeeds               ; by facing
+02:5ef2 HammerYSpeeds
+02:5ef4 ThrowHammer                 ; bc = thrower: spawn type $18 beside it, thrown its way (also the type $18 init pointer)
+02:5f66 UpdateHammer                ; type $18: follow the thrower's hand while wD0C3 runs, then fly
+02:5f9b UpdateHammerFlight          ; delete when behind; hurt the player (bounce back off a star); spin
+02:5ffd DrawHammer
+02:61e0 VsCheckObjectHitsPlayers    ; VS: each player touching object bc is hurt, unless he has a star; carry if a star player touched it
+02:6244 VsCheckPlayerStar           ; a = nonzero if player wD2F5 has a star (wC522/wC523)
+02:6259 RunPiranhaPlantState        ; jump table on wD186: wait, rise, stay, sink, delete
+02:62c9 VsGetPlayerCenterX          ; e = player: wD2F5 = index, hFF97/98 = his X + 8
+02:62ef CheckObjectNearX            ; bc = slot: carry if |hFF97/98 - (object X + 8)| < hFFA6
+02:63b9 DrawPiranhaPlant
+02:64f7 AnimateBowserAtCastleEnd    ; while wC268 is set (Bowser stopped at the end of the castle): ToggleBowserFrame every 4 frames
+02:6500 RunBowserState              ; jump table on wD186
+02:650e DrawBowser                  ; jump table on wD186
+02:679e ToggleBowserFrame           ; wD177 ^= 1
+02:67b8 VsCheckBowserHitsPlayers    ; VS: move Bowser by a facing offset, VsCheckObjectHitsPlayers, move him back
+02:6806 AddOffsetToObjectPos        ; bc = slot: X += hFF97/98, Y += hFF99/9A
+02:682f UpdateBowserFacing          ; not in VS: face the player; turning sets wD0C3 = $40 and shifts X by 16
+02:68a2 CheckBowserNearPlayer       ; carry if Bowser's X - player X < 256 (or negative)
+02:68c6 VsCheckBowserNearPlayers    ; VS: carry unless Bowser is 256+ px right of both players
+02:68fd BowserThrowHammer           ; spawn type $18 in a random free slot, held in Bowser's hand for 8 frames
+02:695e HoldHammerInHand            ; bc = hammer: put it at its thrower's hand (thrower slot in wD14A)
+02:6981 GetHammerHandPosition       ; bc = thrower: hFF97/98 = X + 4, hFF99 = Y - 8
+02:6cba BowserBreatheFire           ; spawn a type $1b flame in front of his mouth, aimed at a target height; sound $42
+02:6d38 InitBowserFlame             ; type $1b init: X speed $f0, sound $42, rumble
+02:6d4b CheckBowserFlameRoom        ; carry if fewer than 2 (VS: 1) type $1b objects exist
+02:6d6a UpdateBowserFlame           ; type $1b update
+02:6d9b BowserFlameHurtAndLevelOff  ; hurt the player (VS: both), stop vertical movement at the target height wD1D1
+02:6df9 DeleteBowserFlameIfFar      ; VS / You vs Boo: delete it once 256+ px from its start; carry if deleted
+02:6e55 DrawBowserFlame
+02:6fe8 SpawnGeneratedLift          ; a = type: spawn at Y hFF97/hFF9B, X hFF98/99, Y speed hFF9A; e = $0f if none
+02:7141 RunLiftMotion               ; jump table on lift kind wD186 (type - $56)
+02:715d DrawLift                    ; picks DrawLongLift, DrawShortLift or the castle lift by kind
+02:716e LiftSprites
+02:7176 LiftSpriteOffsets           ; per lift kind: offset into LiftSprites (4 = cloud)
+02:7181 DrawLongLift                ; three sprite pairs (48 px)
+02:71ef DrawShortLift               ; two sprite pairs (32 px)
+02:7290 CarryPlayerOnLift           ; CollidePlayerWithLift, then move a standing player by the lift's movement (wPlayerDX/DY, farcall 03:74c7)
+02:741e CheckPlayerLiftContact      ; Call_1fc9 for lift bc; e = 1 when big Mario runs fast onto a cloud lift ($5a/$5f)
+02:7446 LiftStandHeights            ; player Y offset above the lift, per kind and direction
+02:745c CollidePlayerWithLift       ; push the player out at the sides, bump him from below, or stand him on top (wD2E4, wC26B)
+02:7560 SpawnBumpedCoinBlock        ; farcall: type $1d at hFF97-99; wD2E4 set: used up (no coin; an item comes out later), else SpawnBlockCoin
+02:75d2 CoinBlockSprites
+02:75e2 CoinBlockMetatiles          ; $24, $7a
+02:75e4 UpdateBumpedCoinBlock       ; type $1d: bounce, knock objects on top, then restore the metatile (CoinBlockMetatiles)
+02:76af FarSpawnScorePopup          ; farcall wrapper for SpawnScorePopup
+02:779f SpawnVine                   ; type $20 at hFF97/99 (X), hFF98 (Y); sound $27; may start a camera pan up
+02:7806 SpawnVineAtPlayer           ; farcall: SpawnVine in state 2 next to the player
+02:782d VineTopSprites
+02:7831 VineStemSprites
+02:7835 UpdateVine                  ; type $20: top sprite pair plus stem pairs down to its base
+02:78ac RunVineState                ; jump table on wD186
+02:7a75 UpdateObject3DStub          ; type $3d update: returns at once; the code after it is unreachable (purpose unclear)
+02:7aae SpawnBumpedBlock81          ; farcall: type $3e, a bumped block (metatile classes $10/$11) left as metatile $81 (purpose unclear)
+02:7afd UpdateBumpedBlock81         ; type $3e: bounce, knock objects on top, then put metatile $81 back (purpose unclear)
+02:7b7c FindObjectType3F            ; carry if a type $3f object exists, else hFF9B = 0; result unused by its caller (purpose unclear)
+02:7b9e SpawnStationaryItem         ; type $3f at hFF97/99 (X), hFF98 (Y), kind hFF9B; no callers
+02:7bd4 UpdateStationaryItem        ; type $3f: an item that sprouts and then stays put until collected
+02:7c07 RunStationaryItemState      ; jump table on wD186: sprout, wait
+02:7c2e DefeatFlagEnemyTypes
+02:7c3b DefeatFlagAddresses
+02:7c55 DefeatFlagBits
+02:7c62 SetEnemyDefeatFlag          ; bc = object: set the bit for its type in wC42A/wC42B (saved to SRAM by 07:57ef)
+02:7e03 RunBalanceLiftState         ; jump table on wObjectFacing: 0 linked, 1 rope snapped (falls)
+02:7ed2 FindBalanceLiftPartner      ; find the other half (same wD10E & $fe), give it the opposite Y speed, wD14A = its slot; carry if none
+02:7f2e UpdateBalanceLiftRope       ; queue two rope tiles in wVRAMBuffer at hFF97 (X), hFF98 (Y) when on screen, and put metatile hFF9C in the block map
+02:7fc0 DeleteBalanceLiftIfFar      ; delete it when X + 8 is not within [wC1ED - $f0, wC1ED + $100); carry if deleted
+
+; --- bank 03 (remaining routines) -------------------------------------------
+03:4000 LevelDemo                ; game state handler body for GameState_LevelDemo: demo input (0b:488f), UpdatePlayer; A/B/Start returns to the title
+03:4033 UpdateVsPlayers          ; VS Game / You vs Boo: run both player records (wC501, wC581) with the link inputs; idle (no input) until wC38D is set
+03:40c9 UpdateVsPlayerSlot0      ; load record wC501, input wDA74/wDA76, run the player, camera, draw, save the record back
+03:40f9 UpdateVsPlayerSlot1      ; same for record wC581 with input wDA75/wDA77
+03:4148 PlaceResultsScreenPlayer ; FarCall: Challenge results screen: if wC196 = 0, start Mario at X -$40 so he walks in
+03:4157 UpdateResultsScreenPlayer ; FarCall: Challenge results screen: walk Mario right until X $30, Y fixed at $a8, draw him
+03:421e RunPlayerFrame           ; body of UpdatePlayer after the debug code: latch input, save old position, timers, star, state handler, fall check
+03:427d RunPlayerState           ; jump table on wPlayerState (23 states: 0 ground, 1 jump, 2 debug fly, 3 dying, 4 dead, 5 flagpole, 6 shrink, 7 grow, 8/$0b pipes, 9 fire, $0a castle end, $0c-$0e vine, ...)
+03:42af UpdateStarPower          ; count the 16-bit star timer wC1DA down, restore the level music near the end, cycle the star palette
+03:4328 EndStarPower             ; star timer = 0, palette step wC1DC = 2
+03:44a0 UpdatePlayerVineClimb    ; state $0e substates: climb the vine into or out of an area, hop off, resume play
+03:464f CheckAirSkid             ; in the air: pressing against fast movement caps X speed at +-$18 and shows the skid frame
+03:46aa UpdateAirRunSpeed        ; in the air: holding forward and B lets X speed $18 become $28 if the jump started with speed
+03:4979 CheckVsKnockOpponent     ; VS: while this player is down (state 3/4/$11), A makes a standing opponent hop (state $13), rumble, sound $43, screen shake
+03:4a46 LevelCheckpointScreens   ; per level (original game): midpoint screen, 0 = none; Lost Levels follow at +$20
+03:4a66 LostCheckpointScreens    ; same for the Lost Levels
+03:4a86 StartAtCheckpoint        ; level start: begin on the level's midpoint screen if wC1EF (furthest screen) reached it
+03:4ae4 UpdatePlayerFlagpole     ; state 5 substates: slide down, walk to the castle door, count time bonus, fireworks, next level
+03:4b2e CastleDoorX              ; per level (original game): X where Mario stops after the flagpole
+03:4b4e LostCastleDoorX          ; same for the Lost Levels
+03:4c07 CountTimeBonus           ; every 2 frames take up to 2 from wTime (sound $47); carry while waiting, else a = 1 when time is out, de = new time, c = points / 10
+03:4d18 ClearLevelAndAdvance     ; MarkLevelCleared (or SetLevelClearedBit for Lost Levels), then AdvanceToNextLevel
+03:4d26 AdvanceToNextLevel       ; wLevel += 1; after 8-4 back to 1-1 with wSecondQuest set
+03:4d36 MarkLevelCleared         ; SetLevelClearedBit, and the same bit in the table at wC18E (original game)
+03:4d41 SetLevelClearedBit       ; wC1A9[level number] |= bit (world); de, c = index and bit for the caller
+03:540b CastleEndCountdown       ; castle end: count wC269 down (music $6a at $80); at 0 go to the next substate
+03:5457 RecordGameCompletion     ; game beaten: set completion flags (wC169, wC429, wC192 by final score), save, keep the score
+03:5513 SetCompletedQuestCode    ; wC1B0 = 2 first quest, 4 second quest, 5 Lost Levels (purpose unclear)
+03:5548 CheckPlayerJump          ; on the ground (or a lift) and A pressed: state 1, jump sound by size, Y speed and gravity from the X speed
+03:55e7 CheckPlayerSwimStroke    ; underwater, A pressed: sound $44, Y speed -$14 (-$20 in a current)
+03:5615 CheckPlayerFireball      ; fire Mario, B pressed: spawn a fireball (VS: one per player), throw pose timer wC1F7
+03:5680 UpdatePlayerWalkAndFall  ; left/right acceleration or ground friction, move X, gravity (max $40), move Y
+03:56ca UpdatePlayerSwimMovement ; underwater: horizontal movement and slow sinking, plus water current push wC1F5/wC1F6
+03:574c TickRunHoldTimer         ; wC1FE: only decrements when it is already 0, so once 0 it stays nonzero (purpose unclear)
+03:577e AcceleratePlayerX        ; a = d-pad left/right bits: accelerate hPlayerXSpeed toward the walk or run maximum
+03:592b CheckPlayerHoldingForward ; nc if the d-pad is held toward the facing direction, carry otherwise
+03:5944 CheckPlayerAirborne      ; carry in the air (states 1/$13, or not standing on blocks or a lift); nc underwater
+03:596c ApplyPlayerFriction      ; slow hPlayerXSpeed toward 0 (faster while ducking)
+03:59b4 ApplyPlayerXSpeed        ; add the X speed (4.4 fixed point) to hPlayerX
+03:5e29 FlagpoleCameraLimits     ; per level, 16-bit: camera X limit during the flagpole
+03:5e69 LostFlagpoleCameraLimits ; same for the Lost Levels
+03:5ea9 LimitFlagpoleCamera      ; state 5 (flagpole): stop the camera at the level's limit from Data_03_5e29
+03:5efa CheckVsPlayerInLead      ; VS: nc if this player is ahead of the other; You vs Boo: nc if ahead of Boo; carry otherwise
+03:5f5d SetCameraLeadPosition    ; wC1EB = $20 (player screen X the camera works toward), $38 in area $18
+03:5f73 CheckCameraControlsLocked ; carry if wC1F3 is set (look up/down and Select camera disabled)
+03:5f8c UpdateCameraShift        ; Select camera shift (wC1E7 mode 1-3): move the camera 2, -2 or 1 px a frame until the player nears the edge
+03:5fd1 GetCameraTopMargin       ; e = 2 in areas $03, $0b, $17, $1b, else 8
+03:5fed GetPlayerScreenY         ; hFF97/hFF98 = hPlayerY - hCameraY (16-bit)
+03:5ffe UpdateVsScreenShake      ; VS: while wC3A6 is set, shake hCameraY for a few frames
+03:6045 ScrollCameraUpByC260     ; while wC260 > 0: camera Y -= 2, wC260 -= 2; nothing sets wC260 nonzero (purpose unclear)
+03:6059 UpdateCameraPan          ; wCameraPan or wC25F (1 look down, 2 look up): move hCameraY 2 px a frame until the player is placed
+03:60c6 ClampCameraY             ; keep hCameraY in $38-$70 and end any pan
+03:60ed CheckCastleCameraLimit   ; carry in castles (not some areas) until wC264: the camera stops before the last screens
+03:6130 UpdateCameraLookBack     ; after turning left and standing still 32 frames, drift the camera so Mario moves toward screen X $48
+03:61df UpdatePlayerFacingAndAnim ; set wC1C3 facing from the d-pad, pick the walk/run/stand/duck/swim animation frame wC1C2
+03:6398 StartCameraLookBack      ; a = new facing, hFF97 = old: on a turn set wC1E9 (1 or 2 by screen X) for UpdateCameraLookBack
+03:63be CheckPlayerSkid          ; speed >= 8 and pressing the other way: skid frame, sound $74/$75 by size; carry if skidding
+03:64fe TestPointBits            ; bit per player test point (hFF9B)
+03:6a4f CollectTouchedCoins      ; coin blocks touched by side or head points: erase, CollectCoin (or 00:2d9c for wC219), 200 points
+03:6aa0 NudgePlayerOutOfWall     ; both side points of a pair inside walls: move Mario 1 px right; carry if done
+03:6ac3 PushPlayerOutOfWall      ; a = side contact bits: push Mario out of the wall, or up onto it on a corner (b = 1)
+03:6b67 HitVsFlipSwitch          ; VS: bumped switch block: jump the flip timer to phase 3 or 9 at once
+03:6b90 FindMultiCoinBlockSlot   ; bumped block at hFF9D/hFF9E: find or open one of 3 multi-coin timers; e = slot * 2 (6 = none), hFFA3 = 1 when expired
+03:6bdb UpdateMultiCoinBlockTimers ; count the three 16-bit multi-coin block timers down (not in VS)
+03:6c06 CollectItemAboveBumpedBlock ; after a head bump: a coin ($27) or block $56 sitting on the bumped block is taken
+03:6ca0 CheckBridgeTileOffScreen ; carry if the position in wC265/wC266 (castle bridge tile) is off screen
+03:6cc2 QueueMetatileAtTestPoint ; de = test point, bc = metatile: redraw the block there if it is on screen
+03:6cf1 QueueBlockMetatile       ; bc = metatile, hFF97/hFF98 = position: GetMetatilePointer with a = 3
+03:6cf9 SetBlockAtTestPoint      ; de = test point * 2, hFFA6 = block id: write it to the area block map (WRAM 6/7)
+03:6d16 BlockContactClasses      ; per block id: index into the SetBlockContactBit jump table
+03:6e16 TestBlockAtPoint         ; bc = test point: read its block, remember id/address/bank, set its bit via SetBlockContactBit by class
+03:7001 ReadBlockMapAt           ; hFF97 = x, hFF98 = screen, hFF99 = y: a = block id; hFFA0/hFFA1 = address, hFFA6 = WRAM bank
+03:7043 CheckPlayerFellOut       ; below the area: falling death (state $11), or state $12 (back to the main area) when wC1E6
+03:70c2 CheckSunkBelowWater      ; nc if underwater and Mario is below Y $ee (small) or $fd (big); carry otherwise
+03:70e4 GivePlayerPowerUp        ; FarCall: mushroom or flower: grow (state 7) or get fire (state 9); VS uses record wD2F5
+03:7178 PlacePlayerAtAreaStart   ; X $20, Y from the start row (Y $70 in castles), facing right
+03:71a9 PlacePlayerAtCheckpoint  ; Y $d0 when starting past screen 0, else the start row; facing right
+03:71c5 ResetPlayerFully         ; wDebugPowerUp = 0, then ResetPlayerState
+03:71c9 ResetPlayerState         ; clear the player's state, speeds, timers and camera flags
+03:7370 FarDrawPlayerSprites     ; FarCall: DrawPlayerSprites with a = hFF97
+03:737c DrawPlayerSpritesVs      ; a = sprite set; wC369 = wC1E3, then DrawPlayerSprites
+03:7384 DrawPlayerSprites        ; a = sprite set (wC363): copy the frame's sprites to OAM (skipped off screen or while blinking), set its tile pointer
+03:74c7 FarUpdateCamera          ; FarCall wrapper for UpdateCamera
+03:74cf UpdatePlayerSidePipe     ; state 8 substates: walk into a sideways pipe, then pick the next game state
+03:7528 UpdatePlayerVerticalPipe ; state $0b substates: sink into a pipe, rise out of one, then pick the next game state (warp zones)
+03:7725 ApplyWarpEntryMode       ; warp record byte 3 low nibble: 0 walk in, 1 rise out of a pipe (state $0b), 2 climb a vine in (state $0e)
+03:77df SavePlayerRecord0        ; hPlayerX..hFFAE and $4d bytes from wPlayerState -> wC501
+03:77e4 SavePlayerRecord1        ; same -> wC581
+03:7813 FarLoadPlayerRecord0     ; FarCall: LoadPlayerRecord0
+03:7817 LoadPlayerRecord0        ; wC501 -> hPlayerX..hFFAE and wPlayerState..
+03:781c LoadPlayerRecord1        ; wC581 -> hPlayerX..hFFAE and wPlayerState..
+03:7863 QueueLevelTileAnimations ; step three tile animations (one only in Challenge mode) and flag them for HDMA from bank $0f
+03:78f6 UpdateVsFlipTimer        ; VS course byte bit 0: every 60 frames step a 12-phase cycle (beeps); phases 3 and 9 flip the blocks
+03:794c SetVsFlipTimerPhase      ; a = phase, e = offset: queue the timer tile frame; at phase 3/9 sound $60 and 07:4022
+03:7981 InitVsFlipTimer          ; VS course byte bit 0: reset the flip timer and its tile
+03:79ad PayOutPendingCoins       ; one coin from wC1F8 every 8 frames
+03:79cc FarApplyPlayerYSpeed     ; FarCall wrapper for ApplyPlayerYSpeed
+
+; --- bank 04 (remaining routines) -------------------------------------------
+04:4000 AreaBGPalettes              ; 64 bytes per palette set
+04:4400 AreaPaletteIndexes          ; per area: palette set
+04:4442 LostAreaPaletteIndexes
+04:44a6 LoadAreaPalettes            ; BG colours for wArea (index table by wLostLevels), then falls to 04:48e8 for the OBJ colours
+04:44e8 AreaObjPalettes             ; 64 bytes per palette set
+04:492a HideAllSprites              ; Y = $f4 for all 40 wShadowOAM entries; MainLoop runs it every frame
+04:4939 AreaTypeMusic               ; music id per area type
+04:493f LevelTimeLimits             ; 16-bit, per level: 400 or 300
+04:497f LostLevelTimeLimits
+04:49e7 StartAreaTimeAndMusic       ; areas $34/$62: SetLevelTime(wLevel), music $72; else SetLevelTime(a = wArea), PlayAreaMusic
+04:49f5 PlayAreaMusic               ; wMusicRequest and wC36F by area type, $65 for some areas
+04:4a64 SetLevelTime                ; a = index: wTime from LevelTimeLimits (Lost: LostLevelTimeLimits); clears wDED0
+04:4a84 VsCourseTimeLimits
+04:4a94 SetVsCourseTime             ; wTime from VsCourseTimeLimits[(wArea - $3a) & 7]
+04:4ab3 VsPauseCursorStrips
+04:4ac3 VsPauseMenu                 ; VS and You vs Boo pause window
+04:4ac7 RunVsPauseMenuState         ; jump table on wC168: open, choose (3 options), close, wait
+04:4ba3 GetVsPauseMenuInput         ; a = buttons: wDA76 | wDA77 (both link players), hJoypadPressed in You vs Boo
+04:4c10 RunPauseScreenState         ; jump table on wC168: draw, slide in, menus, slide out, save, quit
+04:4c2a PauseWindowStrips           ; world and level digits patched in
+04:4c38 PauseCursorStrips
+04:4e10 ChallengePauseStrips        ; collected icons patched in from wD30A bits 0-4
+04:4f2f PauseMenuAfterSaveStrips
+04:4f67 DrawPauseMenuAfterSave      ; queue PauseMenuAfterSaveStrips (after option 1 saved; option 1 is then skipped)
+04:4f7f PositionPauseLivesSprites   ; draw the lives counter (04:5096) under the pause window as it slides
+04:4fb5 DrawPauseChallengeItem      ; Challenge pause: if wC193 (item kind 4 taken), two sprites (tiles $90/$92) under the window
+04:4ffe PauseLivesSprites           ; 8 OAM entries
+04:501e LivesCounterSprites         ; 8 OAM entries
+04:506a LivesDigitTiles
+04:507e PauseLivesDigitTiles
+04:5103 CollapseLivesIconSprites    ; OAM sprite 16 Y += $10 and copied to 17, sprites 18/19 hidden
+04:5126 PutLivesDigitSprite         ; a = digit, bc = wShadowOAM offset: tile and attribute (pause or intro table); bc += 4
+04:517b PipeIntroLevelLists         ; pointer per wLostLevels to 4 level numbers
+04:517f CheckPipeIntroLevel         ; carry if wLevel is in the pipe-intro list (by wLostLevels); e = its index
+04:51a4 FarBrightenBGPalettes       ; farcall: BrightenBGPalettes
+04:51a8 FarBrightenBGColour         ; farcall: BrightenColours on the one BG colour at wBGPalettes + wC1AE
+04:51b8 BrightenBGPalettes          ; all 32 BG colours, falls into BrightenColours
+04:51bd BrightenColours             ; hl = colours, d = count: each channel +1 (max 31), hPalettesDirty
+04:5221 FarFadeBGPalettesToTarget   ; farcall: FadeBGPalettesToTarget
+04:5225 FarFadeBGColourToTarget     ; farcall: one BG colour at wBGPalettes + wC1AE
+04:5237 FarFadeObjColoursToTarget   ; farcall: first 12 OBJ colours
+04:5242 FadeBGPalettesToTarget      ; all 32 BG colours, falls into FadeColoursToTarget
+04:5249 FadeColoursToTarget         ; hl = colours, hFF9A = count: each channel one step down toward the colour at the same address in WRAM bank 7
+04:52e2 CongratsTiles
+04:5ae2 CongratsTextLines           ; 20 tiles per line (attributes at 04:60f6)
+04:66e2 CongratsPalettes
+04:6722 CongratsLineOrder
+04:69d9 SetCongratsLineSource       ; wC3F6 = CongratsTextLines + 20 * CongratsLineOrder[wC3F3], wC3F8 = 4
+04:6a02 SetCongratsLineDest         ; wC3F9 = $9800 + 32 * wC3F5
+04:6a1a LoadCongratsGraphics        ; tiles to $8800, blank BG map and attributes, two text rows at $9900
+04:6a79 StoreCongratsTargetPalettes ; CongratsPalettes -> wBGPalettes in WRAM bank 7 (leaves bank 7 mapped)
+04:6a8a SetBGPalettesWhite          ; WRAM bank 0; all 32 BG colours = $7fff
+
+; --- bank 06 (remaining routines) -------------------------------------------
+06:40d9 CheepCheepSpawnRows        ; Y positions for SpawnSwimmingCheepCheep
+06:40e9 SpawnSwimmingCheepCheep    ; spawn type $05 at the camera's right edge, random free row; also the init for types $05-$08
+06:4197 CheepCheepXSpeeds          ; by colour
+06:4199 UpdateSwimmingCheepCheep   ; types $05-$08 update: move, then MoveSwimmingCheepCheep and draw
+06:41ac MoveSwimmingCheepCheep     ; delete when behind, hurt player on touch, flap anim; types >= $07 also bob up and down
+06:41b4 DrawSwimmingCheepCheep     ; sprite pair from anim frame (wD177) and colour (wD0E1)
+06:429b MovePodoboo                ; state 0: rise and fall, hurt player; state 1: wait random time, relaunch from start Y
+06:42a5 DrawPodoboo                ; flips the sprite while falling; state 1 draws nothing
+06:43d7 MoveUpsideDownPiranhaPlant ; wait, extend down to wD1D1, wait, retract to wD1B3
+06:4475 DrawUpsideDownPiranhaPlant ; pipe-lip pair plus head pair, frame from wD177
+06:4618 UpdateCaptiveHop           ; once wC1D3 >= 6: wait, jump (Y speed $d0), land at Y $d0
+06:4655 SetCaptiveHopDelay         ; wD096 = $20 + random 0-31
+06:466c UpdatePeachScene           ; level $1f / state $3a captive: wait, blink, walk left to the player, pose frames (by wPlayerBig), spawn type $48
+06:47ba DrawPeach                  ; two sprite-pair rows from frame wD177
+06:482c SpawnPeachFloatSprite      ; spawn type $48 just above the player's head (height by wPlayerBig)
+06:487b UpdatePeachFloatSprite     ; type $48 update: move, sway, draw
+06:4888 SwayPeachFloatSprite       ; sway X around wD1B3; when wD096 runs out delete and wC1D3 += 1
+06:48d8 DrawPeachFloatSprite       ; single sprite (tile $24) at the object position
+06:499f SpawnCastleFlag            ; far: spawn type $0a behind the castle when the player walks in (above/left of player)
+06:49e0 UpdateCastleFlag           ; type $0a update: rise, draw (behind-BG sprite pair)
+06:49ea RaiseCastleFlag            ; move up until Y reaches wD1D1, then stop
+06:4a0f SpawnFirework              ; far: spawn type $21 at hFF97-hFF99 with SFX $4b
+06:4a44 UpdateFirework             ; type $21 update: 3-frame burst, 4 frames each, then delete
+06:4a79 LinkErrorScreenStrips      ; VRAM strips for the error screen
+06:4aa0 SetupLinkErrorScreen       ; LCD off, load tiles, clear maps, draw error codes, hGameState += 1
+06:4ad1 DrawLinkErrorCodes         ; prints wDA70 (error code) and wDA71 (state) as hex digits
+06:4b33 InitLinkState              ; reset serial/timer regs, link flags wDA67-wDA7D, clear wD977 buffers
+06:4b87 ExchangeLinkInput          ; VS per frame: pack joypad/frame into send buffer, take partner's input, check sync; returns a = 0
+06:4cd3 RequestLinkConnection      ; far: main menu VS + A: send $fe as clock master, wDA73 = 1
+06:4ceb ClearLinkSessionFlags      ; far: wDA6B = wDA69 = 0, rIE = VBlank only
+06:4dbe LinkHandshakeReady         ; $fa/$da exchange; returns a = 1 waiting, 0 done, 2 timed out (back to state $18)
+06:4e88 LinkHandshakeStart         ; $fc/$dc exchange, clear link buffers, wC168 += 1
+06:4f29 LinkHandshakeSync          ; $fb/$db exchange with timeout (error 4), wC168 += 1
+06:4fbf LinkHandshakeFinish        ; count down wDA6C, then clear buffers, enable serial/timer IRQ, hGameState += 1
+06:503d LinkDelayBC                ; busy-wait until bc reaches 0
+06:5156 RaiseLinkError             ; b = error code -> wDA70; first error dumps link state to SRAM sA3C2 ("ERR".."END")
+06:5239 InitIRPort                 ; enable rRP reading, wD8B0 = $ff, set bit timings wD8B1-B5 for CPU speed
+06:528f IRConnect                  ; wait for B (cancel), A (send pulses) or incoming light (answer); result in wD8B0
+06:5382 DisableIRPort              ; rRP = 0, wD8B0 = $ff
+06:538b IRSendPacket               ; hl = data, b = length: header $5a+len, data, checksum, then read status byte
+06:53d7 IRSendBytes                ; hl = data, b = count; adds bytes to checksum wD8AA
+06:5467 IRReceivePacket            ; hl = buffer: check $5a header, read data and checksum, send status byte
+06:54c2 IRReceiveBytes             ; hl = buffer, b = count; adds bytes to checksum wD8AA
+06:554a IRSendEmptyPacket          ; b = 0, then IRSendPacket
+06:554f IRReceiveEmptyPacket       ; b = 0, then IRReceivePacket (length still comes from the header)
+06:5554 IRDelayNone                ; just ret; called for timing
+06:5555 IRDelayShort               ; two jumps and ret; timing padding
+06:59ae EndingScene                ; state $1c: ending picture for wC1B0, camera pans, wait A
+06:5c52 DrawEndingSprites          ; copy sprite list (by wC383) to OAM, shifted by hCameraY
+06:5c84 AfterCastleScreen          ; state $3a after the captive scene: Lost Levels -> state $39, else text screen then $14 or ending $1c
+06:658e UpdateUnusedObject40       ; type $40 update pointer: runs into the zero-filled end of the bank (unused)
+
+; --- bank 07 (remaining routines) -------------------------------------------
+07:4022 SpawnBlockTogglerFar       ; far wrapper for SpawnBlockToggler
+07:4026 SpawnBlockToggler          ; spawn type $41; hFF9B = 0 also stores block pos/address from hFF97-hFF9F
+07:4079 UpdateBlockToggler         ; type $41: step tile frames every 4 frames, then delete and flip wC375 (VS/Boo toggle blocks)
+07:40d4 ToggleBlockTileSources     ; tile graphics addresses per toggle frame
+07:40f4 InitToggleBlockTiles       ; set wC375 from wC3E7 and link side, load tile frame d
+07:411c LoadToggleBlockTileFrame   ; d = frame: set wC377/wC378 tile source, wC376 = 1 to copy
+07:4155 CheckVsFireballHitPlayers  ; far: VS fireball vs each player that did not throw it
+07:41a4 VsFireballHitPlayer        ; knock the hit VS player (stun state $13), delete fireball, SFX $6c
+07:42cc RaceCourseMusic            ; music per VS/Boo course (wArea - $3a)
+07:43b0 SpawnObject43Once          ; spawn type $43 at hFF97-hFF99 unless one has block address hFF9D-hFF9F (purpose unclear)
+07:43f3 UpdateObject43             ; type $43 update: delete if fallen, tick timer (purpose unclear)
+07:43ff TickObject43Timer          ; wD096 -= 1 until 0 (purpose unclear)
+07:4412 SpawnSpringBlock           ; far: spawn type $44 at the block the player stands on (hFF97-hFF9F)
+07:444e UpdateSpringBlock          ; type $44 update: animate, draw sprite pair
+07:445d RunSpringBlock             ; 3 frames, then restore tile; launches the player(s) standing on it
+07:44c1 SpringBlockLaunchVsPlayer  ; VS player wD2F5: hold on top, at frame 3 launch (state $14, Y speed $c6)
+07:455a SpringBlockLaunchPlayer    ; single player version (Boo mode)
+07:45a7 RestoreSpringBlockTile     ; write metatile $8a at the stored WRAM address, redraw if on screen
+07:483f GetVsPlayerSlotOffset      ; e = 0/1 -> wD2F5 = player, e = its player struct offset
+07:4847 GetSavedVsPlayerSlotOffset ; e = struct offset for player wD2F5
+07:4853 CheckPlayerInWaterCurrent  ; player X + 8 inside the current's range? carry = yes, e = side
+07:485f CheckXInWaterCurrent       ; hFF9D/E = X: carry if inside range from per-level table, e = 0 left / 1 right
+07:48e2 SpawnCoinBonusTally        ; far: spawn type $45 holding 1000 points (Challenge: enough coins in areas $26,$27,$2a,$2d)
+07:494e UpdateCoinBonusTally       ; type $45: count down, draw the remaining points as digits
+07:49e4 CountDownCoinBonus         ; wait, then move 20 points a frame into the score with SFX $47
+07:4a45 SplitBonusDigits           ; de = value -> hFF97/99/9B = thousands/hundreds/tens, hFF9D = rest
+07:4a78 RaceGoalFlagX              ; goal flag X per VS/Boo course (wArea - $3a)
+07:4bed RunGoalFlagState           ; goal flag state machine (wD186)
+07:4bfc BlockLoserAtGoalFlag       ; VS/Boo: once the flag is taken, keep the other racer from passing the pole
+07:4cb4 CheckPlayerGrabsFlagpole   ; player reached pole: state 5, slide setup, SFX $46, timer off
+07:4e41 CheckVsPlayerPastFlagpole  ; e = 0/1: carry clear if that VS player reached the pole
+07:4e79 ClearObjectsForFlagpole    ; delete every object except types $46 (Boo) and $09 (goal flag)
+07:50b0 SpawnBooRacer              ; You vs Boo: spawn type $46 at the start, set pace (CalcBooRacerSpeed)
+07:511a InitBooRacer               ; type $46 init: nothing
+07:512b UpdateBooRacer             ; type $46 update: run once the race starts (wC38D), draw
+07:513e RunBooRacerState           ; Boo state machine: toggle timer, finish check, float and advance
+07:5292 CheckBooBehindCamera       ; carry if Boo X + 16 is left of the camera
+07:52b8 TickBooToggleTimer         ; count down, warn SFX $73, then switch toggle blocks (SpawnBlockToggler)
+07:530b DrawBooRacer               ; sprite pair by facing and frame
+07:532f CalcBooRacerSpeed          ; speed = (record goal X - $20) / record time for course wC36B
+07:539c EraseAllSaveData           ; far: zero SRAM sA100-sA424
+07:53bb ClearInvalidSaveData       ; far: zero each save file / block whose checksum fails
+07:5485 LoadSaveFile               ; far: load file wC16B into game vars, or new-game values if invalid
+07:5584 SaveFileProgress           ; far wrapper for WriteSaveFileProgress
+07:5588 WriteSaveFileProgress      ; store level, quest, score, lives, etc. in file wC16B + checksum
+07:5669 SaveFileHighScore          ; far: store wC16D-wC16F in file wC16B + checksum
+07:56d9 LoadGlobalSaveData         ; far: load SRAM block sA370 (and sB6B7) into WRAM, defaults if invalid
+07:57cd CheckGlobalSaveChecksum    ; carry if sA370 block's checksum and valid flag match
+07:57ef SaveGlobalSaveData         ; far: write WRAM vars to sA370 block (and sB6B7) + checksum
+07:5867 FixGlobalSaveChecksum      ; far: SRAM on, WriteGlobalSaveChecksum, SRAM off
+07:5875 WriteGlobalSaveChecksum    ; valid flag + sum of sA370 block -> sA3C0
+07:588c LoadRankingTable           ; far: copy SRAM ranking table sA200 to wD800 (WRAM 7), reset if invalid
+07:58b4 CheckRankingChecksum       ; carry if the ranking table's checksum and valid flag match
+07:58d1 SumRankingTable            ; hFF97/98 = sum of $ab bytes at sA200
+07:58ed DefaultRankingTable        ; $aa bytes copied to sA200 when invalid
+07:5997 ResetRankingTable          ; copy default rankings to sA200 + checksum
+07:59ea SaveRankingTable           ; far: copy wD800 (WRAM 7) back to sA200 + checksum
+07:5a04 InsertRankingEntry         ; far: put name/score/level at rank wC356, shifting lower entries down
+07:5b10 LoadLevelChallengeRecord   ; far: per-level Challenge record for wLevel -> wC189-wC18D, wC194
+07:5b61 CheckChallengeChecksum     ; carry if the Challenge block's checksum and valid flag match
+07:5b7f SumChallengeSaveData       ; hFF97/98 = sum of $c1 bytes at sA2AD
+07:5b9b ResetChallengeSaveData     ; zero the Challenge block + checksum
+07:5bb7 SaveLevelChallengeRecord   ; far: store wC189-wC18D, wC194 for wLevel + checksum
+07:5c16 DefaultBooRecordGoalX      ; 8 words
+07:5c26 DefaultBooRecordTimes      ; 8 words
+07:5cce ResetBooCourseRecord       ; far: default goal X/time for course wC36B, then save
+07:5d06 SaveBooCourseRecord        ; far: player's X and race time (wC3AE) become course wC36B's record, then save
+07:5d36 WriteBooRecordsToSRAM      ; wC3B6-wC3E5 -> sA3F2 + checksum
+07:5d90 LoadRecordC471ByD900       ; far: copy 108-byte SRAM slot (by wD900/wD90F) to wC471 (purpose unclear)
+07:5dfc StoreRecordC471ByD900      ; far: copy wC471 to that SRAM slot (purpose unclear)
+07:5e6d LoadRecordC471ByD928       ; far: copy 108-byte slot sB0CD + wD928 * $6c to wC471 (purpose unclear)
+07:5eb7 StoreRecordC471ByD928      ; far: copy wC471 to that slot (purpose unclear)
+07:5f15 LoadRecordC471ByC500       ; far: copy 108-byte slot (table by wC500) to wC471 (purpose unclear)
+07:5f38 StoreRecordC471ByC500      ; far: copy wC471 to that slot (purpose unclear)
+
+; --- bank 08 (remaining routines) -------------------------------------------
+08:40ec SpawnFlyingCheepCheep    ; type $23 near the player (2-4 at once by level), sound $4f
+08:41d6 UpdateFlyingCheepCheep   ; type $23: arc through the air, stomp or hurt the player
+08:42c8 CheckBlasterFiresOnSpawn ; looks for block $24 below the object; result alternates between calls; nc = fire at once (purpose unclear)
+08:43b7 FireBulletBillAtPlayer   ; spawn a Bullet Bill (type $25) at the object, aimed at the player
+08:43ee SpawnBulletBillIfAllowed ; hFFA6 nonzero: spawn now; else SpawnBulletBillLimited
+08:43f3 SpawnBulletBillLimited   ; at most 2 type $25 at once: spawn at hFF97-hFF9A, hFF9B = direction, sound $4b
+08:4479 UpdateBulletBillShot     ; type $25 (the flying Bullet Bill; types $24 are its launchers)
+08:44fb UpdateBulletBillShotState ; state 0: stomp, star or hurt the player; state 1: fall
+08:45c8 InitParatroopaMotion     ; by wD186: 0 fly up and down (base Y), 1 hop left, 2 none
+08:46b1 MoveParatroopa           ; per wD186 motion, with player contact
+08:476d TurnParatroopaIntoKoopa  ; stomped: becomes a Koopa Troopa (type 2 or 3)
+08:4a2a UpdateBlooperMotion      ; player contact, then the rise/sink swim pattern
+08:4c03 RunLakituState           ; wD186: 0 chase and throw, 1 defeated fall, 2 wait and return, 3/4
+08:4c13 DrawLakitu               ; sprites by wD186
+08:4d17 StompLakitu              ; Y speed 0, then defeated (state 1, sound $45)
+08:4d1a KnockOutLakitu           ; Y speed -$24, then defeated (state 1, sound $45)
+08:4dd6 SetLakituHeight          ; Y from the camera height ($89 in Lost Levels level $1e)
+08:4e04 GetLakituXSpeed          ; a = X speed chasing the player (faster when the player runs)
+08:4f35 ThrowSpinyEgg            ; spawn type $2f at Lakitu, Y speed by height, sound $4f
+08:4fa9 UpdateSpinyEgg           ; type $2f
+08:4ffa UpdateSpinyEggLanding    ; player contact, wall bounce; on landing become a Spiny (type $30)
+08:509e UpdateSpiny              ; type $30
+08:5124 RunSpinyState            ; wD186 state: walk, turn at walls, contact
+08:51b7 SpawnAirBubble           ; FarCall: air bubble (type $35) at Mario's head; at most 3 (VS: one per player)
+08:527b UpdateAirBubble          ; type $35: rise, wobble
+08:52a9 AnimateAirBubble         ; wobble frame; delete at the water surface (Y < $38)
+08:5371 CameraTriggerAreas       ; starts with the $3f areas (+$40 Lost Levels) that have camera triggers; per-area tables follow
+08:584b CheckPlayerInCameraTrigger ; carry if the player is inside the trigger's box
+08:5a32 RotateFireBar            ; a = speed: turn the angle in wD078/wD14A (direction by facing)
+08:5ad8 GetFireBarBallOffset     ; e = ball index: hFF9F = x, hFFA0 = y offset, hFFA1 = quadrant signs
+08:5b36 DrawFireBarBall          ; place one ball, draw it, hurt the player on contact
+08:5bfb PressSpringUnderPlayer   ; FarCall: find the spring under Mario and start its press
+08:5d37 BouncePlayerOnSpring     ; hold Mario on the pressed spring, animate, then launch (A gives the high bounce)
+08:5e4a PutSpringBlockInMap      ; write block $95 at the spring's position in the block map
+08:5e89 MazeCheckAreas           ; areas (+$40 Lost Levels) of the maze checks
+08:5f3e CopyMazeBlockScreen      ; e = entry: copy one screen of the block map to another (WRAM 6)
+08:5fb0 RunMazeCheck             ; wD186 state: check the player's height at the checkpoint; wrong height loops back
+08:60bc PatchMazeBlockMap        ; entries 8, 9, $0a, $0c: write fixed blocks into the block map (purpose unclear)
+08:63ad QueueWarpZoneTextStrips  ; copy the warp zone message and pipe-number strips to wVRAMBuffer
+08:646d PutWarpZoneBlocks        ; write the warp zone message and pipe numbers into the block map
+
+; --- bank 09 (remaining routines) -------------------------------------------
+09:453c TitleNextPaletteSet           ; title shimmer: wC407 += wC409, bouncing; calls TitleNextPaletteIndex at the low end
+09:4577 TitleNextPaletteIndex         ; wC408 += wC40A, bouncing; pauses after three rounds
+09:45bb TitleCopyOAMEntries           ; copy c bytes de -> hl
+09:4624 DebugEraseSaveData            ; unreachable (Up + B on the title): clear sA2AA, then 0b:75a6
+09:465d LoadGameOverScreen            ; state $0e: "GAME OVER"; score unlock bits in wC192; Super Players top score
+09:46fb SaveSuperPlayersTopScore      ; wScore > wC16D: copy it and save it (07:5669)
+09:4736 UpdateSuperPlayersTopScore    ; far-called: wScore > wC16D: copy it
+09:476b GameOverScreen                ; state $0f: wait, then ranking check ($14) or continue screen ($1a)
+09:47ce LoadTimeUpScreen              ; state $10: "TIME UP"
+09:481f TimeUpScreen                  ; state $11: wait, then lose a life: world map or game over
+09:4b5e LoadRankingDemo               ; LoadRankingScreen for the attract demo
+09:4c60 BuildRankingRow               ; hFFA0 = place: rank, score, name, course of that entry -> wC327
+09:4d0c DrawRankingRow                ; wC357 = place: BuildRankingRow and queue it at $9a40 + place * 32
+09:4d3e BlankRankingRow               ; queue a blank row over place wC356 (the new entry blinks)
+09:50e7 LoadRankingFindPlace          ; state $14: load the ranking (07:588c), then FindRankingPlace
+09:50f1 LoadNameEntryScreen           ; state $14 when ranked: name entry screen, score and course
+09:51d9 FindRankingPlace              ; wC356 = place for wScore among the 10 ranking scores ($0a = none)
+09:521a InitNameEntryNames            ; wC291 and the 10 ranking names -> wC29D list (Select browses it)
+09:5370 NameEntryScreen               ; state $15: cursor, letters, Select picks an old name, Start ends
+09:54f9 NameEntryMoveCursor           ; D-pad with key repeat moves wC28F
+09:55a5 NameEntryKeepTypedName        ; wC325 = 0: copy the name being typed to list slot 0
+09:55ba NameEntryLoadListName         ; copy list name wC325 to wC291
+09:5b66 SuperPlayersTitleMenu         ; new game / continue choice
+09:5c00 SuperPlayersPickLevel         ; D-pad changes wC3F1 (world-level), A starts there, B backs out
+09:5cb9 LoadSuperPlayersTitleGfx      ; tiles, BG map, attributes and BG palettes
+09:5cfe DrawSuperPlayersTopScore      ; wC16D -> digits at $9a2a (leading zeros blanked)
+09:5d37 SetupSuperPlayersMenu         ; valid save (wC16B): top score and saved level; else hide continue
+
+; --- bank 0a (remaining routines) -------------------------------------------
+0a:4ec1 AlbumNextSubState             ; hGameSubState += 1
+0a:4fe2 AlbumBuildPageTilemap         ; page wD900 -> wD000; pictures not yet seen get palette 4, unviewed palette 5
+0a:51b0 AlbumLoadPagePictureTiles     ; picture tiles of page wD900 (locked / new / real image)
+0a:5ce2 AlbumGetCursorSprite          ; wD927 = picture pair state; hl = sprite data, de = position, bc = wShadowOAM
+0a:5dc4 AlbumQueuePictureDMA          ; during a page turn: set the HDMA source for picture wD902 of the new page
+0a:6117 AlbumSlidePageLeftStep        ; page-turn frame wD903: shift the wD000 tilemap
+0a:626d AlbumSlidePageRightStep       ; page-turn frame wD903, other direction
+0a:6e12 AlbumSetupPrint               ; print settings (wCDF3, wC4E1, source wD000 in WRAM 2) for the picked picture
+0a:6ef0 AlbumBlankMissingQuarters     ; 4-part pictures: blank (tile $81) each part not yet obtained
+0a:7268 AlbumLoadOverlayMap           ; wC4FD 0-2: 256-byte maps from bank $24 to wD0A0/wD2E0; 3: plain (purpose unclear)
+0a:7464 AlbumDrawC471Tiles            ; 108 tiles (font bank $25) for the bytes at wC471 -> $9100 (purpose unclear)
+
+; --- bank 0b (remaining routines) -------------------------------------------
+0b:4000 CountBooRaceTime        ; You vs Boo: wC3AE += 1 each frame once the race has started (wC38D) and player state != 5
+0b:401f ClearBooRaceTime        ; wC3AE = 0 (16-bit race time, saved as the course record)
+0b:4027 KillPlayerTimeUp        ; timer ran out: player state 3 (dying), Y speed $e0, small; both players in VS
+0b:4074 HurtPlayer              ; FarCall target for enemy contact: VS uses the touching player (wD2F5), else falls into HurtMainPlayer
+0b:407c HurtMainPlayer          ; big: shrink (state 6, wC1D5 = $a0 safe time, sound $25); small: die (state 3, sound $49)
+0b:419a PlayerPaletteColours    ; 6-byte sets of OBJ colours 1-3
+0b:421a PlayerPaletteOffsets    ; Mario, Mario fire, Luigi, Luigi fire: offsets into PlayerPaletteColours
+0b:421e FarLoadPlayerPalette    ; LoadPlayerPalette, then FarRet
+0b:4222 LoadPlayerPalette       ; OBJ palette for wC383 (Mario/Luigi) and wPlayerFire; VS picks slot by player
+0b:426b LoadMarioObjPalette     ; Mario's colours (fire if wPlayerFire) -> OBJ palette 4, flag wC179 bit 0
+0b:426f LoadLuigiObjPalette     ; Luigi's colours (fire if wPlayerFire) -> OBJ palette 3, flag wC179 bit 0
+0b:42a2 FarLoadMarioObjPalette  ; LoadMarioObjPalette, then FarRet
+0b:42a6 FarLoadLuigiObjPalette  ; LoadLuigiObjPalette, then FarRet
+0b:42aa FarLoadMarioLuigiPalettes ; both, then FarRet
+0b:42b1 LoadMarioLuigiPalettes  ; LoadMarioObjPalette and LoadLuigiObjPalette
+0b:42b8 LoadVsPlayerPalettes    ; VS: both palettes from the players' fire flags wC516/wC596, order by wDA6A
+0b:42e4 StarPaletteOffsets      ; 4-step colour cycles per fire state and character
+0b:42ec PowerUpFlashOffsets     ; 4-step colour cycles while growing into fire Mario/Luigi
+0b:42f4 FarLoadPowerUpFlashPalette ; LoadPowerUpFlashPalette, then FarRet
+0b:42f8 LoadPowerUpFlashPalette ; fire-flower power-up flashing: palette step wC1D4 & 3
+0b:433f FarLoadStarPalette      ; LoadStarPalette, then FarRet
+0b:4343 LoadStarPalette         ; star power colour cycle: step wC1DC, by wPlayerFire and character
+0b:4383 ResetDemoInput          ; clear the demo input index wC3EB, last input wC3EF and hFrameCounter
+0b:438f LevelDemoInputs         ; one hJoypadHeld byte per frame ($4b0 frames)
+0b:488f ReadLevelDemoJoypad     ; recorded input -> hJoypadHeld/Pressed; after $4b0 frames go to the title (state 2)
+0b:48c5 VsDemoInputs1           ; player 1 held buttons per frame
+0b:4dc5 VsDemoInputs2           ; player 2 held buttons per frame
+0b:52c5 ReadVsDemoJoypads       ; once the race starts (wC38D): recorded input -> wDA74/wDA75 held, wDA76/wDA77 pressed
+0b:5302 RecordDemoJoypad        ; developer leftover: log hJoypadHeld to WRAM bank 4 $d000 + wC3ED, up to $4b0 frames
+0b:5328 CheckVsGoalWinner       ; VS, player wC366 at the goal: hFFA6 = 1 if the other is already there, else stop the other (state $15) and set wC36A
+0b:5365 BowserObjPalette        ; 4 colours for OBJ palette 7
+0b:536d LoadBowserPalette       ; bc = slot: BowserObjPalette -> OBJ palette 7 (not near the start of Lost Levels 8-4)
+0b:53a2 VsCourseSelectTilemap
+0b:5672 VsCourseSelectBGPalettes
+0b:56b2 VsCourseSelectObjPalettes
+0b:56f2 VsTallyStripTemplate    ; strip list with three 2-digit counters
+0b:5712 BooTallyStripTemplate   ; strip list with two 2-digit counters
+0b:572e ResetVsTallies          ; clear wC38F-wC391, wC392 (16 bytes), wC3E7; VS: wC3E7 = 1 if wDA6A is 0
+0b:575e LoadVsCourseSelect      ; VS and You vs Boo course select: graphics, tilemap, music $7c, tallies; Boo set up in slot 0
+0b:5834 DrawVsTallies           ; wC38F, wC390, wC391 as 2-digit numbers into wVRAMBuffer
+0b:58ad DrawBooTallies          ; wC38F, wC390 as 2-digit numbers into wVRAMBuffer
+0b:5906 VsSplitTwoDigits        ; a = number: d = tens, e = ones
+0b:5913 CourseCursorY           ; per row
+0b:5915 CourseCursorX           ; per column
+0b:5919 CourseCursorFrames      ; 8 frames x 8 sprites (y, x, tile, attr)
+0b:5a4d VsCourseSelect          ; course select input: d-pad picks course wC36B, Select power-up, A starts, B back; Boo: Start = reset record dialog
+0b:5be3 DrawCourseSelectSprites ; animated course cursor, player labels, then DrawCourseSelectPlayers
+0b:5d0a DrawCourseSelectPlayers ; both players with their power-ups wC36C/wC36D (VS), or the player and the Boo
+0b:5dcd FarUpdateMenuBoo        ; UpdateMenuBoo, then FarRet
+0b:5dd1 UpdateMenuBoo           ; Boo in object slot 0 bobs up and down; drawn with DrawSpritePairAt
+0b:5e52 BooResetDialogStrips    ; window text for the reset-record question
+0b:5f7f BooPalettes             ; 4 OBJ palettes, one per Boo level (wC3D6)
+0b:5f9f FarLoadBooPalette       ; LoadBooPalette, then FarRet
+0b:5fa3 LoadBooPalette          ; You vs Boo only: OBJ palette 3 from the selected course's Boo level wC3D6
+0b:5ff2 VsCourseAreaOffsets     ; course -> wArea - $3a
+0b:5ffa VsCourseDefaultPowerUps ; per course: 0 small, 1 big, 2 fire
+0b:6002 FarApplyVsCourseChoice  ; SetVsCourseArea, power-up wC36C -> player, then FarRet
+0b:600c SelectVsCourse          ; SetVsCourseArea, then wC36C = the course's default power-up, applied to the player
+0b:601c ApplyVsPowerUpChoice    ; a = 0 small, 1 big, 2 fire -> wPlayerBig, wPlayerFire
+0b:602d SetVsCourseArea         ; wArea = $3a + course (wC36B: row in high nibble, column in low)
+0b:604d SetVsPlayersPowerUps    ; wC36C/wC36D -> big and fire flags of the two VS players (wC50D/wC516, wC58D/wC596)
+0b:6074 InitGameOnReset         ; clear RAM, OAM, VRAM maps and game variables; check SRAM signature "XAHYE"; init SRAM tables
+0b:6176 ClearRAMAndBGMaps       ; zero HRAM $ff97+, $c100-$cf7e, $d000-$dffe and both VRAM banks' BG maps
+0b:61ac PrepareLevelScreen      ; LCD off, level tiles, clear maps and scroll/state vars, window tilemap from bank $0f
+0b:6204 PrepareVsRaceScreen     ; like PrepareLevelScreen for VS / You vs Boo races and the VS demo; also sets the course
+0b:62b3 CycledPaletteColours    ; 4 colours for CyclePaletteColour
+0b:62bb CycledPaletteDelays     ; frames per step for CyclePaletteColour
+0b:62f0 SRAMDefaultTable        ; $1290 bytes copied to SRAM $a425 (44 records of $6c bytes, with text)
+0b:7580 InitSRAMDefaultTable    ; copy SRAMDefaultTable to sA425 once (sB6B5 = 1 marks it done)
+0b:75a6 ResetSRAMDefaultTable   ; clear sB6B5 and sA37C, then InitSRAMDefaultTable (used when erasing all data)
+
+; --- bank 11 (remaining routines) -------------------------------------------
+11:4000 ContinueQuestionStrips  ; data, not code: strip list "CONTINUE?" / "YES" / "NO"
+11:4078 YesNoCursorTiles        ; cursor / blank tiles for the two choices
+11:410c SaveQuestionStrips      ; strip list "SAVE?" / "YES" / "NO"
+11:42bf FileCursorX             ; X per save file
+11:4507 DrawFileLevelChoice     ; file select: level wC359 as "W-L" on the file's label (second quest mark $cd)
+11:45b5 BuildFileLevelStrip     ; copy the "W1-1" strip template into wVRAMBuffer at file wC16B's label
+11:45fd AppendFileLabelBlank    ; append a strip of 4 blank tiles over file wC16B's label
+11:462f DrawSaveFileLabel       ; file wC16B: "NEW" if CheckSaveFile fails, else its saved level
+11:464e AppendFileNewLabel      ; append "NEW " for file wC16B to wVRAMBuffer
+11:4682 AppendFileLevelLabel    ; append "W x-y" from the file's SRAM record (sA100/sA101) to wVRAMBuffer
+11:4789 FileBitMasks            ; $04, $02, $01: bit per file in wC35A
+11:4a92 ToggleCopyEraseChoice   ; Up/Down: wC1B5 ^= 1 (copy/erase), move the cursor tile
+11:4abd ToggleYesNoChoice       ; Up/Down: wC1B6 ^= 1, move the cursor tile
+11:4ae8 MoveFileCursorToValid   ; Left/Right: wC16B to the next file whose bit is set in wC35A
+11:4c39 DrawMainMenuIcon        ; hl = attr, tile, VRAM address: 3x3 tile block into wVRAMBuffer
+11:4c99 LostLevelsIconParams    ; for DrawMainMenuIcon
+11:4c9d BooIconParams           ; for DrawMainMenuIcon
+11:4dcc UpdateMainMenuModeCursor ; modes 0-3: highlight strip list, cursor sprites, Up/Down; slot 3 is Lost Levels or You vs Boo (wC192)
+11:4e3e UpdateMainMenuExtrasCursor ; modes 4-6 (Ranking, Album, Toy Box): Left/Right, Up/Down leave the row
+11:4ecf UpdateMainMenuUnlockCursor ; modes 3 and 7 side by side: Left/Right swap when both unlocked
+11:50c0 SetMainMenuSprites      ; copy three sprite groups into wShadowOAM ($c010, $c028, $c040)
+11:539e SumChallengeTotalScore  ; sum the 32 levels' best scores into wC1A1-wC1A3, capped at 999999
+11:5412 DrawChallengeTotalScore ; wC1A4 (3 bytes) as 6 digits + "0" at $9bcc
+11:543a GetChallengeMeterLength ; b = meter length for score wC1A4 (steps of 900 then 850, max $88)
+11:5470 DrawChallengeMeter      ; b = length in eighths: full and partial tiles at $9be1
+11:54b6 SetChallengeMeterColours ; de = 4 bytes -> BG palette 1 colours 1-2, mark palettes dirty
+11:55fd DrawNewChallengeGoalMark ; b = attr, c = tile: mark a newly earned goal (wC197) on the level grid, sound $36
+11:5805 ChallengeMeterColours1
+11:5809 ChallengeMeterColours2
+11:580d ChallengeMeterColours3
+11:58c8 BuildChallengeLevelGrid ; level grid in WRAM 7 $dc00: open levels (wC18E), earned goals; count them; copy to BG
+11:59fd GetChallengeGridCell    ; hl = $dc16 + cell of level hFFA6 (world row, level column)
+11:5a22 CopyChallengeGridToBG   ; $dc00 -> BG map tiles (VRAM bank 0) and attributes (bank 1)
+11:5a36 CopyChallengeGridPlane  ; de = 18 rows x 20 bytes -> BG map at $99c0
+11:5a4d MoveChallengeLevelCursor ; held d-pad with repeat moves wArea over open levels; draws the cursor sprites
+11:5cd6 LoadWorldMapScreen      ; sub-state steps: tileset, map tilemap, level label, Challenge goal info
+11:6018 WorldMapLevelY          ; per level
+11:6038 WorldMapLevelX          ; per level
+11:612a WorldMapPathYPointers   ; per level: Y points walked to the level
+11:616a WorldMapPathXPointers   ; per level: X points walked to the level
+11:61aa WorldMapMarkerTiles     ; 3 animation frames
+11:61ad UpdateWorldMapScreen    ; Select swaps Mario/Luigi; marker walk and draw; castle-cleared sequence when wC1B7 = 1
+11:6207 DrawWorldMapMarker      ; 2 sprites at wC1B9/wC1BA, frame from the wC164 counter
+11:6252 WalkWorldMapMarker      ; step the marker 1 pixel along the level's path; wC1B8 = 1 on arrival
+11:62ef DrawWorldMapClearMark   ; blinking sprite for the current level's cleared flags (wC1A9), sound $6d (purpose unclear)
+11:6598 DrawWorldMapMarkerTile  ; b = first tile: 2 sprites at wC1B9/wC1BA
+11:65b6 DrawWorldMapCastleBurst ; b = spread: 6 sprites around the level's map position (tile $7e, $34 from 5)
+11:6639 DrawWorldMapSpriteRow   ; bc = 4 (tile, attr): sprites in a row at the level's map position
+11:6663 WorldMapCastleTileAddrs ; BG address per world
+11:6673 DrawWorldMapClearedCastle ; 2x2 tiles at the world's address in WorldMapCastleTileAddrs
+11:66af GetWorldMapLevel        ; de = wLevel; Lost Levels swaps worlds 2-3, 4-5, 6-7 (shared map layouts)
+11:684e LoadChallengeResultsScreen ; sub-state steps: graphics, tilemap (castle or not), counts red coins, music $78
+11:6cd4 PatchResultsStripForCastle ; level x-4: change tiles in the results text strip (purpose unclear)
+11:6d15 DrawResultsEggSprites   ; Yoshi egg found (wC193): 2x2 sprites alternating between two poses
+11:6d60 DrawResultsFigureSprites ; 2x2 sprite at $48,$88 that flickers on some steps, plus one sprite (purpose unclear)
+11:6deb ResultsGoalBanners      ; red coins, score, Yoshi egg
+11:6df1 ResultsGoalBannersAlt   ; second frame of each
+11:6df7 BlinkResultsGoalBanner  ; while wC290 runs: swap banner wC325 every 16 frames
+11:6ea0 LevelSelectStrips
+11:6eb1 LevelSelectNumberStrip
+11:6f24 UpdateLevelSelect       ; held Up/Down with repeat: wArea 0-$33, drawn as "W-L"
+11:6f84 ChallengeScoreTargets   ; 3 bytes per level
+
+; --- bank 13 (remaining routines) -------------------------------------------
+13:6520 LoadVsResultScreen            ; wC36A = outcome (0, 1, 2 = draw, 3 = win tally): graphics, music, counters
+13:66d9 VsResultCountUpWins           ; tally: count both players' wins up (wC53A, wC5BA), then pick the outcome
+13:67d0 VsDrawWinCountLeft            ; queue wC38B as 2 digits at $9a26
+13:67ee VsDrawWinCountRight           ; queue wC38B as 2 digits at $9a32
+13:6829 VsResultSplitDigits           ; a = 0-99: d = tens, e = ones
+13:683e VsAddResultTally              ; outcome wC36A: wC390 / wC38F / wC391 += 1 (max 99)
+13:685a VsResultScreen                ; state $26: link: A goes on (state $27, or main menu on error); You vs Boo: A -> state $33
+13:68dc UpdateBooRaceRank             ; You vs Boo: time vs 3 per-course limits -> wC3D6 rank; save if better; carry if not
+13:6957 UpdateBooResultSprite         ; BooResultSpriteStep, then draw it (0b:5dcd)
+13:6964 BooResultSpriteStep           ; slot 0 animation steps on wD186 (purpose unclear)
+13:6a67 VsDrawTimeOutBanner           ; outcome 2 with wTime 0: queue the strip at $9846/$9866
+13:6a7b VsResultLoadTiles             ; a = bank, bc = source: HDMA $800 to $8800 and $800 to $9000; bank $13 $4000 to $8000
+
+; --- bank 14 (remaining routines) -------------------------------------------
+14:418e ToyBoxItemSubStates          ; first substate per menu item ($ff = go to Mystery Room)
+14:4192 ToyBoxItemContexts           ; wC432 value per Toy Box menu item
+14:4412 LoadPopupWindowGfx           ; HDMA popup gfx (bank $25) to VRAM1, copy 3-row $9c00 window map chosen by wC4EC (else wC432); WY=$90. Also via home Call_0fcf
+14:4a8e FortunePlayResultEffect      ; per result hFF97: music/SFX; result 0 sets one-time flag wC1B2 and skips to the slide-in substate
+14:4ace FortuneCopyCardTilemap       ; copy 9 rows x 8 tiles from hl into 32-wide buffer at de
+14:5014 RouletteStepDelays           ; frames per roulette step
+14:504d RouletteFrameSprites         ; OAM entries for the roulette frame
+14:5110 RouletteSpin                 ; course roulette tick: on timer pick random world/level (wD910/wD911); after 8 steps settle on a course (wLevel)
+14:51a2 RouletteCourseTilemaps       ; far pointers, per course picture tilemap
+14:5202 RouletteCoursePalettes       ; far pointers, per course palettes
+14:5306 RouletteDrawFrameSprites     ; copy 26 OAM entries from RouletteFrameSprites to shadow OAM
+14:5311 Bank14UpdateSound            ; run sound engine then return to bank $14 (unreferenced)
+14:576e CalendarNextSubState         ; hGameSubState += 1 (also end of calendar screen init)
+14:57d3 CalendarSaveViewDate         ; copy year/month/day wD906/wD905/wD907/wD908 to wD92D-wD930
+14:58ab CalendarChangeMonth          ; c = 0 next / 1 previous month; carries into the year, clamps at year 1 and 3000
+14:592b CalendarAdjustField          ; change field wD90D (0-3 = year digit 1000/100/10/1, 4 = month); c = 0 up / 1 down
+14:5a44 CalendarFirstWeekdayTable
+14:5a52 CalendarMonthLengths
+14:5aca CalendarDrawDayCursor        ; animated 4-corner sprite cursor at day cell (wD95D column, wD95E week)
+14:5b78 CalendarGetCursorDay         ; a = wD908 = day number in grid cell under the cursor (0 = blank)
+14:5b96 CalendarMoveDayCursor        ; hFF97 = joypad; move cursor in day grid, left/right past a blank changes month
+14:5c24 CalendarFindMarkedDate       ; search 14 entries in wC439 for current date: c = 0 and wD928 = index, else c = $ff
+14:5d06 CalendarYearDigitDivisors    ; 1000, 100, 10
+14:5d0c CalendarDrawYearMonth        ; year -> 4 big digit tiles at wD024/wD044, month name tiles at $d02d/wD04D
+14:5da0 CalendarDrawDayDigit         ; a = digit (bit 7 = blank), hl = buffer; 2-tall tile, palette by weekday column
+14:5e03 CalendarStampPalettes
+14:5e0d CalendarStampTilePtrs
+14:5e21 CalendarDrawDayStamp         ; a = grid cell, e = entry*4; draws the entry's stamp (or its blinking day digits when selected)
+14:5ebd CalendarDrawMonthStamps      ; draw a stamp on every marked date (wC439) in the shown month
+14:5ef1 CalendarQueueTilemapCopy     ; wC423 = 1 with wD000/wD240 as source: refresh BG map from buffers
+14:5f0b CalendarFillDayGrid          ; wD933[42] = day numbers from first weekday wD92C, wD932 days
+14:5f36 CalendarBuildMonth           ; leap year (wD909), first weekday (wD92C), days in month (wD932); draw day grid, stamps
+14:60b8 CalendarMemoBuildTilemap     ; memo page base tilemap + attributes into wD000/wD240; blank title row when new/full
+14:6129 CalendarMemoCopyDigitTile    ; copy 16-byte digit tile a (or blank if c bit 0) from bank $3a to de in WRAM2
+14:614d CalendarMemoDrawDateTiles    ; render year, month, day digits as tiles in WRAM2 $df00-$df7f
+14:6208 CalendarMemoDrawStamp        ; draw stamp wD96E (0-9, clamped) as 2x2 tiles at wD083
+14:624a CalendarMemoLoadMessage      ; load entry wD928's message to wC471 and render 108 chars as tiles (WRAM2 wD800), queue VRAM copy
+14:62d8 CalendarFindDateEntry        ; wD928 = entry for current date (wD96E = its stamp) or first free slot; wD96E = $ff if all 14 used
+14:63d1 CalendarMemoTitleRow
+14:67d4 CalendarMemoBlinkCursor      ; toggle wD92A every 30 frames; draw 2-sprite cursor (place depends on substate)
+14:683c CalendarMemoExit             ; back to calendar (substate 9, wC432 = 3) and save
+14:68eb CalendarMemoOpenPopup        ; open popup state $2e with wC432 = 6; save data and message
+14:6930 CalendarMemoDrawBobbingSign  ; 9-sprite label bobbing up and down (browse mode when diary is full)
+14:69e1 CalendarLoadDateEntry        ; a = entry index -> wD96E stamp, date into wD905-wD908
+14:6a09 CalendarMemoBlankTitleRow    ; fill 18 tiles at wD021/wD041 with $40
+14:6a1a CalendarMemoDrawTitleRow     ; copy CalendarMemoTitleRow tiles to wD021/wD041
+14:6ad0 RankingTableCopyTilemapHDMA  ; HDMA wD240 -> $9800 (VRAM1) and wD000 -> $9800 (VRAM0)
+14:6c52 RankingTableNextSubState     ; hGameSubState += 1 (also end of screen load)
+14:6d3c RankingRowFlagMasks          ; 10 two-byte bit masks for wD931/wD932
+14:6d50 RankingMergeCopyEntry        ; c = entry, b = 0 own / 1 received list; append name/score/extra to merged table, flag received rows
+14:6e1e RankingTableDrawSavePrompt   ; draw save prompt in window ($9c00) and raise it (WY $74)
+14:6e62 RankingTableMergeLists       ; merge own and received top-10 lists (WRAM7) by score into wD800, flags in wD931/wD932
+14:6ef2 RankingTableBuildScreen      ; header tilemaps, load rankings from SRAM (merge when substate 5), draw rows
+14:6f89 RankingTableDrawEntries      ; draw 10 rows: rank, name, score, extra digits into wD080/wD2C0
+14:7010 RankingCopyFromWRAM7         ; copy hFF9C bytes bc (WRAM bank 7) -> de (bank 0)
+14:7053 RankingLoadEntry             ; hFF9B = row: copy name to wD916, score to wD922, extras to wD925/wD926
+14:70d3 RankingDrawScoreDigits       ; copy 6 chars of wNumberString + trailing "0" tile to hl, attrs 0 at de
+14:70f0 RankingTableBlinkPageArrow   ; blinking page-turn arrow sprite (side depends on substate)
+14:7191 RankingTableHideNewEntries   ; blank the rows flagged in wD931/wD932 (received entries)
+14:71c3 RankingTableBlinkNewEntries  ; every 30 frames alternately draw or hide flagged rows, queue BG copy
+14:71fa RankingTableDrawSaveCursor   ; cursor sprite on save prompt choice wD928
+14:7358 RankingRecordsDrawCourseMarks ; for all 32 courses: mark played courses and their 3 record icons on the map page
+14:741a RankingRecordsDrawTotalScore ; gauge + 6-digit total wC1A1 at wD20C, queue BG copy
+14:7457 RankingRecordsDrawScoreGauge ; bar and title (4 tiles) from total wC1A1; extra icon at >= 116000 (purpose unclear)
+
+; --- bank 15 (remaining routines) -------------------------------------------
+15:4000 PrintPopup                   ; state $2e body: two-choice window (left by wC432, right usually Print), message entry, printing
+15:4004 PrintPopupRunSubState        ; jump table on hGameSubState
+15:4307 PrintPopupLeftChoice         ; left choice by wC432: ranking trade, edit message, back to calendar, delete date, ...
+15:43c5 PrintPopupDeleteDate         ; delete calendar entry wD928 (stamp, date, message), restore view date, save
+15:4f81 MessageEntryLoadText         ; copy wC471 message into the entry screen's buffer (by wC432)
+15:5168 MessageEntryReadJoypad       ; pressed keys or auto-repeat (held) into wC4EB
+15:5191 MessageEntrySetCharset       ; a = character set; copy its keyboard rows to wD580/wD7C0 and refresh
+15:51c9 MessageEntryBottomKeys
+15:51dd MessageEntryKeyFlags
+15:52dd MessageEntryGetKey           ; key under cursor (wC419 row, wC41A col) -> wC420, its flags -> wC421; $ff = unusable
+15:5332 MessageEntryPressKey         ; A on key: type char, add mark to previous char, or command (charset, delete, newline, right, end, clear)
+15:54d8 MessageEntryMoveTextCursor   ; c = 0 back / 1 forward over 3 lines x 18; back from start ends entry
+15:554f MessageEntryStoreText        ; copy entry buffer back to wC471 (interleaved pairs)
+15:5588 MessageEntrySaveMemo         ; store text, save calendar message to SRAM, return to caller substate $0f
+15:5779 PrintLoadNextPage            ; expand next page tilemap (far ptr wC433-wC435) to wD000; if wD927 = 3 also next tiles to WRAM2
+15:5bb5 PrintDrawStatusSprites       ; count down wC40D; draw status sprites
+15:5bef PrintCheckCancel             ; keep printing music on; B cancels multi-page print (wCDF6 = 1); else animate sprites
+15:5d21 PrinterTrySendInit           ; when idle send INIT packet; a = $f0 busy, $ff error
+15:5d3c PrinterTrySendInitAfterData  ; same, but also waits after a DATA packet
+15:5d57 PrinterCheckPacketDone       ; after reply: wCB03 = 1, decode status errors; nc with a = $f0 while waiting
+15:5da5 PrinterTickReplyWait         ; wCB08 += 1 up to 3; z when it reached 3
+15:5daf PrinterTrySendPrint          ; send PRINT packet once printer is ready
+15:5df6 PrinterTrySendImageData      ; a = bands; build each 640-byte band (wCB60) and send DATA packets, then end
+15:5f28 PrinterTrySendEmptyData      ; send empty DATA packet (unreferenced)
+15:5f42 PrinterTrySendBreak          ; send BREAK packet when connected
+15:5f77 PrinterTrySendStatus         ; send STATUS packet when connected
+15:5fa1 PrinterSetupPacket           ; a = packet id, d = has payload, hl = bytes, bc = length; reset counters
+15:5fcc PrinterMagicBytes            ; $88, $33
+15:5ff2 PrinterSetupInitPacket       ; command $01
+15:5fff PrinterSetupPrintPacket      ; command $02: sheets wCB17, margins wCB16, palette wCB18, exposure wCB07 + checksum
+15:604f PrinterAddToChecksum         ; de += a
+15:6056 PrinterSetupDataPacket       ; command $04, hl = data, bc = length, compression wCB4D
+15:608a PrinterSetupBreakPacket      ; command $08
+15:6097 PrinterSetupStatusPacket     ; command $0f
+15:60a4 PrinterSetupEmptyDataPacket  ; command $04 with no data
+15:60ee PrinterSetErrorCode          ; wCB5D from status: 0 battery, 2 jam, 3 other, 1 no printer
+15:6120 PrinterBuildBandTiles        ; render 40 screen tiles into wCB60 (one 640-byte band)
+15:6156 PrinterSerialInterrupt       ; serial IRQ while wC0C1 = 2: send next packet byte
+15:6165 PrinterVBlankPoll            ; VBlank: when connected and idle, poll status every 6 frames
+15:6187 PrinterSerialNextByte        ; packet state machine: magic, header/payload, checksum, reply
+15:61bf PrinterSendMagicByte         ; send $88 $33
+15:61e4 PrinterSendPacketByte        ; send next buffer byte, add to checksum wCB10
+15:6284 PrinterRewindPacketBuffer    ; restore buffer pointer/length from saved copies
+15:629d PrinterSendChecksumByte      ; a = 0/1: send checksum low/high
+15:62b4 PrinterReceiveReplyByte      ; save keep-alive byte, clock next; after 2 go to status state
+15:631a PrinterInit                  ; reset serial and printer state, status $ff
+15:6330 PrinterClearState            ; clear done/irq/busy flags, then counters
+15:633a PrinterClearCounters         ; clear packet transfer counters
+15:647d MysteryRoomNextSubState      ; hGameSubState += 1 (also end of screen load)
+15:6646 MysteryRoomDrawUnlockedItems ; draw icon tilemaps for each unlocked bit of wC191
+15:66dd MysteryRoomItemOrder
+15:6baa MysteryRoomLoadItemTiles     ; load tiles for item wC500 / design wC4DF
+15:6c8d LoadMessageFontTiles         ; render 108 chars of wC471 as font tiles (bank $25) to VRAM $9100
+15:6df6 MysteryRoomLoadExtraTiles    ; extra tiles for item wC500
+15:6e7c MysteryRoomBuildItemTilemap  ; per item: page tilemap, print page count (wCDF3)
+15:6ff9 BannerMeasureMessage         ; message length -> wC4E5; page count -> wCDF3 (bit 7 set), wC4E1-wC4E4
+15:7078 BannerDrawDesign             ; copy design wC4DF's end pieces and 10-column strip into wD000/wD240
+15:73b2 MysteryRoomLoadPreviewMap    ; preview tilemap for item wC500
+15:74c4 MysteryRoomItemInput         ; per item: A opens popup, left/right change design wC4DF
+15:76f9 BannerRenderPrintPage        ; build next banner print page from message chars in wD000 (via home Call_15fd)
+15:7a1f MelodyNoteChars
+15:7a2f MelodyAccidentalChars
+15:7a3b PlayMessageAsMelody          ; when unlocked (wC191 & $a0): Start plays message letters as notes, a key stops
+15:7b13 LoadCustomOpeningScreen      ; tiles, message, tilemap and palette of chosen opening picture wC4FB
+
+; --- RAM (from the routine survey) ------------------------------------------
+00:c0c1 wVBlankMode                   ; 0 normal, 1 VS, 2 HDMA screens, 3 Congratulations scroll, 4 Super Players title
+00:c16b wSaveFile         ; save file being used (0-3)
+00:c16d wFileHighScore    ; 3 bytes, kept per save file
+00:c172 wVBlankJob                    ; 1 ClearBGMaps, 2 map column, 3 tile row; cleared when done
+00:c178 wWindowY                    ; copied to rWY
+00:c188 wRedCoinCount
+00:c189 wChallengeRedCoins      ; 0-5 for the level
+00:c18a wChallengeBestScore     ; 3 bytes, for the level
+00:c18d wChallengeScoreGoalMet
+00:c18e wChallengeOpenLevels    ; 4 bytes, one per level 1-4, bit per world
+00:c192 wUnlockedModes          ; bit 0 Lost Levels, bit 1 You vs Boo
+00:c193 wYoshiEggFound          ; this run
+00:c194 wChallengeHasEgg        ; level's Yoshi egg already found
+00:c197 wNewChallengeGoals      ; bit 7 red coins, 6 score, 5 Yoshi egg; bits 0-4 the level
+00:c198 wChallengeRedCoinLevels ; levels with all 5 red coins
+00:c19c wChallengeScoreLevels   ; levels with the score goal met
+00:c19d wChallengeEggLevels     ; levels with the Yoshi egg found
+00:c1a9 wClearedLevels          ; 4 bytes, one per level 1-4, bit per world
+00:c1af wPausedPlayerFire           ; wPlayerFire kept here while the pause window is open
+00:c1b0 wEndingType       ; 2 first quest, 4 second quest, 5 Lost Levels; picks the ending scene
+00:c1b5 wCopyEraseChoice        ; file select: 0 copy, 1 erase
+00:c1b6 wFileConfirmChoice      ; file select yes/no cursor
+00:c1c2 wPlayerAnimFrame         ; frame DrawPlayer shows (3 skid, $0b duck, ...)
+00:c1c3 wPlayerFacing            ; 0 left, 2 right
+00:c1c8 wPlayerInputPressed      ; hJoypadPressed latched for the player this frame
+00:c1cf wPlayerDeathTimer        ; states 3, 4 and $11
+00:c1d3 wPlayerSubState          ; step within states 5, 8, $0a, $0b, $0e
+00:c1d5 wPlayerBlinkTimer        ; after being hurt ($a0): the player is not drawn on odd values
+00:c1d8 wPlayerOnGround          ; set by FindPlayerBlockContacts while standing on blocks
+00:c1d9 wPlayerSavedState        ; state to return to after the grow / fire animations
+00:c1da wStarTimer                  ; 16-bit frames of star power left (0 = none)
+00:c1dd wPlayerDucking
+00:c1de wPointsChain                  ; consecutive-defeat counter for AwardStompPoints (max 10)
+00:c1ed wCameraMaxX              ; 16-bit: furthest camera X; the player cannot go more than $60 left of it
+00:c1ef wFurthestScreen          ; furthest screen reached in the level, for StartAtCheckpoint
+00:c1f8 wPendingCoins            ; paid out by PayOutPendingCoins
+00:c20d wAirBubbleTimer          ; underwater: SpawnAirBubble every $48 frames
+00:c20f wBlockContacts           ; 18 bytes: per contact class, a bitmask of the test points touching it
+00:c25e wPlayerInput             ; hJoypadHeld latched for the player; forced to Right for automatic walks
+00:c25f wCameraLook              ; 1 look down, 2 look up
+00:c26b wPlayerOnLift            ; set by lift objects while the player stands on one
+00:c322 wPauseMenuCursor
+00:c366 wVsCurrentPlayer         ; 0 or 1: which player record is being updated
+00:c36b wVsCourse               ; high nibble row, low nibble column
+00:c36c wVsPowerUp1             ; 0 small, 1 big, 2 fire
+00:c36d wVsPowerUp2
+00:c36f wAreaMusic                  ; area music, set with wMusicRequest; requested again when the star runs out
+00:c375 wToggleBlockState ; VS/Boo toggle blocks: bit 0 which set is solid, bit 1 switching
+00:c383 wPlayerCharacter        ; 0 Mario, 1 Luigi (Select on the world map)
+00:c3ab wBalanceLiftCounter         ; id for the next balance-lift half; halves pair by id & $fe
+00:c3ae wBooRaceTime            ; 16-bit, frames
+00:c3b0 wBooX             ; 2 bytes, Boo racer's X
+00:c3d6 wBooLevels              ; per course (2-byte entries): Boo level 0-3
+00:c3eb wDemoInputIndex         ; 16-bit
+00:c3ed wDemoRecordIndex        ; 16-bit
+00:c414 wCurrentObject                ; slot RunObjects is running
+00:c416 wPopupReturnState      ; hGameState to return to from popup state $2e
+00:c417 wPopupReturnSubState   ; hGameSubState to return to
+00:c418 wPopupChoice           ; popup cursor: 0 left, 1 right
+00:c432 wPopupContext          ; which screen opened the popup (picks left choice / window)
+00:c439 wCalendarEntries       ; 14 x (year hi, year lo, month+1, day)
+00:c471 wMessageText           ; 108-byte message (54 two-byte chars)
+00:c4df wMysteryRoomDesign     ; design index for the item
+00:c500 wMysteryRoomItem       ; selected Mystery Room item 0-7 ($ff none)
+00:cb05 wPrinterStatus         ; last printer status byte ($ff = none)
+00:cb06 wPrinterKeepAlive      ; byte before status ($81 with a printer)
+00:cb07 wPrinterExposure
+00:cb0a wPrinterBusy           ; packet transfer in progress
+00:cb16 wPrinterMargins
+00:cb17 wPrinterSheets
+00:cb18 wPrinterPalette
+00:cb5d wPrinterErrorCode
+00:cb60 wPrinterBandTiles      ; 640-byte band for a DATA packet
+00:d20d wObjectHitDelay               ; per slot: frames to ignore the player (CheckPlayerCollision counts it down)
+00:d30a wRedCoinsFound                ; bit per red coin (5)
+00:d30c wRedCoinScreens               ; 5 bytes: screen of each red coin
+00:d31c wRedCoinColumns               ; 5 bytes: low nibble = column of each red coin
+00:d8b0 wIRStatus         ; IR transfer result: 0 ok, $ff cancelled/off, bits = errors
+00:d905 wCalendarYear          ; 16-bit, lo first
+00:d907 wCalendarMonth         ; 0-11
+00:d908 wCalendarDay
+00:d928 wCalendarEntry         ; selected entry index
+00:d960 wCalendarStamps        ; stamp id per calendar entry
+00:d96e wCalendarStamp         ; stamp of the shown entry
+00:d977 wLinkSendBuffer   ; bytes sent over the link cable
+00:d9a7 wLinkRecvBuffer   ; last byte received (handshake), then the receive buffer
+00:da6a wLinkMaster       ; 1: this Game Boy drives the link clock
+00:da70 wLinkErrorCode    ; nonzero after RaiseLinkError
+00:da74 wVsJoypadHeld1
+00:da75 wVsJoypadHeld2
+00:da76 wVsJoypadPressed1
+00:da77 wVsJoypadPressed2
+00:ffad hPlayerXFraction         ; fractional X position for ApplyPlayerXSpeed
+00:ffae hPlayerYFraction         ; fractional Y position for ApplyPlayerYSpeed
