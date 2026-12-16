@@ -258,6 +258,20 @@ def main():
     args, code_paths = maps, opts['--code']
     obs = load_pals(opts['--pals']) if opts['--pals'] else None
     gmap = load_map(args, len(rom))
+    # tiles that tools/datamap.txt lists (loaded through pointer tables the
+    # trace didn't reach) are graphics too; its other regions are not
+    notgfx = bytearray(len(rom))
+    try:
+        import datamap
+        for r in datamap.load():
+            for k in range(r['start'], r['end']):
+                if r['format'] == 'tiles':
+                    gmap[k] |= 1
+                else:
+                    gmap[k] &= ~1
+                    notgfx[k] = 1
+    except ImportError:
+        pass
     # Bytes the CPU executed are code, never graphics (a few routines copy
     # from ROM0 to clear VRAM, which would otherwise show up here): drop any
     # traced tile run that overlaps executed code.
@@ -336,7 +350,7 @@ def main():
             if not scores or scores[len(scores) // 2] >= 1.7:
                 continue
             # Graphics bank: dump it, split only at long runs of padding.
-            for a, b in runs(lambda i: not is_fill(rom, i), lo, hi):
+            for a, b in runs(lambda i: not is_fill(rom, i) and not notgfx[i], lo, hi):
                 a -= (a - lo) % TILE                 # snap to tile boundaries
                 b = min(hi, b + (-(b - lo)) % TILE)
                 a, b = trim_fill(rom, a, b)
@@ -351,7 +365,7 @@ def main():
         # 16-byte tile alignment of the neighbouring confirmed run.
         if marked >= BANK // 4:
             align = tile_runs[0][0] % TILE
-            for a, b in runs(lambda i: not (gmap[i] & 1), lo, hi):
+            for a, b in runs(lambda i: not (gmap[i] & 1) and not notgfx[i], lo, hi):
                 a2 = a + ((align - a) % TILE)
                 a2, b2 = trim_fill(rom, a2, b)
                 if b2 - a2 >= TILE:

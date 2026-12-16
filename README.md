@@ -252,7 +252,9 @@ for the sheets and sprites, the traces in `tools/trace/`). Neither is committed.
 **How the colours and frames are found:**
 * **Which bytes are graphics:** `tools/trace/gfx.map.gz` records the ROM bytes that were seen
   being copied into VRAM tile memory while the game ran. The tracer follows copies through
-  WRAM staging buffers and HDMA (`TRACER_GFX=...`).
+  WRAM staging buffers and HDMA (`TRACER_GFX=...`). The tile sets in `tools/datamap.txt`
+  (pictures and print tiles reached through pointer tables the trace didn't open) are added,
+  and its tilemaps and tables are kept out, so every sheet is real tile data.
 * **Tile colours:** GBC tiles carry no palette; the game chooses one each time a tile is
   drawn. `tools/trace/tiles.pal.gz` records which CGB palette every visible background,
   window and sprite tile was drawn with (`TRACER_PALS=...`). Each tile is drawn with its most
