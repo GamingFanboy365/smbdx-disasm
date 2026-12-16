@@ -12,5 +12,5 @@ Data_38_4b50:
 Data_38_50d0:
 	INCBIN "data/bank_38_4b50.bin", $580, $5e0
 Data_38_56b0:
-	INCBIN "data/bank_38_4b50.bin", $b60, $620
+	INCBIN "gfx/bank_38_56b0.2bpp"
 	ds 9008, $00

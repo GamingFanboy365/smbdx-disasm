@@ -4,6 +4,7 @@
 usage: merge.py KIND OUT.gz IN...
   KIND = cdl | gfx   byte maps, OR-ed together
   KIND = pal         palette observations, counts summed
+  KIND = spr         sprite groups (TRACER_SPRITES text), counts summed
 """
 import gzip
 import struct
@@ -34,6 +35,16 @@ def main():
             for tile, obj, pal, count, _ in struct.iter_unpack('<iIQII', read(p)):
                 c[(tile, obj, pal)] += count
         data = b''.join(struct.pack('<iIQII', t, o, p, n, 0) for (t, o, p), n in sorted(c.items()))
+    elif kind == 'spr':
+        c = Counter()
+        for p in ins:
+            for line in read(p).decode().splitlines():
+                head, bar, body = line.partition('|')
+                parts = head.split()
+                if not bar or len(parts) != 4:
+                    continue
+                c[(' '.join(parts[:3]), body)] += int(parts[3])
+        data = ''.join('{} {}|{}\n'.format(h, n, b) for (h, b), n in sorted(c.items())).encode()
     else:
         sys.exit('unknown kind ' + kind)
     with gzip.GzipFile(out, 'wb', mtime=0) as g:

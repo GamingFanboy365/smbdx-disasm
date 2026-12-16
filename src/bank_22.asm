@@ -7,9 +7,9 @@ SECTION "ROM Bank $22", ROMX[$4000], BANK[$22]
 	INCBIN "data/bank_22_5800.bin"
 	INCBIN "gfx/bank_22_5ad0.2bpp"
 Data_22_5f80:
-	INCBIN "data/bank_22_5f80.bin", $0, $f00
+	INCBIN "data/bank_22_5f80.bin"
 Data_22_6e80:
-	INCBIN "data/bank_22_5f80.bin", $f00, $d30
+	INCBIN "gfx/bank_22_6e80.2bpp"
 Data_22_7bb0:
-	INCBIN "data/bank_22_5f80.bin", $1c30, $2d0
+	INCBIN "data/bank_22_7bb0.bin"
 	ds 384, $00

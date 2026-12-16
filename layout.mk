@@ -24,10 +24,11 @@ GFX := \
 	gfx/bank_1c_4000.2bpp \
 	gfx/bank_1c_7620.2bpp \
 	gfx/bank_1e_4000.2bpp \
+	gfx/bank_1e_7040.2bpp \
 	gfx/bank_21_4000.2bpp \
-	gfx/bank_21_7c00.2bpp \
 	gfx/bank_22_4000.2bpp \
 	gfx/bank_22_5ad0.2bpp \
+	gfx/bank_22_6e80.2bpp \
 	gfx/bank_23_4000.2bpp \
 	gfx/bank_24_4000.2bpp \
 	gfx/bank_25_4000.2bpp \
@@ -39,8 +40,10 @@ GFX := \
 	gfx/bank_2c_4000.2bpp \
 	gfx/bank_31_4000.2bpp \
 	gfx/bank_34_4000.2bpp \
+	gfx/bank_34_6ee0.2bpp \
 	gfx/bank_36_4000.2bpp \
 	gfx/bank_38_4000.2bpp \
+	gfx/bank_38_56b0.2bpp \
 	gfx/bank_3a_4870.2bpp \
 	gfx/bank_3a_5870.2bpp \
 	gfx/bank_3a_6e80.2bpp \
@@ -158,14 +161,14 @@ DATA := \
 	data/bank_1b_7752.bin \
 	data/bank_1c_7000.bin \
 	data/bank_1d_4c2f.bin \
-	data/bank_1e_5000.bin \
+	data/bank_1e_50e0.bin \
 	data/bank_1f_4101.bin \
 	data/bank_1f_569a.bin \
 	data/bank_1f_5d8f.bin \
 	data/bank_20_4000.bin \
-	data/bank_21_7b80.bin \
 	data/bank_22_5800.bin \
 	data/bank_22_5f80.bin \
+	data/bank_22_7bb0.bin \
 	data/bank_23_6ee0.bin \
 	data/bank_23_6fe0.bin \
 	data/bank_24_5800.bin \
@@ -205,7 +208,7 @@ DATA := \
 	data/bank_28_78a0.bin \
 	data/bank_28_796e.bin \
 	data/bank_2b_5620.bin \
-	data/bank_2c_4ac0.bin \
+	data/bank_2c_5820.bin \
 	data/bank_2d_4017.bin \
 	data/bank_2e_4016.bin \
 	data/bank_2e_6410.bin \
@@ -323,15 +326,19 @@ gfx/bank_17_7400.2bpp: TRIM := 4
 gfx/bank_17_7500.2bpp: TRIM := 4
 gfx/bank_17_7600.2bpp: TRIM := 6
 gfx/bank_1c_7620.2bpp: TRIM := 2
-gfx/bank_21_4000.2bpp: TRIM := 8
+gfx/bank_1e_4000.2bpp: TRIM := 2
+gfx/bank_1e_7040.2bpp: TRIM := 4
 gfx/bank_22_5ad0.2bpp: TRIM := 5
+gfx/bank_22_6e80.2bpp: TRIM := 13
 gfx/bank_23_4000.2bpp: TRIM := 8
 gfx/bank_29_4000.2bpp: TRIM := 5
 gfx/bank_2b_4000.2bpp: TRIM := 14
-gfx/bank_2c_4000.2bpp: TRIM := 4
+gfx/bank_2c_4000.2bpp: TRIM := 14
 gfx/bank_34_4000.2bpp: TRIM := 5
+gfx/bank_34_6ee0.2bpp: TRIM := 8
 gfx/bank_36_4000.2bpp: TRIM := 14
 gfx/bank_38_4000.2bpp: TRIM := 11
+gfx/bank_38_56b0.2bpp: TRIM := 14
 gfx/bank_3a_6e80.2bpp: TRIM := 12
 gfx/bank_3c_59d0.2bpp: TRIM := 10
 gfx/bank_3d_45e0.2bpp: TRIM := 14

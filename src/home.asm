@@ -216,51 +216,51 @@ GameStateJumptable:
 	dw GameState_PlayLevel
 	dw GameState_PauseScreen
 	dw GameState_EnterSubArea
-	dw Jump_0a09
-	dw Jump_0a12
-	dw Jump_0a1b
-	dw Jump_0a24
+	dw GameState_LoadGameOverScreen
+	dw GameState_GameOverScreen
+	dw GameState_LoadTimeUpScreen
+	dw GameState_TimeUpScreen
 	dw GameState_LoadRankingScreen
 	dw GameState_RankingScreen
-	dw Jump_0a3f
-	dw Jump_0a60
+	dw GameState_LoadRankingFindPlace
+	dw GameState_NameEntryScreen
 	dw GameState_LoadFileSelect
 	dw GameState_FileSelect
 	dw GameState_LoadMainMenu
 	dw GameState_MainMenu
 	dw GameState_LoadContinueScreen
 	dw GameState_ContinueScreen
-	dw Jump_0b4d
+	dw GameState_EndingScene
 	dw GameState_LoadChallengeMenu
 	dw GameState_ChallengeMenu
 	dw GameState_YoshiHatchScreen
 	dw GameState_LoadChallengeResults
 	dw GameState_ChallengeResults
 	dw GameState_ChallengeMissScreen
-	dw Jump_04e5
-	dw Jump_05fb
+	dw GameState_VsLoadLevel
+	dw GameState_VsPauseMenu
 	dw GameState_VsResultScreen
-	dw Jump_0bd4
-	dw Jump_069b
-	dw Jump_06c0
+	dw GameState_VsResultScreenRun
+	dw GameState_VsLinkSyncThenLoadMenu
+	dw GameState_VsStartLinkHandshake
 	dw GameState_LoadErrorScreen
 	dw GameState_ErrorScreen
 	dw GameState_RankingTable
 	dw GameState_AlbumScreen
 	dw GameState_ToyBoxScreen
-	dw Jump_0a9e
+	dw GameState_PrintPopup
 	dw GameState_LoadRankingTrade
 	dw GameState_RankingTrade
 	dw GameState_LoadLevelSelect
 	dw GameState_LevelSelect
 	dw GameState_VsCourseMenu
-	dw Jump_0705
-	dw Jump_070e
-	dw Jump_0784
+	dw GameState_VsCourseSelect
+	dw GameState_LoadBooRace
+	dw GameState_PlayBooRace
 	dw GameState_CGBOnlyScreen
 	dw GameState_SuperPlayersTitle
 	dw GameState_CongratulationsScreen
-	dw Jump_0c04
+	dw GameState_AfterCastleScreen
 	dw GameState_LoadLevelDemo
 	dw GameState_LevelDemo
 	dw GameState_LoadVsDemo
@@ -510,7 +510,8 @@ Jump_04ac:
 	call Bankswitch
 	call PlayAreaMusic
 	ret
-Jump_04e5:
+
+GameState_VsLoadLevel:
 	ld a, $01
 	ld [wVBlankMode], a
 	call VsLoadLevelStep
@@ -646,7 +647,8 @@ VsLinkEndSync:
 	call Bankswitch
 	call LinkHandshakeFinish
 	ret
-Jump_05fb:
+
+GameState_VsPauseMenu:
 	ld a, $06
 	call Bankswitch
 	call ExchangeLinkInput
@@ -728,7 +730,8 @@ Jump_068e:
 	jp Jump_0167
 Jump_069a:
 	ret
-Jump_069b:
+
+GameState_VsLinkSyncThenLoadMenu:
 	call VsLinkSyncThenLoadMenuStep
 	ret
 
@@ -753,7 +756,8 @@ Jump_06b7:
 	call Bankswitch
 	call DrawCourseSelectPlayers
 	ret
-Jump_06c0:
+
+GameState_VsStartLinkHandshake:
 	ld a, [wScreenStep]
 	rst $00
 JumpTable_06c4:
@@ -794,12 +798,14 @@ Jump_06fc:
 	call Bankswitch
 	call LoadVsCourseSelect
 	ret
-Jump_0705:
+
+GameState_VsCourseSelect:
 	ld a, $0b
 	call Bankswitch
 	call VsCourseSelect
 	ret
-Jump_070e:
+
+GameState_LoadBooRace:
 	ld a, $0b
 	call Bankswitch
 	call PrepareVsRaceScreen
@@ -847,7 +853,8 @@ Jump_070e:
 	ld [wMusicRequest], a
 	ld [wAreaMusic], a
 	ret
-Jump_0784:
+
+GameState_PlayBooRace:
 	ldh a, [hCameraX]
 	ld [wPlayfieldSCX], a
 	ldh a, [hCameraY]
@@ -1132,22 +1139,26 @@ GameState_TitleScreen:
 	call Bankswitch
 	call PollLinkCable
 	ret
-Jump_0a09:
+
+GameState_LoadGameOverScreen:
 	ld a, $09
 	call Bankswitch
 	call LoadGameOverScreen
 	ret
-Jump_0a12:
+
+GameState_GameOverScreen:
 	ld a, $09
 	call Bankswitch
 	call GameOverScreen
 	ret
-Jump_0a1b:
+
+GameState_LoadTimeUpScreen:
 	ld a, $09
 	call Bankswitch
 	call LoadTimeUpScreen
 	ret
-Jump_0a24:
+
+GameState_TimeUpScreen:
 	ld a, $09
 	call Bankswitch
 	call TimeUpScreen
@@ -1164,7 +1175,8 @@ GameState_RankingScreen:
 	call Bankswitch
 	call RankingScreen
 	ret
-Jump_0a3f:
+
+GameState_LoadRankingFindPlace:
 	ld a, $09
 	call Bankswitch
 	call LoadRankingFindPlace
@@ -1181,7 +1193,8 @@ Jump_0a57:
 	call Bankswitch
 	call LoadNameEntryScreen
 	ret
-Jump_0a60:
+
+GameState_NameEntryScreen:
 	ld a, $09
 	call Bankswitch
 	call NameEntryScreen
@@ -1222,7 +1235,8 @@ GameState_ToyBoxScreen:
 	call Bankswitch
 	call ToyBoxScreen
 	ret
-Jump_0a9e:
+
+GameState_PrintPopup:
 	ld a, $15
 	call Bankswitch
 	call PrintPopup
@@ -1318,7 +1332,8 @@ GameState_ChallengeMenu:
 	call Bankswitch
 	call ChallengeMenu
 	ret
-Jump_0b4d:
+
+GameState_EndingScene:
 	ld a, $06
 	call Bankswitch
 	call EndingScene
@@ -1397,7 +1412,8 @@ Jump_0bcb:
 	call Bankswitch
 	call VsResultCountUpWins
 	ret
-Jump_0bd4:
+
+GameState_VsResultScreenRun:
 	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_0be9
@@ -1425,7 +1441,8 @@ GameState_RankingTrade:
 	call Bankswitch
 	call RankingTrade
 	ret
-Jump_0c04:
+
+GameState_AfterCastleScreen:
 	ld a, $06
 	call Bankswitch
 	call AfterCastleScreen

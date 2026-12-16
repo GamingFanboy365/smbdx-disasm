@@ -38,8 +38,8 @@ lives in `tools/`:
   name routines and tables; addresses of $8000 and above name RAM variables.
 * **Analysis:** `tools/disasm.py` holds jump-table idioms, bank tracking and the decision of
   what is code.
-* **Traces:** `tools/trace/` holds emulator traces of executed code, graphics locations and
-  tile palettes (see below).
+* **Traces:** `tools/trace/` holds emulator traces of executed code, graphics locations, tile
+  palettes and sprite layouts (see below).
 * **Layout:** `layout.txt` and `layout.mk` list the regions `make extract` pulls from your ROM.
   The generator writes both.
 
@@ -58,7 +58,7 @@ hand edits to `src/` are lost unless they are carried back into the tools.
 | `gfx/`, `data/` | *Extracted from your ROM, not committed:* graphics (PNG) and bulk data (binary) |
 | `include/hardware.inc` | Hardware register names (`rLCDC`, `rROMB`, …) |
 | `include/macros.inc` | `dwb` (a 3-byte far pointer: `dw addr` + `db BANK(addr)`) |
-| `tools/` | The disassembler, extractor, graphics exporter, level, text, music and palette readers, emulator tracer and probe, and save forger |
+| `tools/` | The disassembler, extractor, graphics and sprite exporters, level, text, music and palette readers, emulator tracer and probe, and save forger |
 | `docs/levels.md` | The level format: areas, warps, objects, Challenge overlays, enemy lists |
 | `docs/text.md` | The fonts, text formats and where every piece of text is |
 | `docs/music.md` | The music format, the sound engine and the sound effects |
@@ -87,10 +87,10 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 
 | Measure | Progress | | Detail |
 | --- | --- | ---: | --- |
-| Labelled | `#############.......` | 65.6% | 687,879 of 1,048,576 ROM bytes have a known role |
+| Labelled | `#############.......` | 66.8% | 700,908 of 1,048,576 ROM bytes have a known role |
 | Named | `####################` | 100.0% | 1,160 of 1,160 routines have real names |
 | RAM named | `####################` | 100.0% | 1,217 of 1,217 RAM addresses the code uses have real names |
-| Decoded | `##########..........` | 47.8% | 333,799 of 698,640 data bytes are in a documented format |
+| Decoded | `##########..........` | 49.6% | 346,828 of 698,640 data bytes are in a documented format |
 
 <!-- progress:end -->
 
@@ -180,36 +180,76 @@ TRACER_SRAM=unlocked.sav tools/tracer/tracer baserom.gbc new.cdl 2000 900
 each protected by a 16-bit byte sum. The forged save beats every level, sets 30,000 points and
 all medals per level (unlocking *Super Players* and *You vs Boo*), and leaves the rankings empty.
 
+The random player sometimes drives the game into a crash, after which garbage runs as code.
+The tracer throws such an iteration away, with everything it recorded. A crash is detected when
+the game:
+* runs the RST $38 vector or an undefined opcode;
+* runs code from VRAM, SRAM or echo RAM;
+* fetches an opcode from the middle of an instruction already seen.
+
 `tracer` adds to an existing `.cdl` file if one is given. `tools/disasm.py` accepts any number of
 trace files after the output directory. Set `TRACER_SHOTS=dir` to save a screenshot each time new
 code is found.
 
-## Graphics
-
-The build's `gfx/` PNGs are grayscale so they convert back exactly. For colour previews (view
-only, not used by the build), `tools/gfx.py` renders the same tiles with the palettes the game
-was seen using:
+To record sprites as well, set `TRACER_SPRITES=new_sprites.txt`. `TRACER_STATES=list.txt` adds
+starting points: a list of save-state files, one per line. Save states made with
+`tools/tracer/probe` (for example one at the start of every level) work. Then merge:
 
 ```bash
-python3 tools/gfx.py baserom.gbc preview tools/trace/gfx.map.gz \
-    --code tools/trace/smbdx.cdl.gz --pals tools/trace/tiles.pal.gz
+python3 tools/trace/merge.py spr tools/trace/sprites.txt.gz tools/trace/sprites.txt.gz new_sprites.txt
 ```
 
-* **Which bytes are graphics:** `tools/trace/gfx.map.gz` records the ROM bytes that were
-  seen being copied into VRAM tile memory while the game ran. The tracer follows copies
-  through WRAM staging buffers and HDMA (`TRACER_GFX=...`).
-* **Colours:** GBC tiles carry no palette; the game chooses one each time a tile is drawn.
-  `tools/trace/tiles.pal.gz` records, frame by frame, which CGB palette every visible
-  background, window and sprite tile was drawn with (`TRACER_PALS=...`). Each tile is drawn
-  with its most frequent real palette, and sprite colour 0 is transparent. Tiles never seen
-  on screen stay grayscale; no palette is guessed. Sheets with no observed tiles are skipped
-  unless you pass `--all`.
-* **Grayscale export:** without `--pals`, the output is plain 2-bit grayscale (colour 0
-  white), ready for `rgbgfx`. Each PNG is checked to decode back to the exact ROM bytes.
-  Adding `--all` also writes `unconfirmed/`: the rest of each graphics bank, plus banks
-  without code whose data looks like tiles. Some of those sheets are tilemaps or tables.
+## Graphics
 
-All PNGs are the game's graphics, so they are never committed (`.gitignore` excludes `*.png`).
+The build's `gfx/` PNGs are grayscale so they convert back exactly. For a colour export (view
+only, not used by the build), run:
+
+```bash
+make graphics
+```
+
+That writes `graphics/` and the same thing zipped as `graphics.zip`, both from your ROM and the
+traces in `tools/trace/`. Neither is committed.
+
+* **`graphics/sheets/`:** the tile sheets, each tile in the palette the game was seen drawing
+  it with (`tools/gfx.py`).
+* **`graphics/sprites/`:** every sprite frame the game was seen drawing, put together from its
+  pieces with each piece's position, flips and palette (`tools/sprites.py`). There is one
+  folder per owner:
+  * `player/`: one folder per player sprite set.
+  * `objects/`: one folder per object type, named as in [docs/levels.md](docs/levels.md).
+  * `screens/`: other sprites, by game state (title, world map, menus and so on).
+
+  Each folder has one PNG per distinct frame plus `sheet.png` with all of them side by side.
+  `index.txt` lists every folder with its frame count.
+
+**How the colours and frames are found:**
+* **Which bytes are graphics:** `tools/trace/gfx.map.gz` records the ROM bytes that were seen
+  being copied into VRAM tile memory while the game ran. The tracer follows copies through
+  WRAM staging buffers and HDMA (`TRACER_GFX=...`).
+* **Tile colours:** GBC tiles carry no palette; the game chooses one each time a tile is
+  drawn. `tools/trace/tiles.pal.gz` records which CGB palette every visible background,
+  window and sprite tile was drawn with (`TRACER_PALS=...`). Each tile is drawn with its most
+  frequent real palette, and sprite colour 0 is transparent. Tiles never seen on screen stay
+  grayscale; no palette is guessed.
+* **Sprite frames:** `tools/trace/sprites.txt.gz` records, frame by frame, each group of
+  sprites one owner drew: every piece's position, OAM attribute, OBJ palette and the ROM
+  offset of its tile (`TRACER_SPRITES=...`). It holds no pixels; `sprites.py` reads those from
+  your ROM. A piece is only recorded when the exact 16 bytes in VRAM are found in the ROM, so
+  frames never show stale or half-loaded tiles. Frames that are part of a bigger frame of the
+  same owner (an object half off screen) are left out.
+
+**Coverage:** the export only shows what the traces have seen. More tracing, and more
+decoding (the remaining tilemaps and the graphics the tracer never saw loaded), will fill it
+in. Re-run `make graphics` after either.
+
+**Grayscale export:** without `--pals`, `tools/gfx.py` writes plain 2-bit grayscale (colour 0
+white), ready for `rgbgfx`. Each PNG is checked to decode back to the exact ROM bytes. Adding
+`--all` also writes `unconfirmed/`: the rest of each graphics bank, plus banks without code
+whose data looks like tiles. Some of those sheets are tilemaps or tables.
+
+All exported images are the game's graphics, so they are never committed (`.gitignore`
+excludes `*.png`, `*.zip` and `graphics/`).
 
 ## License
 

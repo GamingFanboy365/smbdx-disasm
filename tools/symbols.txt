@@ -2908,3 +2908,21 @@
 13:651e VsResultSideOffsets       ; 2 bytes (0, 8): index base into Data_13_401c (tilemaps) and VsResultPalettePtrs
 14:473c FortunePalettePtrs        ; 5 pointers by fortune result 0-4 into FortuneResultPalettes (3 distinct)
 15:6ae4 CustomOpeningPalettePtrs  ; 4 pointers by design into CustomOpeningPalettes
+; game-state handlers that still had auto labels (states $0e-$3a)
+00:0a09 GameState_LoadGameOverScreen   ; state $0e
+00:0a12 GameState_GameOverScreen       ; state $0f
+00:0a1b GameState_LoadTimeUpScreen     ; state $10
+00:0a24 GameState_TimeUpScreen         ; state $11
+00:0a3f GameState_LoadRankingFindPlace ; state $14: load the ranking and find the new score's place
+00:0a60 GameState_NameEntryScreen      ; state $15
+00:0b4d GameState_EndingScene          ; state $1c
+00:04e5 GameState_VsLoadLevel          ; state $23: VBlank mode 1, then VsLoadLevelStep
+00:05fb GameState_VsPauseMenu          ; state $24: exchange link input, then VsPauseMenu
+00:0bd4 GameState_VsResultScreenRun    ; state $26: VsResultScreen (bank $13); exchanges link input unless wGameMode is 7
+00:069b GameState_VsLinkSyncThenLoadMenu ; state $27
+00:06c0 GameState_VsStartLinkHandshake ; state $28
+00:0a9e GameState_PrintPopup           ; state $2e: print/edit window (15:4000), then back to the file select
+00:0705 GameState_VsCourseSelect       ; state $34
+00:070e GameState_LoadBooRace          ; state $35: set up the You vs Boo race screen, course and time
+00:0784 GameState_PlayBooRace          ; state $36: player, coins and race timer each frame
+00:0c04 GameState_AfterCastleScreen    ; state $3a
