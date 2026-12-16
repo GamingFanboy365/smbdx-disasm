@@ -122,7 +122,8 @@ bin bank_19_7930 067930 067a98
 bin bank_19_7afa 067afa 067ba7
 bin bank_19_7c00 067c00 067d68
 bin bank_19_7dca 067dca 067e77
-bin bank_1a_4000 068000 06b6a0
+gfx bank_1a_4000 068000 06b000
+bin bank_1a_7000 06b000 06b6a0
 gfx bank_1b_4000 06c000 06f000
 bin bank_1b_7000 06f000 06f350
 gfx bank_1b_7350 06f350 06f750

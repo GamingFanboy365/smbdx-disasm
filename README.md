@@ -58,7 +58,7 @@ hand edits to `src/` are lost unless they are carried back into the tools.
 | `gfx/`, `data/` | *Extracted from your ROM, not committed:* graphics (PNG) and bulk data (binary) |
 | `include/hardware.inc` | Hardware register names (`rLCDC`, `rROMB`, …) |
 | `include/macros.inc` | `dwb` (a 3-byte far pointer: `dw addr` + `db BANK(addr)`) |
-| `tools/` | The disassembler, extractor, graphics and sprite exporters, level, text, music and palette readers, emulator tracer and probe, and save forger |
+| `tools/` | The disassembler, extractor, graphics, sprite and level-map exporters, level, text, music and palette readers, emulator tracer and probe, and save forger |
 | `docs/levels.md` | The level format: areas, warps, objects, Challenge overlays, enemy lists |
 | `docs/text.md` | The fonts, text formats and where every piece of text is |
 | `docs/music.md` | The music format, the sound engine and the sound effects |
@@ -87,10 +87,10 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 
 | Measure | Progress | | Detail |
 | --- | --- | ---: | --- |
-| Labelled | `#############.......` | 66.8% | 700,908 of 1,048,576 ROM bytes have a known role |
+| Labelled | `##############......` | 68.0% | 713,196 of 1,048,576 ROM bytes have a known role |
 | Named | `####################` | 100.0% | 1,160 of 1,160 routines have real names |
 | RAM named | `####################` | 100.0% | 1,217 of 1,217 RAM addresses the code uses have real names |
-| Decoded | `##########..........` | 49.6% | 346,828 of 698,640 data bytes are in a documented format |
+| Decoded | `##########..........` | 51.4% | 359,116 of 698,640 data bytes are in a documented format |
 
 <!-- progress:end -->
 
@@ -184,7 +184,7 @@ The random player sometimes drives the game into a crash, after which garbage ru
 The tracer throws such an iteration away, with everything it recorded. A crash is detected when
 the game:
 * runs the RST $38 vector or an undefined opcode;
-* runs code from VRAM, SRAM or echo RAM;
+* runs code from VRAM, SRAM or echo RAM, or in a ROM bank that has never held code;
 * fetches an opcode from the middle of an instruction already seen.
 
 `tracer` adds to an existing `.cdl` file if one is given. `tools/disasm.py` accepts any number of
@@ -208,8 +208,8 @@ only, not used by the build), run:
 make graphics
 ```
 
-That writes `graphics/` and the same thing zipped as `graphics.zip`, both from your ROM and the
-traces in `tools/trace/`. Neither is committed.
+That writes `graphics/` and the same thing zipped as `graphics.zip`, both from your ROM (and,
+for the sheets and sprites, the traces in `tools/trace/`). Neither is committed.
 
 * **`graphics/sheets/`:** the tile sheets, each tile in the palette the game was seen drawing
   it with (`tools/gfx.py`).
@@ -220,8 +220,14 @@ traces in `tools/trace/`. Neither is committed.
   * `objects/`: one folder per object type, named as in [docs/levels.md](docs/levels.md).
   * `screens/`: other sprites, by game state (title, world map, menus and so on).
 
-  Each folder has one PNG per distinct frame plus `sheet.png` with all of them side by side.
+  Each folder has one PNG per distinct frame plus `sheet.png` with all of them, 16 per row.
   `index.txt` lists every folder with its frame count.
+* **`graphics/levels/`:** every level area drawn whole, in its real colours
+  (`tools/levelmaps.py`): `smb/` and `lost/` for the two games, and `challenge/` for the
+  Super Mario Bros. areas with their Challenge-mode blocks added. These need no traces: the
+  block layout comes from `tools/levels.py`, the tiles from the level tileset in bank $01
+  and the colours from the area's palette set (see [docs/palettes.md](docs/palettes.md)).
+  Enemies are sprites, so they aren't drawn on the maps.
 
 **How the colours and frames are found:**
 * **Which bytes are graphics:** `tools/trace/gfx.map.gz` records the ROM bytes that were seen

@@ -19,6 +19,7 @@ GFX := \
 	gfx/bank_17_7600.2bpp \
 	gfx/bank_18_4000.2bpp \
 	gfx/bank_19_4000.2bpp \
+	gfx/bank_1a_4000.2bpp \
 	gfx/bank_1b_4000.2bpp \
 	gfx/bank_1b_7350.2bpp \
 	gfx/bank_1c_4000.2bpp \
@@ -156,7 +157,7 @@ DATA := \
 	data/bank_19_7afa.bin \
 	data/bank_19_7c00.bin \
 	data/bank_19_7dca.bin \
-	data/bank_1a_4000.bin \
+	data/bank_1a_7000.bin \
 	data/bank_1b_7000.bin \
 	data/bank_1b_7752.bin \
 	data/bank_1c_7000.bin \

@@ -390,9 +390,11 @@ static void saveSprites(const char* path) {
  * only hold what the game does when it works.  A crash is: running the RST $38
  * vector, an undefined opcode, code in VRAM/SRAM/echo RAM, or an opcode fetch
  * from the middle of an instruction already seen (or a new instruction whose
- * operands cover an opcode already seen). */
+ * operands cover an opcode already seen), or code in a switchable bank the
+ * existing trace has never seen code in (a jump through a bad pointer). */
 static int gCrash;
 static uint8_t* gInterior; /* 1 = operand byte of a known instruction, 2 = allowed overlap */
+static uint8_t gCodeBank[512]; /* ROM banks the existing trace has code in */
 static int insnLen(const uint8_t* b) {
 	switch (b[0]) {
 	case 0x01: case 0x11: case 0x21: case 0x31: case 0x08: case 0xC2: case 0xC3: case 0xCA:
@@ -443,6 +445,7 @@ static void hook(struct SM83Core* cpu, uint16_t pc) {
 	}
 	if (pc == 0x0038 || off >= gRomSize) { gCrash = 1; return; }
 	if (badOpcode(gGB->memory.rom[off]) || gInterior[off] == 1) { gCrash = 1; return; }
+	if (pc >= 0x4000 && !gCodeBank[(off >> 14) & 511]) { gCrash = 1; return; }
 	if (!gCdl[off]) {
 		gCdl[off] = 1;
 		++gNew;
@@ -522,7 +525,7 @@ int main(int argc, char** argv) {
 	 * already has an opcode inside another instruction's operands (a deliberate
 	 * overlap), that byte stays allowed */
 	gInterior = calloc(gRomSize, 1);
-	for (size_t o = 0; o < gRomSize; ++o) if (gCdl[o]) markInterior(o);
+	for (size_t o = 0; o < gRomSize; ++o) if (gCdl[o]) { markInterior(o); gCodeBank[(o >> 14) & 511] = 1; }
 	int overlaps = 0;
 	for (size_t o = 0; o < gRomSize; ++o) if (gCdl[o] && gInterior[o] == 1) { gInterior[o] = 2; ++overlaps; }
 	fprintf(stderr, "%d known overlapping instructions\n", overlaps);
@@ -562,7 +565,15 @@ int main(int argc, char** argv) {
 		loadSprites(sprPath);
 	}
 	size_t ssize = core->stateSize(core);
+	/* room for every listed starting state, plus 256 found while exploring */
 	int maxStates = 256;
+	const char* statesList = getenv("TRACER_STATES");
+	if (statesList) {
+		FILE* sl = fopen(statesList, "r");
+		char line[1024];
+		while (sl && fgets(line, sizeof(line), sl)) ++maxStates;
+		if (sl) fclose(sl);
+	}
 	struct State* pool = calloc(maxStates, sizeof(*pool));
 	int nstates = 0;
 

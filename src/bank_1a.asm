@@ -3,17 +3,17 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $1a", ROMX[$4000], BANK[$1a]
 
-	INCBIN "data/bank_1a_4000.bin", $0, $3000
+	INCBIN "gfx/bank_1a_4000.2bpp"
 
 ChallengeResultsTilemap:
-	INCBIN "data/bank_1a_4000.bin", $3000, $2d0
+	INCBIN "data/bank_1a_7000.bin", $0, $2d0
 
 ChallengeResultsCastleTilemap:
-	INCBIN "data/bank_1a_4000.bin", $32d0, $2d0
+	INCBIN "data/bank_1a_7000.bin", $2d0, $2d0
 
 ChallengeResultsPalettes:
-	INCBIN "data/bank_1a_4000.bin", $35a0, $80
+	INCBIN "data/bank_1a_7000.bin", $5a0, $80
 
 ChallengeResultsCastlePalettes:
-	INCBIN "data/bank_1a_4000.bin", $3620, $80
+	INCBIN "data/bank_1a_7000.bin", $620, $80
 	ds 2400, $00
