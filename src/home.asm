@@ -789,7 +789,7 @@ Jump_06f3:
 GameState_VsCourseMenu:
 	ld a, $07
 	call Bankswitch
-	call VsCourseMenu
+	call LoadBooCourseRecords
 Jump_06fc:
 	ld a, $0b
 	call Bankswitch
@@ -809,7 +809,7 @@ Jump_070e:
 	call Call_0b_401f
 	ld a, $07
 	call Bankswitch
-	call VsCourseMenu
+	call LoadBooCourseRecords
 	call Call_03b1
 	call LoadAreaTypeTiles
 	xor a
@@ -910,7 +910,7 @@ Jump_07fd:
 GameState_LoadLevelDemo:
 	ld a, $06
 	call Bankswitch
-	call LoadDemo
+	call ResetLinkPort
 	xor a
 	ld [wArea], a
 	ld [wLevel], a
@@ -982,7 +982,7 @@ GameState_LevelDemo:
 GameState_LoadVsDemo:
 	ld a, $06
 	call Bankswitch
-	call LoadDemo
+	call ResetLinkPort
 	ld a, $3a
 	ld [wArea], a
 	ld [wLevel], a
@@ -1078,7 +1078,7 @@ GameState_VsDemo:
 GameState_LoadRankingDemo:
 	ld a, $06
 	call Bankswitch
-	call LoadDemo
+	call ResetLinkPort
 	xor a
 	ld [wC410], a
 	ld a, $09

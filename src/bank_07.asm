@@ -3880,7 +3880,7 @@ Data_07_5c16:
 Data_07_5c26:
 	db $9a, $0c, $ce, $0b, $a8, $0b, $93, $0d, $2a, $0d, $80, $0d, $01, $0d, $11, $0e
 
-VsCourseMenu:
+LoadBooCourseRecords:
 	ld hl, $0000
 	ld [hl], $0a
 	ld hl, sA3F2

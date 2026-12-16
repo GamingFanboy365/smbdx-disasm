@@ -1916,7 +1916,7 @@ Call_06_4ceb:
 	ldh [rIE], a
 	rst $18
 
-LoadDemo:
+ResetLinkPort:
 	ldh a, [rIE]
 	and $f3
 	ldh [rIE], a

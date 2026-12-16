@@ -277,8 +277,8 @@
 00:38f8 GameState_WorldMap             ; state $05, $08
 00:39c2 GameState_LoadLevelSelect      ; state $31
 00:39cb GameState_LevelSelect          ; state $32
-07:5c36 VsCourseMenu           ; game state handler body
-06:4cf8 LoadDemo               ; shared by the level and VS demos
+07:5c36 LoadBooCourseRecords   ; check the SRAM Boo course records' checksum; reset them if bad
+06:4cf8 ResetLinkPort          ; mask serial and timer interrupts, reset the serial port, link play off
 03:4011 VsDemo                 ; game state handler body
 09:4d63 RankingDemo            ; game state handler body
 04:4bf7 PauseScreen            ; game state handler body
