@@ -58,11 +58,12 @@ hand edits to `src/` are lost unless they are carried back into the tools.
 | `gfx/`, `data/` | *Extracted from your ROM, not committed:* graphics (PNG) and bulk data (binary) |
 | `include/hardware.inc` | Hardware register names (`rLCDC`, `rROMB`, …) |
 | `include/macros.inc` | `dwb` (a 3-byte far pointer: `dw addr` + `db BANK(addr)`) |
-| `tools/` | The disassembler, extractor, graphics, sprite, level-map and screen exporters, level, text, music and palette readers, emulator tracer and probe, and save forger |
+| `tools/` | The disassembler, extractor, graphics, sprite, level-map and screen exporters, level, text, music, palette and data-map readers, emulator tracer and probe, and save forger |
 | `docs/levels.md` | The level format: areas, warps, objects, Challenge overlays, enemy lists |
 | `docs/text.md` | The fonts, text formats and where every piece of text is |
 | `docs/music.md` | The music format, the sound engine and the sound effects |
 | `docs/palettes.md` | Every colour palette table, and how palettes reach the screen |
+| `docs/data.md` | The menu, Album, Toy Box, Mystery Room and printer screens, pictures and tables (`tools/datamap.txt`) |
 
 ### Engine notes
 
@@ -87,10 +88,10 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 
 | Measure | Progress | | Detail |
 | --- | --- | ---: | --- |
-| Labelled | `##############......` | 68.8% | 721,227 of 1,048,576 ROM bytes have a known role |
-| Named | `####################` | 100.0% | 1,160 of 1,160 routines have real names |
+| Labelled | `###################.` | 93.7% | 982,708 of 1,048,576 ROM bytes have a known role |
+| Named | `####################` | 100.0% | 1,163 of 1,163 routines have real names |
 | RAM named | `####################` | 100.0% | 1,217 of 1,217 RAM addresses the code uses have real names |
-| Decoded | `###########.........` | 52.6% | 367,147 of 698,640 data bytes are in a documented format |
+| Decoded | `##################..` | 90.1% | 629,811 of 698,629 data bytes are in a documented format |
 
 <!-- progress:end -->
 
@@ -105,8 +106,9 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 * **Decoded:** data (everything except code, header and padding) in a documented format that a
   tool here can read: the graphics, the level data (areas, warps, objects, Challenge
   overlays, enemy lists and metatiles) that `tools/levels.py` reads, the text that
-  `tools/text.py` reads, the songs and sound effect data that `tools/music.py` reads, and the
-  palettes that `tools/palettes.py` reads.
+  `tools/text.py` reads, the songs and sound effect data that `tools/music.py` reads, the
+  palettes that `tools/palettes.py` reads, and the screens, pictures and tables listed in
+  `tools/datamap.txt` (see [docs/data.md](docs/data.md)).
 
 ### Notes
 
@@ -125,11 +127,12 @@ The generated disassembly is an **automatic first pass**:
   otherwise, and comments list the other uses. The names come from reading each routine and its callers. About 30
   routines (and some variables) whose purpose is still uncertain are named for what they do, and their comment in
   `symbols.txt` says "purpose unclear". Jump targets inside routines keep mechanical names.
-* Graphics are extracted only where the tracer saw them loaded into VRAM. Other bulk data is
-  extracted as raw binaries. The level data, text, music and palettes among it are decoded: see
+* Graphics are extracted where the tracer saw them loaded into VRAM, and where
+  `tools/datamap.txt` lists tiles that the code loads through pointer tables. Other bulk data
+  is extracted as raw binaries. The level data, text, music and palettes among it are decoded: see
   [docs/levels.md](docs/levels.md), [docs/text.md](docs/text.md),
-  [docs/music.md](docs/music.md) and [docs/palettes.md](docs/palettes.md). Graphics the tracer
-  never saw loaded are still undecoded.
+  [docs/music.md](docs/music.md), [docs/palettes.md](docs/palettes.md) and
+  [docs/data.md](docs/data.md).
 * Pointers inside the data in the sources are written as `dw Label` / `dwb Label` (about
   1,500 of them): the song and sound effect pointers that `tools/music.py` finds, and the
   tables listed in `DATA_POINTER_TABLES` in `tools/disasm.py`, each one found by reading the

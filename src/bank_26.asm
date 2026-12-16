@@ -73,5 +73,6 @@ Data_26_7b10:
 	INCBIN "data/bank_26_71d8.bin", $938, $186
 	ds 210, $00
 	INCBIN "data/bank_26_7d68.bin"
+Data_26_7de0:
 	INCBIN "gfx/bank_26_7de0.2bpp"
 	ds 288, $00

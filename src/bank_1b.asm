@@ -9,6 +9,7 @@ Data_1b_7000:
 
 RankingTradePalettes:
 	INCBIN "data/bank_1b_7000.bin", $2d0, $80
+Data_1b_7350:
 	INCBIN "gfx/bank_1b_7350.2bpp"
 
 CGBOnlyTiles:

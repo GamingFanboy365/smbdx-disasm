@@ -5,11 +5,7 @@ SECTION "ROM Bank $0a", ROMX[$4000], BANK[$0a]
 
 
 AlbumPalettes:
-	INCBIN "data/bank_0a_4000.bin", $0, $800
-Data_0a_4800:
-	INCBIN "data/bank_0a_4000.bin", $800, $300
-Data_0a_4b00:
-	INCBIN "data/bank_0a_4000.bin", $b00, $390
+	INCBIN "data/bank_0a_4000.bin", $0, $e90
 Data_0a_4e90:
 	INCBIN "data/bank_0a_4000.bin", $e90, $a
 Data_0a_4e9a:
@@ -19,25 +15,26 @@ AlbumScreen:
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_0a_4ea7:
-	dw Jump_0a_4ec6
-	dw Jump_0a_4f18
-	dw Jump_0a_53f8
-	dw Jump_0a_5d97
-	dw Jump_0a_6c67
-	dw Jump_0a_6f7e
-	dw Jump_0a_702c
-	dw Jump_0a_7060
-	dw Jump_0a_70ba
-	dw Jump_0a_714b
-	dw Jump_0a_72b4
-	dw Jump_0a_7396
-	dw Jump_0a_749f
+	dw AlbumInit
+	dw AlbumReloadPage
+	dw AlbumPageInput
+	dw AlbumPageTurn
+	dw AlbumLoadPictureView
+	dw AlbumPictureViewInput
+	dw AlbumPopupSlideIn
+	dw AlbumPopupInput
+	dw AlbumPopupSlideOut
+	dw AlbumLoadMessageCard
+	dw AlbumMessageCardInput
+	dw AlbumLoadMemoryPage
+	dw AlbumMemoryPageInput
 
 AlbumNextSubState:
 	ld hl, hGameSubState
 	inc [hl]
 	ret
-Jump_0a_4ec6:
+
+AlbumInit:
 	call SilenceAndDisableLCD
 	xor a
 	ldh [rIE], a
@@ -77,13 +74,15 @@ Jump_0a_4f08:
 	ld a, $0a
 	call ResetPrinterLink
 	call AlbumNextSubState
-	jp Jump_0a_4f20
-Jump_0a_4f18:
+	jp AlbumLoadPage
+
+AlbumReloadPage:
 	call DisableLCD
 	xor a
 	ldh [rIE], a
 	ldh [hIECopy], a
-Jump_0a_4f20:
+
+AlbumLoadPage:
 	call AlbumBuildPageTilemap
 	ld hl, wObjectState
 	ld de, $9800
@@ -116,7 +115,7 @@ Jump_0a_4f20:
 	ld bc, $0300
 	ld a, $0a
 	call CopyBytesFromBank
-	ld hl, Data_0a_4b00
+	ld hl, Data_21_4b00
 	ld bc, $0500
 	ld a, $0a
 	call CopyBytesFromBank
@@ -134,7 +133,7 @@ Jump_0a_4f20:
 	ldh [rSVBK], a
 	ld a, $21
 	ld [wCopyBank], a
-	ld hl, Data_0a_7c00
+	ld hl, Data_21_7c00
 	ld de, $8000
 	ld bc, $0200
 	ld a, $0a
@@ -182,14 +181,15 @@ AlbumBuildPageTilemap:
 	ld a, [wAlbumPage]
 	rst $00
 JumpTable_0a_4fff:
-	dw Jump_0a_5013
-	dw Jump_0a_50a9
-	dw Jump_0a_50a9
-	dw Jump_0a_512f
-	dw Jump_0a_512f
+	dw AlbumShadePage0
+	dw AlbumShadePage12
+	dw AlbumShadePage12
+	dw AlbumShadePage34
+	dw AlbumShadePage34
 Data_0a_5009:
 	db $44, $00, $c9, $00, $4e, $00, $44, $01, $4e, $01
-Jump_0a_5013:
+
+AlbumShadePage0:
 	ld a, [wAlbumUnlocked4]
 	and $01
 	jr z, Jump_0a_5030
@@ -276,7 +276,8 @@ Jump_0a_508d:
 Data_0a_5097:
 	db $44, $00, $49, $00, $4e, $00, $e4, $00, $e9, $00, $ee, $00, $84, $01, $89, $01
 	db $8e, $01
-Jump_0a_50a9:
+
+AlbumShadePage12:
 	ld a, [wAlbumPage]
 	sla a
 	ld c, a
@@ -364,7 +365,8 @@ Jump_0a_5118:
 	ret
 Data_0a_5127:
 	db $64, $00, $24, $01, $6b, $00, $2b, $01
-Jump_0a_512f:
+
+AlbumShadePage34:
 	ld a, [wAlbumPage]
 	sla a
 	ld c, a
@@ -460,12 +462,13 @@ AlbumLoadPagePictureTiles:
 	ld a, [wAlbumPage]
 	rst $00
 JumpTable_0a_51b9:
-	dw Jump_0a_51c3
-	dw Jump_0a_5228
-	dw Jump_0a_5228
-	dw Jump_0a_52b2
-	dw Jump_0a_52b2
-Jump_0a_51c3:
+	dw AlbumLoadThumbsPage0
+	dw AlbumLoadThumbsPage12
+	dw AlbumLoadThumbsPage12
+	dw AlbumLoadThumbsPage34
+	dw AlbumLoadThumbsPage34
+
+AlbumLoadThumbsPage0:
 	xor a
 	ldh [hTemp0], a
 Jump_0a_51c6:
@@ -498,7 +501,7 @@ Jump_0a_51c6:
 	ld a, [bc]
 	and [hl]
 	jr nz, Jump_0a_5200
-	ld hl, Data_0a_7000
+	ld hl, Data_17_7000
 	ld a, $17
 	ld [wCopyBank], a
 	jr Jump_0a_5210
@@ -508,7 +511,7 @@ Jump_0a_5200:
 	ld a, [bc]
 	and [hl]
 	jr nz, Jump_0a_521e
-	ld hl, $7200
+	ld hl, Data_17_7200
 	ld a, $17
 	ld [wCopyBank], a
 Jump_0a_5210:
@@ -526,7 +529,8 @@ Jump_0a_521e:
 	cp $05
 	jr nz, Jump_0a_51c6
 	ret
-Jump_0a_5228:
+
+AlbumLoadThumbsPage12:
 	ld a, [wAlbumPage]
 	sla a
 	ld c, a
@@ -573,7 +577,7 @@ Jump_0a_523d:
 	ld a, [bc]
 	and [hl]
 	jr nz, Jump_0a_527d
-	ld hl, $7400
+	ld hl, Data_17_7400
 	ld a, $17
 	ld [wCopyBank], a
 	jr Jump_0a_528d
@@ -583,7 +587,7 @@ Jump_0a_527d:
 	ld a, [bc]
 	and [hl]
 	jr nz, Jump_0a_529b
-	ld hl, Data_0a_7500
+	ld hl, Data_17_7500
 	ld a, $17
 	ld [wCopyBank], a
 Jump_0a_528d:
@@ -606,7 +610,8 @@ Jump_0a_529b:
 	ret
 Data_0a_52aa:
 	db $00, $90, $a0, $92, $40, $95, $00, $88
-Jump_0a_52b2:
+
+AlbumLoadThumbsPage34:
 	ld a, [wAlbumPage]
 	sla a
 	ld c, a
@@ -650,7 +655,7 @@ Jump_0a_52c7:
 	ld a, [bc]
 	and [hl]
 	jr nz, Jump_0a_5301
-	ld hl, Data_0a_7600
+	ld hl, Data_17_7600
 	ld a, $17
 	ld [wCopyBank], a
 	jr Jump_0a_5344
@@ -660,7 +665,7 @@ Jump_0a_5301:
 	ld a, [bc]
 	and [hl]
 	jr nz, Jump_0a_5313
-	ld hl, Data_0a_7900
+	ld hl, Data_17_7900
 	ld a, $17
 	ld [wCopyBank], a
 	jr Jump_0a_5344
@@ -722,7 +727,8 @@ Data_0a_5370:
 	INCBIN "data/bank_0a_5362.bin", $e, $44
 Data_0a_53b4:
 	INCBIN "data/bank_0a_5362.bin", $52, $44
-Jump_0a_53f8:
+
+AlbumPageInput:
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_0a_540b
@@ -761,7 +767,7 @@ Jump_0a_540b:
 	ldh [hSFX1Request], a
 	ld a, $30
 	ldh [hSFX2Request], a
-	jp Jump_0a_5c31
+	jp AlbumDrawCursor
 Jump_0a_5442:
 	ld a, [wSubMenuCursorX]
 	sla a
@@ -834,7 +840,7 @@ Jump_0a_549f:
 	jr z, Jump_0a_54b9
 	dec a
 	ld [wSubMenuTimer], a
-	jp Jump_0a_5c31
+	jp AlbumDrawCursor
 Jump_0a_54b9:
 	ldh a, [hJoypadHeld]
 	and $c0
@@ -867,7 +873,7 @@ Jump_0a_54e3:
 	ldh [hSFX1Request], a
 	ld a, $08
 	ld [wSubMenuTimer], a
-	jp Jump_0a_5c31
+	jp AlbumDrawCursor
 Jump_0a_54f2:
 	ldh a, [hJoypadPressed]
 	and $30
@@ -877,7 +883,7 @@ Jump_0a_54f2:
 	jr z, Jump_0a_5505
 	dec a
 	ld [wSubMenuTimer], a
-	jp Jump_0a_5c31
+	jp AlbumDrawCursor
 Jump_0a_5505:
 	ldh a, [hJoypadHeld]
 	and $30
@@ -924,7 +930,7 @@ Jump_0a_5552:
 	ldh [hSFX1Request], a
 	ld a, $30
 	ldh [hSFX2Request], a
-	jp Jump_0a_5c31
+	jp AlbumDrawCursor
 Jump_0a_555c:
 	ld hl, Data_0a_5362
 	add hl, bc
@@ -954,14 +960,15 @@ Jump_0a_557b:
 	ld [wSubMenuCursorX], a
 	ld a, $46
 	ldh [hSFX3Request], a
-	jp Jump_0a_5599
+	jp AlbumStartPageTurn
 Jump_0a_558f:
 	ld [wSubMenuCursorX], a
 	ld a, $47
 	ldh [hSFX1Request], a
 Jump_0a_5596:
-	jp Jump_0a_5c31
-Jump_0a_5599:
+	jp AlbumDrawCursor
+
+AlbumStartPageTurn:
 	ld hl, wObjectState
 	ld de, wScreenAttrBuffer
 	ld bc, $0240
@@ -1091,7 +1098,8 @@ Data_0a_5c00:
 
 AlbumCursorPalettePtrs:
 	INCBIN "data/bank_0a_5628.bin", $5f9, $10
-Jump_0a_5c31:
+
+AlbumDrawCursor:
 	ld a, [wAlbumPage]
 	ld c, a
 	ld b, $00
@@ -1185,7 +1193,8 @@ Jump_0a_5caf:
 	dec a
 	ldh [hTemp0], a
 	jr nz, Jump_0a_5caf
-Jump_0a_5cc4:
+
+AlbumCycleCursorPalette:
 	ldh a, [hFrameCounter]
 	srl a
 	and $0e
@@ -1316,7 +1325,8 @@ Jump_0a_5d68:
 	ld l, a
 	ld bc, wShadowOAM
 	ret
-Jump_0a_5d97:
+
+AlbumPageTurn:
 	call AlbumQueuePictureDMA
 	ld a, [wAlbumSlideDir]
 	and a
@@ -1345,17 +1355,18 @@ AlbumQueuePictureDMA:
 	ld a, [wAlbumPage]
 	rst $00
 JumpTable_0a_5dc8:
-	dw Jump_0a_5df0
-	dw Jump_0a_5ee7
-	dw Jump_0a_5ee7
-	dw Jump_0a_5fec
-	dw Jump_0a_5fec
+	dw AlbumQueueDMAPage0
+	dw AlbumQueueDMAPage12
+	dw AlbumQueueDMAPage12
+	dw AlbumQueueDMAPage34
+	dw AlbumQueueDMAPage34
 Data_0a_5dd2:
 	db $00, $90, $00, $91, $80, $91, $80, $92, $00, $93, $00, $94, $80, $94, $80, $95
 	db $00, $96, $00, $97
 Data_0a_5de6:
 	db $0f, $0f, $0f, $0f, $0f, $0f, $0f, $0f, $0f, $07
-Jump_0a_5df0:
+
+AlbumQueueDMAPage0:
 	ld a, [wAlbumDMAPicture]
 	cp $0a
 	ret z
@@ -1439,7 +1450,7 @@ Jump_0a_5e75:
 	srl a
 	ld b, a
 	rr c
-	ld hl, AlbumPalettes
+	ld hl, Data_21_4000
 	add hl, bc
 	ld a, [wAlbumDMAPicture]
 	and $01
@@ -1480,7 +1491,8 @@ Data_0a_5ecc:
 	db $00, $96
 Data_0a_5ede:
 	db $0b, $0b, $0b, $0b, $0b, $0b, $0b, $0b, $0b
-Jump_0a_5ee7:
+
+AlbumQueueDMAPage12:
 	ld a, [wAlbumDMAPicture]
 	cp $09
 	ret z
@@ -1605,7 +1617,8 @@ Data_0a_5fbf:
 	db $40, $95, $40, $96, $40, $97, $00, $00, $00, $88, $00, $89, $00, $8a
 Data_0a_5fdd:
 	db $0f, $0f, $09, $00, $0f, $0f, $09, $00, $0f, $0f, $09, $00, $0f, $0f, $09
-Jump_0a_5fec:
+
+AlbumQueueDMAPage34:
 	ld a, [wAlbumDMAPicture]
 	cp $0f
 	ret z
@@ -2365,7 +2378,8 @@ Data_0a_6c0a:
 	dwb Data_28_5ef0
 	dwb Data_28_5ef0
 	dwb Data_28_5ef0
-Jump_0a_6c67:
+
+AlbumLoadPictureView:
 	call DisableLCD
 	xor a
 	ldh [rIE], a
@@ -2578,11 +2592,11 @@ Jump_0a_6e39:
 	ldh [hTemp0], a
 	ld a, c
 	cp $03
-	jr c, Jump_0a_6e7f
+	jr c, AlbumLoadPrintData
 	call AlbumBlankMissingQuarters
 	ld a, [wAlbumPictureState]
 	cp $03
-	jr nz, Jump_0a_6e7f
+	jr nz, AlbumLoadPrintData
 	ld a, $02
 	ld [wPrintPageCount], a
 	ld a, $09
@@ -2602,7 +2616,8 @@ Jump_0a_6e39:
 	ld a, [hl]
 	add a, e
 	ldh [hTemp0], a
-Jump_0a_6e7f:
+
+AlbumLoadPrintData:
 	ldh a, [hTemp0]
 	ld c, a
 	sla a
@@ -2760,7 +2775,8 @@ Jump_0a_6f77:
 	cp $04
 	jr nz, Jump_0a_6f48
 	ret
-Jump_0a_6f7e:
+
+AlbumPictureViewInput:
 	ld a, $0a
 	call UpdateSoundSequencePlayback
 	ldh a, [hJoypadPressed]
@@ -2792,21 +2808,21 @@ Data_0a_6fac:
 	db $20, $39, $46, $0f, $20, $41, $4a, $0f, $20, $49, $4e, $0f, $20, $51, $1e, $0f
 Data_0a_6fec:
 	db $10, $59, $00, $0f, $10, $61, $50, $0f, $10, $69, $54, $0f, $10, $71, $58, $0f
-	db $10, $79, $5c, $0f
-Data_0a_7000:
-	db $10, $81, $60, $0f, $10, $89, $64, $0f, $10, $91, $1c, $0f, $20, $59, $02, $0f
-	db $20, $61, $52, $0f, $20, $69, $56, $0f, $20, $71, $5a, $0f, $20, $79, $5e, $0f
-	db $20, $81, $62, $0f, $20, $89, $66, $0f, $20, $91, $1e, $0f
-Jump_0a_702c:
+	db $10, $79, $5c, $0f, $10, $81, $60, $0f, $10, $89, $64, $0f, $10, $91, $1c, $0f
+	db $20, $59, $02, $0f, $20, $61, $52, $0f, $20, $69, $56, $0f, $20, $71, $5a, $0f
+	db $20, $79, $5e, $0f, $20, $81, $62, $0f, $20, $89, $66, $0f, $20, $91, $1e, $0f
+
+AlbumPopupSlideIn:
 	ld hl, wWindowY
 	dec [hl]
 	dec [hl]
 	ld a, [hl]
 	cp $78
-	jr nz, Jump_0a_703a
+	jr nz, AlbumDrawPopupSprites
 	ld hl, hGameSubState
 	inc [hl]
-Jump_0a_703a:
+
+AlbumDrawPopupSprites:
 	ld hl, Data_0a_6fac
 	ld a, [wPopupChoice]
 	and a
@@ -2834,7 +2850,8 @@ Jump_0a_704f:
 	dec b
 	jr nz, Jump_0a_704f
 	ret
-Jump_0a_7060:
+
+AlbumPopupInput:
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_0a_7071
@@ -2842,7 +2859,7 @@ Jump_0a_7060:
 	ldh [hSFX2Request], a
 	ld hl, hGameSubState
 	inc [hl]
-	jp Jump_0a_703a
+	jp AlbumDrawPopupSprites
 Jump_0a_7071:
 	bit 0, a
 	jr z, Jump_0a_7099
@@ -2863,7 +2880,7 @@ Jump_0a_7071:
 Jump_0a_7092:
 	ld a, $09
 	ldh [hGameSubState], a
-	jp Jump_0a_703a
+	jp AlbumDrawPopupSprites
 Jump_0a_7099:
 	and $30
 	jr z, Jump_0a_70b7
@@ -2875,15 +2892,16 @@ Jump_0a_7099:
 	jr nz, Jump_0a_70af
 	ld a, $30
 	ldh [hSFX2Request], a
-	jp Jump_0a_703a
+	jp AlbumDrawPopupSprites
 Jump_0a_70af:
 	ld a, c
 	ld [wPopupChoice], a
 	ld a, $47
 	ldh [hSFX1Request], a
 Jump_0a_70b7:
-	jp Jump_0a_703a
-Jump_0a_70ba:
+	jp AlbumDrawPopupSprites
+
+AlbumPopupSlideOut:
 	ld hl, wWindowY
 	inc [hl]
 	inc [hl]
@@ -2893,7 +2911,7 @@ Jump_0a_70ba:
 	ld a, $05
 	ldh [hGameSubState], a
 Jump_0a_70c8:
-	jp Jump_0a_703a
+	jp AlbumDrawPopupSprites
 
 AlbumOverlayPalettes:
 	db $ff, $7f, $4a, $7e, $80, $01, $00, $00, $da, $4f, $bc, $7f, $4a, $29, $00, $00
@@ -2904,14 +2922,15 @@ AlbumOverlayPalettes:
 	db $4a, $7e, $ff, $7f, $ff, $7f, $00, $00, $ff, $7f, $94, $52, $ce, $39, $00, $00
 	db $3d, $47, $98, $19, $0e, $00, $00, $00, $ff, $7f, $94, $52, $4a, $29, $00, $00
 	db $e0, $7d, $ff, $7f, $bc, $02, $19, $00, $ff, $7f, $ff, $22, $d3, $04, $00, $00
-Jump_0a_714b:
+
+AlbumLoadMessageCard:
 	call DisableLCD
 	xor a
 	ldh [rIE], a
 	ldh [hIECopy], a
 	ld a, $26
 	ld [wCopyBank], a
-	ld hl, Data_0a_7de0
+	ld hl, Data_26_7de0
 	ld de, $9000
 	ld bc, $0100
 	ld a, $0a
@@ -2936,7 +2955,7 @@ Jump_0a_7175:
 	srl a
 	rr c
 	ld b, a
-	ld hl, Data_0a_4800
+	ld hl, MessageFont
 	add hl, bc
 	ld bc, $0010
 	ld a, $0a
@@ -2972,7 +2991,7 @@ Jump_0a_71c6:
 	jr nz, Jump_0a_71c6
 	ld a, $24
 	ld [wCopyBank], a
-	ld hl, Data_0a_5800
+	ld hl, Data_24_5800
 	ld de, wScreenTileRow5Col0
 	ld bc, $0100
 	ld a, $0a
@@ -3078,7 +3097,8 @@ Jump_0a_72ad:
 	or c
 	jr nz, Jump_0a_729f
 	ret
-Jump_0a_72b4:
+
+AlbumMessageCardInput:
 	ld a, $0a
 	call UpdateSoundSequencePlayback
 	ldh a, [hJoypadPressed]
@@ -3131,14 +3151,13 @@ AlbumMemoryPalettes:
 	db $ff, $7f, $99, $36, $4f, $04, $06, $00, $ff, $7f, $00, $00, $00, $00, $00, $00
 	db $ff, $7f, $77, $1a, $4f, $04, $06, $00, $ff, $7f, $99, $36, $4f, $04
 	ds 26, $00
-	db $ff, $7f
-Data_0a_7350:
-	db $d3, $04, $ff, $22, $00, $00, $e0, $7d, $bf, $72, $bf, $3c, $d3, $04, $e0, $7d
-	db $ff, $7f, $2d, $7d, $00, $00, $e0, $7d, $5f, $02, $1f, $00, $00, $00, $e0, $7d
-	db $ff, $7f, $a6, $02, $1d, $00, $e0, $7d, $ff, $7f, $bc, $02, $19, $00, $e0, $7d
-	db $ff, $7f, $a6, $02, $20, $01, $e0, $7d, $ff, $7f, $bc, $02, $19, $00, $ff, $7f
-	db $ff, $22, $d3, $04, $00, $00
-Jump_0a_7396:
+	db $ff, $7f, $d3, $04, $ff, $22, $00, $00, $e0, $7d, $bf, $72, $bf, $3c, $d3, $04
+	db $e0, $7d, $ff, $7f, $2d, $7d, $00, $00, $e0, $7d, $5f, $02, $1f, $00, $00, $00
+	db $e0, $7d, $ff, $7f, $a6, $02, $1d, $00, $e0, $7d, $ff, $7f, $bc, $02, $19, $00
+	db $e0, $7d, $ff, $7f, $a6, $02, $20, $01, $e0, $7d, $ff, $7f, $bc, $02, $19, $00
+	db $ff, $7f, $ff, $22, $d3, $04, $00, $00
+
+AlbumLoadMemoryPage:
 	call SilenceAndDisableLCD
 	xor a
 	ldh [rIE], a
@@ -3148,14 +3167,14 @@ Jump_0a_7396:
 	dwb LoadAlbumMessage
 	ld a, $21
 	ld [wCopyBank], a
-	ld hl, Data_0a_7c00
+	ld hl, Data_21_7c00
 	ld de, $8000
 	ld bc, $0200
 	ld a, $0a
 	call CopyBytesFromBank
 	ld a, $1b
 	ld [wCopyBank], a
-	ld hl, Data_0a_7350
+	ld hl, Data_1b_7350
 	ld de, $8800
 	ld bc, $0400
 	ld a, $0a
@@ -3174,7 +3193,7 @@ Jump_0a_7396:
 	ldh [rSVBK], a
 	ld a, $20
 	ld [wCopyBank], a
-	ld hl, Data_0a_7c40
+	ld hl, Data_20_7c40
 	ld a, $0a
 	call ExpandScreenTilemap
 	ld hl, wObjectState
@@ -3245,7 +3264,7 @@ Jump_0a_7473:
 	sla a
 	rl b
 	ld c, a
-	ld hl, Data_0a_4800
+	ld hl, MessageFont
 	add hl, bc
 	ld bc, $0010
 	ld a, $0a
@@ -3256,7 +3275,8 @@ Jump_0a_7473:
 	ldh [hTemp0], a
 	jr nz, Jump_0a_7473
 	ret
-Jump_0a_749f:
+
+AlbumMemoryPageInput:
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_0a_74b2
@@ -3298,16 +3318,4 @@ Jump_0a_74dd:
 	ld a, $46
 	ldh [hSFX3Request], a
 	ret
-	ds 22, $00
-Data_0a_7500:
-	ds 256, $00
-Data_0a_7600:
-	ds 768, $00
-Data_0a_7900:
-	ds 768, $00
-Data_0a_7c00:
-	ds 64, $00
-Data_0a_7c40:
-	ds 416, $00
-Data_0a_7de0:
-	ds 544, $00
+	ds 2838, $00

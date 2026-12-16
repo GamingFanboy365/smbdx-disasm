@@ -4,9 +4,9 @@
 SECTION "ROM Bank $3d", ROMX[$4000], BANK[$3d]
 
 Data_3d_4000:
-	ds 47, $00
-	INCBIN "data/bank_3d_402f.bin"
-	INCBIN "gfx/bank_3d_45e0.2bpp"
+	INCBIN "gfx/bank_3d_4000.2bpp", $0, $15b0
+Data_3d_55b0:
+	INCBIN "gfx/bank_3d_4000.2bpp", $15b0, $950
 	INCBIN "data/bank_3d_5f00.bin"
 	ds 112, $00
 	INCBIN "data/bank_3d_60d8.bin"

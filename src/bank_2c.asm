@@ -8,11 +8,11 @@ Data_2c_4000:
 Data_2c_4ac0:
 	INCBIN "gfx/bank_2c_4000.2bpp", $ac0, $d60
 Data_2c_5820:
-	INCBIN "data/bank_2c_5820.bin", $0, $9a0
+	INCBIN "gfx/bank_2c_4000.2bpp", $1820, $9a0
 Data_2c_61c0:
-	INCBIN "data/bank_2c_5820.bin", $9a0, $780
+	INCBIN "gfx/bank_2c_4000.2bpp", $21c0, $780
 Data_2c_6940:
-	INCBIN "data/bank_2c_5820.bin", $1120, $7e0
+	INCBIN "gfx/bank_2c_4000.2bpp", $2940, $7e0
 Data_2c_7120:
-	INCBIN "data/bank_2c_5820.bin", $1900, $8ef
-	ds 1521, $00
+	INCBIN "gfx/bank_2c_4000.2bpp", $3120, $8f0
+	ds 1520, $00

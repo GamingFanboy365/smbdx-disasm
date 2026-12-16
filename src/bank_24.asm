@@ -9,6 +9,7 @@ Data_24_4800:
 	INCBIN "gfx/bank_24_4000.2bpp", $800, $800
 Data_24_5000:
 	INCBIN "gfx/bank_24_4000.2bpp", $1000, $800
+Data_24_5800:
 	INCBIN "data/bank_24_5800.bin", $0, $600
 Data_24_5e00:
 	INCBIN "data/bank_24_5800.bin", $600, $5a0
@@ -28,6 +29,5 @@ Data_24_7480:
 	INCBIN "data/bank_24_7480.bin"
 	ds 360, $00
 Data_24_7750:
-	ds 32, $00
-	INCBIN "data/bank_24_7770.bin"
-	ds 609, $00
+	INCBIN "gfx/bank_24_7750.2bpp"
+	ds 608, $00

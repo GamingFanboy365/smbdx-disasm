@@ -8,36 +8,37 @@ ToyBoxScreen:
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_14_4003:
-	dw Jump_14_40b7
-	dw Jump_14_4110
-	dw Jump_14_41d4
-	dw Jump_14_4373
-	dw Jump_14_4584
-	dw Jump_14_48c7
-	dw Jump_14_4ae4
-	dw Jump_14_4b37
-	dw Jump_14_4b6c
-	dw Jump_14_5667
-	dw Jump_14_593f
-	dw Jump_14_5a5f
-	dw Jump_14_5667
-	dw Jump_14_5c58
-	dw Jump_14_5a5f
-	dw Jump_14_668c
+	dw ToyBoxInit
+	dw ToyBoxReload
+	dw ToyBoxMenuInput
+	dw FortuneScreenInit
+	dw FortuneSelectInput
+	dw FortuneShuffle
+	dw FortuneResultInput
+	dw FortuneExtraLifeSlideIn
+	dw FortuneExtraLifeHold
+	dw CalendarInit
+	dw CalendarYearMonthInput
+	dw CalendarRedrawMonth
+	dw CalendarInit
+	dw CalendarDayInput
+	dw CalendarRedrawMonth
+	dw CalendarMemoInit
 	dw Jump_14_6850
 	dw Jump_14_691c
-	dw Jump_14_668c
+	dw CalendarMemoInit
 	dw Jump_14_6a37
 	dw Jump_14_691c
-	dw Jump_14_4fbd
-	dw Jump_14_50b5
+	dw RouletteInit
+	dw RouletteIdle
 	dw RouletteSpin
-	dw Jump_14_5262
-	dw Jump_14_52d4
+	dw RouletteShowCourse
+	dw RouletteCourseInput
 
 ToyBoxPalettes:
 	INCBIN "data/bank_14_4037.bin"
-Jump_14_40b7:
+
+ToyBoxInit:
 	call DisableLCD
 	xor a
 	ldh [rIE], a
@@ -78,25 +79,27 @@ Jump_14_40ef:
 	xor a
 	ld [wToyBoxCursorRow], a
 	call NextSubState
-	jr Jump_14_4118
-Jump_14_4110:
+	jr ToyBoxLoadMenuScreen
+
+ToyBoxReload:
 	call SilenceAndDisableLCD
 	xor a
 	ldh [rIE], a
 	ldh [hIECopy], a
-Jump_14_4118:
+
+ToyBoxLoadMenuScreen:
 	ld a, $75
 	ld [wMusicRequest], a
 	ld a, $22
 	ld [wCopyBank], a
-	ld hl, ToyBoxScreen
+	ld hl, Data_22_4000
 	ld de, $8000
 	ld bc, $1800
 	ld a, $14
 	call CopyBytesFromBank
 	ld a, $22
 	ld [wCopyBank], a
-	ld hl, Data_14_5800
+	ld hl, Data_22_5800
 	ld a, $14
 	call ExpandScreenTilemap
 	ld a, $14
@@ -150,7 +153,8 @@ Data_14_41a4:
 Data_14_41bc:
 	db $70, $6c, $04, $00, $70, $74, $06, $00, $70, $7c, $08, $00, $80, $6c, $0a, $00
 	db $80, $74, $0c, $00, $80, $7c, $0e, $00
-Jump_14_41d4:
+
+ToyBoxMenuInput:
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_14_41eb
@@ -161,7 +165,7 @@ Jump_14_41d4:
 	ld [wVBlankMode], a
 	ld a, $63
 	ldh [hSFX1Request], a
-	jp Jump_14_4286
+	jp ToyBoxDrawMenuSprites
 Jump_14_41eb:
 	bit 0, a
 	jr z, Jump_14_4219
@@ -187,7 +191,7 @@ Jump_14_41eb:
 Jump_14_4212:
 	ldh [hGameSubState], a
 	call PlaySelectSound
-	jr Jump_14_4286
+	jr ToyBoxDrawMenuSprites
 Jump_14_4219:
 	ldh a, [hJoypadPressed]
 	and $30
@@ -210,15 +214,15 @@ Jump_14_4219:
 	ld [wToyBoxCursorCol], a
 	ld a, $30
 	ldh [hSFX2Request], a
-	jr Jump_14_4286
+	jr ToyBoxDrawMenuSprites
 Jump_14_4244:
 	ld a, $47
 	ldh [hSFX1Request], a
-	jr Jump_14_4286
+	jr ToyBoxDrawMenuSprites
 Jump_14_424a:
 	ldh a, [hJoypadPressed]
 	and $c0
-	jr z, Jump_14_4286
+	jr z, ToyBoxDrawMenuSprites
 	ld a, [wToyBoxCursorRow]
 	xor $01
 	ld [wToyBoxCursorRow], a
@@ -243,14 +247,15 @@ Jump_14_424a:
 	ld [wToyBoxCursorRow], a
 	ld a, $30
 	ldh [hSFX2Request], a
-	jr Jump_14_4286
+	jr ToyBoxDrawMenuSprites
 Jump_14_427e:
 	ld a, c
 	ld [wToyBoxCursorCol], a
 Jump_14_4282:
 	ld a, $47
 	ldh [hSFX1Request], a
-Jump_14_4286:
+
+ToyBoxDrawMenuSprites:
 	ld hl, wShadowOAM
 	ld a, [wToyBoxCursorRow]
 	ld c, a
@@ -340,7 +345,8 @@ FortunePalettes:
 	db $e0, $7d, $5f, $02, $1f, $00, $00, $00, $e0, $7d, $ff, $7f, $a6, $02, $1d, $00
 	db $e0, $7d, $ff, $7f, $bc, $02, $19, $00, $e0, $7d, $ff, $7f, $a6, $02, $20, $01
 	db $e0, $7d, $ff, $7f, $bc, $02, $19, $00, $ff, $7f, $ff, $22, $d3, $04, $00, $00
-Jump_14_4373:
+
+FortuneScreenInit:
 	call DisableLCD
 	xor a
 	ldh [rIE], a
@@ -349,7 +355,7 @@ Jump_14_4373:
 	ld [wMusicRequest], a
 	ld a, $23
 	ld [wCopyBank], a
-	ld hl, ToyBoxScreen
+	ld hl, FortuneTiles
 	ld de, $8000
 	ld bc, $1800
 	ld a, $14
@@ -485,7 +491,8 @@ Data_14_4579:
 	INCBIN "data/bank_14_4494.bin", $e5, $5
 Data_14_457e:
 	INCBIN "data/bank_14_4494.bin", $ea, $6
-Jump_14_4584:
+
+FortuneSelectInput:
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_14_4593
@@ -525,7 +532,7 @@ Jump_14_45b4:
 	ld [wSubMenuCursorX], a
 	ld a, $47
 	ldh [hSFX1Request], a
-	jr Jump_14_464e
+	jr FortuneDrawCursor
 Jump_14_45d0:
 	ldh a, [hJoypadPressed]
 	and $30
@@ -548,7 +555,7 @@ Jump_14_45ee:
 	jr nz, Jump_14_4601
 	ld a, [wSubMenuCursorY]
 	cp $02
-	jr nz, Jump_14_464e
+	jr nz, FortuneDrawCursor
 	dec a
 	ld [wSubMenuCursorY], a
 	jr Jump_14_4635
@@ -559,7 +566,7 @@ Jump_14_4601:
 Jump_14_4608:
 	ldh a, [hJoypadPressed]
 	and $c0
-	jr z, Jump_14_464e
+	jr z, FortuneDrawCursor
 	and $80
 	rlc a
 	ld c, a
@@ -568,7 +575,7 @@ Jump_14_4608:
 	add hl, bc
 	ld a, [wSubMenuCursorY]
 	cp [hl]
-	jr z, Jump_14_464e
+	jr z, FortuneDrawCursor
 	cp $00
 	jr nz, Jump_14_462a
 	ld a, $02
@@ -594,7 +601,8 @@ Jump_14_4635:
 	ld [wFortuneSelectPreset], a
 	ld a, $47
 	ldh [hSFX1Request], a
-Jump_14_464e:
+
+FortuneDrawCursor:
 	ld a, [wSubMenuCursorY]
 	sla a
 	ld c, a
@@ -659,14 +667,15 @@ FortuneAttrPointers:
 	INCBIN "data/bank_14_4694.bin", $224, $e
 Data_14_48c6:
 	INCBIN "data/bank_14_4694.bin", $232, $1
-Jump_14_48c7:
+
+FortuneShuffle:
 	ld a, [wFortuneShuffleTimer]
 	and a
-	jr z, Jump_14_4905
+	jr z, FortuneShowResult
 	dec a
 	ld [wFortuneShuffleTimer], a
 	and $07
-	jp nz, Jump_14_464e
+	jp nz, FortuneDrawCursor
 	ld a, [wBGPal2Color1]
 	ld b, a
 	ld a, [wBGPal2Color1Hi]
@@ -685,8 +694,9 @@ Jump_14_48c7:
 	ld [wBGPal2Color2Hi], a
 	ld a, $01
 	ldh [hPalettesDirty], a
-	jp Jump_14_464e
-Jump_14_4905:
+	jp FortuneDrawCursor
+
+FortuneShowResult:
 	call DisableLCD
 	xor a
 	ldh [rIE], a
@@ -733,7 +743,7 @@ Jump_14_4921:
 	pop bc
 	ld a, $28
 	ld [wCopyBank], a
-	ld hl, Data_14_61c0
+	ld hl, Data_28_61c0
 	add hl, bc
 	ld de, wW2Tiles9300
 	ld bc, $0480
@@ -743,7 +753,7 @@ Jump_14_4921:
 	ldh [rSVBK], a
 	ld a, $23
 	ld [wCopyBank], a
-	ld hl, Data_14_7800
+	ld hl, Data_23_7800
 	ld de, wObjectState
 	ld bc, $0240
 	ld a, $14
@@ -942,7 +952,8 @@ Jump_14_4ad2:
 	dec b
 	jr nz, Jump_14_4ad0
 	ret
-Jump_14_4ae4:
+
+FortuneResultInput:
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_14_4af3
@@ -972,18 +983,20 @@ Data_14_4b13:
 	db $18, $68, $20, $02, $10, $70, $22, $02, $20, $70, $24, $02, $18, $78, $26, $02
 	db $28, $78, $28, $02, $18, $80, $2a, $02, $28, $80, $2c, $02, $18, $88, $2e, $02
 	db $28, $88, $30, $02
-Jump_14_4b37:
+
+FortuneExtraLifeSlideIn:
 	ld a, [wFortuneSpriteY]
 	sub $02
 	ld [wFortuneSpriteY], a
 	cp $3c
-	jr nz, Jump_14_4b4f
+	jr nz, FortuneDrawExtraLifeSprite
 	ld a, $29
 	ldh [hSFX2Request], a
 	ld a, $f0
 	ld [wFortuneHoldTimer], a
 	call NextSubState
-Jump_14_4b4f:
+
+FortuneDrawExtraLifeSprite:
 	ld hl, wShadowOAM
 	ld de, Data_14_4b13
 	ld c, $09
@@ -1006,7 +1019,8 @@ Jump_14_4b5b:
 	dec c
 	jr nz, Jump_14_4b5b
 	ret
-Jump_14_4b6c:
+
+FortuneExtraLifeHold:
 	ld a, [wFortuneHoldTimer]
 	dec a
 	ld [wFortuneHoldTimer], a
@@ -1015,13 +1029,14 @@ Jump_14_4b6c:
 	ldh [hGameSubState], a
 	ret
 Jump_14_4b7a:
-	jp Jump_14_4b4f
+	jp FortuneDrawExtraLifeSprite
 
 RoulettePalettes:
 	ds 66, $00
 	INCBIN "data/bank_14_4bbf.bin"
 	ds 480, $00
-Jump_14_4fbd:
+
+RouletteInit:
 	call SilenceAndDisableLCD
 	xor a
 	ldh [rIE], a
@@ -1030,14 +1045,14 @@ Jump_14_4fbd:
 	ldh [rVBK], a
 	ld a, $25
 	ld [wCopyBank], a
-	ld hl, Data_14_7000
+	ld hl, Data_25_7000
 	ld de, $8000
 	ld bc, $0800
 	ld a, $14
 	call CopyBytesFromBank
 	ld a, $17
 	ld [wCopyBank], a
-	ld hl, Data_14_6000
+	ld hl, Data_17_6000
 	ld de, $8800
 	ld bc, $1000
 	ld a, $14
@@ -1074,7 +1089,8 @@ RouletteFrameSprites:
 	db $88, $98, $3e, $01, $88, $a0, $3f, $01, $90, $88, $4c, $01, $90, $90, $4d, $01
 	db $90, $98, $4e, $01, $90, $a0, $4f, $01, $98, $88, $5c, $01, $98, $90, $5d, $01
 	db $98, $98, $5e, $01, $98, $a0, $5f, $01
-Jump_14_50b5:
+
+RouletteIdle:
 	call RouletteSpin
 	ldh a, [hJoypadPressed]
 	bit 1, a
@@ -1086,13 +1102,14 @@ Jump_14_50b5:
 	ret
 Jump_14_50c7:
 	bit 0, a
-	jr z, Jump_14_50d8
+	jr z, RouletteDrawSprites
 	ld a, [wRouletteSteps]
 	inc a
 	ld [wRouletteSteps], a
 	call PlaySelectSound
 	call NextSubState
-Jump_14_50d8:
+
+RouletteDrawSprites:
 	ld de, wShadowOAM
 	ld a, $28
 	ld [de], a
@@ -1211,7 +1228,7 @@ Jump_14_5191:
 	ld a, [hl]
 	ld [wSubMenuTimer], a
 Jump_14_519f:
-	jp Jump_14_50d8
+	jp RouletteDrawSprites
 
 RouletteCourseTilemaps:
 	dwb Data_26_4000
@@ -1280,11 +1297,12 @@ RouletteCoursePalettes:
 	dwb AreaBGPalettes
 	dwb AreaBGPalettes
 	dwb Data_04_4380
-Jump_14_5262:
+
+RouletteShowCourse:
 	ld a, [wSubMenuTimer]
 	dec a
 	ld [wSubMenuTimer], a
-	jp nz, Jump_14_50d8
+	jp nz, RouletteDrawSprites
 	ld a, [wRouletteLevel]
 	ld c, a
 	ld a, [wRouletteWorld]
@@ -1340,7 +1358,8 @@ Jump_14_5262:
 	ldh [hSFX1Request], a
 	call RouletteDrawFrameSprites
 	jp NextSubState
-Jump_14_52d4:
+
+RouletteCourseInput:
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_14_52e3
@@ -1384,7 +1403,8 @@ CalendarPalettes:
 	INCBIN "data/bank_14_5317.bin", $0, $80
 Data_14_5397:
 	INCBIN "data/bank_14_5317.bin", $80, $2d0
-Jump_14_5667:
+
+CalendarInit:
 	call DisableLCD
 	xor a
 	ldh [rIE], a
@@ -1413,7 +1433,7 @@ Jump_14_5667:
 	ld [wCopyBank], a
 	ld a, $02
 	ldh [rSVBK], a
-	ld hl, $5000
+	ld hl, Data_24_5000
 	ld de, wObjectState
 	ld bc, $0800
 	ld a, $14
@@ -1500,7 +1520,8 @@ CalendarNextSubState:
 	ld hl, hGameSubState
 	inc [hl]
 	ret
-Jump_14_5773:
+
+CalendarJumpToNextEntry:
 	ld a, $47
 	ldh [hSFX1Request], a
 	ld a, [wCalendarEntry]
@@ -1557,7 +1578,7 @@ Jump_14_57aa:
 Jump_14_57ca:
 	ld [wCalendarMonth], a
 	call CalendarNextSubState
-	jp Jump_14_5842
+	jp CalendarDrawFieldCursor
 
 CalendarSaveViewDate:
 	ld a, [wCalendarYearHi]
@@ -1590,7 +1611,8 @@ Data_14_5833:
 	dw Data_14_5820
 Data_14_583d:
 	db $2c, $3c, $4c, $5c, $78
-Jump_14_5842:
+
+CalendarDrawFieldCursor:
 	ld hl, wCalendarAnimTimer
 	inc [hl]
 	ld a, [hl]
@@ -1618,7 +1640,6 @@ Jump_14_5855:
 Jump_14_586d:
 	ld a, [hli]
 	bit 7, a
-Data_14_5870:
 	ret nz
 	ld [de], a
 	inc de
@@ -1747,12 +1768,13 @@ JumpTable_14_592f:
 	dw Jump_14_58dd
 	dw CalendarChangeMonth
 Data_14_5939:
-	dw Jump_01ff
+	db $ff, $01
 Data_14_593b:
 	db $ff, $05
 Data_14_593d:
 	db $04, $00
-Jump_14_593f:
+
+CalendarYearMonthInput:
 	ld a, [wSubMenuBlinkState]
 	ld c, a
 	ld hl, wSubMenuBlinkTimer
@@ -1781,7 +1803,7 @@ Jump_14_595f:
 Jump_14_5972:
 	ldh a, [hJoypadPressed]
 	bit 2, a
-	jp nz, Jump_14_5773
+	jp nz, CalendarJumpToNextEntry
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_14_598a
@@ -1789,7 +1811,7 @@ Jump_14_5972:
 	ldh [hSFX1Request], a
 	ld a, $01
 	ldh [hGameSubState], a
-	jp Jump_14_5842
+	jp CalendarDrawFieldCursor
 Jump_14_598a:
 	bit 0, a
 	jr z, Jump_14_59d0
@@ -1820,7 +1842,7 @@ Jump_14_598a:
 	ldh [hGameSubState], a
 	ld [wPopupChoice], a
 	call RumbleShort
-	jp Jump_14_5842
+	jp CalendarDrawFieldCursor
 Jump_14_59d0:
 	ldh a, [hJoypadPressed]
 	ld c, a
@@ -1835,7 +1857,7 @@ Jump_14_59d0:
 	jr z, Jump_14_59ec
 	dec a
 	ld [wSubMenuTimer], a
-	jp Jump_14_5842
+	jp CalendarDrawFieldCursor
 Jump_14_59ec:
 	ld a, c
 	and $80
@@ -1846,7 +1868,7 @@ Jump_14_59ec:
 	ldh [hSFX1Request], a
 	call CalendarSaveViewDate
 	call CalendarNextSubState
-	jp Jump_14_5842
+	jp CalendarDrawFieldCursor
 Jump_14_5a01:
 	ldh a, [hJoypadPressed]
 	and $30
@@ -1871,7 +1893,7 @@ Jump_14_5a22:
 	ld a, $47
 	ldh [hSFX1Request], a
 Jump_14_5a29:
-	jp Jump_14_5842
+	jp CalendarDrawFieldCursor
 	db $00, $03, $03, $06, $01, $04, $06, $02, $05, $00, $03, $05, $00, $03, $04, $00
 	db $02, $05, $00, $03, $06, $01, $04, $06
 
@@ -1880,7 +1902,8 @@ CalendarFirstWeekdayTable:
 
 CalendarMonthLengths:
 	db $31, $28, $31, $30, $31, $30, $31, $31, $30, $31, $30, $31, $29
-Jump_14_5a5f:
+
+CalendarRedrawMonth:
 	call CalendarDrawYearMonth
 	call CalendarBuildMonth
 	ld a, $01
@@ -1890,7 +1913,7 @@ Jump_14_5a5f:
 	jr nz, Jump_14_5a77
 	ld a, $0a
 	ldh [hGameSubState], a
-	jp Jump_14_5842
+	jp CalendarDrawFieldCursor
 Jump_14_5a77:
 	ld a, [wCalendarCursorWeek]
 	and a
@@ -2169,7 +2192,8 @@ Jump_14_5c51:
 	jr nz, Jump_14_5c29
 	ld c, $ff
 	ret
-Jump_14_5c58:
+
+CalendarDayInput:
 	call CalendarDrawDayCursor
 	ldh a, [hJoypadPressed]
 	bit 1, a
@@ -2760,7 +2784,6 @@ Jump_14_5fec:
 	ld [bc], a
 	inc bc
 	ld a, $a0
-Data_14_6000:
 	ld [bc], a
 	inc bc
 	ldh a, [hTemp0]
@@ -3041,7 +3064,6 @@ Jump_14_61b6:
 	call CalendarMemoCopyDigitTile
 	ld c, $00
 	ldh a, [hTemp5]
-Data_14_61c0:
 	and $0f
 	ld de, wVRAMBufferPlus79
 	call CalendarMemoCopyDigitTile
@@ -3280,7 +3302,8 @@ Data_14_63e5:
 	INCBIN "data/bank_14_633c.bin", $a9, $13f
 Data_14_6524:
 	INCBIN "data/bank_14_633c.bin", $1e8, $168
-Jump_14_668c:
+
+CalendarMemoInit:
 	call DisableLCD
 	xor a
 	ldh [rIE], a
@@ -3344,7 +3367,7 @@ Jump_14_66bd:
 	ld [wCopyBank], a
 	ld a, $02
 	ldh [rSVBK], a
-	ld hl, Data_14_5870
+	ld hl, Data_3a_5870
 	ld de, wObjectState
 	ld bc, $0800
 	ld a, $14
@@ -3830,13 +3853,13 @@ RankingTable:
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_14_6ac2:
-	dw Jump_14_6b76
+	dw RankingTableInit
 	dw Jump_14_6ba1
-	dw Jump_14_7123
-	dw Jump_14_724f
-	dw Jump_14_7123
+	dw RankingTableInput
+	dw RankingRecordsInit
+	dw RankingTableInput
 	dw Jump_14_6ba1
-	dw Jump_14_7213
+	dw RankingTableSavePromptInput
 
 RankingTableCopyTilemapHDMA:
 	ld a, $01
@@ -3859,7 +3882,8 @@ RankingTableCopyTilemapHDMA:
 
 RankingTablePalettes:
 	INCBIN "data/bank_14_6af6.bin"
-Jump_14_6b76:
+
+RankingTableInit:
 	ld a, $ff
 	ld [wMusicRequest], a
 	call SilenceAndDisableLCD
@@ -3877,13 +3901,14 @@ Jump_14_6b76:
 	ld [wPopupContext], a
 	ld [wPopupWindowVariant], a
 	call RankingTableNextSubState
-	jr Jump_14_6ba9
+	jr RankingTableLoadScreen
 Jump_14_6ba1:
 	call SilenceAndDisableLCD
 	xor a
 	ldh [rIE], a
 	ldh [hIECopy], a
-Jump_14_6ba9:
+
+RankingTableLoadScreen:
 	xor a
 	ld [wPopupChoice], a
 	ld [wPopupWindowVariant], a
@@ -4585,7 +4610,8 @@ Jump_14_711c:
 	ld [hli], a
 	ld [hl], b
 	ret
-Jump_14_7123:
+
+RankingTableInput:
 	call RankingTableBlinkPageArrow
 	ldh a, [hJoypadPressed]
 	bit 1, a
@@ -4729,7 +4755,8 @@ RankingTableDrawSaveCursor:
 	ld a, $04
 	ld [hl], a
 	ret
-Jump_14_7213:
+
+RankingTableSavePromptInput:
 	call RankingTableBlinkNewEntries
 	call RankingTableDrawSaveCursor
 	ldh a, [hJoypadPressed]
@@ -4763,7 +4790,8 @@ Jump_14_724b:
 	xor a
 	ldh [hGameSubState], a
 	ret
-Jump_14_724f:
+
+RankingRecordsInit:
 	call SilenceAndDisableLCD
 	xor a
 	ldh [rIE], a
@@ -4803,7 +4831,7 @@ Jump_14_724f:
 	ldh [rSVBK], a
 	ld a, $0e
 	ld [wCopyBank], a
-	ld hl, Data_14_5800
+	ld hl, ChallengeGridTilemap
 	ld a, $14
 	call ExpandScreenTilemap
 	ld hl, wScreenTileRow0Col20
@@ -4823,7 +4851,7 @@ Jump_14_72c1:
 	call RankingTableCopyTilemapHDMA
 	ld a, $0e
 	ld [wCopyBank], a
-	ld hl, $5ad0
+	ld hl, ChallengeMenuPalettes
 	ld de, wBGPalettes
 	ld bc, $0038
 	ld a, $14
@@ -5132,9 +5160,7 @@ Jump_14_74f5:
 	ld a, $01
 	ldh [hPalettesDirty], a
 	ret
-	ds 774, $00
-Data_14_7800:
-	ds 448, $00
+	ds 1222, $00
 Data_14_79c0:
 	ds 192, $00
 Data_14_7a80:

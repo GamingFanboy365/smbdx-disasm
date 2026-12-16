@@ -7,6 +7,9 @@ SECTION "ROM Bank $23", ROMX[$4000], BANK[$23]
 FortuneTiles:
 	INCBIN "gfx/bank_23_4000.2bpp"
 	ds 96, $00
-	INCBIN "data/bank_23_6ee0.bin"
-	ds 225, $00
-	INCBIN "data/bank_23_6fe0.bin"
+	INCBIN "gfx/bank_23_6ee0.2bpp"
+	ds 224, $00
+	INCBIN "gfx/bank_23_6fe0.2bpp"
+	INCBIN "data/bank_23_7000.bin", $0, $800
+Data_23_7800:
+	INCBIN "data/bank_23_7000.bin", $800, $800

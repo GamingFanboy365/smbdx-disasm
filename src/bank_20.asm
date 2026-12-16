@@ -6,5 +6,7 @@ SECTION "ROM Bank $20", ROMX[$4000], BANK[$20]
 	INCBIN "data/bank_20_4000.bin", $0, $3b40
 
 EndingTargetPalettes:
-	INCBIN "data/bank_20_4000.bin", $3b40, $3d0
+	INCBIN "data/bank_20_4000.bin", $3b40, $100
+Data_20_7c40:
+	INCBIN "data/bank_20_4000.bin", $3c40, $2d0
 	ds 240, $00

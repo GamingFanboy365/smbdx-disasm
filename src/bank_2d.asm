@@ -4,16 +4,15 @@
 SECTION "ROM Bank $2d", ROMX[$4000], BANK[$2d]
 
 Data_2d_4000:
-	ds 23, $00
-	INCBIN "data/bank_2d_4017.bin", $0, $7d9
+	INCBIN "gfx/bank_2d_4000.2bpp", $0, $7f0
 Data_2d_47f0:
-	INCBIN "data/bank_2d_4017.bin", $7d9, $9d0
+	INCBIN "gfx/bank_2d_4000.2bpp", $7f0, $9d0
 Data_2d_51c0:
-	INCBIN "data/bank_2d_4017.bin", $11a9, $990
+	INCBIN "gfx/bank_2d_4000.2bpp", $11c0, $990
 Data_2d_5b50:
-	INCBIN "data/bank_2d_4017.bin", $1b39, $ab0
+	INCBIN "gfx/bank_2d_4000.2bpp", $1b50, $ab0
 Data_2d_6600:
-	INCBIN "data/bank_2d_4017.bin", $25e9, $a50
+	INCBIN "gfx/bank_2d_4000.2bpp", $2600, $a50
 Data_2d_7050:
-	INCBIN "data/bank_2d_4017.bin", $3039, $d30
+	INCBIN "gfx/bank_2d_4000.2bpp", $3050, $d30
 	ds 640, $00

@@ -29,11 +29,11 @@ Data_28_5950:
 Data_28_5c20:
 	INCBIN "data/bank_28_5c20.bin", $0, $2d0
 Data_28_5ef0:
-	INCBIN "data/bank_28_5c20.bin", $2d0, $eb0
-	ds 80, $00
-	INCBIN "data/bank_28_6df0.bin"
+	INCBIN "data/bank_28_5c20.bin", $2d0, $2d0
+Data_28_61c0:
+	INCBIN "gfx/bank_28_61c0.2bpp"
 	ds 96, $00
-	INCBIN "data/bank_28_78a0.bin"
-	ds 175, $00
-	INCBIN "data/bank_28_796e.bin"
-	ds 1616, $00
+	INCBIN "gfx/bank_28_78a0.2bpp"
+	ds 160, $00
+	INCBIN "gfx/bank_28_7960.2bpp"
+	ds 1600, $00

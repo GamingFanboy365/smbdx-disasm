@@ -2930,7 +2930,6 @@ Jump_11_57e9:
 	ld [wScreenStep], a
 	ld a, $20
 	ld [wFadeTimer], a
-Data_11_5800:
 	ld a, $1c
 	ldh [hGameState], a
 	ret
@@ -3036,7 +3035,7 @@ BuildChallengeLevelGrid:
 	ldh [rSVBK], a
 	ld a, $0e
 	ld [wCopyBank], a
-	ld hl, Data_11_5800
+	ld hl, ChallengeGridTilemap
 	ld de, wChallengeGridTiles
 	ld bc, $02d0
 	ld a, $11

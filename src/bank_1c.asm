@@ -14,5 +14,6 @@ ChallengeMissPalettes:
 
 YoshiHatchPalettes:
 	INCBIN "data/bank_1c_7000.bin", $5e0, $40
+Data_1c_7620:
 	INCBIN "gfx/bank_1c_7620.2bpp"
 	ds 512, $00

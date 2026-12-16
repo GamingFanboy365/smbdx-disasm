@@ -4,11 +4,18 @@
 SECTION "ROM Bank $3b", ROMX[$4000], BANK[$3b]
 
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
-	INCBIN "data/bank_3b_400a.bin"
+	INCBIN "data/bank_3b_400a.bin", $0, $1946
+Data_3b_5950:
+	INCBIN "data/bank_3b_400a.bin", $1946, $168
 	ds 360, $00
+Data_3b_5c20:
 	INCBIN "data/bank_3b_5c20.bin"
 	ds 91, $00
-	INCBIN "data/bank_3b_5e2a.bin"
+	INCBIN "data/bank_3b_5e2a.bin", $0, $c6
+Data_3b_5ef0:
+	INCBIN "data/bank_3b_5e2a.bin", $c6, $249
 	ds 77, $00
-	INCBIN "data/bank_3b_6186.bin"
+	INCBIN "data/bank_3b_6186.bin", $0, $3a
+Data_3b_61c0:
+	INCBIN "data/bank_3b_6186.bin", $3a, $3c8
 	ds 6776, $00

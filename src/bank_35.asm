@@ -4,11 +4,10 @@
 SECTION "ROM Bank $35", ROMX[$4000], BANK[$35]
 
 Data_35_4000:
-	ds 22, $00
-	INCBIN "data/bank_35_4016.bin", $0, $a4a
+	INCBIN "gfx/bank_35_4000.2bpp", $0, $a60
 Data_35_4a60:
-	INCBIN "data/bank_35_4016.bin", $a4a, $684
-	ds 284, $00
+	INCBIN "gfx/bank_35_4000.2bpp", $a60, $690
+	ds 272, $00
 	INCBIN "data/bank_35_5200.bin"
 	ds 84, $00
 	INCBIN "data/bank_35_5416.bin"

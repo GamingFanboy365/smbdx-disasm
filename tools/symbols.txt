@@ -2926,3 +2926,104 @@
 00:070e GameState_LoadBooRace          ; state $35: set up the You vs Boo race screen, course and time
 00:0784 GameState_PlayBooRace          ; state $36: player, coins and race timer each frame
 00:0c04 GameState_AfterCastleScreen    ; state $3a
+
+; Toy Box, printer / Mystery Room and Album screens (substate handlers and helpers)
+14:40b7 ToyBoxInit                     ; substate 0: clears RAM, loads save, finds egg course, sets default calendar date (1999/05)
+14:4110 ToyBoxReload                   ; substate 1: silence + LCD off then falls into the menu screen load
+14:4118 ToyBoxLoadMenuScreen           ; loads 22:4000 tiles, 22:5800 tilemap, ToyBoxPalettes, enables LCD
+14:41d4 ToyBoxMenuInput                ; substate 2: B exits to state $18, A enters item via ToyBoxItemSubStates, D-pad moves
+14:4286 ToyBoxDrawMenuSprites          ; draws cursor, egg and Mystery Room sprites
+14:4373 FortuneScreenInit              ; substate 3: loads bank $23 screen maps, FortunePalettes, popup window
+14:4584 FortuneSelectInput             ; substate 4: B back, A starts shuffle, SELECT/D-pad move card cursor
+14:464e FortuneDrawCursor              ; draws the 12-sprite animated selection cursor
+14:48c7 FortuneShuffle                 ; substate 5: rotates BG palette 2 colours while wFortuneShuffleTimer runs
+14:4905 FortuneShowResult              ; random result via FortuneResultThresholds, loads card tiles/attrs/text/palettes
+14:4ae4 FortuneResultInput             ; substate 6: B back to menu, A opens print popup (state $2e)
+14:4b37 FortuneExtraLifeSlideIn        ; substate 7: slides FortuneExtraLifeSprites up to Y $3c
+14:4b4f FortuneDrawExtraLifeSprite     ; copies 9 OAM entries offset by wFortuneSpriteY
+14:4b6c FortuneExtraLifeHold           ; substate 8: waits wFortuneHoldTimer then back to substate 6
+14:4fbd RouletteInit                   ; substate $15: loads 25:7000/17:6000 tiles, RoulettePalettes
+14:50b5 RouletteIdle                   ; substate $16: spins slowly, A starts the 8-step spin
+14:50d8 RouletteDrawSprites            ; world/level digit sprites + 38 entries from 14:501d
+14:5262 RouletteShowCourse             ; substate $18: loads the course tilemap/palette through RouletteCourseTilemaps/RouletteCoursePalettes
+14:52d4 RouletteCourseInput            ; substate $19: B back, A clears palettes and spins again
+14:5667 CalendarInit                   ; substates 9/12: bank $24 tiles, CalendarScreenTilemap, palettes, popup window
+14:593f CalendarYearMonthInput         ; substate 10: edit year/month, SELECT jumps to next marked date, A goes to day selection
+14:5842 CalendarDrawFieldCursor        ; blinking field cursor from CalendarFieldCursorPtrs / CalendarFieldArrowX
+14:5773 CalendarJumpToNextEntry        ; SELECT: cycle wCalendarEntry to the next used diary entry
+14:5a5f CalendarRedrawMonth            ; substates 11/14: redraw year/month and day grid
+14:5c58 CalendarDayInput               ; substate 13: day cursor; B returns to field editing with window maps entry 3
+14:668c CalendarMemoInit               ; substates 15/18: memo page tilemap, digits, stamp, message, palettes
+14:6b76 RankingTableInit               ; ranking substate 0: clear RAM, load save, then load screen
+14:6ba9 RankingTableLoadScreen         ; bank $31 tiles by HDMA, build screen, RankingTablePalettes
+14:7123 RankingTableInput              ; ranking substates 2/4: B exits, left/right page, A opens popup
+14:724f RankingRecordsInit             ; ranking substate 3: records map page from bank $0e (0e:5800 tilemap, 0e:5ad0 palettes)
+14:7213 RankingTableSavePromptInput    ; ranking substate 6: choose save yes/no, SaveRankingTable
+15:4249 PrintPopupSlideIn              ; substate 0: wWindowY -= 2 until $78, then substate 1; falls into label drawing
+15:4257 PrintPopupDrawLabels           ; selects label OAM lists (4237 table / 40f7 / 41f7) and copies 16 sprites with Y += wWindowY
+15:4286 CopyPopupLabelSprites          ; loop b=16 copying (Y+c,X,tile,attr) to wShadowOAM
+15:4297 PrintPopupInput                ; substate 1: B closes, A runs left choice / print / delete, left-right moves wPopupChoice
+15:4432 PrintPopupSlideOut             ; substate 2: wWindowY += 2 until $90, then restore wPopupReturnState/SubState
+15:4ea1 MessageEntryInit               ; substate 3: loads font bank $25, screen 15:4449, Latin keyboard, palettes
+15:4ffa MessageEntryUpdate             ; substate 4: joypad, cursor tables 4fdd.., MessageEntryPressKey, cursor sprites
+15:57e2 PrintStart                     ; substate 5: clears printer vars, sheets 1, palette $e4, exposure $7f, pages from wPrintPageCount, margins
+15:5830 PrintSendInitPacket            ; substate 7: PrinterTrySendInit, handles cancel
+15:588f PrintSendImageData             ; substate 8: PrinterTrySendImageData with wPrintBandCount
+15:58eb PrintSendPrintPacket           ; substate 9: PrinterTrySendPrint
+15:5b11 PrintWaitPageDone              ; substate $0a: waits for status bits 1/3 clear, counts down wPrintPagesLeft
+15:5b71 PrintWaitFrames                ; substate $0b: 6 frames then wPrintNextSubState
+15:5ccc PrintShowError                 ; substate $0c: error sprites by wPrinterErrorCode (table 5cc4)
+15:5cfc CopyOAMListUntilFF             ; copies 4-byte sprite entries from de to hl until $ff
+15:560d PrintNextPage                  ; substate $0e: per wPopupContext (table 5616) prepare next page or return
+15:56f2 MysteryRoomPrintNextPage       ; item table 56f6 for wPopupContext 5
+15:60b2 PrinterStartPacket             ; sets busy, writes first magic byte to rSB and starts the serial transfer
+15:62ce PrinterReadStatusByte          ; reply state 7: stores rSB as wPrinterStatus
+15:613a PrinterRenderBand              ; builds 40 tiles of the current band into wPrinterBandTiles
+15:63ea MysteryRoomInit                ; substate 0: picks first unlocked item, sets cursor
+15:642a MysteryRoomReload              ; substate 1: reload save data then MysteryRoomLoadScreen
+15:6438 MysteryRoomLoadScreen          ; loads 3c:4000 tiles ($1700) and 3c:5700 tilemap, icons, palettes
+15:667f MysteryRoomDrawIconTileRow     ; copies icon tile ids skipping $7f
+15:66b3 MysteryRoomDrawIconAttrRow     ; copies icon attrs to VRAM1 skipping $ff
+15:6855 MysteryRoomSelectItem          ; substate 2: B exits to state $2d, A opens item, Select cycles, D-pad uses neighbor tables
+15:6937 MysteryRoomDrawCursor          ; cursor sprites from 67ed/67f5/67fd and bonus sprites 6805
+15:6974 MysteryRoomDrawBonusSprites    ; 20 sprites from 6805
+15:6aec MysteryRoomLoadItemScreen      ; substate 3: loads item print tiles (saved to WRAM2), preview tiles, tilemaps, palettes
+15:7483 MysteryRoomItemScreen          ; substate 4: melody, B back to select (saves), item input, arrow sprites
+15:74b2 MysteryRoomDrawArrows          ; 2 sprites from 747b
+15:74e3 MysteryRoomOpenPopup           ; sets wPopupChoice, return state, goes to state $2e PrintPopup
+15:7201 LoadItem2Tilemap               ; bank $3f table 71ce
+15:7367 LoadItem6Tilemap               ; table 7321
+15:6e9a BuildBannerTilemap             ; item 0: measure message, draw design, first big letter
+15:7191 LoadItem1FirstPage             ; item 1: page count and first page from 7178/7187
+15:72d0 LoadItem5FirstPage             ; item 5: page count and first page from 72bc/72c8
+0a:4ec6 AlbumInit                      ; substate 0: disable LCD, clear wAlbumPage block, load global save, unlock check, then falls into page load
+0a:4f18 AlbumReloadPage                ; substate 1: disable LCD then AlbumLoadPage
+0a:4f20 AlbumLoadPage                  ; builds page tilemap, loads bank $21 page tiles and thumbnails, palettes, LCD on
+0a:5013 AlbumShadePage0                ; palette 4/5 over locked/new page-0 thumbnails via AlbumPage0SlotOffsets
+0a:50a9 AlbumShadePage12               ; same for pages 1/2 (AlbumPage12SlotOffsets)
+0a:512f AlbumShadePage34               ; same for quarters (AlbumPage34SlotOffsets)
+0a:51c3 AlbumLoadThumbsPage0           ; placeholder tiles 17:7000/17:7200 per picture
+0a:5228 AlbumLoadThumbsPage12          ; placeholder tiles 17:7400/17:7500
+0a:52b2 AlbumLoadThumbsPage34          ; quarter tiles from bank $21 or placeholders 17:7600/17:7900
+0a:53f8 AlbumPageInput                 ; substate 2: B exits, A views picture, d-pad moves cursor / turns page
+0a:5599 AlbumStartPageTurn             ; draws AlbumPageEdgeTiles, starts BG HDMA, resets wAlbumDMAPicture/wAlbumSlideFrame
+0a:5c31 AlbumDrawCursor                ; computes wAlbumPicture from the grid, writes cursor OAM, cycles cursor palette
+0a:5cc4 AlbumCycleCursorPalette        ; copies AlbumCursorPalettePtrs[(frame>>1)&$0e] to OBJ palette 0
+0a:5d97 AlbumPageTurn                  ; substate 3: 20 slide frames then back to substate 2
+0a:5df0 AlbumQueueDMAPage0             ; AlbumQueuePictureDMA for page 0
+0a:5ee7 AlbumQueueDMAPage12            ; AlbumQueuePictureDMA for pages 1/2
+0a:5fec AlbumQueueDMAPage34            ; AlbumQueuePictureDMA for pages 3/4
+0a:6c67 AlbumLoadPictureView           ; substate 4: loads picture tiles/tilemap/palettes via AlbumPictureTilesPtrs/AlbumPictureTilemapPtrs and...
+0a:6e7f AlbumLoadPrintData             ; copies print tiles to WRAM2 and expands print tilemap (AlbumPrintTilesPtrs/AlbumPrintTilemapPtrs)
+0a:6f7e AlbumPictureViewInput          ; substate 5: B back to page, A opens popup
+0a:702c AlbumPopupSlideIn              ; substate 6: window Y -2 per frame to $78
+0a:703a AlbumDrawPopupSprites          ; writes AlbumPopupSprites0/1 to OAM relative to wWindowY
+0a:7060 AlbumPopupInput                ; substate 7: choice 1 -> printer state $2e, choice 0 -> message-card screen (substate 9)
+0a:70ba AlbumPopupSlideOut             ; substate 8: window back to $90 then substate 5
+0a:714b AlbumLoadMessageCard           ; substate 9: frame tiles 26:7de0, message text tiles, overlay frame maps from bank $24
+0a:72b4 AlbumMessageCardInput          ; substate 10: left/right cycles wAlbumOverlayIndex (3 frames + none), A prints
+0a:7396 AlbumLoadMemoryPage            ; substate 11: page 5 (memory page) with 20:7c40 tilemap and message text
+0a:749f AlbumMemoryPageInput           ; substate 12: B exits, A prints, right returns to page 0
+15:5d92 PrinterCheckPacketDoneDeadTail ; unreachable: follows scf / ret, falls into the next block
+15:60b1 PrinterSetupPacketDeadRet     ; unreachable ret after jp PrinterSetupPacket
+15:6315 PrinterSerialResetUnused       ; unreachable: clears rSC/rSB after a ret

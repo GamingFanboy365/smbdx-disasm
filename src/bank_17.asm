@@ -4,11 +4,18 @@
 SECTION "ROM Bank $17", ROMX[$4000], BANK[$17]
 
 Data_17_4000:
-	INCBIN "gfx/bank_17_4000.2bpp"
-	INCBIN "data/bank_17_7200.bin"
-	INCBIN "gfx/bank_17_7400.2bpp"
-	INCBIN "data/bank_17_74c0.bin"
-	INCBIN "gfx/bank_17_7500.2bpp"
-	INCBIN "data/bank_17_75c0.bin"
-	INCBIN "gfx/bank_17_7600.2bpp"
-	INCBIN "data/bank_17_78a0.bin"
+	INCBIN "gfx/bank_17_4000.2bpp", $0, $2000
+Data_17_6000:
+	INCBIN "gfx/bank_17_4000.2bpp", $2000, $1000
+Data_17_7000:
+	INCBIN "gfx/bank_17_4000.2bpp", $3000, $200
+Data_17_7200:
+	INCBIN "gfx/bank_17_4000.2bpp", $3200, $200
+Data_17_7400:
+	INCBIN "gfx/bank_17_4000.2bpp", $3400, $100
+Data_17_7500:
+	INCBIN "gfx/bank_17_4000.2bpp", $3500, $100
+Data_17_7600:
+	INCBIN "gfx/bank_17_4000.2bpp", $3600, $300
+Data_17_7900:
+	INCBIN "gfx/bank_17_4000.2bpp", $3900, $700

@@ -14,9 +14,6 @@ GFX := \
 	gfx/bank_0f_5da0.2bpp \
 	gfx/bank_16_6000.2bpp \
 	gfx/bank_17_4000.2bpp \
-	gfx/bank_17_7400.2bpp \
-	gfx/bank_17_7500.2bpp \
-	gfx/bank_17_7600.2bpp \
 	gfx/bank_18_4000.2bpp \
 	gfx/bank_19_4000.2bpp \
 	gfx/bank_1a_4000.2bpp \
@@ -25,31 +22,40 @@ GFX := \
 	gfx/bank_1c_4000.2bpp \
 	gfx/bank_1c_7620.2bpp \
 	gfx/bank_1e_4000.2bpp \
-	gfx/bank_1e_7040.2bpp \
 	gfx/bank_21_4000.2bpp \
 	gfx/bank_22_4000.2bpp \
 	gfx/bank_22_5ad0.2bpp \
-	gfx/bank_22_6e80.2bpp \
 	gfx/bank_23_4000.2bpp \
+	gfx/bank_23_6ee0.2bpp \
+	gfx/bank_23_6fe0.2bpp \
 	gfx/bank_24_4000.2bpp \
+	gfx/bank_24_7750.2bpp \
 	gfx/bank_25_4000.2bpp \
 	gfx/bank_26_7de0.2bpp \
+	gfx/bank_28_61c0.2bpp \
+	gfx/bank_28_78a0.2bpp \
+	gfx/bank_28_7960.2bpp \
 	gfx/bank_29_4000.2bpp \
 	gfx/bank_2a_4000.2bpp \
 	gfx/bank_2b_4000.2bpp \
 	gfx/bank_2c_4000.2bpp \
+	gfx/bank_2d_4000.2bpp \
+	gfx/bank_2e_4000.2bpp \
+	gfx/bank_2e_63f0.2bpp \
+	gfx/bank_2f_4000.2bpp \
+	gfx/bank_2f_5fb0.2bpp \
+	gfx/bank_30_4000.2bpp \
 	gfx/bank_31_4000.2bpp \
 	gfx/bank_34_4000.2bpp \
-	gfx/bank_34_6840.2bpp \
+	gfx/bank_35_4000.2bpp \
 	gfx/bank_36_4000.2bpp \
 	gfx/bank_38_4000.2bpp \
-	gfx/bank_38_56b0.2bpp \
 	gfx/bank_3a_4870.2bpp \
 	gfx/bank_3a_5870.2bpp \
 	gfx/bank_3a_6e80.2bpp \
 	gfx/bank_3c_4000.2bpp \
 	gfx/bank_3c_59d0.2bpp \
-	gfx/bank_3d_45e0.2bpp \
+	gfx/bank_3d_4000.2bpp \
 
 DATA := \
 	data/bank_01_7500.bin \
@@ -87,7 +93,7 @@ DATA := \
 	data/bank_0b_6ec0.bin \
 	data/bank_0c_4000.bin \
 	data/bank_0d_4000.bin \
-	data/bank_0e_5ad0.bin \
+	data/bank_0e_5800.bin \
 	data/bank_0e_7000.bin \
 	data/bank_0e_739a.bin \
 	data/bank_0e_74a0.bin \
@@ -141,10 +147,6 @@ DATA := \
 	data/bank_15_6482.bin \
 	data/bank_15_66dd.bin \
 	data/bank_16_400e.bin \
-	data/bank_17_7200.bin \
-	data/bank_17_74c0.bin \
-	data/bank_17_75c0.bin \
-	data/bank_17_78a0.bin \
 	data/bank_18_7000.bin \
 	data/bank_18_7281.bin \
 	data/bank_18_7a5a.bin \
@@ -161,22 +163,18 @@ DATA := \
 	data/bank_1b_7752.bin \
 	data/bank_1c_7000.bin \
 	data/bank_1d_4c2f.bin \
-	data/bank_1e_50e0.bin \
 	data/bank_1f_4101.bin \
 	data/bank_1f_569a.bin \
 	data/bank_1f_5d8f.bin \
 	data/bank_20_4000.bin \
 	data/bank_22_5800.bin \
-	data/bank_22_5f80.bin \
 	data/bank_22_7bb0.bin \
-	data/bank_23_6ee0.bin \
-	data/bank_23_6fe0.bin \
+	data/bank_23_7000.bin \
 	data/bank_24_5800.bin \
 	data/bank_24_6c10.bin \
 	data/bank_24_6ee0.bin \
 	data/bank_24_71b0.bin \
 	data/bank_24_7480.bin \
-	data/bank_24_7770.bin \
 	data/bank_26_4000.bin \
 	data/bank_26_420e.bin \
 	data/bank_26_47b6.bin \
@@ -204,16 +202,7 @@ DATA := \
 	data/bank_28_4000.bin \
 	data/bank_28_5b89.bin \
 	data/bank_28_5c20.bin \
-	data/bank_28_6df0.bin \
-	data/bank_28_78a0.bin \
-	data/bank_28_796e.bin \
-	data/bank_2c_5820.bin \
-	data/bank_2d_4017.bin \
-	data/bank_2e_4016.bin \
-	data/bank_2e_6410.bin \
-	data/bank_2f_4000.bin \
-	data/bank_2f_5fd0.bin \
-	data/bank_30_402e.bin \
+	data/bank_30_5fb0.bin \
 	data/bank_30_6820.bin \
 	data/bank_30_7090.bin \
 	data/bank_30_72bf.bin \
@@ -233,8 +222,6 @@ DATA := \
 	data/bank_33_76ea.bin \
 	data/bank_33_782c.bin \
 	data/bank_33_78be.bin \
-	data/bank_34_54b0.bin \
-	data/bank_35_4016.bin \
 	data/bank_35_5200.bin \
 	data/bank_35_5416.bin \
 	data/bank_35_5466.bin \
@@ -256,7 +243,6 @@ DATA := \
 	data/bank_37_6647.bin \
 	data/bank_37_6760.bin \
 	data/bank_37_755c.bin \
-	data/bank_38_50d0.bin \
 	data/bank_39_4000.bin \
 	data/bank_39_41d9.bin \
 	data/bank_39_42d0.bin \
@@ -289,7 +275,6 @@ DATA := \
 	data/bank_3b_6186.bin \
 	data/bank_3c_5700.bin \
 	data/bank_3c_58e0.bin \
-	data/bank_3d_402f.bin \
 	data/bank_3d_5f00.bin \
 	data/bank_3d_60d8.bin \
 	data/bank_3d_639a.bin \
@@ -317,26 +302,28 @@ gfx/bank_00_001b.2bpp: TRIM := 14
 gfx/bank_00_0061.2bpp: TRIM := 15
 gfx/bank_01_7600.2bpp: TRIM := 8
 gfx/bank_01_7c00.2bpp: TRIM := 4
-gfx/bank_0e_4000.2bpp: TRIM := 3
 gfx/bank_0e_5b50.2bpp: TRIM := 5
 gfx/bank_0f_4800.2bpp: TRIM := 8
-gfx/bank_17_7400.2bpp: TRIM := 4
-gfx/bank_17_7500.2bpp: TRIM := 4
-gfx/bank_17_7600.2bpp: TRIM := 6
 gfx/bank_1c_7620.2bpp: TRIM := 2
-gfx/bank_1e_4000.2bpp: TRIM := 2
-gfx/bank_1e_7040.2bpp: TRIM := 4
-gfx/bank_22_5ad0.2bpp: TRIM := 5
-gfx/bank_22_6e80.2bpp: TRIM := 13
+gfx/bank_22_5ad0.2bpp: TRIM := 2
 gfx/bank_23_4000.2bpp: TRIM := 8
+gfx/bank_23_6ee0.2bpp: TRIM := 14
+gfx/bank_23_6fe0.2bpp: TRIM := 14
+gfx/bank_24_7750.2bpp: TRIM := 11
+gfx/bank_28_61c0.2bpp: TRIM := 8
+gfx/bank_28_78a0.2bpp: TRIM := 14
+gfx/bank_28_7960.2bpp: TRIM := 10
 gfx/bank_29_4000.2bpp: TRIM := 5
 gfx/bank_2b_4000.2bpp: TRIM := 5
-gfx/bank_2c_4000.2bpp: TRIM := 14
-gfx/bank_34_4000.2bpp: TRIM := 5
-gfx/bank_34_6840.2bpp: TRIM := 14
+gfx/bank_2c_4000.2bpp: TRIM := 15
+gfx/bank_2d_4000.2bpp: TRIM := 8
+gfx/bank_2e_63f0.2bpp: TRIM := 11
+gfx/bank_2f_4000.2bpp: TRIM := 5
+gfx/bank_2f_5fb0.2bpp: TRIM := 13
+gfx/bank_30_4000.2bpp: TRIM := 5
+gfx/bank_34_4000.2bpp: TRIM := 10
+gfx/bank_35_4000.2bpp: TRIM := 1
 gfx/bank_36_4000.2bpp: TRIM := 14
 gfx/bank_38_4000.2bpp: TRIM := 3
-gfx/bank_38_56b0.2bpp: TRIM := 14
 gfx/bank_3a_6e80.2bpp: TRIM := 12
 gfx/bank_3c_59d0.2bpp: TRIM := 15
-gfx/bank_3d_45e0.2bpp: TRIM := 14

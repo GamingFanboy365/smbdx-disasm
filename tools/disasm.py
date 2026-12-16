@@ -56,6 +56,9 @@ JUMP_TABLE_LENGTHS = {
 # Code nothing reaches (unused routines) that would otherwise be read as data
 CODE_ENTRIES = [
     (0x15, 0x5f14),         # PrinterTrySendEmptyData
+    (0x15, 0x5d92),         # unreachable tail after scf/ret in PrinterCheckPacketDone
+    (0x15, 0x60b1),         # unreachable ret after jp PrinterSetupPacket
+    (0x15, 0x6315),         # unreachable serial reset after ret
     (0x1d, 0x4009),         # MusicInitUnused (vector at 1d:4000)
     (0x1d, 0x4058),         # MusicDisableUpdates
     (0x1d, 0x4198),         # StartMusicOldIdRanges (jumped over)
@@ -108,7 +111,8 @@ DATA_POINTER_TABLES = [
     (0x14, 0x473c, 5, 'near'),     # BG palettes
     (0x14, 0x5833, 5, 'near'),     # sprite lists
     (0x15, 0x6ae4, 4, 'near'),     # BG palettes
-    (0x15, 0x71ce, 13, 'near'),    # screen tilemaps
+    (0x15, 0x6e90, 5, ('near', 0x3b)),   # BannerDesignStripPtrs
+    (0x15, 0x71ce, 13, ('near', 0x3f)),  # Mystery Room item 2 screen tilemaps in bank $3f
 ]
 
 # Home-bank routines that read from a bank given by the caller:
@@ -130,6 +134,21 @@ COPY_BANK = 0xc415           # wCopyBank
 # tangled for resolve_far_args: (bank, address of the instruction) -> bank
 OPERAND_BANKS = {
     (0x09, 0x43f8): 0x18,    # title shimmer palette sets, copied from bank $18
+    (0x0a, 0x4f6a): 0x21,    # Album frame tiles (wCopyBank $21 set earlier)
+    (0x0a, 0x5e85): 0x21,    # Album page-0 thumbnails, HDMA from bank $21
+    (0x0a, 0x51f6): 0x17,    # Album placeholder thumbnails in bank $17
+    (0x0a, 0x5208): 0x17,
+    (0x0a, 0x5273): 0x17,
+    (0x0a, 0x5285): 0x17,
+    (0x0a, 0x52f7): 0x17,
+    (0x0a, 0x5309): 0x17,
+    (0x0a, 0x718c): 0x25,    # MessageFont + character * 16
+    (0x0a, 0x748a): 0x25,
+    (0x15, 0x6cb3): 0x25,
+    (0x15, 0x6f29): 0x3e,    # banner big font: tile numbers in bank $3e
+    (0x15, 0x6fa8): 0x3e,
+    (0x15, 0x784a): 0x3e,
+    (0x15, 0x78e4): 0x3e,
 }
 
 # Instructions that change a register pair (other than `ld rr, n16`), by pair.
@@ -152,6 +171,21 @@ NEAR_CODE_TABLES = [
 ]
 
 UNKNOWN, CODE, CODE_CONT, DATA = 0, 1, 2, 3
+
+
+def add_datamap_tiles(rom, gmap):
+    """Mark the 2bpp tile ranges of tools/datamap.txt as graphics, like the
+    tiles the trace saw copied to VRAM."""
+    import datamap
+    for s, e, _ in datamap.tile_regions(rom):
+        for i in range(s, e):
+            gmap[i] |= 1
+
+
+def datamap_not_tiles():
+    """tools/datamap.txt regions that hold no tiles (tilemaps, tables...)."""
+    import datamap
+    return [(r['start'], r['end']) for r in datamap.load() if r['format'] != 'tiles']
 
 
 def rom_off(bank, addr):
@@ -198,6 +232,11 @@ class Disassembler:
         self.symbols = symbols
         self.ram_refs = set()
         self.ptr_refs = {}        # insn off -> target off (ld rr,n16 pointers)
+        # jump table lengths from tools/datamap.txt (start offset -> entries)
+        import datamap
+        self.datamap_jt = {r['start']: (r['end'] - r['start']) // 2 for r in datamap.load()
+                           if r['format'] == 'jumptable'}
+        self.copy_jobs = []       # (start, end, format, routine) read by copy routines
         self.executed = bytearray(len(rom))  # from emulator trace (tools/tracer)
         self.auto_names = {}      # off -> name a decoder gave a data label
 
@@ -418,7 +457,8 @@ class Disassembler:
         p = pos + idx * es
         if idx >= 256 or p + es > (off_bank(p) + 1) * BANK_SIZE:
             return False
-        if idx >= JUMP_TABLE_LENGTHS.get((off_bank(pos), off_addr(pos)), 256):
+        if idx >= JUMP_TABLE_LENGTHS.get((off_bank(pos), off_addr(pos)),
+                                         self.datamap_jt.get(pos, 256)):
             return False
         for i in range(es):
             if self.kind[p + i] != UNKNOWN or self.executed[p + i]:
@@ -519,6 +559,7 @@ class Disassembler:
             bank = None
             cur = off
             i = bisect.bisect_left(order, off)
+            i0 = i
             for _ in range(24):
                 if cur in self.labels and cur != off:
                     break          # control can arrive here from elsewhere
@@ -556,10 +597,98 @@ class Disassembler:
             if not (0x4000 <= v < 0x8000):
                 continue
             self.ptr_refs[ld_off] = rom_off(bank, v)
+            self.note_copy_job(order, i0, dest, rom_off(bank, v))
+        # `ld a, N / ld [wCopyBank], a` followed closely by `ld rr, n16`:
+        # the pointer is in bank N whatever routine it is passed to later.
+        for off in order:
+            if rom[off] != 0xea or self.kind[off] != CODE or \
+                    (rom[off + 1] | rom[off + 2] << 8) != COPY_BANK:
+                continue
+            i = bisect.bisect_left(order, off)
+            if i == 0 or order[i - 1] + 2 != off or rom[order[i - 1]] != 0x3e:
+                continue
+            bank = rom[order[i - 1] + 1]
+            if not (1 <= bank < self.nbanks):
+                continue
+            cur = off + 3
+            for _ in range(4):
+                if cur not in self.insn or self.kind[cur] != CODE:
+                    break
+                if cur in self.labels and cur != off + 3:
+                    break
+                op = rom[cur]
+                if op in (0x21, 0x11, 0x01):
+                    v = rom[cur + 1] | rom[cur + 2] << 8
+                    if 0x4000 <= v < 0x8000:
+                        self.ptr_refs[cur] = rom_off(bank, v)
+                flow = OPS[op][2] if op != 0xcb else None
+                if flow in ('jp', 'jr', 'ret', 'reti', 'call', 'rst') or op in (0xc9, 0xd9, 0xe9, 0xea):
+                    break
+                cur += self.insn[cur][0]
         for (b, a), bank in OPERAND_BANKS.items():
             o = rom_off(b, a)
             v = rom[o + 1] | rom[o + 2] << 8
             self.ptr_refs[o] = rom_off(bank, v)
+
+    def const_pair(self, order, i, pair):
+        """Value of `ld <pair>, n16` in the straight-line code before order[i]
+        (a call), or None if the pair is changed some other way or control
+        can arrive from elsewhere first."""
+        rom = self.rom
+        cur = order[i]
+        for _ in range(24):
+            if cur in self.labels and cur != order[i]:
+                return None
+            i -= 1
+            if i < 0:
+                return None
+            prev = order[i]
+            if prev + self.insn[prev][0] != cur or self.kind[prev] != CODE:
+                return None
+            pop = rom[prev]
+            flow = OPS[pop][2] if pop != 0xcb else None
+            if flow in ('jp', 'jr', 'ret', 'reti', 'call', 'rst') or pop in (0xc9, 0xd9, 0xe9):
+                return None
+            if pop == PAIR_LOAD[pair]:
+                return rom[prev + 1] | rom[prev + 2] << 8
+            if pop in PAIR_WRITERS[pair]:
+                return None
+            cur = prev
+        return None
+
+    def note_copy_job(self, order, i, routine, src):
+        """Record what a copy routine called with a constant source reads:
+        (start, end, format, routine address) in self.copy_jobs."""
+        fmt = n = None
+        if routine in (0x0f56, 0x1570, 0x0fbd):
+            fmt, n = 'tilemap20x18', 720
+        elif routine == 0x0f28:
+            fmt, n = 'palette', 128
+        elif routine == 0x0f3f:
+            fmt, n = 'palette', 64
+        elif routine == 0x1596:
+            fmt, n = 'tilemap18x4', 72
+        elif routine == 0x0fa6:
+            hl = self.const_pair(order, i, 'hl')
+            de = self.const_pair(order, i, 'de')
+            if hl is not None:
+                n = ((hl & 0x7f) + 1) * 16
+                fmt = 'tiles2bpp' if de is None or de < 0x9800 else 'vram'
+        elif routine == 0x1432:
+            bc = self.const_pair(order, i, 'bc')
+            de = self.const_pair(order, i, 'de')
+            if bc is not None and 0 < bc <= 0x4000:
+                n = bc
+                if de is not None and 0x8000 <= de < 0x9800:
+                    fmt = 'tiles2bpp'
+                elif de is not None and 0x9800 <= de < 0xa000:
+                    fmt = 'bgmap'
+                else:
+                    fmt = 'bytes'
+        if fmt is None:
+            return
+        end = min(src + n, (off_bank(src) + 1) * BANK_SIZE)
+        self.copy_jobs.append((src, end, fmt, routine))
 
     def add_data_pointers(self, ptrs):
         """Turn pointers that sit inside data into dw/dwb lines with labels.
@@ -1129,7 +1258,9 @@ def main():
         with opener(gfx_path, 'rb') as f:
             gmap = bytearray(f.read()[:len(rom)])
         import palettes
-        d.not_gfx = [(s, e) for s, e, _ in palettes.regions(rom)]
+        import datamap
+        add_datamap_tiles(rom, gmap)
+        d.not_gfx = [(s, e) for s, e, _ in palettes.regions(rom)] + datamap_not_tiles()
         regions = d.compute_external(gmap)
     # pointers inside data: tables read by the code, and the decoders' formats
     for bank, addr, n, typ in DATA_POINTER_TABLES:

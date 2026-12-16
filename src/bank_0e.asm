@@ -10,10 +10,10 @@ Data_0e_5000:
 	INCBIN "gfx/bank_0e_4000.2bpp", $1000, $800
 
 ChallengeGridTilemap:
-	INCBIN "gfx/bank_0e_4000.2bpp", $1800, $2d0
+	INCBIN "data/bank_0e_5800.bin", $0, $2d0
 
 ChallengeMenuPalettes:
-	INCBIN "data/bank_0e_5ad0.bin"
+	INCBIN "data/bank_0e_5800.bin", $2d0, $80
 
 WorldMapTilemaps:
 	INCBIN "gfx/bank_0e_5b50.2bpp"

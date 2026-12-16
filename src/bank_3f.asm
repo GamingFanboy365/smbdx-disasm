@@ -3,9 +3,34 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $3f", ROMX[$4000], BANK[$3f]
 
-	INCBIN "data/bank_3f_4000.bin"
-	ds 238, $00
-	INCBIN "data/bank_3f_5ced.bin"
+Data_3f_4000:
+	INCBIN "data/bank_3f_4000.bin", $0, $2d0
+Data_3f_42d0:
+	INCBIN "data/bank_3f_4000.bin", $2d0, $2d0
+Data_3f_45a0:
+	INCBIN "data/bank_3f_4000.bin", $5a0, $2d0
+Data_3f_4870:
+	INCBIN "data/bank_3f_4000.bin", $870, $2d0
+Data_3f_4b40:
+	INCBIN "data/bank_3f_4000.bin", $b40, $2d0
+Data_3f_4e10:
+	INCBIN "data/bank_3f_4000.bin", $e10, $2d0
+Data_3f_50e0:
+	INCBIN "data/bank_3f_4000.bin", $10e0, $2d0
+Data_3f_53b0:
+	INCBIN "data/bank_3f_4000.bin", $13b0, $2d0
+Data_3f_5680:
+	INCBIN "data/bank_3f_4000.bin", $1680, $2d0
+Data_3f_5950:
+	INCBIN "data/bank_3f_4000.bin", $1950, $2af
+	ds 33, $00
+Data_3f_5c20:
+	ds 205, $00
+	INCBIN "data/bank_3f_5ced.bin", $0, $203
+Data_3f_5ef0:
+	INCBIN "data/bank_3f_5ced.bin", $203, $2d0
+Data_3f_61c0:
+	INCBIN "data/bank_3f_5ced.bin", $4d3, $438
 	ds 81, $00
 	INCBIN "data/bank_3f_6649.bin"
 	ds 127, $00
@@ -22,7 +47,9 @@ SECTION "ROM Bank $3f", ROMX[$4000], BANK[$3f]
 	INCBIN "data/bank_3f_6d00.bin"
 	ds 84, $00
 	INCBIN "data/bank_3f_6fd0.bin"
-	ds 305, $00
+	ds 95, $00
+Data_3f_71ce:
+	ds 210, $00
 	INCBIN "data/bank_3f_72a0.bin"
 	ds 65, $00
 	INCBIN "data/bank_3f_7570.bin"

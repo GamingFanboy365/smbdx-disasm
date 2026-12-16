@@ -141,7 +141,6 @@ Jump_01f3:
 	call UpdateRumble
 	call ResetSoundIfRequested
 	call UpdateSound
-Jump_01ff:
 	ld a, $07
 Jump_0201:
 	call Bankswitch
@@ -2950,7 +2949,7 @@ Jump_161d:
 	ld a, $0a
 	ldh [hROMBank], a
 	ld [rROMB], a
-	jp Jump_0a_5cc4
+	jp AlbumCycleCursorPalette
 
 SuperPlayersCursorPositions:
 	db $85, $99, $c5, $99, $e8, $99
@@ -3425,7 +3424,6 @@ Jump_1900:
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-Jump_1910:
 	inc hl
 	ld a, [hl]
 	ld [rROMB], a

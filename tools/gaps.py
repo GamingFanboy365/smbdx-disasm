@@ -49,7 +49,8 @@ def analyse(rom):
     gpath = os.path.join(HERE, 'trace', 'gfx.map.gz')
     with gzip.open(gpath) as f:
         gmap = bytearray(f.read()[:len(rom)])
-    d.not_gfx = [(s, e) for s, e, _ in palettes.regions(rom)]
+    disasm.add_datamap_tiles(rom, gmap)
+    d.not_gfx = [(s, e) for s, e, _ in palettes.regions(rom)] + disasm.datamap_not_tiles()
     regions = d.compute_external(gmap)
     fill = progress.fill_map(rom)
     decoded = bytearray(len(rom))
