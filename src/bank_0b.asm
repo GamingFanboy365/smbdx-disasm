@@ -114,7 +114,7 @@ Call_0b_407c:
 	ldh [hSFX2Request], a
 	ld de, $0030
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 	rst $18
 Jump_0b_40d8:
 	ld a, $03
@@ -200,7 +200,7 @@ Jump_0b_40ff:
 	jr nz, Jump_0b_4199
 	ld de, $0030
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 	rst $18
 Jump_0b_417d:
 	ld hl, wC509
@@ -480,7 +480,7 @@ Jump_0b_48a9:
 	ld a, $02
 	ldh [hGameState], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 Jump_0b_48c4:
 	rst $18
 Data_0b_48c5:
@@ -677,7 +677,7 @@ Call_0b_575e:
 	ldh [hFFBB], a
 	ld [wC38E], a
 	ld [wC3A3], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC3A4], a
 	ld a, $08
 	ldh [hCameraY], a
@@ -927,7 +927,7 @@ Data_0b_5a4b:
 	db $18, $78
 
 Call_0b_5a4d:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_0b_5a50:
 	dw Jump_0b_5a54
@@ -962,7 +962,7 @@ Jump_0b_5a54:
 	xor a
 	ld [wC360], a
 	inc a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jp Call_0b_5be3
 Jump_0b_5a98:
 	ld hl, wDA76
@@ -995,7 +995,7 @@ Jump_0b_5ab2:
 	ld [wC0C3], a
 	jp Call_0b_5be3
 Jump_0b_5ad7:
-	call Call_10a9
+	call PlaySelectSound
 	ld hl, hGameState
 	inc [hl]
 	jp Call_0b_5be3
@@ -1573,7 +1573,7 @@ Jump_0b_5f51:
 	ld bc, $0017
 	call CopyBytes
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $87
 	ldh [rLCDC], a
 	ret

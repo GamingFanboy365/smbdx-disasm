@@ -1982,7 +1982,7 @@ Jump_06_4d64:
 	ld [wDA69], a
 	ld a, $02
 	ld [wGameMode], a
-	call Call_10a9
+	call PlaySelectSound
 	ldh a, [hGameState]
 	cp $18
 	jr z, Jump_06_4d8b
@@ -2574,23 +2574,23 @@ Jump_06_5262:
 	ld [hl], $05
 	ret
 
-Call_06_5271:
+WaitIRDark:
 	inc d
 	ret z
 	ldh a, [c]
 	bit 1, a
-	jr z, Call_06_5271
+	jr z, WaitIRDark
 	ret
 
-Call_06_5279:
+WaitIRLight:
 	inc d
 	ret z
 	ldh a, [c]
 	bit 1, a
-	jr nz, Call_06_5279
+	jr nz, WaitIRLight
 	ret
 
-Call_06_5281:
+IRLightOnFor:
 	ld a, $c1
 	ldh [c], a
 Jump_06_5284:
@@ -2598,7 +2598,7 @@ Jump_06_5284:
 	jr nz, Jump_06_5284
 	ret
 
-Call_06_5288:
+IRLightOffFor:
 	ld a, $c0
 	ldh [c], a
 Jump_06_528b:
@@ -2659,20 +2659,20 @@ Jump_06_52de:
 	ld c, $56
 	ld d, $00
 	ld e, d
-	call Call_06_5279
+	call WaitIRLight
 	ld a, d
 	and a
 	jp z, Jump_06_544f
 	ld d, e
-	call Call_06_5271
+	call WaitIRDark
 	ld a, d
 	and a
 	jp z, Jump_06_544f
-	call Call_06_5279
+	call WaitIRLight
 	ld a, d
 	and a
 	jp z, Jump_06_544f
-	call Call_06_5271
+	call WaitIRDark
 	ld a, d
 	and a
 	jp z, Jump_06_544f
@@ -2683,15 +2683,15 @@ Jump_06_52de:
 	ld a, $00
 	ld [wD8B0], a
 	ld d, b
-	call Call_06_5288
+	call IRLightOffFor
 	ld d, b
-	call Call_06_5281
+	call IRLightOnFor
 	ld d, b
-	call Call_06_5288
+	call IRLightOffFor
 	ld d, b
-	call Call_06_5281
+	call IRLightOnFor
 	ld d, b
-	call Call_06_5288
+	call IRLightOffFor
 	ret
 Jump_06_532f:
 	ld a, $01
@@ -2702,37 +2702,37 @@ Jump_06_532f:
 	ld c, $56
 	ld d, b
 	ld e, $00
-	call Call_06_5288
+	call IRLightOffFor
 	ld d, b
-	call Call_06_5281
+	call IRLightOnFor
 	ld d, b
-	call Call_06_5288
+	call IRLightOffFor
 	ld d, b
-	call Call_06_5281
+	call IRLightOnFor
 	ld d, b
-	call Call_06_5288
+	call IRLightOffFor
 	ld d, e
-	call Call_06_5279
+	call WaitIRLight
 	ld a, d
 	and a
 	jp z, Jump_06_544f
 	ld d, e
-	call Call_06_5271
+	call WaitIRDark
 	ld a, d
 	and a
 	jp z, Jump_06_544f
 	ld d, e
-	call Call_06_5279
+	call WaitIRLight
 	ld a, d
 	and a
 	jp z, Jump_06_544f
 	ld d, e
-	call Call_06_5271
+	call WaitIRDark
 	ld a, d
 	and a
 	jp z, Jump_06_544f
 	ld d, $1a
-	call Call_06_5288
+	call IRLightOffFor
 	ld a, $00
 	ld [wD8B0], a
 	ret
@@ -2757,7 +2757,7 @@ Call_06_538b:
 	dec hl
 	ld b, $02
 	ld d, $1e
-	call Call_06_5288
+	call IRLightOffFor
 	call Call_06_53d7
 	pop bc
 	pop hl
@@ -2782,9 +2782,9 @@ Call_06_538b:
 Call_06_53d7:
 	ld c, $56
 	ld d, $16
-	call Call_06_5281
+	call IRLightOnFor
 	ld d, $16
-	call Call_06_5288
+	call IRLightOffFor
 	ld a, b
 	cpl
 	ld b, a
@@ -2812,18 +2812,18 @@ Jump_06_5405:
 	jr nc, Jump_06_541a
 	ld a, [wD8B1]
 	ld d, a
-	call Call_06_5281
+	call IRLightOnFor
 	ld a, [wD8B2]
 	ld d, a
-	call Call_06_5288
+	call IRLightOffFor
 	jr Jump_06_5428
 Jump_06_541a:
 	ld a, [wD8B3]
 	ld d, a
-	call Call_06_5281
+	call IRLightOnFor
 	ld a, [wD8B4]
 	ld d, a
-	call Call_06_5288
+	call IRLightOffFor
 Jump_06_5428:
 	ld a, [wD8B6]
 	dec a
@@ -2839,9 +2839,9 @@ Jump_06_543b:
 	call Call_06_5554
 	call Call_06_5555
 	ld d, $16
-	call Call_06_5281
+	call IRLightOnFor
 	ld d, $16
-	call Call_06_5288
+	call IRLightOffFor
 	ret
 Jump_06_544f:
 	ld a, $02
@@ -2905,17 +2905,17 @@ Jump_06_54af:
 Call_06_54c2:
 	ld c, $56
 	ld d, $00
-	call Call_06_5279
+	call WaitIRLight
 	ld a, d
 	or a
 	jp z, Jump_06_544f
 	ld d, $00
-	call Call_06_5271
+	call WaitIRDark
 	ld a, d
 	or a
 	jp z, Jump_06_544f
 	ld d, $00
-	call Call_06_5279
+	call WaitIRLight
 	ld a, d
 	or a
 	jp z, Jump_06_544f
@@ -2933,8 +2933,8 @@ Jump_06_54ed:
 	ld [wD8B6], a
 Jump_06_54f5:
 	ld d, $00
-	call Call_06_5271
-	call Call_06_5279
+	call WaitIRDark
+	call WaitIRLight
 	ld a, [wD8B5]
 	cp d
 	jr nc, Jump_06_5509
@@ -2974,12 +2974,12 @@ Jump_06_5538:
 	jr Jump_06_54ed
 Jump_06_553a:
 	ld d, $00
-	call Call_06_5271
+	call WaitIRDark
 	ld a, d
 	and a
 	jp z, Jump_06_544f
 	ld d, $11
-	call Call_06_5288
+	call IRLightOffFor
 	ret
 
 Call_06_554a:
@@ -3002,7 +3002,7 @@ Jump_06_5559:
 
 LoadRankingTrade:
 	ld a, [wC168]
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_06_5560:
 	dw Jump_06_5566
@@ -3070,7 +3070,7 @@ Jump_06_55c6:
 	ldh [rLCDC], a
 	ld a, $00
 	ldh [rSVBK], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ld a, $00
 	ld [wC0C1], a
@@ -3082,7 +3082,7 @@ Jump_06_55e7:
 	ld [wDA0C], a
 	ld a, $00
 	ldh [rSVBK], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_06_55f9:
@@ -3100,12 +3100,12 @@ Jump_06_55f9:
 	ld hl, hGameState
 	inc [hl]
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 Jump_06_5615:
 	ret
 
 RankingTrade:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_06_5619:
 	dw Jump_06_5672
@@ -3133,7 +3133,7 @@ Jump_06_5672:
 	call Call_06_5239
 	ld a, $00
 	ldh [rSVBK], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Data_06_5697:
@@ -3162,7 +3162,7 @@ Jump_06_56fc:
 	ld a, $2b
 	ldh [hGameState], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jp Jump_06_5753
 Jump_06_5713:
 	call Call_06_5382
@@ -3172,9 +3172,9 @@ Jump_06_5713:
 	ld hl, Data_06_5697
 	ld bc, $004f
 	call CopyBytes
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	inc a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jp Jump_06_5753
 Jump_06_572e:
 	call Call_06_5382
@@ -3188,11 +3188,11 @@ Jump_06_572e:
 	call CopyBytes
 	ld a, $30
 	ldh [hSFX2Request], a
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	inc a
 	inc a
 	inc a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jr Jump_06_5753
 Jump_06_5753:
 	ld a, $00
@@ -3227,7 +3227,7 @@ Jump_06_5783:
 	ld a, $2b
 	ldh [hGameState], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jp Jump_06_5853
 Jump_06_5792:
 	ld a, [wD8AF]
@@ -3298,9 +3298,9 @@ Jump_06_580b:
 	ld [wMusicRequest], a
 	ld a, $31
 	ldh [hSFX2Request], a
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	inc a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jr Jump_06_5853
 Jump_06_583f:
 	call Call_06_5382
@@ -3308,10 +3308,10 @@ Jump_06_583f:
 	ld [wDA0C], a
 	ld a, $30
 	ldh [hSFX2Request], a
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	inc a
 	inc a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jr Jump_06_5853
 Jump_06_5853:
 	ld a, $00
@@ -3349,7 +3349,7 @@ Jump_06_589f:
 	ld a, [wC416]
 	ldh [hGameState], a
 	ld a, $05
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 Jump_06_58ad:
 	ret
 Data_06_58ae:
@@ -3381,7 +3381,7 @@ Jump_06_58f3:
 	ld a, $ff
 	ld [wMusicRequest], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 Jump_06_58fb:
 	ret
 	db $9a, $a7, $07, $00, $e6, $00, $e2, $00, $ec, $00, $ec, $00, $ce, $00, $ce, $00
@@ -3412,7 +3412,7 @@ Jump_06_5916:
 	call CopyScreenTilemap
 	ld a, $00
 	ld [wC0C4], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
@@ -3432,7 +3432,7 @@ Jump_06_5916:
 	inc [hl]
 	ret
 Jump_06_596b:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_06_596e:
 	dw Jump_06_5972
@@ -3452,7 +3452,7 @@ Jump_06_5972:
 	ld [wC285], a
 	ld a, $00
 	ld [wC286], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 Jump_06_5990:
 	ret
@@ -3469,7 +3469,7 @@ Jump_06_599f:
 	ld a, $00
 	ld [wC285], a
 	ld [wC286], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $1d
 	ldh [hGameState], a
 Jump_06_59ad:
@@ -3591,7 +3591,7 @@ Jump_06_5a8a:
 	jr nz, Jump_06_5a8a
 	ld a, $00
 	ld [wC0C4], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC0C1], a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
@@ -3628,7 +3628,7 @@ Jump_06_5ad2:
 	inc [hl]
 	ret
 Jump_06_5adf:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_06_5ae2:
 	dw Jump_06_5aec
@@ -3653,8 +3653,8 @@ Jump_06_5afb:
 	and $f8
 	ldh [hFFC5], a
 	ld a, $be
-	ldh [hLastCameraColumn], a
-	ld hl, hFFB6
+	ldh [hLastScrollPos], a
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_06_5b13:
@@ -3673,12 +3673,12 @@ Jump_06_5b1f:
 	jr z, Jump_06_5b4f
 	ldh [hFFC5], a
 	ld hl, wVRAMBuffer
-	ldh a, [hLastCameraColumn]
+	ldh a, [hLastScrollPos]
 	and $f0
 	swap a
 	or $90
 	ld [hli], a
-	ldh a, [hLastCameraColumn]
+	ldh a, [hLastScrollPos]
 	and $0f
 	swap a
 	ld [hli], a
@@ -3689,9 +3689,9 @@ Jump_06_5b1f:
 	ld [hl], $80
 	inc hl
 	ld [hl], $00
-	ldh a, [hLastCameraColumn]
+	ldh a, [hLastScrollPos]
 	sub $02
-	ldh [hLastCameraColumn], a
+	ldh [hLastScrollPos], a
 Jump_06_5b4f:
 	ldh a, [hCameraY]
 	cp $d8
@@ -3700,7 +3700,7 @@ Jump_06_5b4f:
 	ld [hl], $bc
 	inc hl
 	ld [hl], $02
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 Jump_06_5b61:
 	ret
@@ -3748,7 +3748,7 @@ Jump_06_5b9f:
 	ld [hl], $68
 	inc hl
 	ld [hl], $01
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 Jump_06_5bb1:
 	ret
@@ -3764,7 +3764,7 @@ Jump_06_5bb2:
 	ld a, d
 	or e
 	ret nz
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_06_5bc4:
@@ -3786,7 +3786,7 @@ Jump_06_5bdc:
 Jump_06_5be0:
 	ldh [hGameState], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC1B0], a
 	ret
 Jump_06_5be9:
@@ -3841,7 +3841,7 @@ Jump_06_5c7c:
 	ret
 
 Call_06_5c84:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_06_5c87:
 	dw Jump_06_5c8f
@@ -3859,12 +3859,12 @@ Jump_06_5c8f:
 	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_06_5ca8
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_06_5ca8:
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $39
 	ldh [hGameState], a
 	ret
@@ -3926,7 +3926,7 @@ Jump_06_62b2:
 	ldh [rIE], a
 	ld a, $87
 	ldh [rLCDC], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_06_62eb:
@@ -3937,7 +3937,7 @@ Jump_06_62eb:
 	dec a
 	ld [wC1AD], a
 	ret nz
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_06_62fe:

@@ -5,7 +5,7 @@ SECTION "ROM Bank $14", ROMX[$4000], BANK[$14]
 
 
 ToyBoxScreen:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_14_4003:
 	dw Jump_14_40b7
@@ -95,7 +95,7 @@ Jump_14_40ef:
 	ld [wD90D], a
 	xor a
 	ld [wC41D], a
-	call Call_14_4189
+	call NextSubState
 	jr Jump_14_4118
 Jump_14_4110:
 	call SilenceAndDisableLCD
@@ -150,8 +150,8 @@ Jump_14_4118:
 	ld a, $e7
 	ldh [rLCDC], a
 
-Call_14_4189:
-	ld hl, hFFB6
+NextSubState:
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Data_14_418e:
@@ -173,7 +173,7 @@ Jump_14_41d4:
 	ld a, $18
 	ldh [hGameState], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC0C1], a
 	ld a, $63
 	ldh [hSFX1Request], a
@@ -201,8 +201,8 @@ Jump_14_41eb:
 	ldh [hGameState], a
 	xor a
 Jump_14_4212:
-	ldh [hFFB6], a
-	call Call_10a9
+	ldh [hGameSubState], a
+	call PlaySelectSound
 	jr Jump_14_4286
 Jump_14_4219:
 	ldh a, [hJoypadPressed]
@@ -403,7 +403,7 @@ Jump_14_4373:
 	ldh [hFF93], a
 	ld a, $e7
 	ldh [rLCDC], a
-	jp Call_14_4189
+	jp NextSubState
 Data_14_43e6:
 	db $80, $7a, $c0, $79, $c0, $79
 Data_14_43ec:
@@ -503,7 +503,7 @@ Jump_14_4584:
 	ld a, $63
 	ldh [hSFX1Request], a
 	ld a, $01
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 Jump_14_4593:
 	bit 0, a
@@ -512,8 +512,8 @@ Jump_14_4593:
 	ld [wMusicRequest], a
 	ld a, $a0
 	ld [wD901], a
-	call Call_10ad
-	jp Call_14_4189
+	call RumbleShort
+	jp NextSubState
 Jump_14_45a7:
 	bit 2, a
 	jr z, Jump_14_45d0
@@ -888,7 +888,7 @@ Jump_14_4921:
 	ldh a, [rLCDC]
 	set 7, a
 	ldh [rLCDC], a
-	jp Call_14_4189
+	jp NextSubState
 
 Call_14_4a8e:
 	ldh a, [hFF97]
@@ -911,7 +911,7 @@ Jump_14_4a9b:
 	ld [wC4E6], a
 	xor a
 	ld [wC4E7], a
-	jp Call_14_4189
+	jp NextSubState
 Jump_14_4ab6:
 	ld a, $24
 	ldh [hSFX2Request], a
@@ -957,7 +957,7 @@ Jump_14_4ae4:
 	ld a, $63
 	ldh [hSFX1Request], a
 	ld a, $01
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 Jump_14_4af3:
 	bit 0, a
@@ -966,14 +966,14 @@ Jump_14_4af3:
 	ldh [hSFX2Request], a
 	ldh a, [hGameState]
 	ld [wC416], a
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	ld [wC417], a
 	ld a, $2e
 	ldh [hGameState], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC418], a
-	jp Call_10ad
+	jp RumbleShort
 Jump_14_4b12:
 	ret
 Data_14_4b13:
@@ -990,7 +990,7 @@ Jump_14_4b37:
 	ldh [hSFX2Request], a
 	ld a, $f0
 	ld [wC4E8], a
-	call Call_14_4189
+	call NextSubState
 Jump_14_4b4f:
 	ld hl, wShadowOAM
 	ld de, Data_14_4b13
@@ -1020,7 +1020,7 @@ Jump_14_4b6c:
 	ld [wC4E8], a
 	jr nz, Jump_14_4b7a
 	ld a, $06
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 Jump_14_4b7a:
 	jp Jump_14_4b4f
@@ -1064,7 +1064,7 @@ Jump_14_4fbd:
 	ldh [hFF93], a
 	ld a, $e3
 	ldh [rLCDC], a
-	jp Call_14_4189
+	jp NextSubState
 Data_14_5014:
 	db $01, $02, $04, $08, $10, $20, $40, $80, $3c
 Data_14_501d:
@@ -1085,7 +1085,7 @@ Jump_14_50b5:
 	bit 1, a
 	jr z, Jump_14_50c7
 	ld a, $01
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $63
 	ldh [hSFX1Request], a
 	ret
@@ -1095,8 +1095,8 @@ Jump_14_50c7:
 	ld a, [wD912]
 	inc a
 	ld [wD912], a
-	call Call_10a9
-	call Call_14_4189
+	call PlaySelectSound
+	call NextSubState
 Jump_14_50d8:
 	ld de, wShadowOAM
 	ld a, $28
@@ -1168,7 +1168,7 @@ Jump_14_5136:
 	ld [wD910], a
 	ld a, b
 	ld [wD911], a
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	cp $16
 	jr z, Jump_14_5191
 	ld a, [wD912]
@@ -1207,7 +1207,7 @@ Jump_14_517d:
 	srl a
 	srl a
 	ld [wD910], a
-	call Call_14_4189
+	call NextSubState
 Jump_14_5191:
 	ld a, [wD912]
 	ld c, a
@@ -1291,13 +1291,13 @@ Jump_14_5262:
 	ld a, $70
 	ldh [hSFX1Request], a
 	call Call_14_5306
-	jp Call_14_4189
+	jp NextSubState
 Jump_14_52d4:
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	jr z, Jump_14_52e3
 	ld a, $01
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $63
 	ldh [hSFX1Request], a
 	ret
@@ -1317,9 +1317,9 @@ Jump_14_52ed:
 	ld [wD912], a
 	ld a, [$5014]
 	ld [wD90C], a
-	call Call_10a9
+	call PlaySelectSound
 	ld a, $16
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 
 Call_14_5306:
 	ld hl, Data_14_504d
@@ -1419,7 +1419,7 @@ Jump_14_5667:
 	call Call_14_5d0c
 	call Call_14_5f36
 	call Call_14_5ef1
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	cp $0c
 	jr z, Jump_14_573c
 	ld a, $01
@@ -1448,7 +1448,7 @@ Jump_14_573c:
 	ldh [rLCDC], a
 
 Call_14_576e:
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_14_5773:
@@ -1729,7 +1729,7 @@ Jump_14_5972:
 	ld a, $63
 	ldh [hSFX1Request], a
 	ld a, $01
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jp Jump_14_5842
 Jump_14_598a:
 	bit 0, a
@@ -1749,7 +1749,7 @@ Jump_14_598a:
 	ldh [hSFX2Request], a
 	ldh a, [hGameState]
 	ld [wC416], a
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	ld [wC417], a
 	ld hl, wC43B
 	ld c, $00
@@ -1758,9 +1758,9 @@ Jump_14_598a:
 	ld a, $2e
 	ldh [hGameState], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC418], a
-	call Call_10ad
+	call RumbleShort
 	jp Jump_14_5842
 Jump_14_59d0:
 	ldh a, [hJoypadPressed]
@@ -1824,11 +1824,11 @@ Jump_14_5a5f:
 	call Call_14_5f36
 	ld a, $01
 	ld [wC423], a
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	cp $0b
 	jr nz, Jump_14_5a77
 	ld a, $0a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jp Jump_14_5842
 Jump_14_5a77:
 	ld a, [wD95E]
@@ -1873,7 +1873,7 @@ Jump_14_5aaa:
 Jump_14_5ab6:
 	ld [wD908], a
 	ld a, $0d
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 Data_14_5abe:
 	db $00, $18, $30, $48, $60, $78, $90
@@ -2116,7 +2116,7 @@ Jump_14_5c58:
 	ld a, $63
 	ldh [hSFX1Request], a
 	ld a, $0a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld hl, Data_14_4402
 	ld a, [hli]
 	ld [wD973], a
@@ -2140,7 +2140,7 @@ Jump_14_5c8f:
 	call Call_14_57d3
 	ldh a, [hGameState]
 	ld [wC416], a
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	ld [wC417], a
 	call Call_14_5c24
 	ld a, c
@@ -2151,7 +2151,7 @@ Jump_14_5c8f:
 	ld a, $2e
 	ldh [hGameState], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC418], a
 	ld a, $05
 	ld [wC4EC], a
@@ -2167,13 +2167,13 @@ Jump_14_5c8f:
 	ld [wD971], a
 	ld a, [hl]
 	ld [wD972], a
-	call Call_10ad
+	call RumbleShort
 	ret
 Jump_14_5cd9:
 	ld a, $44
 	ldh [hSFX1Request], a
 	ld a, $0f
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 Jump_14_5ce2:
 	ldh a, [hJoypadHeld]
@@ -2854,7 +2854,7 @@ Jump_14_60f5:
 	ld a, b
 	cp $12
 	jr nz, Jump_14_60f5
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	cp $12
 	jr z, Jump_14_6118
 	ld a, [wD928]
@@ -3373,7 +3373,7 @@ Jump_14_6771:
 	ldh [hFF93], a
 	ld a, $e7
 	ldh [rLCDC], a
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	cp $12
 	jr z, Jump_14_67c3
 	ld a, [wD928]
@@ -3389,7 +3389,7 @@ Jump_14_67c3:
 Jump_14_67cf:
 	ld a, $10
 Jump_14_67d1:
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 
 Call_14_67d4:
@@ -3409,7 +3409,7 @@ Jump_14_67eb:
 	ld a, c
 	and a
 	ret z
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	cp $13
 	jr c, Jump_14_6818
 	ld a, $34
@@ -3448,7 +3448,7 @@ Call_14_683c:
 	ld a, $63
 	ldh [hSFX1Request], a
 	ld a, $09
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $03
 	ld [wC432], a
 	ld a, $14
@@ -3520,7 +3520,7 @@ Jump_14_68bc:
 	jr z, Jump_14_688d
 Jump_14_68c7:
 	call Call_14_6208
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_14_68cf:
@@ -3529,7 +3529,7 @@ Jump_14_68cf:
 	jr z, Jump_14_68e4
 	call Call_14_683c
 	ld a, $0c
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	xor a
 	ldh [hSFX1Request], a
 	ld a, $3d
@@ -3546,18 +3546,18 @@ Call_14_68eb:
 	ldh [hSFX2Request], a
 	ldh a, [hGameState]
 	ld [wC416], a
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	ld [wC417], a
 	ld a, $2e
 	ldh [hGameState], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC418], a
 	ld a, $06
 	ld [wC432], a
 	ld a, $e7
 	ldh [rLCDC], a
-	call Call_10ad
+	call RumbleShort
 	ld a, $14
 	rst $10
 	dwb Call_07_57ef
@@ -3567,13 +3567,13 @@ Call_14_68eb:
 	ret
 Jump_14_691c:
 	call Call_14_5ef1
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	cp $13
 	jr c, Jump_14_6928
 	call Call_14_6930
 Jump_14_6928:
 	call Call_14_67d4
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	dec [hl]
 	ret
 
@@ -3763,7 +3763,7 @@ Jump_14_6a66:
 	call Call_14_624a
 	call Call_14_6208
 	call Call_14_6a09
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_14_6a8d:
@@ -3792,7 +3792,7 @@ Jump_14_6abe:
 	ret
 
 RankingTable:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_14_6ac2:
 	dw Jump_14_6b76
@@ -3919,7 +3919,7 @@ Jump_14_6ba9:
 	ld [wD92A], a
 
 Call_14_6c52:
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Data_14_6c57:
@@ -3945,7 +3945,7 @@ Data_14_6d0b:
 Data_14_6d1f:
 	INCBIN "data/bank_14_6c57.bin", $c8, $14
 
-Call_14_6d33:
+Copy20Bytes:
 	ld c, $14
 Jump_14_6d35:
 	ld a, [de]
@@ -4261,40 +4261,40 @@ Jump_14_6efb:
 	jr nz, Jump_14_6efb
 	ld de, Data_14_6c57
 	ld hl, wD020
-	call Call_14_6d33
+	call Copy20Bytes
 	ld de, Data_14_6c6b
 	ld hl, wD040
-	call Call_14_6d33
+	call Copy20Bytes
 	ld de, Data_14_6c7f
 	ld hl, wD260
-	call Call_14_6d33
+	call Copy20Bytes
 	ld de, Data_14_6c7f
 	ld hl, wD280
-	call Call_14_6d33
+	call Copy20Bytes
 	ld de, Data_14_6c93
 	ld hl, wD1C0
-	call Call_14_6d33
+	call Copy20Bytes
 	ld de, Data_14_6ca7
 	ld hl, wD1E0
-	call Call_14_6d33
+	call Copy20Bytes
 	ld de, Data_14_6cbb
 	ld hl, wD200
-	call Call_14_6d33
+	call Copy20Bytes
 	ld de, Data_14_6ccf
 	ld hl, wD220
-	call Call_14_6d33
+	call Copy20Bytes
 	ld de, Data_14_6ce3
 	ld hl, wD400
-	call Call_14_6d33
+	call Copy20Bytes
 	ld de, Data_14_6cf7
 	ld hl, wD420
-	call Call_14_6d33
+	call Copy20Bytes
 	ld de, Data_14_6d0b
 	ld hl, wD440
-	call Call_14_6d33
+	call Copy20Bytes
 	ld de, Data_14_6d1f
 	ld hl, wD460
-	call Call_14_6d33
+	call Copy20Bytes
 	call Call_1558
 	ld a, $14
 	rst $10
@@ -4302,7 +4302,7 @@ Jump_14_6efb:
 	xor a
 	ld [wD931], a
 	ld [wD932], a
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	cp $05
 	call z, Call_14_6e62
 
@@ -4535,7 +4535,7 @@ Jump_14_7103:
 	ld [hli], a
 	ld b, $23
 	ld c, $08
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	cp $02
 	jr nz, Jump_14_711c
 	ld b, $03
@@ -4555,13 +4555,13 @@ Jump_14_7123:
 	ld a, $18
 	ldh [hGameState], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC0C1], a
 	ld a, $63
 	ldh [hSFX1Request], a
 	ret
 Jump_14_713b:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	cp $02
 	jr nz, Jump_14_716d
 	ldh a, [hJoypadPressed]
@@ -4574,13 +4574,13 @@ Jump_14_714b:
 	ldh [hSFX2Request], a
 	ldh a, [hGameState]
 	ld [wC416], a
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	ld [wC417], a
 	ld a, $2e
 	ldh [hGameState], a
 	xor a
-	ldh [hFFB6], a
-	jp Call_10ad
+	ldh [hGameSubState], a
+	jp RumbleShort
 Jump_14_7163:
 	ldh a, [hJoypadPressed]
 	and $10
@@ -4593,7 +4593,7 @@ Jump_14_716d:
 	jr z, Jump_14_7183
 	ld a, $01
 Jump_14_7175:
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, [wC432]
 	xor $01
 	ld [wC432], a
@@ -4723,7 +4723,7 @@ Jump_14_7236:
 	dwb Call_07_59ea
 Jump_14_724b:
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 Jump_14_724f:
 	call SilenceAndDisableLCD

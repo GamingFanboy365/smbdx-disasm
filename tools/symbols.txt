@@ -384,9 +384,49 @@
 00:1802 ShiftHLLeftToDE       ; de = hl << c (bits leaving h are lost)
 00:036b LoadAreaTypeTiles     ; 3 tiles at $8800: one set underground and in castles, another elsewhere
 00:3643 CheckCameraColumn     ; when the camera reaches a new 8-pixel column, pick the block column to draw
-00:ffc4 hLastCameraColumn     ; 16-bit (high byte first): camera X & $fff8 when last checked
+00:ffc4 hLastScrollPos        ; 16-bit (high byte first): camera position & $fff8 at the last check
 00:3a80 InitHUD               ; copy the status-bar row for normal, Challenge or VS play to wHUDTiles
 00:3a20 HUDTilesNormal
 00:3a40 HUDTilesChallenge
 00:3a60 HUDTilesVS
 00:c100 wHUDTiles             ; 32 tiles: the status-bar row
+00:10a9 PlaySelectSound       ; sound $44 (A or Start on a menu), then RumbleShort
+00:10ad RumbleShort           ; a = 3, de = 8, then StartRumble
+00:10b2 StartRumble           ; returns at once: the rumble code after it never runs (no motor on this cartridge)
+
+; --- player vs. blocks (bank 3) ------------------------------------------------
+03:650f UpdatePlayerBlocks    ; FindPlayerBlockContacts, then ClampPlayerPosition
+03:6516 FindPlayerBlockContacts ; test 5 points around Mario (7 when big) against the block map
+03:644c ClampPlayerPosition   ; keep Mario under the water surface and off the left edge of the screen
+03:6ea8 SetBlockContactBit    ; [hl] |= hFF9B (the test point's bit) for this kind of block
+03:6505 PlayerTestPointsX     ; pointer per size
+03:6509 PlayerTestPointsY     ; pointer per size
+03:650d PlayerTestPointCount  ; small, big
+03:5a14 StorePlayerMovement   ; wPlayerDX/wPlayerDY = working position minus saved position
+00:c1d6 wPlayerDX
+00:c1d7 wPlayerDY
+
+; --- infrared port (bank 6) ----------------------------------------------------
+06:5271 WaitIRDark            ; until rRP sees no light, or d overflows
+06:5279 WaitIRLight           ; until rRP sees light, or d overflows
+06:5281 IRLightOnFor          ; LED on, wait d
+06:5288 IRLightOffFor         ; LED off, wait d
+00:1965 KickObject            ; sound $45, points for object bc's kind, then send it away from the player
+00:2f42 KickScoreIndexes      ; per object kind (wD2B2 low nibble): ScoreValues index + 1, 0 = none
+00:2f4b ScoreValues           ; 16-bit points / 10: 100, 200, 400, 500, 800, 1000, ... for AddScore
+
+; --- sound engine helpers --------------------------------------------------------
+1d:4544 IncWordAtHL           ; the 16-bit pointer stored at hl += 1
+1d:4559 ReadPointedByte       ; b = byte at the address stored at hl
+1d:46a1 StoreHLAtDE
+1d:4b65 IndexByChannel        ; e += (wSoundChannel - 1) * 2
+00:de50 wSoundChannel         ; music channel being updated, 1-4
+1f:443b StopSquare1SFX        ; fade square 1 out quickly, then end its sound effect
+1f:4445 EndSquare1SFX         ; restore square 1 and mark its sound effect finished
+1f:47f5 EndSquare2SFX         ; restore square 2 and mark its sound effect finished
+
+; --- small helpers ---------------------------------------------------------------
+00:ffb6 hGameSubState         ; step within the current game state
+14:4189 NextSubState          ; hGameSubState += 1
+14:6d33 Copy20Bytes           ; de -> hl
+11:50dc CopyUntilFF           ; de -> hl up to a $ff byte (not copied)

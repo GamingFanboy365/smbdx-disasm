@@ -166,14 +166,14 @@ Jump_1f_4418:
 	ld [wDED2], a
 	jp SetSquare1Regs
 
-Call_1f_443b:
+StopSquare1SFX:
 	ld a, $11
 	ldh [rNR12], a
 	ld a, $80
 	ldh [rNR14], a
 	jr Jump_1f_444b
 
-Call_1f_4445:
+EndSquare1SFX:
 	ld hl, Data_1f_446b
 	call SetSquare1Regs
 Jump_1f_444b:
@@ -372,7 +372,7 @@ Jump_1f_47d5:
 	ld [wDED2], a
 	jp SetSquare2Regs
 
-Call_1f_47f5:
+EndSquare2SFX:
 	ld hl, Data_1f_480e
 	call SetSquare2Regs
 Jump_1f_47fb:
@@ -425,7 +425,7 @@ Func_1f_485e:
 	push de
 	ld b, a
 	call SoundDecrementDE
-	jp z, Call_1f_47f5
+	jp z, EndSquare2SFX
 	cpl
 	add a, $27
 	ld d, $00
@@ -521,7 +521,7 @@ Func_1f_495d:
 
 Func_1f_4963:
 	call SoundDecrementDE
-	jp z, Call_1f_443b
+	jp z, StopSquare1SFX
 	cpl
 	add a, $0b
 	ld hl, Data_1f_4979
@@ -546,7 +546,7 @@ Func_1f_4997:
 	ret nz
 	call SoundIncrementBC
 	cp $03
-	jp z, Call_1f_443b
+	jp z, StopSquare1SFX
 	ld hl, Data_1f_49ac
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -581,7 +581,7 @@ Func_1f_49e6:
 Func_1f_49ef:
 	call SoundDecrementDE
 	ret nz
-	jp Call_1f_4445
+	jp EndSquare1SFX
 Data_1f_49f6:
 	db $37, $80, $98, $89, $85, $3d
 
@@ -608,7 +608,7 @@ Func_1f_4a15:
 	ret nz
 	call SoundIncrementBC
 	cp $04
-	jp z, Call_1f_443b
+	jp z, StopSquare1SFX
 	ld hl, Data_1f_4a2a
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -628,7 +628,7 @@ Func_1f_4a51:
 	ret nz
 	call SoundIncrementBC
 	cp $04
-	jp z, Call_1f_4445
+	jp z, EndSquare1SFX
 	ld hl, Data_1f_4a66
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -649,7 +649,7 @@ Func_1f_4aa0:
 	jr nz, Jump_1f_4ab6
 	call SoundIncrementBC
 	cp $02
-	jp z, Call_1f_4445
+	jp z, EndSquare1SFX
 	ld hl, Data_1f_4ada
 	call Call_1f_6897
 	jp SetSquare1Regs
@@ -693,7 +693,7 @@ Data_1f_4afe:
 	db $47, $40, $e2, $4b, $86, $23
 
 Func_1f_4b04:
-	call Call_1f_47f5
+	call EndSquare2SFX
 	call Call_1f_478f
 	ld a, [wDE69]
 	and a
@@ -704,7 +704,7 @@ Jump_1f_4b13:
 	ld [wDE69], a
 	ld [wDED2], a
 	ldh [rNR32], a
-	jp Call_1f_443b
+	jp StopSquare1SFX
 	db $c3, $4b, $44
 
 Func_1f_4b22:
@@ -845,7 +845,7 @@ Func_1f_4d64:
 	ret nz
 	call SoundIncrementBC
 	cp $03
-	jp z, Call_1f_443b
+	jp z, StopSquare1SFX
 	ld hl, Data_1f_4d79
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1250,7 +1250,7 @@ Func_1f_53cd:
 	ret nz
 	call SoundIncrementBC
 	cp $05
-	jp z, Call_1f_4445
+	jp z, EndSquare1SFX
 	ld hl, Data_1f_53e2
 	call SoundTablePointer
 	jp Func_1f_4192
@@ -1269,7 +1269,7 @@ Func_1f_540e:
 	ret nz
 	call SoundIncrementBC
 	cp $05
-	jp z, Call_1f_4445
+	jp z, EndSquare1SFX
 	ld hl, Data_1f_5423
 	call SoundTablePointer
 	jp Func_1f_4192
@@ -1356,7 +1356,7 @@ Func_1f_5647:
 	jr nz, Jump_1f_5664
 	call SoundIncrementBC
 	cp $02
-	jp z, Call_1f_443b
+	jp z, StopSquare1SFX
 	ld hl, Data_1f_5660
 	call SoundTablePointer
 	call Call_1f_6897
@@ -1405,7 +1405,7 @@ Data_1f_577f:
 Func_1f_5782:
 	ld a, [wSFXPlaying1]
 	cp $77
-	call z, Call_1f_443b
+	call z, StopSquare1SFX
 	ld hl, Data_1f_57ef
 	jp Jump_1f_47d5
 
@@ -1414,7 +1414,7 @@ Func_1f_5790:
 	ret nz
 	call SoundIncrementBC
 	cp $26
-	jp z, Call_1f_47f5
+	jp z, EndSquare2SFX
 	ld hl, Data_1f_57a5
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -1438,7 +1438,7 @@ Func_1f_5822:
 	ret nz
 	call SoundIncrementBC
 	cp $10
-	jp z, Call_1f_47f5
+	jp z, EndSquare2SFX
 	ld hl, Data_1f_5837
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -1461,7 +1461,7 @@ Func_1f_58b3:
 	ret nz
 	call SoundIncrementBC
 	cp $20
-	jp z, Call_1f_47f5
+	jp z, EndSquare2SFX
 	ld hl, Data_1f_58ca
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -1477,7 +1477,7 @@ Func_1f_5908:
 
 Func_1f_590e:
 	call SoundDecrementDE
-	jp z, Call_1f_47f5
+	jp z, EndSquare2SFX
 	cpl
 	add a, $37
 	srl a
@@ -1544,7 +1544,7 @@ Func_1f_59f0:
 	jr nz, Jump_1f_5a06
 	call SoundIncrementBC
 	cp $03
-	jp z, Call_1f_47f5
+	jp z, EndSquare2SFX
 	ld hl, Data_1f_5a14
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -1655,7 +1655,7 @@ Func_1f_5b9a:
 	ret nz
 	call SoundIncrementBC
 	cp $24
-	jp z, Call_1f_4445
+	jp z, EndSquare1SFX
 	ld hl, Data_1f_5baf
 	call SoundTablePointer
 	jp Jump_1f_4471
@@ -1701,7 +1701,7 @@ Func_1f_5c93:
 	ret nz
 	call SoundIncrementBC
 	cp $10
-	jp z, Call_1f_443b
+	jp z, StopSquare1SFX
 	ld hl, Data_1f_5caa
 	call SoundTablePointer
 	jp Jump_1f_4471
@@ -1717,7 +1717,7 @@ Func_1f_5cff:
 	inc de
 	ld b, h
 	call SoundDecrementDE
-	jp z, Call_1f_443b
+	jp z, StopSquare1SFX
 	cpl
 	add a, $1e
 	ld d, $00
@@ -1745,7 +1745,7 @@ Data_1f_5d26:
 
 Func_1f_5d6a:
 	call SoundDecrementDE
-	jp z, Call_1f_443b
+	jp z, StopSquare1SFX
 	cpl
 	add a, $6a
 	ld d, $00
@@ -1774,7 +1774,7 @@ Func_1f_5e8d:
 	ret nz
 	call SoundIncrementBC
 	cp $12
-	jp z, Call_1f_443b
+	jp z, StopSquare1SFX
 	ld hl, Data_1f_5ea4
 	call SoundTablePointer
 	jp SetSquare1Regs
@@ -1793,7 +1793,7 @@ Func_1f_5f27:
 	inc de
 	ld b, h
 	call SoundDecrementDE
-	jp z, Call_1f_443b
+	jp z, StopSquare1SFX
 	cpl
 	add a, $29
 	ld d, $00
@@ -1826,7 +1826,7 @@ Data_1f_5f50:
 Func_1f_5fb5:
 	add a, [hl]
 	inc e
-	call Call_1f_47f5
+	call EndSquare2SFX
 	call Call_1f_478f
 	ld a, [wDE69]
 	ld [wDED1], a
@@ -1834,14 +1834,14 @@ Func_1f_5fb5:
 	ld [wDE69], a
 	ld [wDED2], a
 	ldh [rNR32], a
-	jp Call_1f_443b
+	jp StopSquare1SFX
 	db $c3, $4b, $44, $08, $80, $b3, $83, $87, $05, $08, $80, $b3, $59, $87, $05, $08
 	db $80, $b3, $59, $87, $0a, $fa, $d1, $de, $ea, $69, $de, $c3, $4b, $44, $c3, $4b
 	db $44, $21, $4d, $60, $c3, $0a, $44
 
 Func_1f_5ff6:
 	call SoundDecrementDE
-	jp z, Call_1f_4445
+	jp z, EndSquare1SFX
 	cpl
 	add a, $0e
 	ld d, a
@@ -1906,7 +1906,7 @@ Data_1f_60f5:
 Func_1f_6120:
 	ld b, a
 	call SoundDecrementDE
-	jp z, Call_1f_47f5
+	jp z, EndSquare2SFX
 	cpl
 	add a, $06
 	ld hl, Data_1f_6137
@@ -1923,7 +1923,7 @@ Data_1f_6137:
 Func_1f_6149:
 	ld b, a
 	call SoundDecrementDE
-	jp z, Call_1f_47f5
+	jp z, EndSquare2SFX
 	cpl
 	add a, $11
 	ld d, $00
@@ -1964,7 +1964,7 @@ Func_1f_61a8:
 	ret nz
 	call SoundIncrementBC
 	cp $13
-	jp z, Call_1f_47f5
+	jp z, EndSquare2SFX
 	ld hl, Data_1f_61bf
 	call SoundTablePointer
 	jp SetSquare2Regs
@@ -2388,7 +2388,7 @@ Jump_1f_681f:
 	ld [hl], a
 	jr Jump_1f_6830
 Jump_1f_682d:
-	call Call_1f_4445
+	call EndSquare1SFX
 Jump_1f_6830:
 	xor a
 	ld [wSFXQueue1], a

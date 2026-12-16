@@ -801,7 +801,7 @@ Jump_07_450c:
 	ldh [hSFX1Request], a
 	ld de, $0008
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 Jump_07_4559:
 	ret
 
@@ -843,7 +843,7 @@ Jump_07_4577:
 	ldh [hSFX1Request], a
 	ld de, $0008
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 Jump_07_45a6:
 	ret
 
@@ -2086,7 +2086,7 @@ Jump_07_4f06:
 	ldh [hPlayerY], a
 	ld hl, wPlayerY
 	sub [hl]
-	ld [wC1D7], a
+	ld [wPlayerDY], a
 	ld a, [wC27D]
 	ldh [hCameraY], a
 	ld a, [wC27E]

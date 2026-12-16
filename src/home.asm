@@ -1173,7 +1173,7 @@ Jump_0a3f:
 	cp $0a
 	jr c, Jump_0a57
 	ld a, $00
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $1a
 	ldh [hGameState], a
 	ret
@@ -1239,7 +1239,7 @@ GameState_FileSelect:
 	ld a, $11
 	call Bankswitch
 	call FileSelect
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	cp $01
 	jr z, Jump_0ae7
 	cp $08
@@ -1333,13 +1333,13 @@ GameState_LoadChallengeResults:
 	call Bankswitch
 	call LoadChallengeResults
 	ld a, $00
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 Jump_0b69:
 	ld a, $11
 	call Bankswitch
 	call Call_11_684e
 	call DrawVRAMStrips
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	cp $03
 	jr c, Jump_0b69
 	ld a, $01
@@ -2085,15 +2085,15 @@ Jump_1097:
 	jp Jump_0e18
 	db $fa, $74, $c3, $a7, $28, $08, $3e, $00, $ea, $74, $c3, $ea, $00, $41, $c9
 
-Call_10a9:
+PlaySelectSound:
 	ld a, $44
 	ldh [hSFX1Request], a
 
-Call_10ad:
+RumbleShort:
 	ld a, $03
 	ld de, $0008
 
-Call_10b2:
+StartRumble:
 	ret
 	db $ea, $70, $c3, $fa, $81, $c3, $a7, $20, $21, $f0, $b5, $fe, $3c, $28, $1b, $fe
 	db $3e, $28, $17, $7b, $ea, $71, $c3, $7a, $ea, $72, $c3, $3e, $01, $ea, $74, $c3
@@ -3433,7 +3433,7 @@ Call_192c:
 	ldh [hFF9B], a
 	sla a
 	ld e, a
-	ld hl, $2f4b
+	ld hl, ScoreValues
 	add hl, de
 	ld a, [hli]
 	ldh [hFF97], a
@@ -3448,13 +3448,13 @@ Jump_1963:
 Jump_1964:
 	ret
 
-Call_1965:
+KickObject:
 	ld a, $45
 	ldh [hSFX1Request], a
 	push de
 	ld de, $0008
 	ld a, $03
-	call Call_10b2
+	call StartRumble
 	pop de
 	ld hl, wD2B2
 	add hl, bc
@@ -3466,7 +3466,7 @@ Call_1965:
 	dec a
 	ld e, a
 	ld d, $00
-	ld hl, $2f42
+	ld hl, KickScoreIndexes
 	add hl, de
 	ld a, [hl]
 	cp $00
@@ -3475,7 +3475,7 @@ Call_1965:
 	ldh [hFF9B], a
 	sla a
 	ld e, a
-	ld hl, $2f4b
+	ld hl, ScoreValues
 	add hl, de
 	ld a, [hli]
 	ldh [hFF97], a
@@ -5224,7 +5224,7 @@ Jump_2646:
 Jump_269f:
 	ld de, $0008
 	ld a, $03
-	call Call_10b2
+	call StartRumble
 Jump_26a7:
 	ret
 
@@ -6356,7 +6356,7 @@ Jump_2db3:
 	add hl, de
 	ld a, [hl]
 	ld de, $0008
-	call Call_10b2
+	call StartRumble
 	ld hl, wC188
 	inc [hl]
 	pop bc
@@ -6490,7 +6490,7 @@ AwardPoints:
 	sla a
 	ld e, a
 	ld d, $00
-	ld hl, $2f4b
+	ld hl, ScoreValues
 	add hl, de
 	ld a, [hli]
 	ldh [hFF97], a
@@ -6580,18 +6580,23 @@ Jump_2f17:
 	ret
 	db $01, $03, $02, $02, $03, $00, $02, $02, $01, $00, $01, $01, $06, $00, $06, $06
 	db $05, $00, $00, $02, $01, $00, $00, $02, $06, $00, $00, $02, $01, $03, $02, $00
-	db $00, $00, $00, $02, $02, $02, $01, $06, $02, $02, $02, $02, $02, $0a, $00, $14
-	db $00, $28, $00, $32, $00, $50, $00, $64, $00, $c8, $00, $90, $01, $f4, $01, $20
-	db $03, $00, $00, $e8, $03, $00, $00, $00, $00, $08, $07, $fe, $02, $08, $06, $07
-	db $06, $08, $05, $09, $03, $08, $05, $08, $05, $04, $04, $04, $04, $04, $01, $05
-	db $01, $08, $04, $10, $0c, $08, $05, $08, $06, $08, $05, $10, $06, $08, $08, $0a
-	db $08, $0c, $06, $06, $02, $18, $18, $0e, $04, $08, $05, $08, $05, $08, $05, $08
-	db $05, $08, $05, $08, $05, $08, $06, $07, $06, $08, $06, $08, $08, $08, $07, $0c
-	db $0c, $08, $07, $10, $08, $08, $07, $14, $04, $08, $04, $0a, $04, $08, $05, $09
-	db $03, $0c, $0c, $0e, $04, $10, $10, $0e, $04, $18, $0f, $00, $20, $08, $05, $09
-	db $03, $10, $10, $10, $10, $08, $07, $08, $08, $08, $05, $10, $0c, $10, $08, $12
-	db $08, $18, $08, $0a, $08, $10, $08, $12, $08, $08, $04, $0c, $02, $10, $08, $12
-	db $08
+	db $00, $00, $00, $02
+
+KickScoreIndexes:
+	db $02, $02, $01, $06, $02, $02, $02, $02, $02
+
+ScoreValues:
+	db $0a, $00, $14, $00, $28, $00, $32, $00, $50, $00, $64, $00, $c8, $00, $90, $01
+	db $f4, $01, $20, $03, $00, $00, $e8, $03, $00, $00, $00, $00, $08, $07, $fe, $02
+	db $08, $06, $07, $06, $08, $05, $09, $03, $08, $05, $08, $05, $04, $04, $04, $04
+	db $04, $01, $05, $01, $08, $04, $10, $0c, $08, $05, $08, $06, $08, $05, $10, $06
+	db $08, $08, $0a, $08, $0c, $06, $06, $02, $18, $18, $0e, $04, $08, $05, $08, $05
+	db $08, $05, $08, $05, $08, $05, $08, $05, $08, $06, $07, $06, $08, $06, $08, $08
+	db $08, $07, $0c, $0c, $08, $07, $10, $08, $08, $07, $14, $04, $08, $04, $0a, $04
+	db $08, $05, $09, $03, $0c, $0c, $0e, $04, $10, $10, $0e, $04, $18, $0f, $00, $20
+	db $08, $05, $09, $03, $10, $10, $10, $10, $08, $07, $08, $08, $08, $05, $10, $0c
+	db $10, $08, $12, $08, $18, $08, $0a, $08, $10, $08, $12, $08, $08, $04, $0c, $02
+	db $10, $08, $12, $08
 
 ComparePlayerXToObject:
 	ld hl, wObjectXHi
@@ -7666,7 +7671,7 @@ Jump_3636:
 CheckCameraColumn:
 	ldh a, [hFFB9]
 	ld b, a
-	ldh a, [hLastCameraColumn]
+	ldh a, [hLastScrollPos]
 	cp b
 	jr c, Jump_365e
 	jr z, Jump_364f
@@ -7684,7 +7689,7 @@ Jump_365d:
 	ret
 Jump_365e:
 	ldh a, [hFFB9]
-	ldh [hLastCameraColumn], a
+	ldh [hLastScrollPos], a
 	ld b, a
 	ldh a, [hCameraX]
 	and $f8
@@ -7701,7 +7706,7 @@ Jump_3671:
 	jr Jump_3697
 Jump_367b:
 	ldh a, [hFFB9]
-	ldh [hLastCameraColumn], a
+	ldh [hLastScrollPos], a
 	dec a
 	ld b, a
 	ldh a, [hCameraX]
@@ -7884,7 +7889,7 @@ Jump_3784:
 	ldh a, [hCameraX]
 	ldh [hFFC5], a
 	ldh a, [hFFB9]
-	ldh [hLastCameraColumn], a
+	ldh [hLastScrollPos], a
 	ldh [hFFC9], a
 	ldh [hFFCA], a
 	ld a, $80
@@ -8079,17 +8084,17 @@ GameState_LoadWorldMap:
 	ldh a, [hCameraY]
 	ld [wC176], a
 	ld a, $00
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 Jump_38d2:
 	ld a, $11
 	call Bankswitch
 	call Call_11_5cd6
 	call DrawVRAMStrips
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	cp $05
 	jr c, Jump_38d2
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $03
 	ldh [rIE], a
 	ld a, $87
@@ -8149,7 +8154,7 @@ Jump_3949:
 	ld [wArea], a
 	ld a, $03
 	ld de, $0008
-	call Call_10b2
+	call StartRumble
 	ld a, [wC1AF]
 	ld [wPlayerFire], a
 	ld hl, hGameState
@@ -8168,7 +8173,7 @@ Jump_396c:
 Jump_397c:
 	ld a, $03
 	ld de, $0008
-	call Call_10b2
+	call StartRumble
 	ld a, [wLevel]
 	sla a
 	ld c, a
@@ -8225,7 +8230,7 @@ GameState_LevelSelect:
 Jump_39e2:
 	ld a, $03
 	ld de, $0008
-	call Call_10b2
+	call StartRumble
 	ld a, [wArea]
 	ld [wLevel], a
 	ld a, $06
@@ -8873,12 +8878,12 @@ Jump_3e1f:
 Jump_3e2f:
 	ld a, $01
 	ldh [rVBK], a
-	ldh a, [hLastCameraColumn]
+	ldh a, [hLastScrollPos]
 	and $f0
 	swap a
 	or $90
 	ld d, a
-	ldh a, [hLastCameraColumn]
+	ldh a, [hLastScrollPos]
 	and $0f
 	swap a
 	ld e, a
@@ -8924,13 +8929,13 @@ Jump_3e2f:
 	ld [wC164], a
 	ld a, h
 	ld [wC165], a
-	ldh a, [hLastCameraColumn]
+	ldh a, [hLastScrollPos]
 	sub $02
 	cp $80
 	jr nc, Jump_3e98
 	ld a, $be
 Jump_3e98:
-	ldh [hLastCameraColumn], a
+	ldh [hLastScrollPos], a
 	xor a
 	ld [wC172], a
 	ret

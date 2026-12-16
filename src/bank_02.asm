@@ -405,7 +405,7 @@ Jump_02_427f:
 	sla a
 	ld c, a
 	ld b, $00
-	ld hl, $2f4b
+	ld hl, ScoreValues
 	add hl, bc
 	ld a, [hli]
 	ldh [hFF97], a
@@ -1909,7 +1909,7 @@ Jump_02_4cf6:
 	jr z, Jump_02_4d45
 	ld de, $0040
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 Jump_02_4d0f:
 	ld a, [wGameMode]
 	cp $07
@@ -1944,7 +1944,7 @@ Jump_02_4d45:
 	jr nz, Jump_02_4d53
 	ld de, $0040
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 Jump_02_4d53:
 	ld a, [wD2F5]
 	swap a
@@ -2004,7 +2004,7 @@ Jump_02_4da4:
 	ld [wMusicRequest], a
 	ld de, $0008
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 	ld a, $64
 	ldh [hFF97], a
 	xor a
@@ -2037,7 +2037,7 @@ Jump_02_4dd5:
 	jr nz, Jump_02_4e00
 	ld de, $0008
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 Jump_02_4e00:
 	ret
 Jump_02_4e01:
@@ -2065,7 +2065,7 @@ Jump_02_4e13:
 Jump_02_4e2a:
 	ld de, $0008
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 	ret
 Jump_02_4e33:
 	ld a, $01
@@ -2074,7 +2074,7 @@ Jump_02_4e33:
 	ldh [hSFX1Request], a
 	ld de, $0008
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 	ld a, $c8
 	ldh [hFF97], a
 	xor a
@@ -2315,7 +2315,7 @@ Jump_02_4fd5:
 	add hl, bc
 	ld a, $03
 	ld [hl], a
-	call Call_1965
+	call KickObject
 	ld hl, wObjectType
 	add hl, bc
 	ld a, [hl]
@@ -2563,7 +2563,7 @@ Jump_02_515b:
 	ld hl, wC1DB
 	or [hl]
 	jr z, Jump_02_517c
-	call Call_1965
+	call KickObject
 	ld hl, wC42B
 	set 3, [hl]
 	jp Jump_02_521a
@@ -2841,7 +2841,7 @@ Jump_02_5344:
 	add hl, bc
 	ld a, $03
 	ld [hl], a
-	call Call_1965
+	call KickObject
 	ld hl, wC42B
 	set 3, [hl]
 Jump_02_5353:
@@ -3067,7 +3067,7 @@ Jump_02_54ba:
 	ld [hl], a
 	jr Jump_02_54c0
 Jump_02_54bd:
-	call Call_1965
+	call KickObject
 Jump_02_54c0:
 	ld e, $00
 	ld hl, wObjectXSpeed
@@ -3520,7 +3520,7 @@ Jump_02_5802:
 	add hl, bc
 	ld a, $03
 	ld [hl], a
-	call Call_1965
+	call KickObject
 Jump_02_580c:
 	ld hl, wC42A
 	set 1, [hl]
@@ -4129,7 +4129,7 @@ Jump_02_5be8:
 	ld a, [hl]
 	push af
 	push hl
-	call Call_1965
+	call KickObject
 	pop hl
 	pop af
 	ld [hl], a
@@ -5807,7 +5807,7 @@ Jump_02_66ed:
 	jr nz, Jump_02_6734
 	ld de, $000c
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 Jump_02_6734:
 	ld hl, wObjectFacing
 	add hl, bc
@@ -6675,7 +6675,7 @@ Func_02_6d38:
 	ldh [hSFX3Request], a
 	ld de, $0008
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 	ret
 
 Call_02_6d4b:
@@ -7438,13 +7438,13 @@ Call_02_7290:
 	ld a, [hl]
 	ld hl, wD2E0
 	sub [hl]
-	ld [wC1D6], a
+	ld [wPlayerDX], a
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	ld hl, wD2E2
 	sub [hl]
-	ld [wC1D7], a
+	ld [wPlayerDY], a
 	push bc
 	ld a, $02
 	rst $10
@@ -8556,7 +8556,7 @@ Jump_02_7a19:
 	push de
 	ld de, $0008
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 	pop de
 	ld hl, wObjectXSpeed
 	add hl, de

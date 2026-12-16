@@ -351,7 +351,7 @@ Jump_08_426a:
 	add hl, bc
 	ld a, $03
 	ld [hl], a
-	call Call_1965
+	call KickObject
 	ld hl, wC42B
 	set 6, [hl]
 Jump_08_4279:
@@ -1088,7 +1088,7 @@ Jump_08_4762:
 	add hl, bc
 	ld a, $03
 	ld [hl], a
-	call Call_1965
+	call KickObject
 Jump_08_476c:
 	ret
 
@@ -1188,7 +1188,7 @@ Jump_08_4810:
 	add hl, bc
 	ld a, $03
 	ld [hl], a
-	call Call_1965
+	call KickObject
 Jump_08_481a:
 	ld hl, wD23A
 	add hl, bc
@@ -1297,7 +1297,7 @@ Jump_08_48c7:
 	add hl, bc
 	ld a, $03
 	ld [hl], a
-	call Call_1965
+	call KickObject
 Jump_08_48d1:
 	ld de, $0001
 	ldh a, [hFrameCounter]
@@ -1573,7 +1573,7 @@ Jump_08_4a8a:
 	add hl, bc
 	ld a, $03
 	ld [hl], a
-	call Call_1965
+	call KickObject
 Jump_08_4a94:
 	ld hl, wC42A
 	set 0, [hl]
@@ -2179,14 +2179,14 @@ Jump_08_4e4e:
 	jr z, Jump_08_4e84
 	bit 7, a
 	jr nz, Jump_08_4e84
-	ld a, [wC1D6]
+	ld a, [wPlayerDX]
 	and a
 	jr z, Jump_08_4e84
 	inc e
 	ldh a, [hPlayerXSpeed]
 	cp $19
 	jr c, Jump_08_4e79
-	ld a, [wC1D6]
+	ld a, [wPlayerDX]
 	cp $02
 	jr c, Jump_08_4e79
 	inc e
@@ -2426,7 +2426,7 @@ Jump_08_5016:
 	add hl, bc
 	ld a, $03
 	ld [hl], a
-	call Call_1965
+	call KickObject
 Jump_08_5020:
 	ld hl, wD0A5
 	add hl, bc
@@ -2597,7 +2597,7 @@ Jump_08_5151:
 	add hl, bc
 	ld a, $03
 	ld [hl], a
-	call Call_1965
+	call KickObject
 	ld hl, wC42B
 	set 2, [hl]
 Jump_08_5160:
@@ -3992,7 +3992,7 @@ Jump_08_5e2d:
 	ldh [hSFX1Request], a
 	ld de, $0008
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 Jump_08_5e45:
 	scf
 	ret
@@ -4240,7 +4240,7 @@ Jump_08_6040:
 	ld hl, Data_08_5f7f
 	add hl, de
 	ld a, [hl]
-	ldh [hLastCameraColumn], a
+	ldh [hLastScrollPos], a
 	ldh [hFFB9], a
 	ldh [hFFA8], a
 	ld [wC1EE], a

@@ -31,7 +31,7 @@ Jump_11_4032:
 	call LoadTilesetBothBanks
 	call ClearBGMaps
 	ld a, $00
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC168], a
 	ld [wC35B], a
 	ldh [hCameraX], a
@@ -60,7 +60,7 @@ Data_11_4078:
 	db $ca, $f4, $f4, $f4, $f4, $ca
 
 ContinueScreen:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_11_4081:
 	dw Jump_11_4089
@@ -110,7 +110,7 @@ Jump_11_40ba:
 	jr z, Jump_11_40d3
 	ld a, $44
 	ldh [hSFX1Request], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 Jump_11_40d3:
 	ret
@@ -136,7 +136,7 @@ Jump_11_40e6:
 	ld [wC1EF], a
 	ld [wC182], a
 	ld [wC1B3], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld hl, wC164
 	ld [hl], $ff
 	inc hl
@@ -160,7 +160,7 @@ Jump_11_413e:
 	jr nz, Jump_11_413e
 	ld a, $00
 	ld [wC35B], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_11_414e:
@@ -209,7 +209,7 @@ Jump_11_417f:
 	ld a, $01
 	ld [wC35B], a
 	ld a, $00
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld de, wVRAMBuffer
 	ld hl, Call_11_4000
 	ld bc, $0026
@@ -220,7 +220,7 @@ Jump_11_41a9:
 	jr z, Jump_11_41b7
 	ld a, $44
 	ldh [hSFX1Request], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 Jump_11_41b7:
 	ret
@@ -229,7 +229,7 @@ Jump_11_41b8:
 	and a
 	jr z, Jump_11_41cd
 	ld a, $00
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_11_41fb
@@ -249,7 +249,7 @@ Jump_11_41cd:
 	ld [wC1EF], a
 	ld [wC182], a
 	ld [wC1B3], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $11
 	rst $10
 	dwb Call_07_5584
@@ -284,7 +284,7 @@ LoadFileSelect:
 	ld a, $00
 	ld [wC174], a
 	ld [wC168], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC1C2], a
 	ld [wPlayerFire], a
 	ld [wC1D5], a
@@ -382,7 +382,7 @@ Jump_11_42ed:
 	ld a, $20
 	ldh [hPlayerY], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $04
 	ld [wC168], a
 	ret
@@ -498,7 +498,7 @@ Jump_11_43b6:
 	ld [wC358], a
 	ld a, $b0
 	ldh [hPlayerY], a
-	call Call_10a9
+	call PlaySelectSound
 	ret
 Jump_11_43d4:
 	xor a
@@ -955,7 +955,7 @@ Data_11_46ea:
 Data_11_4702:
 	INCBIN "data/bank_11_46e5.bin", $1d, $6e
 Jump_11_4770:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_11_4773:
 	dw Jump_11_4b2c
@@ -986,7 +986,7 @@ Jump_11_478c:
 	xor a
 	ld [wC1B6], a
 	ld a, $08
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 Jump_11_47aa:
 	call Call_11_4a92
@@ -1065,13 +1065,13 @@ Jump_11_4824:
 	ld a, $05
 	ld [wVRAMStripList], a
 	ld a, $02
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 Jump_11_4841:
 	ld a, $06
 	ld [wVRAMStripList], a
 	ld a, $06
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 Jump_11_484b:
 	ldh a, [hJoypadPressed]
@@ -1082,7 +1082,7 @@ Jump_11_484b:
 	ld a, $b0
 	ldh [hPlayerY], a
 	ld a, $09
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 Jump_11_485d:
 	ret
 Jump_11_485e:
@@ -1117,7 +1117,7 @@ Jump_11_4890:
 	ldh [hPlayerY], a
 	ld a, $04
 	ld [wC1C2], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_11_48a2:
@@ -1139,7 +1139,7 @@ Jump_11_48a2:
 	ld [hl], $ca
 Jump_11_48c7:
 	ld a, $01
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 Jump_11_48cc:
 	ld a, [wC326]
@@ -1164,7 +1164,7 @@ Jump_11_48e1:
 	ld [wC1C2], a
 	ld a, $b0
 	ldh [hPlayerY], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_11_48fc:
@@ -1213,7 +1213,7 @@ Jump_11_492b:
 	ld [wC1C2], a
 	xor a
 	ld [wC1B6], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_11_4951:
@@ -1235,7 +1235,7 @@ Jump_11_4951:
 	ld a, $63
 	ldh [hSFX1Request], a
 	ld a, $02
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 Jump_11_497a:
 	call Call_11_4abd
@@ -1267,13 +1267,13 @@ Jump_11_497a:
 	ld a, $24
 	ldh [hSFX2Request], a
 	ld a, $09
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jr Jump_11_49c9
 Jump_11_49bc:
 	ld a, $63
 	ldh [hSFX1Request], a
 	ld a, $04
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $05
 	ld [wVRAMStripList], a
 Jump_11_49c9:
@@ -1310,13 +1310,13 @@ Jump_11_49d3:
 	ld a, $24
 	ldh [hSFX2Request], a
 	ld a, $09
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jr Jump_11_4a1d
 Jump_11_4a10:
 	ld a, $63
 	ldh [hSFX1Request], a
 	ld a, $06
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $06
 	ld [wVRAMStripList], a
 Jump_11_4a1d:
@@ -1349,7 +1349,7 @@ Jump_11_4a27:
 	ld a, $20
 	ld [wC326], a
 	ld a, $0a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 Jump_11_4a5a:
 	ld a, $63
@@ -1367,7 +1367,7 @@ Jump_11_4a5a:
 	ld [hl], $ca
 Jump_11_4a7a:
 	ld a, $01
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 Jump_11_4a7f:
 	ld a, [wC326]
@@ -1470,7 +1470,7 @@ Jump_11_4b2c:
 	jr c, Jump_11_4b3e
 	xor a
 	ld [wC1B5], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 Jump_11_4b3e:
 	ret
@@ -1546,7 +1546,7 @@ Jump_11_4bbb:
 	ld [wLevel], a
 	ld [wC362], a
 	ld [wC168], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC16B], a
 	ld [wC1B7], a
 	ld [wC1A9], a
@@ -1779,19 +1779,19 @@ Jump_11_4d7b:
 	ld a, $03
 	ld [wC16B], a
 	ld a, $38
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jr Jump_11_4dc2
 Jump_11_4d98:
 	ld a, $73
 	ldh [hSFX1Request], a
 	ld a, $33
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jr Jump_11_4dc2
 Jump_11_4da2:
 	ld a, $6e
 	ldh [hSFX1Request], a
 	ld a, $2b
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jr Jump_11_4dc2
 Jump_11_4dac:
 	xor a
@@ -1799,13 +1799,13 @@ Jump_11_4dac:
 	ld a, $46
 	ldh [hSFX3Request], a
 	ld a, $2c
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jr Jump_11_4dc2
 Jump_11_4dba:
 	ld a, $6f
 	ldh [hSFX1Request], a
 	ld a, $2d
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 Jump_11_4dc2:
 	ld a, $3f
 	ld [wC326], a
@@ -2082,24 +2082,24 @@ Jump_11_4f8c:
 	inc hl
 	ld d, [hl]
 	ld hl, wC010
-	call Call_11_50dc
+	call CopyUntilFF
 	ld de, Data_11_505c
 	ld hl, wC028
-	call Call_11_50dc
+	call CopyUntilFF
 	ld de, Data_11_508e
 	ld hl, wC040
-	call Call_11_50dc
+	call CopyUntilFF
 	jr Jump_11_4fff
 Jump_11_4fb9:
 	ld de, Data_11_5075
 	ld hl, wC028
-	call Call_11_50dc
+	call CopyUntilFF
 	ld de, Data_11_5010
 	ld hl, wC010
-	call Call_11_50dc
+	call CopyUntilFF
 	ld de, Data_11_508e
 	ld hl, wC040
-	call Call_11_50dc
+	call CopyUntilFF
 	jr Jump_11_4fff
 Jump_11_4fd6:
 	ld a, [wC326]
@@ -2112,22 +2112,22 @@ Jump_11_4fe4:
 	ld de, Data_11_50a7
 Jump_11_4fe7:
 	ld hl, wC040
-	call Call_11_50dc
+	call CopyUntilFF
 	ld de, Data_11_5010
 	ld hl, wC010
-	call Call_11_50dc
+	call CopyUntilFF
 	ld de, Data_11_505c
 	ld hl, wC028
-	call Call_11_50dc
+	call CopyUntilFF
 Jump_11_4fff:
 	ld a, [wC326]
 	dec a
 	ld [wC326], a
 	jr nz, Jump_11_500f
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	ldh [hGameState], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 Jump_11_500f:
 	ret
 Data_11_5010:
@@ -2154,22 +2154,22 @@ Data_11_50a7:
 Call_11_50c0:
 	ld de, Data_11_5010
 	ld hl, wC010
-	call Call_11_50dc
+	call CopyUntilFF
 	ld de, Data_11_505c
 	ld hl, wC028
-	call Call_11_50dc
+	call CopyUntilFF
 	ld de, Data_11_508e
 	ld hl, wC040
-	call Call_11_50dc
+	call CopyUntilFF
 	ret
 
-Call_11_50dc:
+CopyUntilFF:
 	ld a, [de]
 	cp $ff
 	ret z
 	ld [hli], a
 	inc de
-	jr Call_11_50dc
+	jr CopyUntilFF
 	INCBIN "data/bank_11_50e4.bin", $0, $15a
 Data_11_523e:
 	INCBIN "data/bank_11_50e4.bin", $15a, $80
@@ -2192,7 +2192,7 @@ LoadChallengeMenu:
 	ld [wPlayerFire], a
 	ld [wPlayerBig], a
 	ld [wC28E], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC168], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
@@ -2217,7 +2217,7 @@ LoadChallengeMenu:
 	and a
 	jr nz, Jump_11_532b
 	ld a, $01
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 Jump_11_532b:
 	ld a, $0e
 	ld b, $11
@@ -2469,7 +2469,7 @@ Jump_11_54bb:
 	ret
 
 ChallengeMenu:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_11_54c9:
 	dw Jump_11_54cd
@@ -2629,7 +2629,7 @@ Jump_11_55ec:
 	xor a
 	ld [wC197], a
 	ld [wC168], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 
@@ -2939,7 +2939,7 @@ Jump_11_584c:
 	and $01
 	jr nz, Jump_11_5866
 	ld a, $00
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $63
 	ldh [hSFX1Request], a
 	ld a, $18
@@ -2957,7 +2957,7 @@ Jump_11_5872:
 	ld [wLevel], a
 	ld [wC35C], a
 	ld a, $00
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC1EF], a
 	ld [wC182], a
 	ld [wC1B3], a
@@ -2980,7 +2980,7 @@ Jump_11_5872:
 	ld [wC288], a
 	ld [wC289], a
 	ld [wC28A], a
-	call Call_10a9
+	call PlaySelectSound
 	ld a, $04
 	ldh [hGameState], a
 Jump_11_58c7:
@@ -3388,7 +3388,7 @@ Data_11_5ccb:
 	INCBIN "data/bank_11_5b48.bin", $183, $b
 
 Call_11_5cd6:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_11_5cd9:
 	dw Jump_11_5ce3
@@ -3558,7 +3558,7 @@ Jump_11_5dd8:
 	ld a, $11
 	rst $10
 	dwb Call_0b_421e
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_11_5e1d:
@@ -3601,7 +3601,7 @@ Jump_11_5e3b:
 	ld hl, Data_11_5b73
 	ld bc, $0041
 	call CopyBytes
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	inc [hl]
 	ret
@@ -3660,7 +3660,7 @@ Jump_11_5ec4:
 	inc de
 	dec b
 	jr nz, Jump_11_5ec4
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_11_5ed0:
@@ -3715,7 +3715,7 @@ Jump_11_5f0f:
 	inc hl
 	ld [hl], $5b
 Jump_11_5f27:
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	inc [hl]
 	inc [hl]
@@ -3824,7 +3824,7 @@ Jump_11_5fae:
 	ldh [hFFA3], a
 	jp nz, Jump_11_5f5c
 Jump_11_5fda:
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_11_5fdf:
@@ -3864,7 +3864,7 @@ Jump_11_5ffb:
 	jr Jump_11_5ffb
 Jump_11_6011:
 	ld [hl], $00
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Data_11_6018:
@@ -4700,7 +4700,7 @@ Data_11_6812:
 	INCBIN "data/bank_11_66d5.bin", $13d, $3c
 
 Call_11_684e:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_11_6851:
 	dw Jump_11_6857
@@ -4780,7 +4780,7 @@ Jump_11_68d8:
 	dwb Call_03_4157
 	ld a, $78
 	ld [wMusicRequest], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 
@@ -5241,7 +5241,7 @@ Jump_11_6c3a:
 	ld a, $ff
 	ld [wC326], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $1f
 	ldh [hGameState], a
 	ret
@@ -5516,7 +5516,7 @@ Jump_11_6e2e:
 	ret
 
 YoshiHatchScreen:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_11_6e32:
 	dw Jump_11_6e36
@@ -5551,7 +5551,7 @@ Jump_11_6e36:
 	ldh [rIE], a
 	ld a, $87
 	ldh [rLCDC], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_11_6e7d:

@@ -489,9 +489,9 @@ wC1D4:: ; c1d4
 	ds 1
 wC1D5:: ; c1d5
 	ds 1
-wC1D6:: ; c1d6
+wPlayerDX:: ; c1d6
 	ds 1
-wC1D7:: ; c1d7
+wPlayerDY:: ; c1d7
 	ds 1
 wC1D8:: ; c1d8
 	ds 1
@@ -2071,7 +2071,7 @@ wDE4C:: ; de4c
 	ds 3
 wDE4F:: ; de4f
 	ds 1
-wDE50:: ; de50
+wSoundChannel:: ; de50
 	ds 1
 wDE51:: ; de51
 	ds 4
@@ -2402,7 +2402,7 @@ hFFB4:: ; ffb4
 	ds 1
 hGameState:: ; ffb5
 	ds 1
-hFFB6:: ; ffb6
+hGameSubState:: ; ffb6
 	ds 1
 hFrameCounter:: ; ffb7
 	ds 1
@@ -2428,7 +2428,7 @@ hAreaFlags:: ; ffc2
 	ds 1
 hFFC3:: ; ffc3
 	ds 1
-hLastCameraColumn:: ; ffc4
+hLastScrollPos:: ; ffc4
 	ds 1
 hFFC5:: ; ffc5
 	ds 2

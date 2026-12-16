@@ -34,7 +34,7 @@ Jump_09_401d:
 	ld hl, Data_09_7480
 	call CopyScreenTilemap
 	ld a, $00
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC1B4], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
@@ -78,7 +78,7 @@ Jump_09_408d:
 	ld a, $01
 	ld [wC4F5], a
 	ld a, $02
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 Jump_09_4096:
 	ld a, $09
 	ldh [rIE], a
@@ -91,7 +91,7 @@ Jump_09_4096:
 	ret
 
 OpeningLogo:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_09_40ab:
 	dw Jump_09_40b1
@@ -109,7 +109,7 @@ Jump_09_40b1:
 Jump_09_40c1:
 	ld a, $20
 	ld [wC1AD], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_09_40cb:
@@ -134,7 +134,7 @@ Jump_09_40e0:
 	ld a, $20
 	ld [wC1AD], a
 	ld a, $01
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 Jump_09_40f4:
 	ret
 Data_09_40f5:
@@ -200,7 +200,7 @@ Jump_09_413d:
 	ld [wPlayerBig], a
 	ld [wC174], a
 	ld [wC168], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wGameMode], a
 	ld [wC0C1], a
 	ld [wC170], a
@@ -297,7 +297,7 @@ Data_09_4382:
 	db $01, $04, $00, $04
 
 TitleScreen:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_09_4399:
 	dw Jump_09_439d
@@ -324,7 +324,7 @@ Jump_09_43b7:
 	ld [hl], $f0
 	inc hl
 	ld [hl], $04
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_09_43c9:
@@ -638,7 +638,7 @@ Jump_09_45c6:
 	ldh a, [hJoypadPressed]
 	and $09
 	jr z, Jump_09_460d
-	call Call_10a9
+	call PlaySelectSound
 	ld a, $76
 	ldh [hSFX1Request], a
 	ld a, $01
@@ -707,7 +707,7 @@ Call_09_465d:
 	ld [wC0C4], a
 	ld [wC174], a
 	ld [wC168], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
@@ -842,7 +842,7 @@ Jump_09_476a:
 	rst $18
 
 Call_09_476b:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_09_476e:
 	dw Jump_09_4772
@@ -862,7 +862,7 @@ Jump_09_4772:
 	ld [wC285], a
 	ld a, $01
 	ld [wC286], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 Jump_09_4790:
 	ret
@@ -879,7 +879,7 @@ Jump_09_479f:
 	xor a
 	ld [wC285], a
 	ld [wC286], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wChallengeMode], a
 	ld a, [wLostLevels]
 	and a
@@ -904,7 +904,7 @@ Call_09_47ce:
 	call ClearBGMaps
 	ld a, $00
 	ld [wC0C4], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
@@ -936,7 +936,7 @@ Call_09_47ce:
 	ret
 
 Call_09_481f:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_09_4822:
 	dw Jump_09_4826
@@ -956,7 +956,7 @@ Jump_09_4826:
 	ld [wC285], a
 	ld a, $00
 	ld [wC286], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 Jump_09_4844:
 	ret
@@ -973,7 +973,7 @@ Jump_09_4853:
 	ld a, $00
 	ld [wC285], a
 	ld [wC286], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, [wChallengeMode]
 	and a
 	jr z, Jump_09_4868
@@ -1035,7 +1035,7 @@ Jump_09_4b82:
 	call ClearBGMaps
 	ld a, $00
 	ld [wArea], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
@@ -1066,7 +1066,7 @@ Jump_09_4b82:
 	ret
 
 RankingScreen:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_09_4bcb:
 	dw Jump_09_4bd1
@@ -1077,7 +1077,7 @@ Jump_09_4bd1:
 	and $01
 	jr z, Jump_09_4bdd
 	ld a, $02
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	jr Jump_09_4c0a
 Jump_09_4bdd:
 	ld a, [wC326]
@@ -1099,7 +1099,7 @@ Jump_09_4bfa:
 	ld [wC357], a
 	bit 7, a
 	jr z, Jump_09_4c09
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 Jump_09_4c09:
 	ret
@@ -1110,7 +1110,7 @@ Jump_09_4c0a:
 	ld [wC357], a
 	bit 7, a
 	jr z, Jump_09_4c1c
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	dec [hl]
 Jump_09_4c1c:
 	ret
@@ -1133,11 +1133,11 @@ Jump_09_4c3a:
 	ldh a, [hJoypadPressed]
 	and $09
 	jr z, Jump_09_4c5f
-	call Call_10a9
+	call PlaySelectSound
 	ld a, $0a
 	ld [wC356], a
 	ld a, $00
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, [wC362]
 	and a
 	jr z, Jump_09_4c5b
@@ -1327,7 +1327,7 @@ Call_09_4d3e:
 	ret
 
 RankingDemo:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_09_4d66:
 	dw Jump_09_4d6a
@@ -1351,7 +1351,7 @@ Jump_09_4d6a:
 	ld [hl], $ba
 	inc hl
 	ld [hl], $03
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_09_4d94:
@@ -1371,7 +1371,7 @@ Jump_09_4d94:
 	ret z
 Jump_09_4da7:
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $02
 	ldh [hGameState], a
 	ret
@@ -1401,7 +1401,7 @@ Call_09_50f1:
 	call ClearBGMaps
 	ld a, $00
 	ld [wArea], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC28F], a
 	ld [wC290], a
 	ld [wC324], a
@@ -1593,7 +1593,7 @@ Data_09_5364:
 	INCBIN "data/bank_09_523e.bin", $126, $c
 
 Call_09_5370:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_09_5373:
 	dw Jump_09_5377
@@ -1661,7 +1661,7 @@ Jump_09_53dc:
 	ld [wMusicRequest], a
 	ld a, $24
 	ldh [hSFX2Request], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_09_53ea:
@@ -1811,7 +1811,7 @@ Jump_09_54e1:
 	rst $10
 	dwb Call_07_5a04
 	ld a, $00
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $12
 	ldh [hGameState], a
 Jump_09_54f8:
@@ -1959,7 +1959,7 @@ Jump_09_55d3:
 	db $00
 
 CGBOnlyScreen:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_09_55de:
 	dw Jump_09_55e2
@@ -1992,7 +1992,7 @@ Jump_09_55e2:
 	ldh [hFF93], a
 	ld a, $81
 	ldh [rLCDC], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_09_5628:
@@ -2011,7 +2011,7 @@ Data_09_5aa9:
 	INCBIN "data/bank_09_59ef.bin", $ba, $40
 
 SuperPlayersTitle:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_09_5aec:
 	dw Jump_09_5af4
@@ -2045,7 +2045,7 @@ Jump_09_5af4:
 	ld [wC0C1], a
 	ld a, $14
 	ld [wC40F], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_09_5b32:
@@ -2058,7 +2058,7 @@ Jump_09_5b32:
 	ld [wMusicRequest], a
 	ld a, $1e
 	ld [wC40F], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 Jump_09_5b4a:
 	ret
@@ -2090,7 +2090,7 @@ Call_09_5b66:
 Jump_09_5b70:
 	and $09
 	jp z, Jump_09_5bcb
-	call Call_10a9
+	call PlaySelectSound
 	xor a
 	ld [wC1EF], a
 	ldh a, [hFF97]
@@ -2110,7 +2110,7 @@ Jump_09_5b70:
 	ld a, $0a
 Jump_09_5b9e:
 	ld [wLives], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	jr Jump_09_5bee
 Jump_09_5ba7:
@@ -2122,7 +2122,7 @@ Jump_09_5ba7:
 	jr nz, Jump_09_5bbe
 	ld a, [wLevel]
 	ld [wArea], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	jr Jump_09_5bee
 Jump_09_5bbe:
@@ -2197,13 +2197,13 @@ Jump_09_5c35:
 	ld a, b
 	and $09
 	jr z, Jump_09_5c50
-	call Call_10a9
+	call PlaySelectSound
 	xor a
 	ld [wC1EF], a
 	ld a, [wC3F1]
 	ld [wArea], a
 	ld [wLevel], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	jr Jump_09_5c65
 Jump_09_5c50:

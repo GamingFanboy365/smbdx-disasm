@@ -35,7 +35,7 @@ Jump_03_4020:
 	ld a, $02
 	ldh [hGameState], a
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 
 Call_03_4033:
@@ -196,8 +196,8 @@ Call_03_4157:
 	ldh a, [hFFAA]
 	ld [wC1CD], a
 	xor a
-	ld [wC1D6], a
-	ld [wC1D7], a
+	ld [wPlayerDX], a
+	ld [wPlayerDY], a
 	ld [wC366], a
 	ld hl, wC1E3
 	ld [hl], $01
@@ -220,7 +220,7 @@ Jump_03_41a9:
 	ld [wC25E], a
 	call Call_03_5680
 	call Call_03_61df
-	call Call_03_5a14
+	call StorePlayerMovement
 Jump_03_41b7:
 	ld a, $a8
 	ldh [hPlayerY], a
@@ -310,8 +310,8 @@ Jump_03_4230:
 	ldh a, [hFFAA]
 	ld [wC1CD], a
 	xor a
-	ld [wC1D6], a
-	ld [wC1D7], a
+	ld [wPlayerDX], a
+	ld [wPlayerDY], a
 	call Call_03_574c
 	call Call_03_6bdb
 	call Call_03_42af
@@ -476,16 +476,16 @@ Jump_03_437b:
 	call Call_03_5615
 	call Call_03_5680
 	call Call_03_61df
-	call Call_03_650f
-	call Call_03_5a14
+	call UpdatePlayerBlocks
+	call StorePlayerMovement
 	ret
 Jump_03_4396:
 	call Call_03_55e7
 	call Call_03_5615
 	call Call_03_56ca
 	call Call_03_61df
-	call Call_03_650f
-	call Call_03_5a14
+	call UpdatePlayerBlocks
+	call StorePlayerMovement
 	ld hl, wC20D
 	inc [hl]
 	ld a, [hl]
@@ -600,10 +600,10 @@ Jump_03_446a:
 	ld [wC1C6], a
 Jump_03_4471:
 	call ApplyPlayerYSpeed
-	call Call_03_650f
-	call Call_03_5a14
+	call UpdatePlayerBlocks
+	call StorePlayerMovement
 	xor a
-	ld [wC1D6], a
+	ld [wPlayerDX], a
 	ret
 Jump_03_447f:
 	ld a, [wC1E4]
@@ -616,8 +616,8 @@ Jump_03_4489:
 	ld [wC25E], a
 	call Call_03_5680
 	call Call_03_61df
-	call Call_03_650f
-	call Call_03_5a14
+	call UpdatePlayerBlocks
+	call StorePlayerMovement
 	ret
 Jump_03_449c:
 	call Call_03_44a0
@@ -667,7 +667,7 @@ Jump_03_44e4:
 	ld [wC1C2], a
 	ld [wC1C6], a
 Jump_03_44eb:
-	call Call_03_5a14
+	call StorePlayerMovement
 	ret
 Jump_03_44ef:
 	ld a, $03
@@ -736,8 +736,8 @@ Jump_03_4557:
 	ld [wC1C3], a
 	call Call_03_5680
 	call Call_03_61df
-	call Call_03_650f
-	call Call_03_5a14
+	call UpdatePlayerBlocks
+	call StorePlayerMovement
 Jump_03_4571:
 	ret
 Jump_03_4572:
@@ -817,7 +817,7 @@ Jump_03_45f3:
 	jr nz, Jump_03_4633
 	ld a, [wC25E]
 	push af
-	call Call_03_650f
+	call UpdatePlayerBlocks
 	pop af
 	ld [wC25E], a
 	ld a, [wPlayerState]
@@ -849,7 +849,7 @@ Jump_03_4633:
 	ld a, $00
 	ld [wPlayerState], a
 Jump_03_464b:
-	call Call_03_5a14
+	call StorePlayerMovement
 	ret
 
 Call_03_464f:
@@ -1042,7 +1042,7 @@ Jump_03_4794:
 Jump_03_479f:
 	call Call_03_59b4
 	call ApplyPlayerYSpeed
-	call Call_03_650f
+	call UpdatePlayerBlocks
 	ld a, [wC20F]
 	and $03
 	jp z, Jump_03_47d0
@@ -1062,15 +1062,15 @@ Jump_03_479f:
 	xor a
 	ld [wC1C2], a
 Jump_03_47d0:
-	call Call_03_5a14
+	call StorePlayerMovement
 	ret
 Jump_03_47d4:
 	ld a, $10
 	ld [wC25E], a
 	call Call_03_5680
 	call Call_03_61df
-	call Call_03_650f
-	call Call_03_5a14
+	call UpdatePlayerBlocks
+	call StorePlayerMovement
 	ret
 Jump_03_47e6:
 	ld hl, wC1D1
@@ -1119,8 +1119,8 @@ Jump_03_4829:
 Jump_03_4830:
 	call Call_03_59b4
 	call ApplyPlayerYSpeed
-	call Call_03_644c
-	call Call_03_5a14
+	call ClampPlayerPosition
+	call StorePlayerMovement
 	ret
 Jump_03_483d:
 	ld a, $05
@@ -1395,7 +1395,7 @@ Jump_03_498d:
 	ld [hl], a
 	ld de, $0010
 	ld a, $03
-	call Call_10b2
+	call StartRumble
 	ld a, $43
 	ldh [hSFX1Request], a
 	ld a, $01
@@ -1459,7 +1459,7 @@ Jump_03_4aaa:
 	jr nz, Jump_03_4ab2
 	ld [wC182], a
 Jump_03_4ab2:
-	ldh [hLastCameraColumn], a
+	ldh [hLastScrollPos], a
 	ldh [hFFB9], a
 	ldh [hFFA8], a
 	ld [wC1EE], a
@@ -1520,7 +1520,7 @@ Jump_03_4b13:
 	ld [hl], a
 	call Call_03_59b4
 	call ApplyPlayerYSpeed
-	call Call_03_650f
+	call UpdatePlayerBlocks
 	ld a, [wC20F]
 	and $03
 	cp $03
@@ -1528,7 +1528,7 @@ Jump_03_4b13:
 	ld hl, wC1D3
 	inc [hl]
 Jump_03_4b2a:
-	call Call_03_5a14
+	call StorePlayerMovement
 Jump_03_4b2d:
 	ret
 Data_03_4b2e:
@@ -1542,8 +1542,8 @@ Jump_03_4b6e:
 	ld [wC25E], a
 	call Call_03_5680
 	call Call_03_61df
-	call Call_03_650f
-	call Call_03_5a14
+	call UpdatePlayerBlocks
+	call StorePlayerMovement
 	ld a, [wLevel]
 	ld e, a
 	ld d, $00
@@ -1701,7 +1701,7 @@ Jump_03_4c4b:
 	call AddScore
 	ld de, $0008
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 	ld hl, wC27F
 	ld a, [hl]
 	inc a
@@ -2043,7 +2043,7 @@ Jump_03_4efc:
 	ldh [hSFX3Request], a
 	ld de, $0002
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_03_4f3d
@@ -2238,8 +2238,8 @@ Jump_03_5071:
 	ld [wC25E], a
 	call Call_03_5680
 	call Call_03_61df
-	call Call_03_650f
-	call Call_03_5a14
+	call UpdatePlayerBlocks
+	call StorePlayerMovement
 	ld hl, wC267
 	ldh a, [hFFA8]
 	cp [hl]
@@ -2264,7 +2264,7 @@ Jump_03_50a4:
 	cp $04
 	jr c, Jump_03_50c2
 	xor a
-	ld [wC1D6], a
+	ld [wPlayerDX], a
 	ld a, $04
 	ldh [hCameraX], a
 	ld a, [wAreaLastScreen]
@@ -2283,7 +2283,7 @@ Jump_03_50c3:
 	jr nc, Jump_03_50d9
 Jump_03_50d3:
 	ld a, $02
-	ld [wC1D6], a
+	ld [wPlayerDX], a
 	ret
 Jump_03_50d9:
 	ld a, $04
@@ -2497,7 +2497,7 @@ Jump_03_542a:
 	call Call_03_4d26
 Jump_03_5438:
 	xor a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld [wC168], a
 	ld a, $20
 	ld [wC1AD], a
@@ -3353,15 +3353,15 @@ Jump_03_5a04:
 	ldh [hFFAA], a
 	ret
 
-Call_03_5a14:
+StorePlayerMovement:
 	ldh a, [hPlayerX]
 	ld hl, wPlayerX
 	sub [hl]
-	ld [wC1D6], a
+	ld [wPlayerDX], a
 	ldh a, [hPlayerY]
 	ld hl, wPlayerY
 	sub [hl]
-	ld [wC1D7], a
+	ld [wPlayerDY], a
 	ret
 Data_03_5a27:
 	db $40, $40, $40, $40, $40, $40, $40, $40, $40, $40
@@ -3524,7 +3524,7 @@ Jump_03_5b6b:
 	ldh [hSFX2Request], a
 Jump_03_5b6f:
 	call Call_03_5f5d
-	ld a, [wC1D6]
+	ld a, [wPlayerDX]
 	ld b, a
 	ld a, [wPlayerState]
 	cp $03
@@ -3838,7 +3838,7 @@ Jump_03_5da0:
 	ldh a, [hPlayerY]
 	sub [hl]
 	ld c, a
-	ld a, [wC1D7]
+	ld a, [wPlayerDY]
 	ld b, a
 	call Call_03_6045
 	call Call_03_6059
@@ -4766,7 +4766,7 @@ Jump_03_6449:
 	ccf
 	ret
 
-Call_03_644c:
+ClampPlayerPosition:
 	ldh a, [hAreaFlags]
 	and $0f
 	cp $02
@@ -4854,19 +4854,22 @@ Jump_03_64d4:
 	db $0d, $20, $20, $0e, $0e, $08, $18, $18
 Data_03_64fe:
 	db $01, $02, $04, $08, $10, $20, $40
-Data_03_6505:
+
+PlayerTestPointsX:
 	db $e6, $64, $f0, $64
-Data_03_6509:
+
+PlayerTestPointsY:
 	db $eb, $64, $f7, $64
-Data_03_650d:
+
+PlayerTestPointCount:
 	db $05, $07
 
-Call_03_650f:
-	call Call_03_6516
-	call Call_03_644c
+UpdatePlayerBlocks:
+	call FindPlayerBlockContacts
+	call ClampPlayerPosition
 	ret
 
-Call_03_6516:
+FindPlayerBlockContacts:
 	xor a
 	ld [wC20F], a
 	ld [wC210], a
@@ -4897,20 +4900,20 @@ Jump_03_6559:
 Jump_03_655c:
 	push af
 	ld e, a
-	ld hl, Data_03_650d
+	ld hl, PlayerTestPointCount
 	add hl, de
 	ld a, [hl]
 	ld [wC23D], a
 	pop af
 	sla a
 	ld e, a
-	ld hl, Data_03_6505
+	ld hl, PlayerTestPointsX
 	add hl, de
 	ld a, [hli]
 	ld [wC239], a
 	ld a, [hl]
 	ld [wC23A], a
-	ld hl, Data_03_6509
+	ld hl, PlayerTestPointsY
 	add hl, de
 	ld a, [hli]
 	ld [wC23B], a
@@ -5042,7 +5045,7 @@ Jump_03_6632:
 	ldh [hSFX2Request], a
 	ld de, $0018
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 Jump_03_667a:
 	xor a
 	ld [wC1E0], a
@@ -5111,7 +5114,7 @@ Jump_03_66c7:
 	ldh [hSFX2Request], a
 	ld de, $0018
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 	ret
 Jump_03_6713:
 	xor a
@@ -5339,7 +5342,7 @@ Jump_03_68bc:
 	ldh [hPlayerYSpeed], a
 	ld de, $0010
 	ld a, $03
-	call Call_10b2
+	call StartRumble
 	ld de, $0004
 	ld hl, wC231
 	add hl, de
@@ -5497,7 +5500,7 @@ Jump_03_69e6:
 	ld [wC1C7], a
 	ld de, $0010
 	ld a, $03
-	call Call_10b2
+	call StartRumble
 	ld bc, $0003
 	ld de, $0004
 	push de
@@ -6075,7 +6078,7 @@ JumpTable_03_6e77:
 Jump_03_6ea5:
 	ld hl, wC20F
 
-Call_03_6ea8:
+SetBlockContactBit:
 	ldh a, [hFF9B]
 	or [hl]
 	ld [hl], a
@@ -6083,18 +6086,18 @@ Jump_03_6eac:
 	ret
 Jump_03_6ead:
 	ld hl, wC210
-	call Call_03_6ea8
+	call SetBlockContactBit
 	jr Jump_03_6ea5
 Jump_03_6eb5:
 	ld hl, wC219
-	call Call_03_6ea8
+	call SetBlockContactBit
 Jump_03_6ebb:
 	ld hl, wC212
-	call Call_03_6ea8
+	call SetBlockContactBit
 	ret
 Jump_03_6ec2:
 	ld hl, wC213
-	call Call_03_6ea8
+	call SetBlockContactBit
 	jr Jump_03_6ea5
 Jump_03_6eca:
 	ld a, [wPlayerBig]
@@ -6103,11 +6106,11 @@ Jump_03_6eca:
 	jr Jump_03_6ead
 Jump_03_6ed2:
 	ld hl, wC211
-	call Call_03_6ea8
+	call SetBlockContactBit
 	jr Jump_03_6ea5
 Jump_03_6eda:
 	ld hl, wC214
-	call Call_03_6ea8
+	call SetBlockContactBit
 	jr Jump_03_6ea5
 Jump_03_6ee2:
 	ldh a, [hFF9F]
@@ -6115,28 +6118,28 @@ Jump_03_6ee2:
 	jr nz, Jump_03_6ee8
 Jump_03_6ee8:
 	ld hl, wC215
-	call Call_03_6ea8
+	call SetBlockContactBit
 	ret
 Jump_03_6eef:
 	ld hl, wC21A
-	call Call_03_6ea8
+	call SetBlockContactBit
 Jump_03_6ef5:
 	ld hl, wC216
-	call Call_03_6ea8
+	call SetBlockContactBit
 	ld hl, wC210
-	call Call_03_6ea8
+	call SetBlockContactBit
 	jr Jump_03_6ea5
 Jump_03_6f03:
 	ld hl, wC217
-	call Call_03_6ea8
+	call SetBlockContactBit
 	jr Jump_03_6ea5
 Jump_03_6f0b:
 	ld hl, wC218
-	call Call_03_6ea8
+	call SetBlockContactBit
 	jr Jump_03_6ea5
 Jump_03_6f13:
 	ld hl, wC21B
-	call Call_03_6ea8
+	call SetBlockContactBit
 	jp Jump_03_6ead
 Jump_03_6f1c:
 	ld a, [wC366]
@@ -6190,7 +6193,7 @@ Jump_03_6f66:
 	jp z, Jump_03_6f7a
 Jump_03_6f71:
 	ld hl, wC21C
-	call Call_03_6ea8
+	call SetBlockContactBit
 	jp Jump_03_6ea5
 Jump_03_6f7a:
 	jp Jump_03_6ea5
@@ -6201,7 +6204,7 @@ Jump_03_6f7d:
 	jr Jump_03_6f59
 Jump_03_6f85:
 	ld hl, wC21D
-	call Call_03_6ea8
+	call SetBlockContactBit
 	jp Jump_03_6ead
 Jump_03_6f8e:
 	ldh a, [hFF9F]
@@ -6209,25 +6212,25 @@ Jump_03_6f8e:
 	jr nz, Jump_03_6f94
 Jump_03_6f94:
 	ld hl, wC215
-	call Call_03_6ea8
+	call SetBlockContactBit
 	ld hl, wC21D
-	call Call_03_6ea8
+	call SetBlockContactBit
 	ret
 Jump_03_6fa1:
 	ld a, [wC375]
 	bit 1, a
 	jr nz, Jump_03_6fae
 	ld hl, wC21E
-	call Call_03_6ea8
+	call SetBlockContactBit
 Jump_03_6fae:
 	jp Jump_03_6ea5
 Jump_03_6fb1:
 	ld hl, wC21C
-	call Call_03_6ea8
+	call SetBlockContactBit
 	jp Jump_03_6ea5
 Jump_03_6fba:
 	ld hl, wC21F
-	call Call_03_6ea8
+	call SetBlockContactBit
 	jp Jump_03_6ea5
 Jump_03_6fc3:
 	ld a, [wC366]
@@ -6263,7 +6266,7 @@ Jump_03_6ff0:
 	jr Jump_03_6fd1
 Jump_03_6ff8:
 	ld hl, wC220
-	call Call_03_6ea8
+	call SetBlockContactBit
 	jp Jump_03_6ea5
 
 Call_03_7001:
@@ -6873,7 +6876,7 @@ Jump_03_74d7:
 	ld [wC25E], a
 	call Call_03_5680
 	call Call_03_61df
-	call Call_03_5a14
+	call StorePlayerMovement
 	ld hl, wC1E2
 	ldh a, [hFFA8]
 	cp [hl]
@@ -6917,7 +6920,7 @@ Jump_03_7532:
 	ld a, $18
 	ldh [hPlayerYSpeed], a
 	call ApplyPlayerYSpeed
-	call Call_03_5a14
+	call StorePlayerMovement
 	ld hl, wC1E1
 	ldh a, [hPlayerY]
 	cp [hl]
@@ -6942,13 +6945,13 @@ Jump_03_7554:
 	ldh [hSFX2Request], a
 	ld de, $0020
 	ld a, $01
-	call Call_10b2
+	call StartRumble
 	jr Jump_03_75ad
 Jump_03_7576:
 	ld a, $f0
 	ldh [hPlayerYSpeed], a
 	call ApplyPlayerYSpeed
-	call Call_03_5a14
+	call StorePlayerMovement
 	ld hl, wC1E1
 	ldh a, [hPlayerY]
 	cp [hl]

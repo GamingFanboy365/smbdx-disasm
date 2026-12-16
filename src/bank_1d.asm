@@ -478,14 +478,14 @@ Jump_1d_4511:
 	pop hl
 	jr Jump_1d_453e
 Jump_1d_4514:
-	call Call_1d_4544
-	call Call_1d_4559
+	call IncWordAtHL
+	call ReadPointedByte
 	ld e, a
-	call Call_1d_4544
-	call Call_1d_4559
+	call IncWordAtHL
+	call ReadPointedByte
 	ld d, a
-	call Call_1d_4544
-	call Call_1d_4559
+	call IncWordAtHL
+	call ReadPointedByte
 	ld c, a
 	inc l
 	inc l
@@ -499,16 +499,16 @@ Jump_1d_4514:
 	dec l
 	dec l
 	push hl
-	ld hl, wDE50
+	ld hl, wSoundChannel
 	ld a, [hl]
 	pop hl
 	cp $03
 	jr z, Jump_1d_44f2
 Jump_1d_453e:
-	call Call_1d_4544
+	call IncWordAtHL
 	jp Jump_1d_4767
 
-Call_1d_4544:
+IncWordAtHL:
 	push de
 	ld a, [hli]
 	ld e, a
@@ -533,7 +533,7 @@ Call_1d_4550:
 	inc de
 	jr Jump_1d_454a
 
-Call_1d_4559:
+ReadPointedByte:
 	ld a, [hli]
 	ld c, a
 	ld a, [hld]
@@ -545,7 +545,7 @@ Jump_1d_4560:
 	pop hl
 	jr Jump_1d_45b3
 Jump_1d_4563:
-	ld a, [wDE50]
+	ld a, [wSoundChannel]
 	cp $03
 	jr nz, Jump_1d_4599
 	ld a, [wDE3B]
@@ -616,10 +616,10 @@ Jump_1d_45d3:
 	dec l
 	push hl
 	call Call_1d_4550
-	call Call_1d_4559
+	call ReadPointedByte
 	ld e, a
-	call Call_1d_4544
-	call Call_1d_4559
+	call IncWordAtHL
+	call ReadPointedByte
 	ld d, a
 	pop hl
 	ld a, e
@@ -651,33 +651,33 @@ Jump_1d_460e:
 	ld d, $00
 	add hl, de
 	ld de, wDE20
-	call Call_1d_46a1
+	call StoreHLAtDE
 	ld de, $0022
 	add hl, de
 	ld de, wDE10
-	call Call_1d_46a1
+	call StoreHLAtDE
 	ld de, $0022
 	add hl, de
 	ld de, wDE30
-	call Call_1d_46a1
+	call StoreHLAtDE
 	ld de, $0020
 	add hl, de
 	ld de, wDE40
-	call Call_1d_46a1
+	call StoreHLAtDE
 	xor a
 	ld [wDE00], a
 	ld hl, Data_1d_4d62
 	ld de, wDE01
-	call Call_1d_46a1
+	call StoreHLAtDE
 	call Call_1d_44b5
 	ld hl, $0067
 	ld de, wDE16
-	call Call_1d_46a1
+	call StoreHLAtDE
 	ld de, wDE26
-	call Call_1d_46a1
+	call StoreHLAtDE
 	ld hl, Data_1d_557f
 	ld de, wDE36
-	call Call_1d_46a1
+	call StoreHLAtDE
 	ld a, $80
 	ld [wDE18], a
 	ld [wDE28], a
@@ -685,13 +685,13 @@ Jump_1d_460e:
 	ld [wDE38], a
 	ld hl, $0000
 	ld de, wDE1C
-	call Call_1d_46a1
+	call StoreHLAtDE
 	ld de, wDE2C
-	call Call_1d_46a1
+	call StoreHLAtDE
 	ld de, wDE3C
-	call Call_1d_46a1
+	call StoreHLAtDE
 	ld de, wDE4C
-	call Call_1d_46a1
+	call StoreHLAtDE
 	xor a
 	ld [wDE1B], a
 	ld [wDE2B], a
@@ -703,7 +703,7 @@ Jump_1d_460e:
 	ld [wDECA], a
 	ret
 
-Call_1d_46a1:
+StoreHLAtDE:
 	ld a, l
 	ld [de], a
 	inc de
@@ -717,20 +717,20 @@ Jump_1d_46a7:
 	ret
 
 Func_1d_46b0:
-	call Call_1d_4544
-	call Call_1d_4559
+	call IncWordAtHL
+	call ReadPointedByte
 	ld [wDE01], a
-	call Call_1d_4544
-	call Call_1d_4559
+	call IncWordAtHL
+	call ReadPointedByte
 	ld [wDE02], a
 	jr Jump_1d_46cd
 	db $cd, $44, $45, $cd, $59, $45, $ea, $00, $de
 Jump_1d_46cd:
-	call Call_1d_4544
+	call IncWordAtHL
 	jp Jump_1d_4767
 Jump_1d_46d3:
-	call Call_1d_4544
-	call Call_1d_4559
+	call IncWordAtHL
+	call ReadPointedByte
 	push hl
 	ld a, l
 	add a, $0b
@@ -785,23 +785,23 @@ Jump_1d_4710:
 	pop hl
 	jr Jump_1d_46cd
 Jump_1d_4713:
-	call Call_1d_4544
-	call Call_1d_4559
+	call IncWordAtHL
+	call ReadPointedByte
 	and $77
 	ldh [rNR50], a
-	call Call_1d_4544
+	call IncWordAtHL
 	jr Jump_1d_4767
 Jump_1d_4722:
-	call Call_1d_4544
-	call Call_1d_4559
+	call IncWordAtHL
+	call ReadPointedByte
 	ld b, a
-	ld a, [wDE50]
+	ld a, [wSoundChannel]
 	cp $01
 	jr z, Jump_1d_4739
 	cp $02
 	jr z, Jump_1d_473f
 Jump_1d_4734:
-	call Call_1d_4544
+	call IncWordAtHL
 	jr Jump_1d_4767
 Jump_1d_4739:
 	ld a, b
@@ -822,7 +822,7 @@ Call_1d_4745:
 	ret z
 	call Call_1d_4434
 	ld a, $01
-	ld [wDE50], a
+	ld [wSoundChannel], a
 	ld hl, wDE10
 Jump_1d_475b:
 	inc l
@@ -835,7 +835,7 @@ Jump_1d_4765:
 	inc l
 	inc l
 Jump_1d_4767:
-	call Call_1d_4559
+	call ReadPointedByte
 	cp $00
 	jp z, Jump_1d_45b8
 	cp $9d
@@ -918,7 +918,7 @@ Jump_1d_47ef:
 	jr nz, Jump_1d_47f5
 	ld c, $02
 Jump_1d_47f5:
-	ld de, wDE50
+	ld de, wSoundChannel
 	ld a, [de]
 	dec a
 	ld e, a
@@ -931,25 +931,25 @@ Jump_1d_4803:
 	pop hl
 	dec l
 	ld [hli], a
-	call Call_1d_4544
-	call Call_1d_4559
+	call IncWordAtHL
+	call ReadPointedByte
 Jump_1d_480c:
-	ld a, [wDE50]
+	ld a, [wSoundChannel]
 	cp $04
 	jr z, Jump_1d_484b
 	push de
 	ld de, wDEB0
-	call Call_1d_4b65
+	call IndexByChannel
 	xor a
 	ld [de], a
 	inc e
 	ld [de], a
 	ld de, wDEB6
-	call Call_1d_4b65
+	call IndexByChannel
 	inc e
 	xor a
 	ld [de], a
-	ld a, [wDE50]
+	ld a, [wSoundChannel]
 	cp $03
 	jr nz, Jump_1d_484a
 	ld de, wDE9E
@@ -974,8 +974,8 @@ Jump_1d_484a:
 Jump_1d_484b:
 	ld c, b
 	ld b, $00
-	call Call_1d_4544
-	ld a, [wDE50]
+	call IncWordAtHL
+	ld a, [wSoundChannel]
 	cp $04
 	jp z, Jump_1d_4891
 	push hl
@@ -1050,7 +1050,7 @@ Jump_1d_48af:
 Jump_1d_48c2:
 	push hl
 	ld b, $00
-	ld a, [wDE50]
+	ld a, [wSoundChannel]
 	cp $01
 	jr z, Jump_1d_48fc
 	cp $02
@@ -1119,7 +1119,7 @@ Jump_1d_4910:
 	dec hl
 	ld [hl], $02
 	inc hl
-	ld a, [wDE50]
+	ld a, [wSoundChannel]
 	cp $03
 	jr z, Jump_1d_4949
 	cp $02
@@ -1154,7 +1154,7 @@ Jump_1d_494d:
 	pop hl
 	bit 7, a
 	jr nz, Jump_1d_4993
-	ld a, [wDE50]
+	ld a, [wSoundChannel]
 	cp $03
 	jp z, Jump_1d_43e7
 Jump_1d_4960:
@@ -1167,7 +1167,7 @@ Jump_1d_4960:
 	inc c
 	ld a, [hli]
 	ldh [c], a
-	ld a, [wDE50]
+	ld a, [wSoundChannel]
 	cp $01
 	jr z, Jump_1d_4986
 	cp $02
@@ -1199,7 +1199,7 @@ Jump_1d_4993:
 	ld [hld], a
 	dec l
 Jump_1d_4998:
-	ld de, wDE50
+	ld de, wSoundChannel
 	ld a, [de]
 	cp $04
 	jr z, Jump_1d_49a9
@@ -1230,7 +1230,7 @@ Call_1d_49b8:
 	and $0f
 	jr z, Jump_1d_49da
 	ld [wDE51], a
-	ld a, [wDE50]
+	ld a, [wSoundChannel]
 	ld c, $13
 	cp $01
 	jr z, Jump_1d_4a1c
@@ -1241,15 +1241,15 @@ Call_1d_49b8:
 	cp $03
 	jr z, Jump_1d_4a1c
 Jump_1d_49da:
-	ld a, [wDE50]
+	ld a, [wSoundChannel]
 	cp $04
 	jp z, Jump_1d_49b6
 	ld de, wDEB6
-	call Call_1d_4b65
+	call IndexByChannel
 	ld a, [de]
 	and a
 	jp z, Jump_1d_4a03
-	ld a, [wDE50]
+	ld a, [wSoundChannel]
 	ld c, $13
 	cp $01
 	jp z, Jump_1d_4b2e
@@ -1259,7 +1259,7 @@ Jump_1d_49da:
 	ld c, $1d
 	jp Jump_1d_4b2e
 Jump_1d_4a03:
-	ld a, [wDE50]
+	ld a, [wSoundChannel]
 	cp $03
 	jp nz, Jump_1d_49b6
 	ld a, [wDE9E]
@@ -1366,7 +1366,7 @@ Jump_1d_4a85:
 Func_1d_4ac1:
 	ld a, $01
 	ld [wDECD], a
-	call Call_1d_4544
+	call IncWordAtHL
 	jp Jump_1d_4767
 	db $af, $18, $f4, $3e, $01, $ea, $9e, $de, $cd, $44, $45, $c3, $67, $47, $af, $ea
 	db $9e, $de, $18, $f1
@@ -1403,15 +1403,15 @@ Call_1d_4b12:
 	ret
 Jump_1d_4b16:
 	ld de, wDEB6
-	call Call_1d_4b65
+	call IndexByChannel
 	ld a, $01
 Jump_1d_4b1e:
 	ld [de], a
-	call Call_1d_4544
+	call IncWordAtHL
 	jp Jump_1d_4767
 Jump_1d_4b25:
 	ld de, wDEB6
-	call Call_1d_4b65
+	call IndexByChannel
 	xor a
 	jr Jump_1d_4b1e
 Jump_1d_4b2e:
@@ -1446,7 +1446,7 @@ Call_1d_4b49:
 
 Call_1d_4b54:
 	ld de, wDEA4
-	call Call_1d_4b65
+	call IndexByChannel
 	ld a, l
 	ldh [c], a
 	ld [de], a
@@ -1458,8 +1458,8 @@ Call_1d_4b54:
 	ld [de], a
 	ret
 
-Call_1d_4b65:
-	ld a, [wDE50]
+IndexByChannel:
+	ld a, [wSoundChannel]
 	dec a
 	sla a
 	add a, e
@@ -1468,7 +1468,7 @@ Call_1d_4b65:
 
 Call_1d_4b6e:
 	ld de, wDEA4
-	call Call_1d_4b65
+	call IndexByChannel
 	ld a, [de]
 	ld l, a
 	inc e
@@ -1479,7 +1479,7 @@ Call_1d_4b6e:
 Jump_1d_4b7b:
 	pop de
 	ld de, wDEB0
-	call Call_1d_4b65
+	call IndexByChannel
 	ld a, [de]
 	and a
 	jr nz, Jump_1d_4b88
@@ -1492,7 +1492,7 @@ Jump_1d_4b88:
 Jump_1d_4b8d:
 	pop de
 	ld de, wDEB0
-	call Call_1d_4b65
+	call IndexByChannel
 	ld a, [de]
 	inc a
 	ld [de], a

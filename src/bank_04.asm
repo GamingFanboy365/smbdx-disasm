@@ -773,7 +773,7 @@ Jump_04_4dc6:
 	ld [wC174], a
 	ld [wC322], a
 	ld [wC168], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, [wChallengeMode]
 	and a
 	jr nz, Jump_04_4dee
@@ -1483,7 +1483,7 @@ Data_04_6722:
 	INCBIN "data/bank_04_611e.bin", $604, $f9
 
 CongratulationsScreen:
-	ldh a, [hFFB6]
+	ldh a, [hGameSubState]
 	rst $00
 JumpTable_04_681e:
 	dw Jump_04_682e
@@ -1520,7 +1520,7 @@ Jump_04_682e:
 	ld [wC0C1], a
 	ld a, $20
 	ld [wC1AD], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_04_686e:
@@ -1541,7 +1541,7 @@ Jump_04_687e:
 	ld [wC3FC], a
 	ld a, $03
 	ld [wC3FD], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_04_6897:
@@ -1566,7 +1566,7 @@ Jump_04_68b5:
 	ld a, $20
 	ld [wC1AD], a
 	ld a, [wC3FD]
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 Jump_04_68bf:
 	ret
 Jump_04_68c0:
@@ -1579,7 +1579,7 @@ Jump_04_68c0:
 	jr z, Jump_04_68d0
 	ret
 Jump_04_68d0:
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_04_68d5:
@@ -1638,7 +1638,7 @@ Jump_04_68f9:
 	ldh [rLCDC], a
 	ld a, $20
 	ld [wC1AD], a
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_04_694a:
@@ -1651,7 +1651,7 @@ Jump_04_694a:
 	dwb Call_04_5221
 	ret
 Jump_04_695a:
-	ld hl, hFFB6
+	ld hl, hGameSubState
 	inc [hl]
 	ret
 Jump_04_695f:
@@ -1692,12 +1692,12 @@ Jump_04_6991:
 	ld a, $07
 	ld [wC3FD], a
 	ld a, $02
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ret
 Jump_04_69af:
 	xor a
 	ld [wC168], a
-	ldh [hFFB6], a
+	ldh [hGameSubState], a
 	ld a, $00
 	and a
 	jr z, Jump_04_69c1
