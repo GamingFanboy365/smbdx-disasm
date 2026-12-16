@@ -911,7 +911,7 @@ Jump_04_4ef8:
 	add a, $08
 	cp $90
 	jr c, Jump_04_4f2b
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $06
 	jr z, Jump_04_4f0e
 	ld a, [wC1AF]

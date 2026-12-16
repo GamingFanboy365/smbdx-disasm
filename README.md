@@ -84,9 +84,9 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 
 | Measure | Progress | | Detail |
 | --- | --- | ---: | --- |
-| Labelled | `############........` | 61.7% | 647,213 of 1,048,576 ROM bytes have a known role |
-| Named | `#...................` | 4.0% | 43 of 1,084 routines have real names |
-| Decoded | `########............` | 42.3% | 296,246 of 699,630 data bytes are in a documented format |
+| Labelled | `############........` | 61.8% | 648,344 of 1,048,576 ROM bytes have a known role |
+| Named | `##..................` | 9.6% | 105 of 1,096 routines have real names |
+| Decoded | `########............` | 42.4% | 296,246 of 699,104 data bytes are in a documented format |
 
 <!-- progress:end -->
 
@@ -104,20 +104,21 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 
 The generated disassembly is an **automatic first pass**:
 
-* About 113 KB of code is identified and disassembled, with about 6,500 labels.
+* About 121 KB of code is identified and disassembled, with about 6,500 labels.
   Small tables in code banks are `db`/`dw` data; graphics and bulk data are extracted from your
   ROM. Because every byte is reproduced exactly, any part that is classified wrongly still
   rebuilds correctly.
 * Label names are mechanical: `Call_BB_AAAA` (call target), `Jump_BB_AAAA` (jump target),
   `Func_BB_AAAA` (code found by tracing or speculation, with no direct reference),
   `Data_BB_AAAA` (pointer operand), `JumpTable_BB_AAAA`, and `wXXXX`/`hXXXX`/`sXXXX` for RAM.
-  A handful of core routines and variables have real names (see `tools/symbols.txt`).
+  Core routines, the level loader, every object type's routines and key variables have real
+  names (see `tools/symbols.txt`).
 * Graphics are extracted only where the tracer saw them loaded into VRAM. Other bulk data is
   extracted as raw binaries. The level data among it is decoded: see
   [docs/levels.md](docs/levels.md). Graphics the tracer never saw loaded are still undecoded.
 
-Good next steps are naming routines and RAM, identifying the remaining enemy types, decoding
-the other data (text, palettes, music), and turning raw pointers inside data into labels.
+Good next steps are naming routines and RAM, decoding the other data (text, palettes, music),
+and turning raw pointers inside data into labels.
 
 ## How the code was found
 

@@ -421,9 +421,9 @@ Jump_15_4efd:
 	ld [wC4EA], a
 	call Call_15_52dd
 	xor a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld [wC177], a
 	ld a, $90
@@ -3020,16 +3020,14 @@ JumpTable_15_6360:
 	dw Jump_15_6aec
 	dw Jump_15_7483
 Data_15_636a:
-	dw Jump_2edf
-	dw Jump_0dfd
-	db $30, $21, $c9, $04, $ff, $7f, $1f, $00, $df, $2e, $c9, $04, $ff, $7f, $f1, $50
-	db $df, $2e, $c9, $04, $ff, $7f, $1f, $00, $30, $21, $c9, $04, $fd, $0d, $f1, $50
-	db $df, $2e, $c9, $04, $30, $21, $f1, $50, $df, $2e, $c9, $04, $ff, $7f, $df, $7d
-	db $df, $78, $c9, $04, $df, $7d, $9f, $02, $df, $42, $c9, $04, $ff, $7f, $9a, $6f
-	db $b5, $56, $00, $00, $00, $03, $df, $2e, $3f, $03, $c9, $7d, $00, $03, $3f, $03
-	db $9f, $08, $c9, $7d, $00, $03, $3f, $03, $df, $7d, $c9, $04, $00, $03, $ff, $7f
-	db $df, $78, $c9, $04, $00, $03, $ff, $7f, $3f, $03, $c9, $7d, $00, $03, $ff, $7f
-	db $a5, $64, $c9, $7d, $00, $03, $df, $2e, $ff, $7f, $c9, $7d
+	db $df, $2e, $fd, $0d, $30, $21, $c9, $04, $ff, $7f, $1f, $00, $df, $2e, $c9, $04
+	db $ff, $7f, $f1, $50, $df, $2e, $c9, $04, $ff, $7f, $1f, $00, $30, $21, $c9, $04
+	db $fd, $0d, $f1, $50, $df, $2e, $c9, $04, $30, $21, $f1, $50, $df, $2e, $c9, $04
+	db $ff, $7f, $df, $7d, $df, $78, $c9, $04, $df, $7d, $9f, $02, $df, $42, $c9, $04
+	db $ff, $7f, $9a, $6f, $b5, $56, $00, $00, $00, $03, $df, $2e, $3f, $03, $c9, $7d
+	db $00, $03, $3f, $03, $9f, $08, $c9, $7d, $00, $03, $3f, $03, $df, $7d, $c9, $04
+	db $00, $03, $ff, $7f, $df, $78, $c9, $04, $00, $03, $ff, $7f, $3f, $03, $c9, $7d
+	db $00, $03, $ff, $7f, $a5, $64, $c9, $7d, $00, $03, $df, $2e, $ff, $7f, $c9, $7d
 Jump_15_63ea:
 	call Call_1258
 	xor a
@@ -3096,9 +3094,9 @@ Jump_15_6438:
 	call Call_0f28
 	call Call_0e29
 	xor a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld a, $7f
 	ld [wDE68], a
@@ -3521,9 +3519,9 @@ Jump_15_6aec:
 Jump_15_6b7a:
 	call Call_0e29
 	xor a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld [wC4E9], a
 	ld a, $00
@@ -5680,9 +5678,9 @@ Call_15_7b13:
 	xor a
 	ldh [hFFB6], a
 	ld [wC1B4], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh [hFFBB], a
 	rst $18
 	ds 1151, $00

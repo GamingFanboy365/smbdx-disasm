@@ -39,9 +39,9 @@ Jump_09_401d:
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $04
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld hl, wDF01
 	ld [hl], $99
 	inc hl
@@ -213,14 +213,14 @@ Jump_09_413d:
 	ld [wLevel], a
 	ld [wC362], a
 	ld [wC35C], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld [wC175], a
 	ld [wC178], a
 	ld [wC177], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld [wC176], a
 	ld a, $0a
 	ld [wC356], a
@@ -708,11 +708,11 @@ Call_09_465d:
 	ld [wC174], a
 	ld [wC168], a
 	ldh [hFFB6], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, $01
 	ld [wC171], a
 	ld a, $09
@@ -905,11 +905,11 @@ Call_09_47ce:
 	ld a, $00
 	ld [wC0C4], a
 	ldh [hFFB6], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld de, wDF01
 	ld hl, Data_09_47bc
 	ld bc, $0012
@@ -1036,11 +1036,11 @@ Jump_09_4b82:
 	ld a, $00
 	ld [wArea], a
 	ldh [hFFB6], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, $30
 	ld [wC326], a
 	ld a, $09
@@ -1408,11 +1408,11 @@ Call_09_50f1:
 	ld [wC325], a
 	ldh [hFFA3], a
 	ldh [hFFA4], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, $60
 	ld [wC326], a
 	ld a, $09

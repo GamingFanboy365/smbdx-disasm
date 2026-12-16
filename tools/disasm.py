@@ -33,6 +33,12 @@ import hwregs  # noqa: E402
 BANK_SIZE = 0x4000
 BANKSWITCH = 0x10de          # ld a, N / call Bankswitch
 HEADER = range(0x104, 0x150)
+# Tables of far pointers (dw address, db bank) to code, kept in data where the
+# code reaches them with a computed jump.  (bank, address, entries)
+FAR_CODE_TABLES = [
+    (0x06, 0x6336, 100),    # object init routine per object type 1-100
+    (0x06, 0x6462, 100),    # object update routine per object type 1-100
+]
 
 UNKNOWN, CODE, CODE_CONT, DATA = 0, 1, 2, 3
 
@@ -326,6 +332,10 @@ class Disassembler:
     def analyze(self, entries):
         for off, typ in entries:
             self.push(off, None, typ)
+        for bank, addr, n in FAR_CODE_TABLES:
+            base = rom_off(bank, addr)
+            for i in range(n):
+                self.far_entry(base + 3 * i, None, 'Func')
         self.run()
         self.run_tables()
         # Seeds from the emulator trace: executed code that static tracing

@@ -34,11 +34,11 @@ Jump_11_4032:
 	ldh [hFFB6], a
 	ld [wC168], a
 	ld [wC35B], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, $00
 	ld hl, wDF80
 	ld [hli], a
@@ -293,11 +293,11 @@ Call_11_4200:
 	ld [wC359], a
 	ld [wChallengeMode], a
 	ld [wArea], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, $20
 	ld [wC35E], a
 	ld a, $01
@@ -310,9 +310,9 @@ Call_11_4200:
 	ldh [hFFAA], a
 	ldh [hFFA8], a
 	ld a, $b0
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	ld a, $18
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ld a, $02
 	ld [wC1C3], a
 	ld a, $01
@@ -380,7 +380,7 @@ Jump_11_42ed:
 	ld a, $31
 	ldh [hFFF3], a
 	ld a, $20
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	xor a
 	ldh [hFFB6], a
 	ld a, $04
@@ -418,7 +418,7 @@ Jump_11_4333:
 	ld a, $44
 	ldh [hFFF2], a
 	ld a, $a0
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	ld a, $04
 	ld [wC1C2], a
 	ld hl, wC168
@@ -467,7 +467,7 @@ Jump_11_4384:
 	ld hl, Data_11_42bf
 	add hl, de
 	ld a, [hl]
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 Jump_11_4398:
 	ret
 Jump_11_4399:
@@ -476,7 +476,7 @@ Jump_11_4399:
 	jr z, Jump_11_43b6
 Jump_11_439f:
 	ld a, $b0
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	ld a, $00
 	ldh [hFFAE], a
 	ld a, $ff
@@ -497,7 +497,7 @@ Jump_11_43b6:
 	ld [wC1C2], a
 	ld [wC358], a
 	ld a, $b0
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	call Call_10a9
 	ret
 Jump_11_43d4:
@@ -703,11 +703,11 @@ Jump_11_4531:
 	ld a, $11
 	rst $10
 	dwb Call_03_79cc
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp $d0
 	jr c, Jump_11_4558
 	ld a, $d0
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	ld a, $40
 	ld [wC284], a
 	ld hl, wC168
@@ -1025,7 +1025,7 @@ Jump_11_47f2:
 	ld a, $44
 	ldh [hFFF2], a
 	ld a, $b0
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	ld a, [wC16B]
 	ld e, a
 	ld d, $00
@@ -1058,7 +1058,7 @@ Jump_11_4824:
 	ld hl, Data_11_42bf
 	add hl, de
 	ld a, [hl]
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ld a, [wC1B5]
 	and a
 	jr nz, Jump_11_4841
@@ -1080,7 +1080,7 @@ Jump_11_484b:
 	ld a, $31
 	ldh [hFFF3], a
 	ld a, $b0
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	ld a, $09
 	ldh [hFFB6], a
 Jump_11_485d:
@@ -1114,7 +1114,7 @@ Jump_11_4890:
 	ld a, $44
 	ldh [hFFF2], a
 	ld a, $a0
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	ld a, $04
 	ld [wC1C2], a
 	ld hl, hFFB6
@@ -1159,11 +1159,11 @@ Jump_11_48e1:
 	ld hl, Data_11_42bf
 	add hl, de
 	ld a, [hl]
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ld a, $00
 	ld [wC1C2], a
 	ld a, $b0
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	ld hl, hFFB6
 	inc [hl]
 	ret
@@ -1195,7 +1195,7 @@ Jump_11_491e:
 	ld hl, Data_11_42bf
 	add hl, de
 	ld a, [hl]
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 Jump_11_492b:
 	ldh a, [hJoypadPressed]
 	and $03
@@ -1208,7 +1208,7 @@ Jump_11_492b:
 	ld a, $07
 	ld [wC171], a
 	ld a, $a0
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	ld a, $04
 	ld [wC1C2], a
 	xor a
@@ -1231,7 +1231,7 @@ Jump_11_4951:
 	ld hl, Data_11_42bf
 	add hl, de
 	ld a, [hl]
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ld a, $63
 	ldh [hFFF2], a
 	ld a, $02
@@ -1280,7 +1280,7 @@ Jump_11_49c9:
 	ld a, $00
 	ld [wC1C2], a
 	ld a, $b0
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	ret
 Jump_11_49d3:
 	call Call_11_4abd
@@ -1323,7 +1323,7 @@ Jump_11_4a1d:
 	ld a, $00
 	ld [wC1C2], a
 	ld a, $b0
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	ret
 Jump_11_4a27:
 	call Call_11_4abd
@@ -1460,12 +1460,12 @@ Jump_11_4b0d:
 	ld hl, Data_11_42bf
 	add hl, de
 	ld a, [hl]
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ret
 Jump_11_4b2c:
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	add a, $02
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	cp $90
 	jr c, Jump_11_4b3e
 	xor a
@@ -1475,9 +1475,9 @@ Jump_11_4b2c:
 Jump_11_4b3e:
 	ret
 Jump_11_4b3f:
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	sub $02
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	cp $71
 	jr nc, Jump_11_4b5f
 	ld de, wDF01
@@ -1561,11 +1561,11 @@ Jump_11_4bbb:
 	ld [wC35C], a
 	ld [wC36B], a
 	ld [wC1B0], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, $0a
 	ld [wC356], a
 	ld a, $10
@@ -2197,9 +2197,9 @@ Call_11_52d2:
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $fc
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ld a, $6e
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, $50
 	ld [wC326], a
 	ld a, $20
@@ -3535,11 +3535,11 @@ Jump_11_5dd8:
 	ld [wC0C4], a
 	ld [wC0C1], a
 	ld [wC168], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, [wLevel]
 	ld [wArea], a
 	ld a, $fc
@@ -4749,11 +4749,11 @@ Jump_11_6890:
 	ld [wC0C4], a
 	ld [wC290], a
 	ld [wC325], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, $4e
 	ld [wC1B9], a
 	ld a, $fd
@@ -5538,11 +5538,11 @@ Jump_11_6e36:
 	ld hl, Data_11_72d0
 	call Call_0f56
 	ld a, $00
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, $80
 	ld [wC326], a
 	ld a, $61
@@ -5580,9 +5580,9 @@ Data_11_6eb1:
 	db $9a, $e8, $03, $00, $d1, $00, $f8, $00, $d1, $00
 
 Call_11_6ebb:
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	ld [wC175], a
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	ld [wC176], a
 	call DisableLCD
 	ld a, $00
@@ -5599,7 +5599,7 @@ Call_11_6ebb:
 	dwb Call_0b_421e
 	call Call_128d
 	ld a, $00
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld [wArea], a
@@ -5609,7 +5609,7 @@ Call_11_6ebb:
 	ld a, $01
 	ldh [hFFA6], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld de, wDF01
 	ld hl, Data_11_6ea0
 	ld bc, $001b

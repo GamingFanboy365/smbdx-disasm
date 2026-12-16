@@ -13,14 +13,19 @@ EnemyPointersSecondQuest:
 	INCBIN "data/bank_05_4001.bin", $2686, $a0
 Data_05_6727:
 	INCBIN "data/bank_05_4001.bin", $2726, $ca
-Data_05_67f1:
+
+ObjectProperties0:
 	INCBIN "data/bank_05_4001.bin", $27f0, $65
-Data_05_6856:
+
+ObjectProperties1:
 	INCBIN "data/bank_05_4001.bin", $2855, $65
-Data_05_68bb:
+
+ObjectProperties2:
 	INCBIN "data/bank_05_4001.bin", $28ba, $65
-Data_05_6920:
+
+ObjectProperties3:
 	INCBIN "data/bank_05_4001.bin", $291f, $65
-Data_05_6985:
+
+ObjectProperties4:
 	INCBIN "data/bank_05_4001.bin", $2984, $48
 	ds 5683, $00

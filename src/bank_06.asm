@@ -4,7 +4,7 @@
 SECTION "ROM Bank $06", ROMX[$4000], BANK[$06]
 
 
-Func_06_4000:
+InitCheepCheepSpawner:
 	ld de, $0000
 	ld a, e
 	ld hl, wD12C
@@ -19,7 +19,7 @@ Jump_06_4009:
 	ld a, [hl]
 	and a
 	jr z, Jump_06_4024
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $38
@@ -45,7 +45,7 @@ Jump_06_4024:
 	ld [wC186], a
 	ret
 
-Func_06_4045:
+UpdateCheepCheepSpawner:
 	ld hl, wD12C
 	add hl, bc
 	ld a, [hl]
@@ -61,17 +61,17 @@ Jump_06_4050:
 	ld a, [hl]
 	and a
 	jr z, Jump_06_408f
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $38
 	jr nz, Jump_06_408f
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, de
 	push hl
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, de
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	sub [hl]
 	pop hl
 	ldh a, [hFFA8]
@@ -82,13 +82,13 @@ Jump_06_4050:
 	ld hl, wD000
 	add hl, de
 	ld [hl], a
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld [hl], a
 	ld hl, wD000
 	add hl, bc
 	ld [hl], a
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, bc
 	ld [hl], a
 Jump_06_408f:
@@ -114,7 +114,7 @@ Jump_06_40a7:
 	ld a, [hl]
 	and a
 	jr z, Jump_06_40c9
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $51
@@ -149,16 +149,16 @@ Call_06_40e9:
 	ld a, $05
 	call SpawnObject
 	jp c, Jump_06_4196
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	add a, $a0
 	ldh [hFF97], a
 	ldh a, [hFFB9]
 	adc a, $00
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, de
 	ld [hl], a
 Data_06_4100:
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, de
 	ldh a, [hFF97]
 	ld [hl], a
@@ -192,10 +192,10 @@ Jump_06_412b:
 	add hl, de
 	ld a, [hl]
 	pop de
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, de
 	ld [hl], a
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, de
 	ld [hl], $00
 	push bc
@@ -219,7 +219,7 @@ Jump_06_415c:
 	ld hl, wD0E1
 	add hl, de
 	ld [hl], c
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	add a, c
@@ -238,13 +238,13 @@ Jump_06_415c:
 	and $01
 	ldh [hFFA6], a
 	swap a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, de
 	add a, [hl]
 	ld [hl], a
 	ldh a, [hFFA6]
 	sla a
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	add a, [hl]
 	ld [hl], a
@@ -308,7 +308,7 @@ Jump_06_41d3:
 	and $01
 	ld [hl], a
 Jump_06_41e9:
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, bc
 	ld a, [hl]
 	cp $07
@@ -369,17 +369,17 @@ Jump_06_422a:
 	ret
 	db $c9
 
-Func_06_4258:
+InitPodoboo:
 	ld hl, wD069
 	add hl, bc
 	ld [hl], $c2
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	ld hl, wD1D1
 	add hl, bc
 	ld [hl], a
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	ld a, [hl]
 	ld hl, wD1E0
@@ -387,7 +387,7 @@ Func_06_4258:
 	ld [hl], a
 	ret
 
-Func_06_4273:
+UpdatePodoboo:
 	call Call_25cb
 	jp c, Jump_06_4282
 	call Call_1a3d
@@ -443,7 +443,7 @@ Jump_06_42c6:
 	ld hl, wD069
 	add hl, bc
 	inc [hl]
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	ld a, [hl]
 	cp $01
@@ -476,13 +476,13 @@ Jump_06_42e4:
 	ld hl, wD1D1
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld [hl], a
 	ld hl, wD1E0
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	ld [hl], a
 Jump_06_4313:
@@ -514,15 +514,61 @@ Jump_06_4339:
 	ret
 Jump_06_434b:
 	ret
-	db $21, $2d, $d0, $09, $e5, $21, $1e, $d0, $09, $7e, $c6, $08, $77, $e1, $7e, $ce
-	db $00, $77, $21, $3c, $d0, $09, $7e, $21, $b3, $d1, $09, $77, $c6, $18, $21, $d1
-	db $d1, $09, $77, $21, $a5, $d0, $09, $3e, $10, $77, $c9, $cd, $cb, $25, $da, $d3
-	db $43, $cd, $20, $29, $da, $d3, $43, $cd, $79, $1a, $21, $86, $d1, $09, $7e, $a7
-	db $28, $2e, $cd, $21, $1d, $30, $29, $fa, $da, $c1, $21, $db, $c1, $b6, $20, $0e
-	db $f0, $b7, $cb, $3f, $30, $1a, $3e, $06, $d7, $74, $40, $0b, $18
 
-Func_06_43a9:
-	ld [de], a
+InitUpsideDownPiranhaPlant:
+	ld hl, wObjectXHi
+	add hl, bc
+	push hl
+	ld hl, wObjectXLo
+	add hl, bc
+	ld a, [hl]
+	add a, $08
+	ld [hl], a
+	pop hl
+	ld a, [hl]
+	adc a, $00
+	ld [hl], a
+	ld hl, wObjectYLo
+	add hl, bc
+	ld a, [hl]
+	ld hl, wD1B3
+	add hl, bc
+	ld [hl], a
+	add a, $18
+	ld hl, wD1D1
+	add hl, bc
+	ld [hl], a
+	ld hl, wD0A5
+	add hl, bc
+	ld a, $10
+	ld [hl], a
+	ret
+
+UpdateUpsideDownPiranhaPlant:
+	call Call_25cb
+	jp c, Jump_06_43d3
+	call Call_2920
+	jp c, Jump_06_43d3
+	call Call_1a79
+	ld hl, wD186
+	add hl, bc
+	ld a, [hl]
+	and a
+	jr z, Jump_06_43bc
+	call Call_1d21
+	jr nc, Jump_06_43bc
+	ld a, [wC1DA]
+	ld hl, wC1DB
+	or [hl]
+	jr nz, Jump_06_43aa
+	ldh a, [hFrameCounter]
+	srl a
+	jr nc, Jump_06_43bc
+	ld a, $06
+	rst $10
+	dwb Call_0b_4074
+	jr Jump_06_43bc
+Jump_06_43aa:
 	ld a, $45
 	ldh [hFFF2], a
 	call Call_192c
@@ -530,9 +576,10 @@ Func_06_43a9:
 	ld hl, wD000
 	add hl, bc
 	ld [hl], a
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, bc
 	ld [hl], a
+Jump_06_43bc:
 	call Call_06_43d7
 	ld hl, wD096
 	add hl, bc
@@ -579,7 +626,7 @@ Jump_06_43e7:
 Jump_06_43fc:
 	ret
 Jump_06_43fd:
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	ld hl, wD1D1
@@ -587,7 +634,7 @@ Jump_06_43fd:
 	cp [hl]
 	jr c, Jump_06_4421
 	ld a, [hl]
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld [hl], a
 	ld hl, wD069
@@ -619,7 +666,7 @@ Jump_06_4422:
 Jump_06_4437:
 	ret
 Jump_06_4438:
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	ld hl, wD1B3
@@ -627,7 +674,7 @@ Jump_06_4438:
 	cp [hl]
 	jr nc, Jump_06_445c
 	ld a, [hl]
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld [hl], a
 	ld a, $00
@@ -658,7 +705,7 @@ Call_06_4475:
 	jr z, Jump_06_44b5
 	ld hl, Data_06_4471
 	call Call_27bd
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	push hl
@@ -692,22 +739,92 @@ Jump_06_44ab:
 	ld [hl], a
 Jump_06_44b5:
 	ret
+Data_06_44b6:
 	ds 16, $00
-	db $fa, $83, $c2, $a7, $20, $53, $fa, $63, $c1, $fe, $1f, $28, $19, $21, $1e, $d0
-	db $09, $7e, $c6, $04, $77, $f5, $21, $4b, $d0, $09, $f1, $7e, $ce, $00, $77, $21
-	db $96, $d0, $09, $36, $0a, $c9, $21, $1e, $d0, $09, $fa, $65, $c2, $c6, $20, $77
-	db $f5, $21, $2d, $d0, $09, $f1, $fa, $67, $c2, $ce, $00, $77, $21, $b3, $d1, $09
-	db $fa, $65, $c2, $c6, $10, $77, $f5, $21, $c2, $d1, $09, $f1, $fa, $67, $c2, $ce
-	db $00, $77, $21, $96, $d0, $09, $36, $17, $c9, $fa, $63, $c1, $e6, $fc, $cb, $3f
-	db $5f, $16, $00, $21, $b6, $44, $19, $2a, $5f, $56, $21, $2d, $d0, $09, $e5, $21
-	db $1e, $d0, $09, $7b, $86, $77, $e1, $7a, $8e, $77, $c9
+
+InitCaptive:
+	ld a, [wChallengeMode]
+	and a
+	jr nz, Jump_06_451f
+	ld a, [wLevel]
+	cp $1f
+	jr z, Jump_06_44ec
+	ld hl, wObjectXLo
+	add hl, bc
+	ld a, [hl]
+	add a, $04
+	ld [hl], a
+	push af
+	ld hl, wObjectYHi
+	add hl, bc
+	pop af
+	ld a, [hl]
+	adc a, $00
+	ld [hl], a
+	ld hl, wD096
+	add hl, bc
+	ld [hl], $0a
+	ret
+Jump_06_44ec:
+	ld hl, wObjectXLo
+	add hl, bc
+	ld a, [wC265]
+	add a, $20
+	ld [hl], a
+	push af
+	ld hl, wObjectXHi
+	add hl, bc
+	pop af
+	ld a, [wC267]
+	adc a, $00
+	ld [hl], a
+	ld hl, wD1B3
+	add hl, bc
+	ld a, [wC265]
+	add a, $10
+	ld [hl], a
+	push af
+	ld hl, wD1C2
+	add hl, bc
+	pop af
+	ld a, [wC267]
+	adc a, $00
+	ld [hl], a
+	ld hl, wD096
+	add hl, bc
+	ld [hl], $17
+	ret
+Jump_06_451f:
+	ld a, [wLevel]
+	and $fc
+	srl a
+	ld e, a
+	ld d, $00
+	ld hl, Data_06_44b6
+	add hl, de
+	ld a, [hli]
+	ld e, a
+	ld d, [hl]
+	ld hl, wObjectXHi
+	add hl, bc
+	push hl
+	ld hl, wObjectXLo
+	add hl, bc
+	ld a, e
+	add a, [hl]
+	ld [hl], a
+	pop hl
+	ld a, d
+	adc a, [hl]
+	ld [hl], a
+	ret
 Data_06_4541:
 	db $1a, $0e, $1a, $2e, $1c, $0e, $1c, $2e, $6c, $0e, $6c, $2e, $6e, $0e, $6e, $2e
 	db $64, $0e, $66, $0e, $68, $0e, $68, $2e
 Data_06_4559:
 	db $86, $00, $86, $00, $86, $00, $86, $00, $8c, $01, $8c, $01
 
-Func_06_4565:
+UpdateCaptive:
 	ld a, [wChallengeMode]
 	and a
 	jr nz, Jump_06_45be
@@ -732,18 +849,18 @@ Jump_06_458e:
 	add hl, de
 	call Call_27bd
 	pop de
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	add a, $10
 	ldh [hFF97], a
 	ld a, $00
 	ldh [hFF9B], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
@@ -761,18 +878,18 @@ Jump_06_45be:
 	ldh [hFFC1], a
 	ld hl, Data_06_4559
 	call Call_27bd
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	add a, $0f
 	ldh [hFF97], a
 	ld a, $00
 	ldh [hFF9B], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
@@ -780,18 +897,18 @@ Jump_06_45be:
 	ld hl, Data_06_4559
 	add hl, de
 	call Call_2769
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	add a, $1f
 	ldh [hFF97], a
 	ld a, $00
 	ldh [hFF9B], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
@@ -825,7 +942,7 @@ Jump_06_4622:
 	ret
 Jump_06_4634:
 	call Call_1a79
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	cp $d0
@@ -924,7 +1041,7 @@ Jump_06_46ca:
 	ld hl, wD1C2
 	add hl, bc
 	ld e, [hl]
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	cp e
@@ -932,7 +1049,7 @@ Jump_06_46ca:
 	ld hl, wD1B3
 	add hl, bc
 	ld e, [hl]
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	cp e
@@ -1043,7 +1160,7 @@ Call_06_47ba:
 	ld hl, Data_06_47b2
 	add hl, de
 	ld e, [hl]
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	add a, e
@@ -1055,14 +1172,14 @@ Call_06_47ba:
 	ld hl, Data_06_47aa
 	add hl, de
 	ld e, [hl]
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	sub e
 	ldh [hFF98], a
 	ld [wD2E5], a
 	push af
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	pop af
 	ld a, [hl]
@@ -1085,11 +1202,11 @@ Call_06_47ba:
 	ldh [hFF97], a
 	xor a
 	ldh [hFF9B], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
@@ -1112,16 +1229,16 @@ Call_06_482c:
 	inc hl
 Jump_06_483c:
 	ld a, [hl]
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, de
 	ld [hl], a
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, de
 	ld [hl], $00
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	add a, $0a
 	push af
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, de
 	ld [hl], a
 	ld hl, wD1B3
@@ -1131,7 +1248,7 @@ Jump_06_483c:
 	pop af
 	ld a, [hl]
 	adc a, $00
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, de
 	ld [hl], a
 	ld hl, wD1C2
@@ -1175,7 +1292,7 @@ Jump_06_4897:
 	ld a, [hl]
 	add a, $04
 	ld e, a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	cp e
@@ -1187,7 +1304,7 @@ Jump_06_48b2:
 	ld a, [hl]
 	sub $03
 	ld e, a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	cp e
@@ -1211,15 +1328,15 @@ Data_06_48d6:
 	db $24, $06
 
 Call_06_48d8:
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF97], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
@@ -1227,12 +1344,12 @@ Call_06_48d8:
 	call Call_2861
 	ret
 
-Func_06_48f4:
+SpawnEnemyGroup:
 	xor a
 	ldh [hFF98], a
 	ld de, $000e
 Jump_06_48fa:
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	and a
@@ -1256,7 +1373,7 @@ Jump_06_4912:
 	ld a, $05
 	sub [hl]
 	ld [hl], a
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, bc
 	ld a, [hl]
 	sub $49
@@ -1285,7 +1402,7 @@ Jump_06_4940:
 	push de
 	ld b, d
 	ld c, e
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, bc
 	ld a, [hl]
 	cp $03
@@ -1301,33 +1418,33 @@ Jump_06_495d:
 Jump_06_4963:
 	pop de
 	pop bc
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, de
 	ld [hl], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, de
 	ld [hl], a
 	add a, $18
 	push af
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld [hl], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	pop af
 	ld a, [hl]
 	adc a, $00
 	ld [hl], a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, de
 	ld [hl], a
 	pop de
@@ -1344,24 +1461,24 @@ Call_06_499f:
 	ld a, $0a
 	call SpawnObject
 	jr c, Jump_06_49db
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	add a, $f0
 	ldh [hFF97], a
 	ldh a, [hFFA8]
 	adc a, $ff
 	ldh [hFF98], a
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	add a, $d8
 	ldh [hFF99], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, de
 	ldh a, [hFF97]
 	ld [hl], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, de
 	ldh a, [hFF98]
 	ld [hl], a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, de
 	ldh a, [hFF99]
 	ld [hl], a
@@ -1391,10 +1508,10 @@ Call_06_49ea:
 	rst $00
 JumpTable_06_49f0:
 	dw Jump_06_49f4
-	dw Func_06_4000
+	dw InitCheepCheepSpawner
 Jump_06_49f4:
 	call Call_1a79
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	ld d, h
@@ -1418,15 +1535,15 @@ Call_06_4a0f:
 	ld a, $21
 	call SpawnObject
 	jr c, Jump_06_4a36
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, de
 	ldh a, [hFF97]
 	ld [hl], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, de
 	ldh a, [hFF98]
 	ld [hl], a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, de
 	ldh a, [hFF99]
 	ld [hl], a
@@ -1459,7 +1576,7 @@ Func_06_4a44:
 	ld hl, wD000
 	add hl, bc
 	ld [hl], a
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, bc
 	ld [hl], a
 	ret
@@ -1489,11 +1606,11 @@ Call_06_4aa0:
 	call Call_39f5
 	call Call_128d
 	ld a, $00
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	call Call_06_4ad1
 	ld a, $01
 	ldh [rIE], a
@@ -2918,11 +3035,11 @@ Jump_06_5566:
 	ld hl, Data_06_7000
 	call Call_0f56
 	ld a, $00
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, $06
 	rst $10
 	dwb Call_07_588c
@@ -3090,7 +3207,7 @@ Jump_06_5759:
 	ld a, [wD8B7]
 	cp $01
 	jp nz, Jump_06_5772
-	ld hl, Func_06_4000
+	ld hl, InitCheepCheepSpawner
 Jump_06_576c:
 	dec hl
 	ld a, h
@@ -3296,11 +3413,11 @@ Jump_06_5916:
 	ld a, $00
 	ld [wC0C4], a
 	ldh [hFFB6], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, $40
 	ld [wC285], a
 	ld a, $00
@@ -3413,7 +3530,7 @@ Jump_06_59ed:
 	ld a, [wC383]
 	and a
 	jr nz, Jump_06_5a2a
-	ld hl, Func_06_4000
+	ld hl, InitCheepCheepSpawner
 	push hl
 	ld hl, Data_06_7000
 	jr Jump_06_5a31
@@ -3476,11 +3593,11 @@ Jump_06_5a8a:
 	ld [wC0C4], a
 	ldh [hFFB6], a
 	ld [wC0C1], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, $20
 	ld [wC1AD], a
 	ld a, $01
@@ -3531,7 +3648,7 @@ Jump_06_5afb:
 	dec a
 	ld [wC326], a
 	ret nz
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	dec a
 	and $f8
 	ldh [hFFC5], a
@@ -3541,16 +3658,16 @@ Jump_06_5afb:
 	inc [hl]
 	ret
 Jump_06_5b13:
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	dec a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	cp $70
 	jr nc, Jump_06_5b1f
 	call Call_06_5c52
 Jump_06_5b1f:
 	ldh a, [hFFC5]
 	ld b, a
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	and $f8
 	cp b
 	jr z, Jump_06_5b4f
@@ -3576,7 +3693,7 @@ Jump_06_5b1f:
 	sub $02
 	ldh [hFFC4], a
 Jump_06_5b4f:
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	cp $d8
 	jr nz, Jump_06_5b61
 	ld hl, wC164
@@ -3588,9 +3705,9 @@ Jump_06_5b4f:
 Jump_06_5b61:
 	ret
 Jump_06_5b62:
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	dec a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	cp $48
 	jp c, Jump_06_5b9f
 	cp $e0
@@ -3616,7 +3733,7 @@ Jump_06_5b62:
 Jump_06_5b8e:
 	ldh a, [hFFC5]
 	ld b, a
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	and $f8
 	cp b
 	jr z, Jump_06_5b9f
@@ -3624,7 +3741,7 @@ Jump_06_5b8e:
 	ld a, $03
 	ld [wC172], a
 Jump_06_5b9f:
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	cp $e0
 	jr nz, Jump_06_5bb1
 	ld hl, wC164
@@ -3708,7 +3825,7 @@ Jump_06_5c65:
 	inc b
 	jr Jump_06_5c65
 Jump_06_5c6f:
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	ld c, a
 	ld de, $0004
 	ld hl, wC000
@@ -3798,11 +3915,11 @@ Jump_06_62b2:
 	call Call_0f56
 	ld a, $00
 	ld [wC0C4], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, $20
 	ld [wC1AD], a
 	ld a, $01
@@ -3856,52 +3973,6983 @@ Jump_06_6323:
 	ld a, $1c
 	ldh [hGameState], a
 	ret
-Data_06_6336:
-	db $00, $40, $02, $8d, $4e, $02, $8d, $4e, $02, $58, $57, $02, $e9, $40, $06, $e9
-	db $40, $06, $e9, $40, $06, $e9, $40, $06, $88, $4a, $07, $00, $40, $02, $00, $40
-	db $02, $00, $40, $02, $00, $40, $02, $00, $40, $02, $5b, $59, $08, $5b, $59, $08
-	db $5b, $59, $08, $5b, $59, $08, $5b, $59, $08, $5b, $59, $08, $5b, $59, $08, $5b
-	db $59, $08, $7a, $5a, $02, $f4, $5e, $02, $9f, $60, $02, $05, $64, $02, $38, $6d
-	db $02, $c6, $44, $06, $00, $40, $02, $00, $40, $02, $58, $42, $06, $00, $40, $02
-	db $00, $40, $02, $00, $40, $08, $00, $40, $02, $b0, $42, $08, $00, $40, $02, $82
-	db $45, $08, $82, $45, $08, $82, $45, $08, $82, $45, $08, $82, $45, $08, $82, $45
-	db $08, $4a, $49, $08, $fa, $5b, $08, $2a, $4b, $08, $00, $40, $02, $00, $40, $02
-	db $8d, $4e, $02, $e9, $79, $02, $06, $47, $07, $63, $62, $08, $00, $40, $02, $d2
-	db $52, $08, $f2, $5e, $08, $00, $40, $06, $cb, $56, $08, $cb, $56, $08, $cb, $56
-	db $08, $d1, $58, $08, $00, $40, $02, $00, $40, $02, $00, $40, $02, $00, $40, $02
-	db $00, $40, $02, $a2, $42, $07, $00, $40, $02, $00, $40, $02, $00, $40, $02, $1a
-	db $51, $07, $4c, $43, $06, $00, $40, $02, $f4, $48, $06, $f4, $48, $06, $f4, $48
-	db $06, $f4, $48, $06, $f4, $5b, $08, $04, $59, $08, $04, $59, $08, $03, $6f, $02
-	db $03, $6f, $02, $03, $6f, $02, $03, $6f, $02, $03, $6f, $02, $03, $6f, $02, $4a
-	db $70, $02, $4a, $70, $02, $4a, $70, $02, $4a, $70, $02, $4a, $70, $02, $4a, $70
-	db $02, $4a, $70, $02, $4a, $70, $02, $4a, $70, $02, $4a, $70, $02, $9a, $7c, $02
-	db $9a, $7c, $02, $9a, $7c, $02, $9a, $7c, $02, $4a, $70, $02
-Data_06_6462:
-	db $f5, $44, $02, $df, $4e, $02, $df, $4e, $02, $77, $57, $02, $99, $41, $06, $99
-	db $41, $06, $99, $41, $06, $99, $41, $06, $1c, $4b, $07, $e0, $49, $06, $0f, $48
-	db $02, $1d, $4a, $02, $a6, $40, $02, $05, $59, $02, $a2, $59, $08, $a2, $59, $08
-	db $a2, $59, $08, $a2, $59, $08, $a2, $59, $08, $a2, $59, $08, $a2, $59, $08, $a2
-	db $59, $08, $ff, $5a, $02, $66, $5f, $02, $6e, $61, $02, $ac, $64, $02, $6a, $6d
-	db $02, $65, $45, $06, $e4, $75, $02, $2c, $77, $02, $73, $42, $06, $35, $78, $02
-	db $44, $4a, $06, $3a, $40, $08, $d6, $41, $08, $34, $43, $08, $79, $44, $08, $2d
-	db $46, $08, $2d, $46, $08, $2d, $46, $08, $2d, $46, $08, $2d, $46, $08, $2d, $46
-	db $08, $59, $49, $08, $ab, $5c, $08, $a5, $4b, $08, $a9, $4f, $08, $9e, $50, $08
-	db $df, $4e, $02, $ee, $79, $02, $b4, $47, $07, $75, $62, $08, $7b, $52, $08, $35
-	db $53, $08, $ac, $5f, $08, $45, $40, $06, $6c, $57, $08, $6c, $57, $08, $6c, $57
-	db $08, $e4, $58, $08, $75, $7a, $02, $fd, $7a, $02, $d4, $7b, $02, $8e, $65, $06
-	db $79, $40, $07, $d4, $42, $07, $f3, $43, $07, $4e, $44, $07, $4e, $49, $07, $2b
-	db $51, $07, $77, $43, $06, $7b, $48, $06, $00, $40, $02, $00, $40, $02, $00, $40
-	db $02, $00, $40, $02, $ab, $5c, $08, $00, $40, $02, $00, $40, $02, $5e, $6f, $02
-	db $5e, $6f, $02, $5e, $6f, $02, $5e, $6f, $02, $5e, $6f, $02, $5e, $6f, $02, $d1
-	db $70, $02, $d1, $70, $02, $d1, $70, $02, $d1, $70, $02, $d1, $70, $02, $d1, $70
-	db $02, $d1, $70, $02, $d1, $70, $02, $d1, $70, $02, $d1, $70, $02, $f6, $7c, $02
-	db $f6, $7c, $02, $f6, $7c, $02, $f6, $7c, $02, $d1, $70, $02
-	ds 2674, $00
+
+ObjectInitPointers:
+	dwb ObjectNoop
+	dwb InitKoopaTroopa
+	dwb InitKoopaTroopa
+	dwb InitGoomba
+	dwb Call_06_40e9
+	dwb Call_06_40e9
+	dwb Call_06_40e9
+	dwb Call_06_40e9
+	dwb InitGoalFlag
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb InitFireBar
+	dwb InitFireBar
+	dwb InitFireBar
+	dwb InitFireBar
+	dwb InitFireBar
+	dwb InitFireBar
+	dwb InitFireBar
+	dwb InitFireBar
+	dwb InitHammerBro
+	dwb Call_02_5ef4
+	dwb InitPiranhaPlant
+	dwb InitBowser
+	dwb Func_02_6d38
+	dwb InitCaptive
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb InitPodoboo
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb InitFlyingCheepCheepSpawner
+	dwb ObjectNoop
+	dwb InitBulletBill
+	dwb ObjectNoop
+	dwb InitParatroopa
+	dwb InitParatroopa
+	dwb InitParatroopa
+	dwb InitParatroopa
+	dwb InitParatroopa
+	dwb InitParatroopa
+	dwb InitBlooper
+	dwb InitSpring
+	dwb InitLakitu
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb InitKoopaTroopa
+	dwb InitBowserFlameSpawner
+	dwb InitWaterCurrent
+	dwb InitWarpZoneText
+	dwb ObjectNoop
+	dwb InitBulletBillSpawner
+	dwb InitMazeCheck
+	dwb InitCheepCheepSpawner
+	dwb InitCameraTrigger
+	dwb InitCameraTrigger
+	dwb InitCameraTrigger
+	dwb InitFlagpoleWall
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb InitRaceCountdown
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb Func_07_511a
+	dwb InitUpsideDownPiranhaPlant
+	dwb ObjectNoop
+	dwb SpawnEnemyGroup
+	dwb SpawnEnemyGroup
+	dwb SpawnEnemyGroup
+	dwb SpawnEnemyGroup
+	dwb InitHighSpring
+	dwb SpawnParatroopaGroup
+	dwb SpawnParatroopaGroup
+	dwb InitLiftGenerator
+	dwb InitLiftGenerator
+	dwb InitLiftGenerator
+	dwb InitLiftGenerator
+	dwb InitLiftGenerator
+	dwb InitLiftGenerator
+	dwb InitLift
+	dwb InitLift
+	dwb InitLift
+	dwb InitLift
+	dwb InitLift
+	dwb InitLift
+	dwb InitLift
+	dwb InitLift
+	dwb InitLift
+	dwb InitLift
+	dwb InitBalanceLift
+	dwb InitBalanceLift
+	dwb InitBalanceLift
+	dwb InitBalanceLift
+	dwb InitLift
+
+ObjectUpdatePointers:
+	dwb Func_02_44f5
+	dwb UpdateKoopaTroopa
+	dwb UpdateKoopaTroopa
+	dwb UpdateGoomba
+	dwb Func_06_4199
+	dwb Func_06_4199
+	dwb Func_06_4199
+	dwb Func_06_4199
+	dwb UpdateGoalFlag
+	dwb Func_06_49e0
+	dwb Func_02_480f
+	dwb Func_02_4a1d
+	dwb Func_02_40a6
+	dwb Func_02_5905
+	dwb UpdateFireBar
+	dwb UpdateFireBar
+	dwb UpdateFireBar
+	dwb UpdateFireBar
+	dwb UpdateFireBar
+	dwb UpdateFireBar
+	dwb UpdateFireBar
+	dwb UpdateFireBar
+	dwb UpdateHammerBro
+	dwb Func_02_5f66
+	dwb UpdatePiranhaPlant
+	dwb UpdateBowser
+	dwb Func_02_6d6a
+	dwb UpdateCaptive
+	dwb Func_02_75e4
+	dwb Func_02_772c
+	dwb UpdatePodoboo
+	dwb Func_02_7835
+	dwb Func_06_4a44
+	dwb UpdateFlyingCheepCheepSpawner
+	dwb Func_08_41d6
+	dwb UpdateBulletBill
+	dwb Func_08_4479
+	dwb UpdateParatroopa
+	dwb UpdateParatroopa
+	dwb UpdateParatroopa
+	dwb UpdateParatroopa
+	dwb UpdateParatroopa
+	dwb UpdateParatroopa
+	dwb UpdateBlooper
+	dwb UpdateSpring
+	dwb UpdateLakitu
+	dwb Func_08_4fa9
+	dwb Func_08_509e
+	dwb UpdateKoopaTroopa
+	dwb UpdateBowserFlameSpawner
+	dwb UpdateWaterCurrent
+	dwb UpdateWarpZoneText
+	dwb Func_08_527b
+	dwb UpdateBulletBillSpawner
+	dwb UpdateMazeCheck
+	dwb UpdateCheepCheepSpawner
+	dwb UpdateCameraTrigger
+	dwb UpdateCameraTrigger
+	dwb UpdateCameraTrigger
+	dwb UpdateFlagpoleWall
+	dwb Func_02_7a75
+	dwb Func_02_7afd
+	dwb Func_02_7bd4
+	dwb Func_06_658e
+	dwb Func_07_4079
+	dwb UpdateRaceCountdown
+	dwb Func_07_43f3
+	dwb Func_07_444e
+	dwb Func_07_494e
+	dwb Func_07_512b
+	dwb UpdateUpsideDownPiranhaPlant
+	dwb Func_06_487b
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb UpdateSpring
+	dwb ObjectNoop
+	dwb ObjectNoop
+	dwb UpdateLiftGenerator
+	dwb UpdateLiftGenerator
+	dwb UpdateLiftGenerator
+	dwb UpdateLiftGenerator
+	dwb UpdateLiftGenerator
+	dwb UpdateLiftGenerator
+	dwb UpdateLift
+	dwb UpdateLift
+	dwb UpdateLift
+	dwb UpdateLift
+	dwb UpdateLift
+	dwb UpdateLift
+	dwb UpdateLift
+	dwb UpdateLift
+	dwb UpdateLift
+	dwb UpdateLift
+	dwb UpdateBalanceLift
+	dwb UpdateBalanceLift
+	dwb UpdateBalanceLift
+	dwb UpdateBalanceLift
+	dwb UpdateLift
+
+Func_06_658e:
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 Data_06_7000:
-	ds 720, $00
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 Data_06_72d0:
-	ds 720, $00
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 Data_06_75a0:
-	ds 1440, $00
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
 Data_06_7b40:
-	ds 1216, $00
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop

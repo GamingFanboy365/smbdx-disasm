@@ -4,7 +4,7 @@
 SECTION "ROM Bank $08", ROMX[$4000], BANK[$08]
 
 
-Func_08_4000:
+InitFlyingCheepCheepSpawner:
 	ld de, $0000
 Jump_08_4003:
 	ld a, e
@@ -15,7 +15,7 @@ Jump_08_4003:
 	ld a, [hl]
 	and a
 	jr z, Jump_08_4021
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $22
@@ -40,7 +40,7 @@ Jump_08_4035:
 Data_08_4036:
 	db $10, $60, $20, $48
 
-Func_08_403a:
+UpdateFlyingCheepCheepSpawner:
 	call Call_25cb
 	jp c, Jump_08_40bf
 	ld hl, wD11D
@@ -58,17 +58,17 @@ Jump_08_404e:
 	ld a, [hl]
 	and a
 	jr z, Jump_08_4077
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $22
 	jr nz, Jump_08_4077
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, de
 	push hl
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, de
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	sub [hl]
 	pop hl
 	ldh a, [hFFA8]
@@ -86,12 +86,12 @@ Jump_08_4077:
 	cp $02
 	jr z, Jump_08_40bf
 	call Call_10e4
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	push hl
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	sub [hl]
 	pop hl
 	ldh a, [hFFA8]
@@ -136,7 +136,7 @@ Call_08_40ec:
 	ldh [hFF97], a
 	ld de, $000e
 Jump_08_40f2:
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $23
@@ -215,7 +215,7 @@ Jump_08_4169:
 	jr z, Jump_08_4183
 	ld hl, Data_08_40c0
 	add hl, de
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	add a, [hl]
 	ldh [hFFA3], a
 	ldh a, [hFFA8]
@@ -224,7 +224,7 @@ Jump_08_4169:
 Jump_08_4183:
 	ld hl, Data_08_40d0
 	add hl, de
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	sub [hl]
 	ldh [hFFA3], a
 	ldh a, [hFFA8]
@@ -236,11 +236,11 @@ Jump_08_4190:
 	add hl, de
 	ldh a, [hObjectScreen]
 	ld [hl], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, de
 	ldh a, [hFFA3]
 	ld [hl], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, de
 	ldh a, [hFFA4]
 	ld [hl], a
@@ -248,10 +248,10 @@ Jump_08_4190:
 	add hl, de
 	ldh a, [hFFA5]
 	ld [hl], a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, de
 	ld [hl], $00
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, de
 	ld [hl], $01
 	ld hl, wD069
@@ -274,7 +274,7 @@ Func_08_41d6:
 	ld a, [hl]
 	bit 7, a
 	jr nz, Jump_08_4201
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	ld a, [hl]
 	cp $01
@@ -283,7 +283,7 @@ Func_08_41d6:
 	ld hl, wD000
 	add hl, bc
 	ld [hl], a
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, bc
 	ld [hl], a
 	ret
@@ -390,7 +390,7 @@ Jump_08_428d:
 	call Call_27bd
 	ret
 
-Func_08_42b0:
+InitBulletBill:
 	call Call_10e4
 	and $1f
 	add a, $20
@@ -414,18 +414,18 @@ Call_08_42c8:
 	jr nz, Jump_08_432f
 	jr Jump_08_432d
 Jump_08_42da:
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	and $0f
 	or $d0
 	ld d, a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	swap a
 	ldh [hFF97], a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	ld hl, hFF97
@@ -434,7 +434,7 @@ Jump_08_42da:
 	ld h, d
 	push hl
 	ld e, $02
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	and $f0
@@ -475,7 +475,7 @@ Jump_08_432f:
 Data_08_4332:
 	db $0f, $07
 
-Func_08_4334:
+UpdateBulletBill:
 	call Call_25cb
 	jp c, Jump_08_43eb
 	call Call_2920
@@ -505,16 +505,16 @@ Jump_08_435d:
 	ld hl, wD096
 	add hl, bc
 	ld [hl], a
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	add a, $08
 	ldh [hFF97], a
 	ldh a, [hFFA8]
 	adc a, $00
 	ldh [hFF98], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	push hl
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	add a, $08
@@ -553,15 +553,15 @@ Jump_08_43b4:
 
 Call_08_43b7:
 	ld de, $0000
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF97], a
-	ld hl, hFFA7
+	ld hl, hPlayerX
 	sub [hl]
 	ld hl, hFFA8
 	ldh a, [hFF98]
@@ -572,11 +572,11 @@ Call_08_43b7:
 Jump_08_43d7:
 	ld a, e
 	ldh [hFF9B], a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF9A], a
@@ -601,7 +601,7 @@ Jump_08_43fb:
 	ld a, [hl]
 	and a
 	jr z, Jump_08_4410
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $25
@@ -620,19 +620,19 @@ Jump_08_441d:
 	ld a, $25
 	call SpawnObject
 	jr c, Jump_08_4468
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, de
 	ldh a, [hFF97]
 	ld [hl], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, de
 	ldh a, [hFF98]
 	ld [hl], a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, de
 	ldh a, [hFF99]
 	ld [hl], a
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, de
 	ldh a, [hFF9A]
 	ld [hl], a
@@ -689,10 +689,10 @@ Jump_08_4491:
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	push hl
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ldh a, [hFF97]
 	sub [hl]
@@ -819,8 +819,8 @@ Jump_08_457a:
 Data_08_457c:
 	db $00, $00, $00, $00, $00, $00
 
-Call_08_4582:
-	ld hl, wD00F
+InitParatroopa:
+	ld hl, wObjectType
 	add hl, bc
 	ld a, [hl]
 	sub $26
@@ -852,10 +852,10 @@ Jump_08_45a0:
 	ld hl, Data_08_457c
 	add hl, de
 	ld a, [hl]
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	push hl
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	add a, [hl]
 	ld [hl], a
@@ -879,7 +879,7 @@ Jump_08_45d4:
 	ld hl, wD11D
 	add hl, bc
 	ld [hl], $01
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	ld hl, wD1D1
@@ -900,7 +900,7 @@ Data_08_460d:
 	db $3c, $26, $5a, $2e, $42, $26, $5e, $2e, $5a, $0e, $3c, $06, $5e, $0e, $42, $06
 	db $3c, $27, $5a, $2f, $42, $27, $5e, $2f, $5a, $0f, $3c, $07, $5e, $0f, $42, $07
 
-Func_08_462d:
+UpdateParatroopa:
 	call Call_25cb
 	jp c, Jump_08_4659
 	call Call_2920
@@ -949,18 +949,18 @@ Jump_08_4659:
 	ld de, Data_08_45ed
 	add hl, de
 	call Call_27bd
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	push hl
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	sub $10
@@ -1003,7 +1003,7 @@ Jump_08_46c3:
 	add hl, bc
 	ld a, [hl]
 	add a, $60
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	cp [hl]
 	ld a, $10
@@ -1029,7 +1029,7 @@ Jump_08_46f5:
 	add hl, bc
 	ld a, [hl]
 	add a, $08
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	cp [hl]
 	ld a, $f0
@@ -1124,7 +1124,7 @@ Jump_08_4776:
 	ld hl, Data_08_46bd
 	add hl, de
 	ld a, [hl]
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, bc
 	ld [hl], a
 	ld hl, Data_08_47c0
@@ -1200,7 +1200,7 @@ Jump_08_481a:
 Jump_08_4825:
 	call Call_218b
 	jr nc, Jump_08_4850
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $2e
@@ -1308,11 +1308,11 @@ Jump_08_48d1:
 	jr nz, Jump_08_48e3
 	ld de, rIE
 Jump_08_48e3:
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	push hl
 	ld a, e
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	add a, [hl]
 	ld [hl], a
@@ -1379,7 +1379,7 @@ Jump_08_4942:
 Jump_08_4949:
 	ret
 
-Func_08_494a:
+InitBlooper:
 	ret
 Data_08_494b:
 	db $3f, $03
@@ -1388,7 +1388,7 @@ Data_08_494d:
 Data_08_4955:
 	db $28, $09, $28, $29
 
-Func_08_4959:
+UpdateBlooper:
 	call Call_25cb
 	jp c, Jump_08_49e9
 	call Call_2920
@@ -1414,12 +1414,12 @@ Func_08_4959:
 	jr Jump_08_49a2
 Jump_08_498a:
 	ld e, $02
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	push hl
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	sub [hl]
 	pop hl
 	ldh a, [hFFA8]
@@ -1434,7 +1434,7 @@ Jump_08_49a2:
 	ld [hl], a
 Jump_08_49a8:
 	call Call_08_4a2a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	push hl
 	ld a, [hl]
@@ -1450,7 +1450,7 @@ Jump_08_49bc:
 	add hl, bc
 	ld a, [hl]
 	ld e, a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	push hl
 	ld hl, wD195
@@ -1458,7 +1458,7 @@ Jump_08_49bc:
 	ld a, [hl]
 	and a
 	jr z, Jump_08_49dd
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	add a, e
@@ -1469,7 +1469,7 @@ Jump_08_49bc:
 	ld [hl], a
 	jr Jump_08_49e9
 Jump_08_49dd:
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	sub e
@@ -1493,18 +1493,18 @@ Jump_08_49e9:
 	pop af
 	and a
 	jr nz, Jump_08_4a29
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	push hl
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	add a, $10
@@ -1651,11 +1651,11 @@ Jump_08_4b04:
 	add hl, bc
 	ld [hl], $00
 Jump_08_4b0a:
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	add a, $10
-	ld hl, hFFA9
+	ld hl, hPlayerY
 	cp [hl]
 	jr c, Jump_08_4b1e
 	ld hl, wD186
@@ -1666,13 +1666,13 @@ Jump_08_4b1e:
 	ldh a, [hFF97]
 	srl a
 	jr c, Jump_08_4b29
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	inc [hl]
 Jump_08_4b29:
 	ret
 
-Func_08_4b2a:
+InitLakitu:
 	ld de, $0000
 	ld a, e
 	ldh [hFF97], a
@@ -1682,7 +1682,7 @@ Jump_08_4b30:
 	ld a, [hl]
 	and a
 	jr z, Jump_08_4b46
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $2e
@@ -1698,7 +1698,7 @@ Jump_08_4b46:
 	ldh a, [hFF97]
 	cp $02
 	jr z, Jump_08_4b88
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, $08
 	add a, [hl]
@@ -1742,18 +1742,18 @@ Jump_08_4b9e:
 	ld [hl], $01
 	ret
 
-Func_08_4ba5:
+UpdateLakitu:
 	ld hl, wD14A
 	add hl, bc
 	ld a, [hl]
 	and a
 	jr z, Jump_08_4bcf
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	push hl
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	sub [hl]
 	pop hl
 	ldh a, [hFFA8]
@@ -1781,7 +1781,7 @@ Jump_08_4bcf:
 	ld e, a
 	ld d, $00
 	ld a, d
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld [hl], a
 	ld hl, wD000
@@ -1893,7 +1893,7 @@ Jump_08_4c89:
 	ld a, [hl]
 	and a
 	jr z, Jump_08_4cab
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $19
@@ -2014,12 +2014,12 @@ Jump_08_4d49:
 	ld a, $30
 Jump_08_4d5a:
 	ld [hl], a
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	ld a, [hl]
 	cp $01
 	jr z, Jump_08_4d6d
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	cp $f0
@@ -2064,12 +2064,12 @@ Jump_08_4d7f:
 	ld hl, wD1A4
 	add hl, bc
 	ld [hl], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	push hl
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	add a, $b0
 	ld [hl], a
 	pop hl
@@ -2079,10 +2079,10 @@ Jump_08_4d7f:
 	ld hl, wD1D1
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld [hl], a
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	ld [hl], $00
 	call Call_08_4dd6
@@ -2102,7 +2102,7 @@ Call_08_4dd6:
 	ld a, $89
 	jr Jump_08_4dfb
 Jump_08_4de7:
-	ld hl, hFFBA
+	ld hl, hCameraY
 	ld a, $70
 	sub [hl]
 	cp $21
@@ -2114,7 +2114,7 @@ Jump_08_4df3:
 	ld a, $69
 	sub [hl]
 Jump_08_4dfb:
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld [hl], a
 	ret
@@ -2123,13 +2123,13 @@ Data_08_4e01:
 
 Call_08_4e04:
 	ld de, $0000
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	push hl
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
-	ld hl, hFFA7
+	ld hl, hPlayerX
 	sub [hl]
 	ldh [hFF97], a
 	pop hl
@@ -2238,18 +2238,18 @@ Jump_08_4eb0:
 	ld de, Data_08_4e9c
 	add hl, de
 	call Call_27bd
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	push hl
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	add a, $10
@@ -2268,18 +2268,18 @@ Data_08_4efe:
 Jump_08_4f02:
 	ld hl, Data_08_4efa
 	call Call_27bd
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	push hl
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	add a, $10
@@ -2296,20 +2296,20 @@ Data_08_4f31:
 	db $e0, $dc, $d8, $d4
 
 Call_08_4f35:
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF97], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF9A], a
 	ld de, $0000
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
@@ -2335,19 +2335,19 @@ Jump_08_4f63:
 	add hl, de
 	ldh a, [hFF9B]
 	ld [hl], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, de
 	ldh a, [hFF97]
 	ld [hl], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, de
 	ldh a, [hFF98]
 	ld [hl], a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, de
 	ldh a, [hFF99]
 	ld [hl], a
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, de
 	ldh a, [hFF9A]
 	ld [hl], a
@@ -2469,7 +2469,7 @@ Jump_08_505f:
 	ld hl, wD05A
 	add hl, bc
 	ld [hl], a
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, bc
 	ld [hl], $30
 	ld hl, wD294
@@ -2667,7 +2667,7 @@ Jump_08_51c1:
 	ld a, [hl]
 	and a
 	jr z, Jump_08_51dd
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $35
@@ -2694,7 +2694,7 @@ Jump_08_51eb:
 	ld a, [hl]
 	and a
 	jr z, Jump_08_5201
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $35
@@ -2711,7 +2711,7 @@ Jump_08_5201:
 	cp $03
 	jr nc, Jump_08_5278
 Jump_08_520d:
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp $38
 	jr c, Jump_08_5278
 	ld a, $35
@@ -2723,15 +2723,15 @@ Jump_08_520d:
 	ld b, $00
 	ld hl, Data_08_51b1
 	add hl, bc
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	add a, [hl]
 	ldh [hFF97], a
 	ldh a, [hFFA8]
 	adc a, $00
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, de
 	ld [hl], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, de
 	ldh a, [hFF97]
 	ld [hl], a
@@ -2745,16 +2745,16 @@ Jump_08_5248:
 	sla c
 	ld hl, Data_08_51b3
 	add hl, bc
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	add a, [hl]
 	ldh [hFF97], a
 	inc hl
 	ldh a, [hFFAA]
 	adc a, [hl]
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, de
 	ld [hl], a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, de
 	ldh a, [hFF97]
 	ld [hl], a
@@ -2785,7 +2785,7 @@ Jump_08_528d:
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF97], a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	push af
@@ -2815,7 +2815,7 @@ Call_08_52a9:
 	and $01
 	ld [hl], a
 Jump_08_52bd:
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	cp $38
@@ -2824,13 +2824,13 @@ Jump_08_52bd:
 	ld hl, wD000
 	add hl, bc
 	ld [hl], a
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, bc
 	ld [hl], a
 Jump_08_52d1:
 	ret
 
-Func_08_52d2:
+InitBulletBillSpawner:
 	ld a, $00
 	ldh [hFF97], a
 	ld de, $0000
@@ -2840,7 +2840,7 @@ Jump_08_52d9:
 	ld a, [hl]
 	and a
 	jr z, Jump_08_52ee
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $36
@@ -2867,7 +2867,7 @@ Jump_08_530e:
 	ld hl, wD000
 	add hl, bc
 	ld [hl], $00
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, bc
 	ld [hl], $00
 	ld a, [wD2F2]
@@ -2876,7 +2876,7 @@ Jump_08_530e:
 	ld hl, wD000
 	add hl, de
 	ld [hl], $00
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld [hl], $00
 Jump_08_532c:
@@ -2884,7 +2884,7 @@ Jump_08_532c:
 Data_08_532d:
 	db $40, $60, $80, $a0, $c0, $40, $c0, $60
 
-Func_08_5335:
+UpdateBulletBillSpawner:
 	call Call_25cb
 	jp c, Jump_08_5370
 	ld hl, wD096
@@ -2898,7 +2898,7 @@ Func_08_5335:
 	and $07
 	ld e, a
 	ld d, $00
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	add a, $b0
 	ldh [hFF97], a
 	ldh a, [hFFB9]
@@ -2926,7 +2926,7 @@ Data_08_55cf:
 Data_08_564d:
 	INCBIN "data/bank_08_5371.bin", $2dc, $7e
 
-Func_08_56cb:
+InitCameraTrigger:
 	ld a, [wArea]
 	ldh [hFF97], a
 	ld a, [wLostLevels]
@@ -2968,11 +2968,11 @@ Jump_08_56f2:
 	ldh [hFF99], a
 	ld a, [hli]
 	ldh [hFF9A], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF9B], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF9C], a
@@ -3021,7 +3021,7 @@ Jump_08_5741:
 	ld hl, wD285
 	add hl, bc
 	ld [hl], a
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, bc
 	ld a, [hl]
 	sub $39
@@ -3030,7 +3030,7 @@ Jump_08_5741:
 	ld [hl], a
 	ret
 
-Func_08_576c:
+UpdateCameraTrigger:
 	call Call_2920
 	jp c, Jump_08_57ff
 	call Call_08_584b
@@ -3057,19 +3057,19 @@ Jump_08_5794:
 	ld a, [hl]
 	cp $02
 	jr z, Jump_08_5800
-	ld a, [wC28D]
+	ld a, [wCameraPan]
 	and a
 	jr nz, Jump_08_57ff
 	ld a, [wC25F]
 	and a
 	jr nz, Jump_08_57ff
-	ld hl, hFFBA
+	ld hl, hCameraY
 	ld a, [hl]
 	cp $38
 	jr c, Jump_08_57ff
 	cp $71
 	jr nc, Jump_08_57ff
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	sub [hl]
 	ld e, a
 	ld hl, hFFBB
@@ -3104,7 +3104,7 @@ Jump_08_57e4:
 	cp $71
 	jr nc, Jump_08_57ff
 Jump_08_57e9:
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	cp $70
 	jr z, Jump_08_57f4
 	ld a, $01
@@ -3112,7 +3112,7 @@ Jump_08_57e9:
 Jump_08_57f4:
 	ld a, $02
 Jump_08_57f6:
-	ld [wC28D], a
+	ld [wCameraPan], a
 	ld hl, wD11D
 	add hl, bc
 	ld [hl], $01
@@ -3122,12 +3122,12 @@ Jump_08_5800:
 	ld a, [wC1E7]
 	and a
 	jr nz, Jump_08_5828
-	ld hl, hFFB8
+	ld hl, hCameraX
 	ldh a, [hFFB9]
 	or [hl]
 	jr z, Jump_08_5828
-	ld hl, hFFB8
-	ldh a, [hFFA7]
+	ld hl, hCameraX
+	ldh a, [hPlayerX]
 	sub [hl]
 	cp $03
 	jr c, Jump_08_5828
@@ -3146,7 +3146,7 @@ Data_08_5829:
 	db $10, $0f
 
 Call_08_584b:
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $11
 	jp z, Jump_08_57ff
 	ld hl, wD285
@@ -3161,18 +3161,18 @@ Call_08_584b:
 	ldh [hFF97], a
 	ld a, [hli]
 	ld [wD2D8], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld e, [hl]
 	ldh a, [hFF97]
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	add a, [hl]
 	ld [wD2D4], a
 	ld a, $00
 	adc a, e
 	ld [wD2D5], a
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	add a, $08
 	ldh [hFF9B], a
 	ldh a, [hFFA8]
@@ -3203,12 +3203,12 @@ Jump_08_58a9:
 	ld hl, hFFA0
 	cp [hl]
 	jr c, Jump_08_58ce
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	push hl
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	sub [hl]
 	pop hl
 	ldh a, [hFFAA]
@@ -3221,27 +3221,40 @@ Jump_08_58ce:
 	scf
 	ccf
 	ret
-	db $21, $4b, $d0, $09, $e5, $21, $3c, $d0, $09, $3e, $10, $86, $77, $e1, $7e, $ce
-	db $00, $77, $c9
 
-Func_08_58e4:
+InitFlagpoleWall:
+	ld hl, wObjectYHi
+	add hl, bc
+	push hl
+	ld hl, wObjectYLo
+	add hl, bc
+	ld a, $10
+	add a, [hl]
+	ld [hl], a
+	pop hl
+	ld a, [hl]
+	adc a, $00
+	ld [hl], a
+	ret
+
+UpdateFlagpoleWall:
 	call Call_2920
 	jp c, Jump_08_5903
 	call Call_1d21
 	jr nc, Jump_08_5903
-	ld a, [wC1CA]
-	ldh [hFFA7], a
+	ld a, [wPlayerX]
+	ldh [hPlayerX], a
 	ld a, [wC1CB]
 	ldh [hFFA8], a
 	ld a, [wC27B]
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ld a, [wC27C]
 	ldh [hFFB9], a
 Jump_08_5903:
 	ret
 
-Func_08_5904:
-	ld hl, wD00F
+SpawnParatroopaGroup:
+	ld hl, wObjectType
 	add hl, bc
 	ld a, [hl]
 	sub $4e
@@ -3255,35 +3268,35 @@ Jump_08_5910:
 	jr c, Jump_08_5956
 	push bc
 	push de
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, de
 	ld [hl], a
 	ld b, d
 	ld c, e
-	call Call_08_4582
+	call InitParatroopa
 	pop de
 	pop bc
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, de
 	ld [hl], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, de
 	ld [hl], a
 	add a, $20
 	push af
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld [hl], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	pop af
 	ld a, [hl]
@@ -3299,8 +3312,8 @@ Jump_08_5957:
 	call Call_29ef
 	ret
 
-Func_08_595b:
-	ld hl, wD00F
+InitFireBar:
+	ld hl, wObjectType
 	add hl, bc
 	ld a, [hl]
 	sub $0f
@@ -3316,10 +3329,10 @@ Func_08_595b:
 	ld hl, wD11D
 	add hl, bc
 	ld [hl], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	push hl
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	add a, $04
@@ -3328,7 +3341,7 @@ Func_08_595b:
 	ld a, [hl]
 	adc a, $00
 	ld [hl], a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	add a, $05
@@ -3348,20 +3361,20 @@ Jump_08_599e:
 Data_08_59a0:
 	db $04, $0a
 
-Func_08_59a2:
+UpdateFireBar:
 	call Call_25cb
 	jp c, Jump_08_59d7
 	call Call_2920
 	jp c, Jump_08_5a31
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld d, [hl]
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld e, [hl]
 	ldh a, [hFFB9]
 	ld h, a
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	sub e
 	ld e, a
 	ld a, h
@@ -3568,10 +3581,10 @@ Jump_08_5b4f:
 	jr z, Jump_08_5b5d
 	dec [hl]
 Jump_08_5b5d:
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld e, [hl]
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ldh a, [hFF98]
 	add a, [hl]
@@ -3579,10 +3592,10 @@ Jump_08_5b5d:
 	ldh a, [hFF99]
 	adc a, e
 	ldh [hFF99], a
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	ld e, [hl]
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ldh a, [hFFA0]
 	add a, [hl]
@@ -3608,24 +3621,24 @@ Jump_08_5b5d:
 	ld a, [hl]
 	ldh [hFFA0], a
 	ldh a, [hFF97]
-	ld hl, hFFBA
+	ld hl, hCameraY
 	add a, $10
 	sub [hl]
 	ldh [hFF97], a
 	call Call_2879
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	ld [wD2E2], a
 	pop af
 	ld [hl], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ld [wD2E1], a
 	pop af
 	ld [hl], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ld [wD2E0], a
@@ -3640,22 +3653,26 @@ Jump_08_5b5d:
 	rst $10
 	dwb Call_0b_4074
 Jump_08_5bdb:
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [wD2E0]
 	ld [hl], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [wD2E1]
 	ld [hl], a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [wD2E2]
 	ld [hl], a
 	ret
-	db $21, $ff, $d0, $09, $36, $01
 
-Func_08_5bfa:
+InitHighSpring:
+	ld hl, wD0FF
+	add hl, bc
+	ld [hl], $01
+
+InitSpring:
 	ret
 
 Call_08_5bfb:
@@ -3666,7 +3683,7 @@ Jump_08_5bfe:
 	ld a, [hl]
 	and a
 	jr z, Jump_08_5c55
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $4d
@@ -3674,13 +3691,13 @@ Jump_08_5bfe:
 	cp $2d
 	jr nz, Jump_08_5c55
 Jump_08_5c13:
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	and $f0
 	ldh [hFF97], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, de
 	push hl
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, de
 	ldh a, [hFF97]
 	sub [hl]
@@ -3733,7 +3750,7 @@ Data_08_5ca4:
 Data_08_5ca7:
 	db $69, $68, $6b, $6a
 
-Func_08_5cab:
+UpdateSpring:
 	call Call_25cb
 	jp c, Jump_08_5cba
 	call Call_2920
@@ -3781,10 +3798,10 @@ Jump_08_5ce1:
 	adc a, $00
 	ldh [hFF9B], a
 	pop de
-	ld hl, wD04B
+	ld hl, wObjectYHi
 	add hl, bc
 	push hl
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ldh a, [hFF97]
 	add a, [hl]
@@ -3793,11 +3810,11 @@ Jump_08_5ce1:
 	ldh a, [hFF9B]
 	adc a, [hl]
 	ldh [hFF9B], a
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
@@ -3824,18 +3841,18 @@ Call_08_5d37:
 	ld a, [hl]
 	and a
 	jp z, Jump_08_5e45
-	ld a, [wC1CA]
-	ldh [hFFA7], a
+	ld a, [wPlayerX]
+	ldh [hPlayerX], a
 	ld a, [wC1CB]
 	ldh [hFFA8], a
 	ld a, [wC27B]
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ld a, [wC27C]
 	ldh [hFFB9], a
 	xor a
 	ld [wC1FA], a
-	ld a, [wC1CC]
-	ldh [hFFA9], a
+	ld a, [wPlayerY]
+	ldh [hPlayerY], a
 	ld a, [wC1CD]
 	ldh [hFFAA], a
 	ld hl, wD177
@@ -3845,16 +3862,16 @@ Call_08_5d37:
 	jr z, Jump_08_5d7d
 	and $02
 	jr nz, Jump_08_5d77
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	inc a
 	inc a
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	jr Jump_08_5d7d
 Jump_08_5d77:
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	dec a
 	dec a
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 Jump_08_5d7d:
 	ld hl, wD177
 	add hl, bc
@@ -3919,7 +3936,7 @@ Jump_08_5dd7:
 	ld a, [hl]
 	ldh [hFFAC], a
 	ld a, $0f
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	jr Jump_08_5df6
 Jump_08_5de5:
 	push de
@@ -3929,7 +3946,7 @@ Jump_08_5de5:
 	ld a, [hl]
 	ldh [hFFAC], a
 	ld a, $16
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	pop de
 Jump_08_5df6:
 	xor a
@@ -3982,14 +3999,14 @@ Jump_08_5e45:
 	db $37, $3f, $c9
 
 Call_08_5e4a:
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF97], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld d, [hl]
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
@@ -4033,7 +4050,7 @@ Data_08_5eb6:
 	db $00, $04, $00, $00, $00, $04, $00, $00, $00, $04, $00, $00, $00, $04, $00, $00
 	db $00, $08, $00, $04, $00, $04, $00, $00, $00, $09, $00, $05
 
-Func_08_5ef2:
+InitMazeCheck:
 	ld a, [wArea]
 	ldh [hFF99], a
 	ld a, [wLostLevels]
@@ -4043,7 +4060,7 @@ Func_08_5ef2:
 	add a, $40
 	ldh [hFF99], a
 Jump_08_5f03:
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF97], a
@@ -4125,7 +4142,7 @@ Data_08_5f8e:
 	db $20, $04, $20, $08, $20, $05, $20, $09, $20, $06, $20, $04, $20, $04, $20, $04
 	db $20, $04, $20, $04, $10, $04, $20, $04, $20, $08, $20, $04, $20, $09
 
-Func_08_5fac:
+UpdateMazeCheck:
 	call Call_08_5fb0
 	ret
 
@@ -4155,7 +4172,7 @@ Jump_08_5fbc:
 	cp [hl]
 	jp nz, Jump_08_60bb
 	ld hl, hFF97
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	cp [hl]
 	jp c, Jump_08_60bb
 	jr Jump_08_5ff1
@@ -4164,7 +4181,7 @@ Jump_08_5fe2:
 	cp [hl]
 	jp nz, Jump_08_60bb
 	ld hl, hFF97
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	cp [hl]
 	jp c, Jump_08_60bb
 Jump_08_5ff1:
@@ -4176,7 +4193,7 @@ Jump_08_5ff1:
 	add a, $24
 	ldh [hFF98], a
 	ld hl, hFF97
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp [hl]
 	jr c, Jump_08_601d
 	ld hl, hFF98
@@ -4188,7 +4205,7 @@ Jump_08_6010:
 	ld hl, wD000
 	add hl, bc
 	ld [hl], $00
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, bc
 	ld [hl], $00
 	ret
@@ -4231,7 +4248,7 @@ Jump_08_6040:
 	ldh a, [hFF97]
 	sub [hl]
 	ldh [hFF97], a
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	add a, $b0
 	ld e, a
 	ldh a, [hFFB9]
@@ -4256,7 +4273,7 @@ Jump_08_6089:
 	ld a, [hl]
 	and a
 	jr z, Jump_08_60b2
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, de
 	ld a, [hl]
 	push hl
@@ -4264,7 +4281,7 @@ Jump_08_6089:
 	sub [hl]
 	pop hl
 	ld [hl], a
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $5f
@@ -4375,7 +4392,7 @@ Jump_08_6137:
 	ldh [hFF97], a
 	ld de, Data_08_6127
 	add hl, de
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	sub [hl]
 	inc hl
 	ldh a, [hFFA8]
@@ -4393,7 +4410,7 @@ Jump_08_6137:
 	add a, $24
 	ldh [hFF98], a
 	ld hl, hFF97
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp [hl]
 	jr c, Jump_08_619e
 	ld hl, hFF98
@@ -4431,7 +4448,7 @@ Jump_08_61a9:
 	cp [hl]
 	jp nz, Jump_08_61d9
 	ld hl, hFF97
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	cp [hl]
 	jp c, Jump_08_61d9
 	ld a, e
@@ -4475,7 +4492,7 @@ Jump_08_61f2:
 	ldh [hFF97], a
 	ld de, Data_08_61e2
 	add hl, de
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	sub [hl]
 	inc hl
 	ldh a, [hFFA8]
@@ -4493,7 +4510,7 @@ Jump_08_61f2:
 	add a, $24
 	ldh [hFF98], a
 	ld hl, hFF97
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp [hl]
 	jr c, Jump_08_6257
 	ld hl, hFF98
@@ -4519,18 +4536,30 @@ Jump_08_6257:
 	ret
 Jump_08_6262:
 	ret
-	db $fa, $83, $c2, $a7, $28, $0b, $af, $21, $00, $d0, $09, $77, $21, $0f, $d0, $09
-	db $77, $c9
 
-Func_08_6275:
+InitWarpZoneText:
+	ld a, [wChallengeMode]
+	and a
+	jr z, Jump_08_6274
+	xor a
+	ld hl, wD000
+	add hl, bc
+	ld [hl], a
+	ld hl, wObjectType
+	add hl, bc
+	ld [hl], a
+Jump_08_6274:
+	ret
+
+UpdateWarpZoneText:
 	call Call_25cb
 	ret c
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	push hl
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	sub [hl]
 	pop hl
 	ldh a, [hFFA8]
@@ -4552,7 +4581,7 @@ Jump_08_629e:
 	ld a, [hl]
 	and a
 	jr z, Jump_08_62b7
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $19
@@ -4709,10 +4738,10 @@ Jump_08_64b0:
 	ldh [hFF97], a
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	add hl, bc
 	push hl
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	add hl, bc
 	ldh a, [hFF97]
 	add a, [hl]
@@ -4723,7 +4752,7 @@ Jump_08_64b0:
 	adc a, [hl]
 	ldh [hFFA6], a
 	ld [wD2E5], a
-	ld hl, wD03C
+	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	add a, $50

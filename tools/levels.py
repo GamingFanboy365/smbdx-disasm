@@ -61,20 +61,33 @@ SPECIALS = [
     ('castle_door',     0x3edc, None),       # 15 Challenge castle end (overlay only)
 ]
 
-# Names for the type byte of enemy-list entries, where known. Unlisted types
-# are still unidentified; the dump shows them as hex only.
+# Names for the type byte of enemy-list entries (the game's object types).
 ENEMY_NAMES = {
     0x02: 'red Koopa Troopa', 0x03: 'green Koopa Troopa', 0x04: 'Goomba',
-    0x09: 'goal flag', 0x0f: 'Fire Bar (clockwise)', 0x10: 'Fire Bar (anticlockwise)',
-    0x11: 'long Fire Bar', 0x13: 'fast Fire Bar', 0x14: 'fast Fire Bar (anticlockwise)',
+    0x09: 'goal flag',
+    0x0f: 'Fire Bar', 0x10: 'Fire Bar (reverse)', 0x11: 'long Fire Bar',
+    0x12: 'long Fire Bar (reverse)', 0x13: 'fast Fire Bar', 0x14: 'fast Fire Bar (reverse)',
+    0x15: 'fast long Fire Bar', 0x16: 'fast long Fire Bar (reverse)',
     0x17: 'Hammer Bro', 0x19: 'Piranha Plant', 0x1a: 'Bowser', 0x1c: 'Toad / Peach',
     0x1f: 'Podoboo', 0x22: 'flying Cheep-Cheep spawner', 0x24: 'Bullet Bill',
     0x26: 'red Paratroopa (vertical)', 0x27: 'red Paratroopa (vertical)',
     0x29: 'green Paratroopa (hopping)', 0x2b: 'green Paratroopa (horizontal)',
     0x2c: 'Blooper', 0x2d: 'spring', 0x2e: 'Lakitu', 0x31: 'Buzzy Beetle',
-    0x32: 'Bowser flame spawner', 0x34: 'Warp Zone text', 0x36: 'Bullet Bill spawner',
-    0x38: 'Cheep-Cheep spawner', 0x42: 'race countdown',
+    0x32: 'Bowser flame spawner', 0x33: 'water current', 0x34: 'Warp Zone text',
+    0x36: 'Bullet Bill spawner', 0x37: 'maze check', 0x38: 'Cheep-Cheep spawner',
+    0x39: 'camera trigger', 0x3a: 'camera trigger', 0x3b: 'camera trigger',
+    0x3c: 'flagpole wall', 0x42: 'race countdown', 0x47: 'upside-down Piranha Plant',
     0x49: 'Koopa group', 0x4a: 'Goomba group', 0x4b: 'Koopa group', 0x4c: 'Goomba group',
+    0x4d: 'high-jump spring', 0x4e: 'red Paratroopa pair', 0x4f: 'red Paratroopa trio',
+    0x50: 'lift generator (up)', 0x51: 'lift generator (down)',
+    0x52: 'castle lift generator (up)', 0x53: 'castle lift generator (down)',
+    0x54: 'narrow lift generator (up)', 0x55: 'narrow lift generator (down)',
+    0x56: 'elevator lift', 0x57: 'castle elevator lift', 0x64: 'narrow elevator lift',
+    0x58: 'up-and-down lift', 0x59: 'side-to-side lift', 0x5a: 'lift that moves right when ridden',
+    0x5b: 'falling lift', 0x5c: 'short up-and-down lift', 0x5d: 'short side-to-side lift',
+    0x5e: 'short falling lift', 0x5f: 'short lift that moves right when ridden',
+    0x60: 'balance lift (left)', 0x61: 'balance lift (right)',
+    0x62: 'short balance lift (left)', 0x63: 'short balance lift (right)',
 }
 
 AREA_TYPES = {0: 'overground', 1: 'underground', 2: 'underwater', 3: 'treetops',

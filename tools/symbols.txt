@@ -62,6 +62,16 @@
 00:2a18 LoadEnemies           ; enemy list for the area -> WRAM banks 2-3 enemy map
 00:2ce2 SpawnEnemyColumn
 00:26be SpawnObject           ; a = object type; carry set if no free slot
+00:2723 LoadObjectProperties  ; de = slot; copies the type's five property bytes from bank $05
+00:18b0 RunObject             ; bc = slot; dispatches on the slot's state (1 init, 2 update, 3 defeated)
+02:4000 ObjectNoop            ; init/update for types that need none
+06:6336 ObjectInitPointers    ; far pointer per object type 1-100, run once on spawn
+06:6462 ObjectUpdatePointers  ; far pointer per object type 1-100, run every frame
+05:67f1 ObjectProperties0     ; five byte tables per object type 0-100
+05:6856 ObjectProperties1
+05:68bb ObjectProperties2
+05:6920 ObjectProperties3
+05:6985 ObjectProperties4
 04:514d CheckPipeIntro        ; 1-2, 2-2, 4-2, 7-2 (and Lost Levels 1-2, 3-2, 5-2, 6-2) start in area $34/$62
 03:769f TakeWarp              ; pick the warp record for the current screen
 10:6d02 AreaPointers          ; dw addr, db bank per area (original game)
@@ -92,3 +102,77 @@
 00:d2fa wWarpRecords          ; 4 records x 4 bytes from the area header
 00:ffa2 hObjectScreen         ; screen being drawn
 00:ffc2 hAreaFlags            ; area header byte 2: start row << 4 | area type
+00:c1c1 wPlayerState          ; 0 on ground, 1 in the air, 2 free movement (unused debug mode)
+00:c1ca wPlayerX              ; 16-bit, pixels from the left edge of the area
+00:c1cc wPlayerY              ; 16-bit
+00:ffa7 hPlayerX              ; 16-bit working copy of wPlayerX
+00:ffa9 hPlayerY              ; 16-bit working copy of wPlayerY
+00:ffb8 hCameraX              ; 16-bit, left edge of the screen in the area
+00:ffba hCameraY              ; 16-bit, kept between $38 and $70
+00:c28d wCameraPan            ; 1 pan up, 2 pan down (set by camera triggers)
+00:d00f wObjectType           ; 15 object slots: type
+00:d01e wObjectXLo            ; 15 slots
+00:d02d wObjectXHi            ; 15 slots
+00:d03c wObjectYLo            ; 15 slots
+00:d04b wObjectYHi            ; 15 slots
+
+; --- object types (init and update routines, see ObjectInitPointers) ------
+02:4e8d InitKoopaTroopa        ; also Buzzy Beetle
+02:4edf UpdateKoopaTroopa      ; also Buzzy Beetle
+02:5758 InitGoomba            
+02:5777 UpdateGoomba          
+07:4a88 InitGoalFlag          
+07:4b1c UpdateGoalFlag        
+08:595b InitFireBar            ; types $0f-$16: bit 0 direction, bit 1 long, bit 2 fast
+08:59a2 UpdateFireBar         
+02:5a7a InitHammerBro         
+02:5aff UpdateHammerBro       
+02:609f InitPiranhaPlant      
+02:616e UpdatePiranhaPlant    
+02:6405 InitBowser            
+02:64ac UpdateBowser          
+06:44c6 InitCaptive            ; Toad or Peach at the end of a castle
+06:4565 UpdateCaptive         
+06:4258 InitPodoboo           
+06:4273 UpdatePodoboo         
+08:4000 InitFlyingCheepCheepSpawner
+08:403a UpdateFlyingCheepCheepSpawner
+08:42b0 InitBulletBill        
+08:4334 UpdateBulletBill      
+08:4582 InitParatroopa         ; types $26-$2b
+08:462d UpdateParatroopa      
+08:494a InitBlooper           
+08:4959 UpdateBlooper         
+08:5bfa InitSpring            
+08:5bf4 InitHighSpring         ; green spring, type $4d
+08:5cab UpdateSpring           ; both springs
+08:4b2a InitLakitu            
+08:4ba5 UpdateLakitu          
+02:79e9 InitBowserFlameSpawner
+02:79ee UpdateBowserFlameSpawner
+07:4706 InitWaterCurrent       ; pulls a swimming player towards it; per-level tables
+07:47b4 UpdateWaterCurrent    
+08:6263 InitWarpZoneText      
+08:6275 UpdateWarpZoneText    
+08:52d2 InitBulletBillSpawner 
+08:5335 UpdateBulletBillSpawner
+08:5ef2 InitMazeCheck          ; looping castles: wrong height sends the player back
+08:5fac UpdateMazeCheck       
+06:4000 InitCheepCheepSpawner 
+06:4045 UpdateCheepCheepSpawner
+08:56cb InitCameraTrigger      ; types $39-$3b; finds its entry in per-area tables
+08:576c UpdateCameraTrigger    ; sets wCameraPan
+08:58d1 InitFlagpoleWall      
+08:58e4 UpdateFlagpoleWall     ; undoes the player's move into it
+07:42a2 InitRaceCountdown     
+07:42d4 UpdateRaceCountdown   
+06:434c InitUpsideDownPiranhaPlant
+06:4377 UpdateUpsideDownPiranhaPlant
+06:48f4 SpawnEnemyGroup        ; types $49-$4c: Koopa or Goomba group, then removes itself
+08:5904 SpawnParatroopaGroup   ; types $4e/$4f: 2 or 3 red Paratroopas, then removes itself
+02:6f03 InitLiftGenerator      ; types $50-$55: bit 0 down, bit 1 castle lift, bit 2 narrow lift
+02:6f5e UpdateLiftGenerator    ; spawns a lift every $80 frames
+02:704a InitLift               ; types $56-$5f and $64
+02:70d1 UpdateLift            
+02:7c9a InitBalanceLift        ; types $60-$63
+02:7cf6 UpdateBalanceLift     

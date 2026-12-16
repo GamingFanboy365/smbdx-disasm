@@ -146,24 +146,57 @@ them into a map in WRAM banks 2 and 3 laid out like the metatile map, and
 `SpawnEnemyColumn` spawns each column as it scrolls into view. In the second
 quest, type `$04` (Goomba) is replaced by `$31` (Buzzy Beetle) as it loads.
 
-Known types (the rest are still unidentified; `dump` prints them as hex):
+The type is the game's object type. Each type has an init routine and an update
+routine, found through `ObjectInitPointers` and `ObjectUpdatePointers`
+(`$06:6336` and `$06:6462`, one far pointer per type from 1 to 100). Every type
+used in the enemy lists is identified:
 
-| Type | Object | Type | Object |
-| --- | --- | --- | --- |
-| `$02` | Red Koopa Troopa | `$24` | Bullet Bill |
-| `$03` | Green Koopa Troopa | `$26`, `$27` | Red Paratroopa (flies up and down) |
-| `$04` | Goomba | `$29` | Green Paratroopa (hops) |
-| `$09` | Goal flag | `$2b` | Green Paratroopa (flies across) |
-| `$0f`, `$10` | Fire Bar | `$2c` | Blooper |
-| `$11` | Long Fire Bar | `$2d` | Spring |
-| `$13`, `$14` | Fast Fire Bar | `$2e` | Lakitu |
-| `$17` | Hammer Bro | `$31` | Buzzy Beetle |
-| `$19` | Piranha Plant | `$32` | Bowser's flame (spawner) |
-| `$1a` | Bowser | `$34` | Warp Zone text |
-| `$1c` | Toad / Peach | `$36` | Bullet Bill spawner |
-| `$1f` | Podoboo | `$38` | Cheep-Cheep spawner |
-| `$22` | Flying Cheep-Cheep spawner | `$42` | VS race countdown |
-| `$49`, `$4b` | Group of Koopa Troopas | `$4a`, `$4c` | Group of Goombas |
+| Type | Object |
+| --- | --- |
+| `$02`, `$03` | Red and green Koopa Troopa |
+| `$04` | Goomba (Buzzy Beetle in the second quest) |
+| `$09` | Goal flag |
+| `$0f`–`$16` | Fire Bar. Bit 0 of `type − $0f` reverses the direction, bit 1 makes it long, bit 2 fast |
+| `$17` | Hammer Bro |
+| `$19` | Piranha Plant |
+| `$1a` | Bowser |
+| `$1c` | Toad or Peach |
+| `$1f` | Podoboo |
+| `$22` | Flying Cheep-Cheep spawner |
+| `$24` | Bullet Bill |
+| `$26`, `$27` | Red Paratroopa, flying up and down |
+| `$29` | Green Paratroopa, hopping |
+| `$2b` | Green Paratroopa, flying across |
+| `$2c` | Blooper |
+| `$2d` | Spring |
+| `$2e` | Lakitu |
+| `$31` | Buzzy Beetle |
+| `$32` | Bowser's flame (spawner) |
+| `$33` | Water current: an invisible spot in a gap in the seabed that pulls a swimming player towards it |
+| `$34` | Warp Zone text |
+| `$36` | Bullet Bill spawner |
+| `$37` | Maze check in the looping castles: pass it at the wrong height and the game sends the player back |
+| `$38` | Cheep-Cheep spawner |
+| `$39`–`$3b` | Camera trigger: pans the view up or down (`wCameraPan`). Its settings come from per-area tables in bank `$08`, not from the type |
+| `$3c` | Invisible wall under the flagpole (*For Super Players* only) |
+| `$42` | VS race countdown |
+| `$47` | Upside-down Piranha Plant, in pipes that hang from above |
+| `$49`, `$4b` | Group of Koopa Troopas |
+| `$4a`, `$4c` | Group of Goombas |
+| `$4d` | High-jump (green) spring |
+| `$4e`, `$4f` | Two or three red Paratroopas |
+| `$50`–`$55` | Lift generator: spawns an elevator lift every 128 frames. Even types send lifts up from the bottom, odd types down from the top. `$50`/`$51` make `$56`, `$52`/`$53` make `$57`, `$54`/`$55` make `$64` |
+| `$56`, `$57`, `$64` | Elevator lift (wide), castle elevator lift (smallest), narrow elevator lift (second quest) |
+| `$58`, `$5c` | Lift that moves up and down |
+| `$59`, `$5d` | Lift that moves side to side |
+| `$5a`, `$5f` | Lift that moves right once ridden (the cloud bonus stages use it) |
+| `$5b`, `$5e` | Lift that falls once ridden |
+| `$60`, `$61` | Balance lift, left and right halves: one sinks under the player as the other rises |
+| `$62`, `$63` | Short balance lift |
+
+`$5c`–`$5f`, `$62`, `$63` and `$64` are shorter versions of `$58`, `$59`, `$5b`,
+`$5a`, `$60`, `$61` and `$56`. The second quest's enemy lists swap them in, and
+some later levels use them in both quests.
 
 ## Quirks
 

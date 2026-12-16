@@ -449,7 +449,7 @@ wC1BF:: ; c1bf
 	ds 1
 wC1C0:: ; c1c0
 	ds 1
-wC1C1:: ; c1c1
+wPlayerState:: ; c1c1
 	ds 1
 wC1C2:: ; c1c2
 	ds 1
@@ -467,11 +467,11 @@ wC1C8:: ; c1c8
 	ds 1
 wC1C9:: ; c1c9
 	ds 1
-wC1CA:: ; c1ca
+wPlayerX:: ; c1ca
 	ds 1
 wC1CB:: ; c1cb
 	ds 1
-wC1CC:: ; c1cc
+wPlayerY:: ; c1cc
 	ds 1
 wC1CD:: ; c1cd
 	ds 1
@@ -749,7 +749,7 @@ wC28B:: ; c28b
 	ds 1
 wC28C:: ; c28c
 	ds 1
-wC28D:: ; c28d
+wCameraPan:: ; c28d
 	ds 1
 wC28E:: ; c28e
 	ds 1
@@ -1459,11 +1459,11 @@ wD004:: ; d004
 	ds 6
 wD00A:: ; d00a
 	ds 5
-wD00F:: ; d00f
+wObjectType:: ; d00f
 	ds 5
 wD014:: ; d014
 	ds 10
-wD01E:: ; d01e
+wObjectXLo:: ; d01e
 	ds 2
 wD020:: ; d020
 	ds 1
@@ -1473,9 +1473,9 @@ wD024:: ; d024
 	ds 6
 wD02A:: ; d02a
 	ds 3
-wD02D:: ; d02d
+wObjectXHi:: ; d02d
 	ds 15
-wD03C:: ; d03c
+wObjectYLo:: ; d03c
 	ds 4
 wD040:: ; d040
 	ds 1
@@ -1485,7 +1485,7 @@ wD044:: ; d044
 	ds 6
 wD04A:: ; d04a
 	ds 1
-wD04B:: ; d04b
+wObjectYHi:: ; d04b
 	ds 2
 wD04D:: ; d04d
 	ds 13
@@ -2378,11 +2378,11 @@ hFFA5:: ; ffa5
 	ds 1
 hFFA6:: ; ffa6
 	ds 1
-hFFA7:: ; ffa7
+hPlayerX:: ; ffa7
 	ds 1
 hFFA8:: ; ffa8
 	ds 1
-hFFA9:: ; ffa9
+hPlayerY:: ; ffa9
 	ds 1
 hFFAA:: ; ffaa
 	ds 1
@@ -2406,11 +2406,11 @@ hFFB6:: ; ffb6
 	ds 1
 hFrameCounter:: ; ffb7
 	ds 1
-hFFB8:: ; ffb8
+hCameraX:: ; ffb8
 	ds 1
 hFFB9:: ; ffb9
 	ds 1
-hFFBA:: ; ffba
+hCameraY:: ; ffba
 	ds 1
 hFFBB:: ; ffbb
 	ds 1

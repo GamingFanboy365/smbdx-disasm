@@ -124,9 +124,9 @@ Jump_14_4118:
 	ld a, $90
 	ld [wC178], a
 	xor a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld [wC177], a
 	ld [wC4EC], a
@@ -391,10 +391,10 @@ Jump_14_4373:
 	ld [wC4EC], a
 	call Call_14_4412
 	ld a, $fc
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	xor a
 	ldh [hFFB9], a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld [wD90E], a
 	ld [wD90D], a
@@ -878,9 +878,9 @@ Jump_14_4921:
 	ld a, $09
 	ld [wCDF4], a
 	xor a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld a, $09
 	ldh [rIE], a
@@ -1406,9 +1406,9 @@ Jump_14_5667:
 	ld [wC432], a
 	call Call_14_4412
 	xor a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld [wD929], a
 	ld [wD975], a
@@ -2283,7 +2283,7 @@ Jump_14_5d7b:
 	ld a, c
 	cp $9e
 	jr nz, Jump_14_5d56
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	ld b, $03
 	ld a, [wD907]
 	ld b, a
@@ -3356,9 +3356,9 @@ Jump_14_6771:
 	ld a, $09
 	ld [wCDF4], a
 	xor a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld [wD92A], a
 	ld [wD929], a
@@ -3891,9 +3891,9 @@ Jump_14_6ba9:
 	ldh [hFFC0], a
 	call Call_0e29
 	xor a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld [wD90C], a
 	ld a, $02
@@ -4799,9 +4799,9 @@ Jump_14_72c1:
 	ld a, $01
 	ld [wC177], a
 	ld a, $fc
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ld a, $fe
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	call Call_14_741a
 	ld a, $09
 	ldh [rIE], a

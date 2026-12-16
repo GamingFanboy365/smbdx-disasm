@@ -132,12 +132,12 @@ Call_03_40f9:
 	ld a, [wDA6A]
 	and a
 	jr z, Jump_03_410f
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	push af
 	ldh a, [hFFB9]
 	push af
 	ld a, [wC27B]
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ld a, [wC27C]
 	ldh [hFFB9], a
 Jump_03_410f:
@@ -157,7 +157,7 @@ Jump_03_410f:
 	pop af
 	ldh [hFFB9], a
 	pop af
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 Jump_03_4136:
 	ld a, $01
 	ld [wC369], a
@@ -172,27 +172,27 @@ Call_03_4148:
 	and a
 	jr nz, Jump_03_4156
 	ld a, $c0
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ld a, $ff
 	ldh [hFFA8], a
 Jump_03_4156:
 	rst $18
 
 Call_03_4157:
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	ld [wC27B], a
 	ldh a, [hFFB9]
 	ld [wC27C], a
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	ld [wC27D], a
 	ldh a, [hFFBB]
 	ld [wC27E], a
-	ldh a, [hFFA7]
-	ld [wC1CA], a
+	ldh a, [hPlayerX]
+	ld [wPlayerX], a
 	ldh a, [hFFA8]
 	ld [wC1CB], a
-	ldh a, [hFFA9]
-	ld [wC1CC], a
+	ldh a, [hPlayerY]
+	ld [wPlayerY], a
 	ldh a, [hFFAA]
 	ld [wC1CD], a
 	xor a
@@ -204,14 +204,14 @@ Call_03_4157:
 	ldh a, [hFFA8]
 	and a
 	jr nz, Jump_03_41a9
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	cp $08
 	jr c, Jump_03_41a9
 	ld [hl], $00
 	cp $30
 	jr c, Jump_03_41a9
 	ld a, $30
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	xor a
 	ld [wC1C2], a
 	jr Jump_03_41b7
@@ -223,7 +223,7 @@ Jump_03_41a9:
 	call Call_03_5a14
 Jump_03_41b7:
 	ld a, $a8
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	xor a
 	ldh [hFFAA], a
 	call Call_03_7376
@@ -267,7 +267,7 @@ Jump_03_4200:
 	dwb Call_0b_421e
 	jr Jump_03_421a
 Jump_03_4208:
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	and a
 	jr nz, Jump_03_4212
 	ld a, $02
@@ -275,7 +275,7 @@ Jump_03_4208:
 Jump_03_4212:
 	xor a
 Jump_03_4213:
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	xor a
 	ld [wC1F3], a
 Jump_03_421a:
@@ -293,20 +293,20 @@ Call_03_421e:
 	jr z, Jump_03_4230
 	dec [hl]
 Jump_03_4230:
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	ld [wC27B], a
 	ldh a, [hFFB9]
 	ld [wC27C], a
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	ld [wC27D], a
 	ldh a, [hFFBB]
 	ld [wC27E], a
-	ldh a, [hFFA7]
-	ld [wC1CA], a
+	ldh a, [hPlayerX]
+	ld [wPlayerX], a
 	ldh a, [hFFA8]
 	ld [wC1CB], a
-	ldh a, [hFFA9]
-	ld [wC1CC], a
+	ldh a, [hPlayerY]
+	ld [wPlayerY], a
 	ldh a, [hFFAA]
 	ld [wC1CD], a
 	xor a
@@ -327,7 +327,7 @@ Jump_03_4230:
 	ret
 
 Call_03_427d:
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	rst $00
 JumpTable_03_4281:
 	dw Jump_03_4365
@@ -378,7 +378,7 @@ Call_03_42af:
 	jr z, Call_03_4328
 	cp $60
 	jr nz, Jump_03_4336
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $05
 	jr z, Jump_03_4336
 	cp $0a
@@ -448,7 +448,7 @@ Jump_03_434f:
 	and $03
 	ld [wC1DC], a
 Jump_03_4358:
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $06
 	ret z
 	ld a, $03
@@ -510,14 +510,14 @@ Jump_03_43c0:
 	jr nz, Jump_03_43d1
 Jump_03_43cc:
 	xor a
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	ret
 Jump_03_43d1:
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp $40
 	jr nc, Jump_03_43e6
 	ld a, $0e
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	xor a
 	ld [wC1D3], a
 	ld [wC181], a
@@ -541,7 +541,7 @@ Jump_03_43fb:
 Jump_03_4403:
 	ld [wC1E5], a
 	ld a, $0d
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	ld a, $02
 	ld [wC1C2], a
 	xor a
@@ -551,8 +551,8 @@ Jump_03_4415:
 	ld a, [wC1C3]
 	cp $02
 	jr z, Jump_03_4426
-	ld hl, hFFB8
-	ldh a, [hFFA7]
+	ld hl, hCameraX
+	ldh a, [hPlayerX]
 	sub [hl]
 	cp $18
 	jr c, Jump_03_4440
@@ -564,9 +564,9 @@ Jump_03_4426:
 	ld d, $00
 	ld hl, Data_03_43bc
 	add hl, de
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	add a, [hl]
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	inc hl
 	ldh a, [hFFA8]
 	adc a, [hl]
@@ -609,7 +609,7 @@ Jump_03_447f:
 	ld a, [wC1E4]
 	and a
 	jr nz, Jump_03_4489
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	ret
 Jump_03_4489:
 	ld a, [wC1E5]
@@ -648,7 +648,7 @@ Jump_03_44bb:
 	ldh a, [hFFAA]
 	and a
 	jr z, Jump_03_44d3
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp $e0
 	jr nc, Jump_03_44d3
 	ld a, $0d
@@ -686,7 +686,7 @@ Jump_03_44fd:
 	ldh a, [hFFAA]
 	and a
 	jr nz, Jump_03_4519
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp $c8
 	jp nc, Jump_03_4519
 	ld a, [wC1D3]
@@ -698,9 +698,9 @@ Jump_03_451b:
 	xor a
 	ld [wC1C3], a
 	ld hl, Data_03_43bc
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	add a, [hl]
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	inc hl
 	ldh a, [hFFA8]
 	adc a, [hl]
@@ -722,7 +722,7 @@ Jump_03_453a:
 	jr Jump_03_4557
 Jump_03_454b:
 	xor a
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	ld [wC170], a
 	inc a
 	ld [wC181], a
@@ -748,7 +748,7 @@ Jump_03_4572:
 	jr z, Jump_03_457d
 	dec [hl]
 Jump_03_457d:
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $13
 	jr z, Jump_03_45be
 	ld a, [wC1DD]
@@ -764,7 +764,7 @@ Jump_03_4596:
 	ldh a, [hFFAC]
 	bit 7, a
 	jr z, Jump_03_45be
-	ld hl, hFFA9
+	ld hl, hPlayerY
 	ld a, [wC201]
 	sub [hl]
 	cp $10
@@ -820,7 +820,7 @@ Jump_03_45f3:
 	call Call_03_650f
 	pop af
 	ld [wC25E], a
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $0a
 	jp z, Jump_03_464b
 	cp $03
@@ -843,11 +843,11 @@ Jump_03_4633:
 	ldh a, [hFFAC]
 	bit 7, a
 	jr nz, Jump_03_464b
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $0b
 	jr z, Jump_03_464b
 	ld a, $00
-	ld [wC1C1], a
+	ld [wPlayerState], a
 Jump_03_464b:
 	call Call_03_5a14
 	ret
@@ -985,7 +985,7 @@ Jump_03_4735:
 	jr Jump_03_4794
 Jump_03_4737:
 	call Call_03_5615
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $0f
 	jr z, Jump_03_4765
 	cp $13
@@ -1049,13 +1049,13 @@ Jump_03_479f:
 	ldh a, [hFFAC]
 	bit 7, a
 	jr nz, Jump_03_47d0
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $06
 	jr z, Jump_03_47d0
 	cp $03
 	jr z, Jump_03_47d0
 	ld a, $00
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	ld a, [wC1DD]
 	and a
 	jr nz, Jump_03_47d0
@@ -1164,12 +1164,12 @@ Jump_03_487b:
 	jr nz, Jump_03_4899
 	cp $01
 	jr z, Jump_03_488f
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp $f0
 	jr c, Jump_03_4899
 Jump_03_488f:
 	ld a, $04
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	ld a, $78
 	ld [wC1CF], a
 Jump_03_4899:
@@ -1307,7 +1307,7 @@ Call_03_4979:
 	ld a, [wGameMode]
 	cp $02
 	ret nz
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $03
 	jr z, Jump_03_498d
 	cp $11
@@ -1414,7 +1414,7 @@ Jump_03_4a24:
 	and a
 	ret nz
 	ld a, $04
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	xor a
 	ld [hl], a
 	ret
@@ -1474,7 +1474,7 @@ Jump_03_4ab2:
 	ld [wC1EE], a
 Jump_03_4ad1:
 	ld a, $20
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ret
 Jump_03_4ad6:
 	ld hl, wC20B
@@ -1555,12 +1555,12 @@ Jump_03_4b6e:
 Jump_03_4b91:
 	add hl, de
 	ld d, [hl]
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	and $f0
 	cp d
 	ret nz
 	ld a, d
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	xor a
 	ld [wC1C2], a
 	ld [wC20B], a
@@ -1680,7 +1680,7 @@ Jump_03_4c4b:
 	ld d, $00
 	ld hl, Data_03_4c3b
 	add hl, de
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	add a, [hl]
 	ldh [hFF97], a
 	inc hl
@@ -1688,7 +1688,7 @@ Jump_03_4c4b:
 	adc a, [hl]
 	ldh [hFF98], a
 	inc hl
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	add a, [hl]
 	ldh [hFF99], a
 	ld a, $03
@@ -1855,7 +1855,7 @@ Jump_03_4d80:
 	jr nz, Jump_03_4db6
 	xor a
 	ld [wC1D4], a
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	ld [wC1CE], a
 	ld [wC1F7], a
 	ld [wC1C2], a
@@ -1908,7 +1908,7 @@ Jump_03_4df3:
 	jr nz, Jump_03_4e17
 	xor a
 Jump_03_4e17:
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	ld a, $01
 	ld [wC181], a
 Jump_03_4e1f:
@@ -1943,7 +1943,7 @@ Jump_03_4e3c:
 	cp $17
 	jr nz, Jump_03_4e68
 	ld a, [wC1D9]
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	ld a, $01
 	ld [wC1CE], a
 	ld [wC181], a
@@ -1986,7 +1986,7 @@ Jump_03_4e97:
 	ld a, [hl]
 	and a
 	jr z, Jump_03_4edb
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $1a
@@ -2132,7 +2132,7 @@ Jump_03_4fb4:
 	ld a, [hl]
 	and a
 	jr z, Jump_03_4fc5
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $1a
@@ -2172,7 +2172,7 @@ Jump_03_5003:
 	ld a, [hl]
 	and a
 	jr z, Jump_03_5014
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $1a
@@ -2245,7 +2245,7 @@ Jump_03_5071:
 	cp [hl]
 	jr nz, Jump_03_50a4
 	ld hl, wC265
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	cp [hl]
 	jr c, Jump_03_50a4
 	ld hl, wC1D3
@@ -2260,13 +2260,13 @@ Jump_03_50a4:
 	ld hl, hFFB9
 	cp [hl]
 	jr nz, Jump_03_50c2
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	cp $04
 	jr c, Jump_03_50c2
 	xor a
 	ld [wC1D6], a
 	ld a, $04
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ld a, [wAreaLastScreen]
 	dec a
 	ldh [hFFB9], a
@@ -2278,7 +2278,7 @@ Jump_03_50c3:
 	ld hl, hFFB9
 	cp [hl]
 	jr nz, Jump_03_50d3
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	cp $04
 	jr nc, Jump_03_50d9
 Jump_03_50d3:
@@ -2287,7 +2287,7 @@ Jump_03_50d3:
 	ret
 Jump_03_50d9:
 	ld a, $04
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ld a, [wAreaLastScreen]
 	dec a
 	ldh [hFFB9], a
@@ -2656,11 +2656,11 @@ Jump_03_556a:
 	ld [wC1C2], a
 Jump_03_556f:
 	ld a, $01
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	xor a
 	ldh [hFFAE], a
 	ld [wC200], a
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	ld [wC201], a
 	ldh a, [hFFAA]
 	ld [wC202], a
@@ -2727,7 +2727,7 @@ Call_03_55e7:
 	ldh a, [hFFAA]
 	and a
 	jr nz, Jump_03_55fe
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp $2c
 	jr nc, Jump_03_55fe
 	ld a, [hl]
@@ -2780,7 +2780,7 @@ Jump_03_5645:
 	ld a, [hl]
 	and a
 	jr z, Jump_03_5661
-	ld hl, wD00F
+	ld hl, wObjectType
 	add hl, de
 	ld a, [hl]
 	cp $0d
@@ -3038,7 +3038,7 @@ Jump_03_5809:
 	inc a
 Jump_03_5811:
 	ldh [hFFA5], a
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $00
 	jr z, Jump_03_5822
 	ldh a, [hFFA5]
@@ -3116,7 +3116,7 @@ Jump_03_587f:
 	ld e, a
 	jr Jump_03_58bf
 Jump_03_5895:
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $16
 	jr z, Jump_03_58b2
 	cp $0f
@@ -3131,7 +3131,7 @@ Jump_03_5895:
 	inc e
 	inc e
 Jump_03_58b2:
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $10
 	jr nz, Jump_03_58bf
 	ld a, e
@@ -3219,7 +3219,7 @@ Jump_03_5942:
 	ret
 
 Call_03_5944:
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $01
 	jr z, Jump_03_5966
 	cp $13
@@ -3311,7 +3311,7 @@ Call_03_59b4:
 	or $f0
 	dec e
 Jump_03_59d4:
-	ld hl, hFFA7
+	ld hl, hPlayerX
 	ldh [hFF97], a
 	pop af
 	ldh a, [hFF97]
@@ -3342,7 +3342,7 @@ Call_03_59e4:
 	or $f0
 	dec e
 Jump_03_5a04:
-	ld hl, hFFA9
+	ld hl, hPlayerY
 	ldh [hFF97], a
 	pop af
 	ldh a, [hFF97]
@@ -3354,12 +3354,12 @@ Jump_03_5a04:
 	ret
 
 Call_03_5a14:
-	ldh a, [hFFA7]
-	ld hl, wC1CA
+	ldh a, [hPlayerX]
+	ld hl, wPlayerX
 	sub [hl]
 	ld [wC1D6], a
-	ldh a, [hFFA9]
-	ld hl, wC1CC
+	ldh a, [hPlayerY]
+	ld hl, wPlayerY
 	sub [hl]
 	ld [wC1D7], a
 	ret
@@ -3383,7 +3383,7 @@ Call_03_5a3c:
 	ld a, [wC366]
 	and a
 	jp nz, Jump_03_5b12
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $03
 	jp z, Jump_03_5b6f
 	cp $04
@@ -3410,8 +3410,8 @@ Jump_03_5a7f:
 	and a
 	jp z, Jump_03_5b12
 Jump_03_5a93:
-	ld hl, hFFBA
-	ldh a, [hFFA9]
+	ld hl, hCameraY
+	ldh a, [hPlayerY]
 	sub [hl]
 	ldh [hFF97], a
 	ld hl, hFFBB
@@ -3436,10 +3436,10 @@ Jump_03_5a93:
 	xor a
 	ld [wC1FA], a
 Jump_03_5ac7:
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $0b
 	jr z, Jump_03_5b12
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	cp $70
 	jr z, Jump_03_5b12
 	ld a, $77
@@ -3465,10 +3465,10 @@ Jump_03_5af6:
 	cp $70
 	jr nc, Jump_03_5b12
 Jump_03_5afc:
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	cp $38
 	jr z, Jump_03_5b12
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $0b
 	jr z, Jump_03_5b12
 	ld a, $02
@@ -3500,12 +3500,12 @@ Jump_03_5b12:
 	ldh [hFFF2], a
 	jr Jump_03_5b6f
 Jump_03_5b43:
-	ld hl, hFFB8
+	ld hl, hCameraX
 	ldh a, [hFFB9]
 	or [hl]
 	jr z, Jump_03_5b6b
-	ld hl, hFFB8
-	ldh a, [hFFA7]
+	ld hl, hCameraX
+	ldh a, [hPlayerX]
 	sub [hl]
 	bit 7, a
 	jr nz, Jump_03_5b6b
@@ -3526,7 +3526,7 @@ Jump_03_5b6f:
 	call Call_03_5f5d
 	ld a, [wC1D6]
 	ld b, a
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $03
 	jp z, Jump_03_5b89
 	cp $04
@@ -3567,24 +3567,24 @@ Jump_03_5bbf:
 	ld a, [hl]
 	and a
 	jr nz, Jump_03_5be2
-	ld a, [wC1CA]
+	ld a, [wPlayerX]
 	cp e
 	jr nc, Jump_03_5be2
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	cp e
 	jp c, Jump_03_5da0
 	jp z, Jump_03_5da0
-	ld a, [wC1CA]
+	ld a, [wPlayerX]
 	cp e
 	jp nc, Jump_03_5c70
-	ld hl, hFFA7
+	ld hl, hPlayerX
 	ld a, e
 	sub [hl]
 	ld b, a
 	jp Jump_03_5c70
 Jump_03_5be2:
-	ld hl, hFFB8
-	ldh a, [hFFA7]
+	ld hl, hCameraX
+	ldh a, [hPlayerX]
 	sub [hl]
 	ldh [hFF97], a
 	cp e
@@ -3618,10 +3618,10 @@ Jump_03_5c15:
 	dec a
 	cp [hl]
 	jr nz, Jump_03_5c4f
-	ld a, [wC1CA]
+	ld a, [wPlayerX]
 	cp $40
 	jr c, Jump_03_5c70
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	cp $40
 	jp nc, Jump_03_5da0
 	sub $40
@@ -3632,18 +3632,18 @@ Jump_03_5c35:
 	dec a
 	cp [hl]
 	jr nz, Jump_03_5c4f
-	ld a, [wC1CA]
+	ld a, [wPlayerX]
 	cp $b0
 	jr c, Jump_03_5c70
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	cp $b0
 	jp nc, Jump_03_5da0
 	sub $b0
 	ld b, a
 	jr Jump_03_5c70
 Jump_03_5c4f:
-	ld hl, hFFB8
-	ldh a, [hFFA7]
+	ld hl, hCameraX
+	ldh a, [hPlayerX]
 	sub [hl]
 	ldh [hFF97], a
 	cp $58
@@ -3674,7 +3674,7 @@ Jump_03_5c7b:
 	ld b, e
 Jump_03_5c80:
 	ld e, $00
-	ld hl, hFFB8
+	ld hl, hCameraX
 	ld a, b
 	bit 7, a
 	jp z, Jump_03_5c8c
@@ -3688,16 +3688,16 @@ Jump_03_5c8c:
 	ld c, a
 	push hl
 	push bc
-	ld hl, hFFB8
-	ldh a, [hFFA7]
+	ld hl, hCameraX
+	ldh a, [hPlayerX]
 	sub [hl]
 	ld hl, hFFB9
 	ldh a, [hFFA8]
 	sbc a, [hl]
 	bit 7, a
 	jr z, Jump_03_5cae
-	ldh a, [hFFA7]
-	ldh [hFFB8], a
+	ldh a, [hPlayerX]
+	ldh [hCameraX], a
 	ldh a, [hFFA8]
 	ldh [hFFB9], a
 Jump_03_5cae:
@@ -3752,7 +3752,7 @@ Jump_03_5ce7:
 	jr nz, Jump_03_5d18
 Jump_03_5d06:
 	ldh a, [hFF97]
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh a, [hFF98]
 	ldh [hFFB9], a
 	xor a
@@ -3783,10 +3783,10 @@ Jump_03_5d41:
 	ld hl, Data_03_5a27
 	add hl, de
 	ld a, [hl]
-	ld hl, hFFB8
+	ld hl, hCameraX
 	cp [hl]
 	jr nc, Jump_03_5da0
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	xor a
 	ld [wC1E9], a
 	ld [wC1E7], a
@@ -3818,14 +3818,14 @@ Jump_03_5d85:
 Jump_03_5d87:
 	ld hl, Data_03_5a31
 	add hl, de
-	ldh a, [hFFB8]
+	ldh a, [hCameraX]
 	cp [hl]
 	jr c, Jump_03_5da0
 	xor a
 	ld [wC1E9], a
 	ld [wC1E7], a
 	ld a, [hl]
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ld a, [wAreaLastScreen]
 	dec a
 	ldh [hFFB9], a
@@ -3834,8 +3834,8 @@ Jump_03_5da0:
 	ldh a, [hFFAA]
 	cp $ff
 	ret z
-	ld hl, hFFBA
-	ldh a, [hFFA9]
+	ld hl, hCameraY
+	ldh a, [hPlayerY]
 	sub [hl]
 	ld c, a
 	ld a, [wC1D7]
@@ -3848,15 +3848,15 @@ Jump_03_5da0:
 	jr z, Jump_03_5dd0
 	bit 7, b
 	jr z, Jump_03_5dfb
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp $20
 	ret c
 	cp $90
 	ret nc
 	jr Jump_03_5dfb
 Jump_03_5dd0:
-	ld hl, hFFBA
-	ldh a, [hFFA9]
+	ld hl, hCameraY
+	ldh a, [hPlayerY]
 	sub [hl]
 	ld hl, hFFBB
 	ldh a, [hFFAA]
@@ -3894,7 +3894,7 @@ Jump_03_5e04:
 	jp z, Jump_03_5e0d
 	dec e
 Jump_03_5e0d:
-	ld hl, hFFBA
+	ld hl, hCameraY
 	add a, [hl]
 	ld [hl], a
 	ldh a, [hFFBB]
@@ -3924,7 +3924,7 @@ Call_03_5ea9:
 	ret z
 	cp $07
 	ret z
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $05
 	ret nz
 	ld hl, Data_03_5e29
@@ -3945,7 +3945,7 @@ Jump_03_5ec4:
 	ld hl, hFF97
 	or [hl]
 	ret z
-	ld hl, hFFB8
+	ld hl, hCameraX
 	ldh a, [hFF97]
 	sub [hl]
 	ldh [hFF99], a
@@ -3960,7 +3960,7 @@ Jump_03_5ec4:
 	ret nz
 Jump_03_5ef1:
 	ldh a, [hFF97]
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh a, [hFF98]
 	ldh [hFFB9], a
 	ret
@@ -4015,7 +4015,7 @@ Jump_03_5f3d:
 	ret
 Jump_03_5f41:
 	ld hl, wC3B0
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	sub [hl]
 	ld e, a
 	ld hl, wC3B1
@@ -4049,7 +4049,7 @@ Call_03_5f73:
 	ld a, [wC1F3]
 	and a
 	jr z, Jump_03_5f86
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $11
 	jr z, Jump_03_5f84
 	cp $05
@@ -4075,8 +4075,8 @@ JumpTable_03_5f94:
 	dw Jump_03_5fa6
 	dw Jump_03_5f9a
 Jump_03_5f9a:
-	ld hl, hFFB8
-	ldh a, [hFFA7]
+	ld hl, hCameraX
+	ldh a, [hPlayerX]
 	sub [hl]
 	cp $03
 	jr c, Jump_03_5fc4
@@ -4085,8 +4085,8 @@ Jump_03_5fa6:
 	ld a, [wC1EB]
 	sub $08
 	ld e, a
-	ld hl, hFFB8
-	ldh a, [hFFA7]
+	ld hl, hCameraX
+	ldh a, [hPlayerX]
 	sub [hl]
 	cp e
 	jr nc, Jump_03_5fc4
@@ -4131,8 +4131,8 @@ Jump_03_5fe7:
 	ret
 
 Call_03_5fed:
-	ld hl, hFFBA
-	ldh a, [hFFA9]
+	ld hl, hCameraY
+	ldh a, [hPlayerY]
 	sub [hl]
 	ldh [hFF97], a
 	ld hl, hFFBB
@@ -4150,7 +4150,7 @@ Call_03_5ffe:
 	ret z
 	ld d, $ff
 	ld e, $01
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	cp $5c
 	jr c, Jump_03_6017
 	ld d, $01
@@ -4169,13 +4169,13 @@ Jump_03_6017:
 	ret
 Jump_03_602d:
 	ld [wC3A7], a
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	add a, e
 	cp $70
 	jr c, Jump_03_6039
 	ld a, $70
 Jump_03_6039:
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	cp $40
 	ret nc
 	ld a, b
@@ -4191,13 +4191,13 @@ Call_03_6045:
 	ld a, [wC260]
 	sub $02
 	ld [wC260], a
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	sub $02
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ret
 
 Call_03_6059:
-	ld a, [wC28D]
+	ld a, [wCameraPan]
 	cp $01
 	jr z, Jump_03_6095
 	cp $02
@@ -4216,9 +4216,9 @@ Jump_03_606e:
 	cp $ee
 	jr c, Jump_03_608d
 Jump_03_607d:
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	add a, $02
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh a, [hFFBB]
 	adc a, $00
 	ldh [hFFBB], a
@@ -4227,7 +4227,7 @@ Jump_03_607d:
 Jump_03_608d:
 	xor a
 	ld [wC25F], a
-	ld [wC28D], a
+	ld [wCameraPan], a
 	ret
 Jump_03_6095:
 	call Call_03_5fed
@@ -4243,9 +4243,9 @@ Jump_03_60a5:
 	cp $71
 	jr nc, Jump_03_60bb
 Jump_03_60ab:
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	sub $02
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh a, [hFFBB]
 	sbc a, $00
 	ldh [hFFBB], a
@@ -4255,11 +4255,11 @@ Jump_03_60bb:
 	xor a
 	ld [wC25F], a
 	ld [wC261], a
-	ld [wC28D], a
+	ld [wCameraPan], a
 	ret
 
 Call_03_60c6:
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	cp $38
 	jr nc, Jump_03_60d3
 	xor a
@@ -4267,18 +4267,18 @@ Call_03_60c6:
 	ld a, $38
 	jr Jump_03_60da
 Jump_03_60d3:
-	ldh a, [hFFBA]
+	ldh a, [hCameraY]
 	cp $70
 	ret c
 	ld a, $70
 Jump_03_60da:
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	xor a
 	ld [wC25F], a
 	ld [wC261], a
 	ld [wC263], a
 	ld [wC262], a
-	ld [wC28D], a
+	ld [wCameraPan], a
 	ret
 
 Call_03_60ed:
@@ -4323,7 +4323,7 @@ Data_03_612e:
 	db $ff, $01
 
 Call_03_6130:
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $05
 	ret z
 	ld a, [wC1E8]
@@ -4346,12 +4346,12 @@ Jump_03_6154:
 	jr z, Jump_03_6166
 	cp [hl]
 	jr nz, Jump_03_616f
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	cp $b0
 	jr c, Jump_03_6179
 	jp Jump_03_61c8
 Jump_03_6166:
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	cp $20
 	jp c, Jump_03_61c8
 	jr Jump_03_6179
@@ -4381,8 +4381,8 @@ Jump_03_6194:
 	cp $20
 	ret c
 	ld [hl], $21
-	ld hl, hFFB8
-	ldh a, [hFFA7]
+	ld hl, hCameraX
+	ldh a, [hPlayerX]
 	sub [hl]
 	cp $48
 	jr nc, Jump_03_61c8
@@ -4472,7 +4472,7 @@ Jump_03_6229:
 	and $0f
 	cp $02
 	jp z, Jump_03_6321
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $01
 	ret z
 Jump_03_6238:
@@ -4673,8 +4673,8 @@ Call_03_6398:
 	ret nz
 	ld a, $01
 	ld b, a
-	ld hl, hFFB8
-	ldh a, [hFFA7]
+	ld hl, hCameraX
+	ldh a, [hPlayerX]
 	sub [hl]
 	cp $34
 	jr c, Jump_03_63b3
@@ -4771,11 +4771,11 @@ Call_03_644c:
 	and $0f
 	cp $02
 	jr nz, Jump_03_6462
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp $2c
 	jr nc, Jump_03_6462
 	ld a, $2c
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	ld a, $10
 	ldh [hFFAC], a
 Jump_03_6462:
@@ -4783,7 +4783,7 @@ Jump_03_6462:
 	cp $ff
 	jr nz, Jump_03_646f
 	xor a
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ldh [hFFA8], a
 	jr Jump_03_64af
 Jump_03_646f:
@@ -4794,7 +4794,7 @@ Jump_03_646f:
 	sbc a, $00
 	ldh [hFF98], a
 	ld hl, hFF97
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	sub [hl]
 	ld hl, hFF98
 	ldh a, [hFFA8]
@@ -4802,7 +4802,7 @@ Jump_03_646f:
 	bit 7, a
 	jr z, Jump_03_6497
 	ldh a, [hFF97]
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ldh a, [hFF98]
 	ldh [hFFA8], a
 	jr Jump_03_64af
@@ -4813,11 +4813,11 @@ Jump_03_6497:
 	ld c, a
 	cp [hl]
 	jr nz, Jump_03_64af
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	cp $f0
 	jr c, Jump_03_64af
 	ld a, $f0
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ld a, c
 	ldh [hFFA8], a
 Jump_03_64af:
@@ -4845,10 +4845,10 @@ Jump_03_64d4:
 	add hl, de
 	ld a, [hl]
 	add a, $90
-	ld hl, hFFA7
+	ld hl, hPlayerX
 	cp [hl]
 	ret nc
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ret
 	db $03, $0c, $02, $0d, $08, $20, $20, $18, $18, $14, $03, $0c, $02, $0d, $08, $02
 	db $0d, $20, $20, $0e, $0e, $08, $18, $18
@@ -4924,7 +4924,7 @@ Jump_03_6585:
 	ld h, a
 	add hl, de
 	ld a, [hl]
-	ld hl, hFFA7
+	ld hl, hPlayerX
 	add a, [hl]
 	ldh [hFF97], a
 	ldh a, [hFFA8]
@@ -4944,7 +4944,7 @@ Jump_03_6585:
 	ld a, [wC23C]
 	ld h, a
 	add hl, de
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	add a, [hl]
 	ldh [hFF99], a
 	ldh a, [hFFAA]
@@ -5015,7 +5015,7 @@ Jump_03_6632:
 	ld a, [wC213]
 	and $0c
 	jr z, Jump_03_667a
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $01
 	jr z, Jump_03_667a
 	ld a, [wC20F]
@@ -5028,11 +5028,11 @@ Jump_03_6632:
 	and $10
 	jr z, Jump_03_667a
 	ld a, $08
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	xor a
 	ld [wC1D3], a
 	ld [wC181], a
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	add a, $10
 	ld [wC1E1], a
 	ldh a, [hFFA8]
@@ -5079,7 +5079,7 @@ Jump_03_669f:
 	cp $06
 	jp nc, Jump_03_6833
 Jump_03_66c7:
-	ld hl, hFFA9
+	ld hl, hPlayerY
 	ld a, [wC231]
 	and $0f
 	xor $ff
@@ -5097,11 +5097,11 @@ Jump_03_66c7:
 	ld a, [wC25E]
 	and $80
 	jr z, Jump_03_6713
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	add a, $20
 	ld [wC1E1], a
 	ld a, $0b
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	xor a
 	ld [wC1D3], a
 	ld [wC181], a
@@ -5119,7 +5119,7 @@ Jump_03_6713:
 	ld a, [wC214]
 	and $03
 	jp z, Jump_03_67a6
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $0a
 	jp z, Jump_03_67a6
 	ld a, [wGameMode]
@@ -5144,7 +5144,7 @@ Jump_03_673f:
 	dwb Call_07_5d06
 Jump_03_674e:
 	ld a, $0a
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	xor a
 	ld [wC1D3], a
 	ld [wC181], a
@@ -5185,7 +5185,7 @@ Jump_03_679c:
 	ldh [hFFA6], a
 	call Call_03_6cf9
 Jump_03_67a6:
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $01
 	jr z, Jump_03_67b5
 	xor a
@@ -5290,7 +5290,7 @@ Jump_03_6861:
 	ld a, b
 	and a
 	jp nz, Jump_03_6a4e
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $01
 	jr nz, Jump_03_6897
 	ld a, [wC25E]
@@ -5348,7 +5348,7 @@ Jump_03_68bc:
 	sub $10
 	xor $ff
 	inc a
-	ld hl, hFFA9
+	ld hl, hPlayerY
 	add a, [hl]
 	ld [hl], a
 	ld a, [wC21E]
@@ -5593,9 +5593,9 @@ Call_03_6aa0:
 	cp $60
 	jr nz, Jump_03_6ac0
 Jump_03_6ab2:
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	add a, $01
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ldh a, [hFFA8]
 	adc a, $00
 	ldh [hFFA8], a
@@ -5655,8 +5655,8 @@ Jump_03_6ad5:
 Jump_03_6b10:
 	cp $04
 	jr c, Jump_03_6b36
-	ld a, [wC1CA]
-	ldh [hFFA7], a
+	ld a, [wPlayerX]
+	ldh [hPlayerX], a
 	ld a, [wC1CB]
 	ldh [hFFA8], a
 	ld hl, wC231
@@ -5668,7 +5668,7 @@ Jump_03_6b10:
 	cpl
 	inc a
 	ldh [hFF97], a
-	ld hl, hFFA9
+	ld hl, hPlayerY
 	add a, [hl]
 	ld [hl], a
 	ld b, $01
@@ -5699,7 +5699,7 @@ Jump_03_6b4d:
 	jr z, Jump_03_6b5d
 	dec c
 Jump_03_6b5d:
-	ld hl, hFFA7
+	ld hl, hPlayerX
 	add a, [hl]
 	ld [hl], a
 	inc l
@@ -5869,7 +5869,7 @@ Jump_03_6c32:
 	add hl, de
 	ld a, [hl]
 	ldh [hFF9E], a
-	ld hl, hFFB8
+	ld hl, hCameraX
 	ldh a, [hFF97]
 	sub [hl]
 	ldh [hFF9D], a
@@ -5905,7 +5905,7 @@ Jump_03_6c9f:
 	ret
 
 Call_03_6ca0:
-	ld hl, hFFB8
+	ld hl, hCameraX
 	ld a, [wC265]
 	sub [hl]
 	ldh [hFFA3], a
@@ -5935,7 +5935,7 @@ Call_03_6cc2:
 	add hl, de
 	ld a, [hl]
 	ldh [hFF9E], a
-	ld hl, hFFB8
+	ld hl, hCameraX
 	ldh a, [hFF97]
 	sub [hl]
 	ldh [hFF9D], a
@@ -6310,7 +6310,7 @@ Data_03_703f:
 	db $29, $34, $29, $34
 
 Call_03_7043:
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	cp $11
 	ret z
 	cp $04
@@ -6331,7 +6331,7 @@ Call_03_7043:
 	jr nz, Jump_03_7078
 Jump_03_7065:
 	ld a, $11
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	ld a, $d0
 	ld [wC1CF], a
 	xor a
@@ -6341,7 +6341,7 @@ Jump_03_7065:
 	ret
 Jump_03_7078:
 	ld a, $12
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	ld a, $96
 	ld [wC1D1], a
 	xor a
@@ -6394,14 +6394,14 @@ Call_03_70c2:
 	ld a, [wC1C5]
 	and a
 	jr nz, Jump_03_70d9
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp $ee
 	jr c, Jump_03_70e2
 	scf
 	ccf
 	ret
 Jump_03_70d9:
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp $fd
 	jr c, Jump_03_70e2
 	scf
@@ -6426,19 +6426,19 @@ Call_03_70e4:
 	jr nz, Jump_03_7110
 	ld a, [wC1C2]
 	ld [wC209], a
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	ld [wC1D9], a
 	ld a, $07
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	rst $18
 Jump_03_7110:
 	ld a, [wC1CE]
 	and a
 	jr nz, Jump_03_7121
-	ld a, [wC1C1]
+	ld a, [wPlayerState]
 	ld [wC1D9], a
 	ld a, $09
-	ld [wC1C1], a
+	ld [wPlayerState], a
 Jump_03_7121:
 	rst $18
 Jump_03_7122:
@@ -6497,7 +6497,7 @@ Jump_03_7177:
 	rst $18
 
 Call_03_7178:
-	ld hl, hFFA7
+	ld hl, hPlayerX
 	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_03_719b
@@ -6527,7 +6527,7 @@ Jump_03_719b:
 	jr Jump_03_71bf
 
 Call_03_71a9:
-	ld hl, hFFA9
+	ld hl, hPlayerY
 	ldh a, [hFFA8]
 	and a
 	jr z, Jump_03_71b8
@@ -6554,7 +6554,7 @@ Call_03_71c9:
 	ld [wC1FE], a
 	ld [wC1FF], a
 	ld [wC1C9], a
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	ld [wC1C2], a
 	ld [wC1CF], a
 	ld [wC1D0], a
@@ -6605,7 +6605,7 @@ Call_03_71c9:
 	ld [wC1ED], a
 	ld [wC1EE], a
 	ld [wC1F7], a
-	ld [wC28D], a
+	ld [wCameraPan], a
 	ld [wC1F3], a
 	ld [wC1E8], a
 	ld [wC36A], a
@@ -6656,13 +6656,13 @@ Call_03_7384:
 	ld a, [wC1D5]
 	and $01
 	jp nz, Jump_03_7460
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	add a, $11
 	ld e, a
 	ldh a, [hFFAA]
 	adc a, $00
 	ld d, a
-	ld hl, hFFBA
+	ld hl, hCameraY
 	ld a, e
 	sub [hl]
 	ldh [hFF98], a
@@ -6677,8 +6677,8 @@ Call_03_7384:
 	cp $c0
 	jp c, Jump_03_7460
 Jump_03_73b5:
-	ld hl, hFFB8
-	ldh a, [hFFA7]
+	ld hl, hCameraX
+	ldh a, [hPlayerX]
 	sub [hl]
 	ldh [hFF99], a
 	ld hl, hFFB9
@@ -6879,7 +6879,7 @@ Jump_03_74d7:
 	cp [hl]
 	jr nz, Jump_03_7553
 	ld hl, wC1E1
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	cp [hl]
 	jr c, Jump_03_7553
 	ld hl, wC1D1
@@ -6919,7 +6919,7 @@ Jump_03_7532:
 	call Call_03_59e4
 	call Call_03_5a14
 	ld hl, wC1E1
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp [hl]
 	jr c, Jump_03_7553
 	ld a, $24
@@ -6950,13 +6950,13 @@ Jump_03_7576:
 	call Call_03_59e4
 	call Call_03_5a14
 	ld hl, wC1E1
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	cp [hl]
 	jr nc, Jump_03_75ad
 	xor a
 	ld [wC1F3], a
 	ld [wC1D3], a
-	ld [wC1C1], a
+	ld [wPlayerState], a
 	ld [wC1E3], a
 	ld [wC1D1], a
 	ld [wC170], a
@@ -7045,7 +7045,7 @@ Jump_03_7633:
 	jr nz, Jump_03_7613
 	cp $0d
 	jr z, Jump_03_7663
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	sub [hl]
 	bit 7, a
 	jr nz, Jump_03_7663
@@ -7053,7 +7053,7 @@ Jump_03_7633:
 	inc hl
 	inc e
 	inc e
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	sub [hl]
 	bit 7, a
 	jr nz, Jump_03_7663
@@ -7151,15 +7151,15 @@ Jump_03_76f0:
 	ldh [hFFA8], a
 	ld [wC1EE], a
 	xor a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFAA], a
 	ld a, [hl]
 	and $0f
 	swap a
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ld a, [hli]
 	and $f0
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	call Call_03_7725
 	ld a, [wC1ED]
 	add a, $60
@@ -7182,7 +7182,7 @@ Jump_03_772f:
 	cp $15
 	jr nz, Jump_03_773a
 	ld a, $38
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 Jump_03_773a:
 	ld a, $01
 	ld [wC181], a
@@ -7196,20 +7196,20 @@ Jump_03_7740:
 	ld [wC1D3], a
 	ld [wC1F3], a
 	ld a, $0b
-	ld [wC1C1], a
-	ldh a, [hFFA9]
+	ld [wPlayerState], a
+	ldh a, [hPlayerY]
 	sub $1d
 	ld [wC1E1], a
 	ld a, $40
 	ld [wC1D1], a
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	add a, $08
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ldh a, [hFFA8]
 	adc a, $00
 	ldh [hFFA8], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ret
 Jump_03_7773:
 	ld a, [wLevel]
@@ -7227,24 +7227,24 @@ Jump_03_7783:
 	ld a, [hl]
 	ld [wC1EF], a
 	xor a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld [wC3A5], a
 	ld [wC181], a
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	inc a
 	ld [wC170], a
 	ld [wC1D3], a
 	ld [wC1E6], a
 	ldh [hFFAA], a
 	ld a, $70
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, $0e
-	ld [wC1C1], a
-	ldh a, [hFFA7]
+	ld [wPlayerState], a
+	ldh a, [hPlayerX]
 	sub $0a
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ldh a, [hFFA8]
 	sbc a, $00
 	ldh [hFFA8], a
@@ -7275,11 +7275,11 @@ Call_03_77df:
 Call_03_77e4:
 	ld hl, wC581
 Jump_03_77e7:
-	ldh a, [hFFA7]
+	ldh a, [hPlayerX]
 	ld [hli], a
 	ldh a, [hFFA8]
 	ld [hli], a
-	ldh a, [hFFA9]
+	ldh a, [hPlayerY]
 	ld [hli], a
 	ldh a, [hFFAA]
 	ld [hli], a
@@ -7295,7 +7295,7 @@ Jump_03_77e7:
 Jump_03_7802:
 	ld c, l
 	ld b, h
-	ld hl, wC1C1
+	ld hl, wPlayerState
 	add hl, de
 	ld a, [hl]
 	ld l, c
@@ -7319,11 +7319,11 @@ Call_03_781c:
 	ld hl, wC581
 Jump_03_781f:
 	ld a, [hli]
-	ldh [hFFA7], a
+	ldh [hPlayerX], a
 	ld a, [hli]
 	ldh [hFFA8], a
 	ld a, [hli]
-	ldh [hFFA9], a
+	ldh [hPlayerY], a
 	ld a, [hli]
 	ldh [hFFAA], a
 	ld a, [hli]
@@ -7339,7 +7339,7 @@ Jump_03_783a:
 	ld a, [hli]
 	ld c, l
 	ld b, h
-	ld hl, wC1C1
+	ld hl, wPlayerState
 	add hl, de
 	ld [hl], a
 	ld l, c

@@ -112,11 +112,11 @@ Jump_13_6546:
 	xor a
 	ld [wC174], a
 	ld [wC16C], a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
 	ld a, $08
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ld a, [wC36A]
 	cp $02
 	jr z, Jump_13_65bb
@@ -216,8 +216,8 @@ Jump_13_665a:
 	xor a
 	ld [wD087], a
 	ld [wD078], a
-	ld [wD04B], a
-	ld [wD02D], a
+	ld [wObjectYHi], a
+	ld [wObjectXHi], a
 	ld [wD177], a
 	ld [wD0D2], a
 	ld [wD195], a
@@ -227,10 +227,10 @@ Jump_13_665a:
 	ld a, $07
 	ld [wD069], a
 	ld a, $20
-	ld [wD03C], a
+	ld [wObjectYLo], a
 	ld [wD12C], a
 	ld a, $80
-	ld [wD01E], a
+	ld [wObjectXLo], a
 	ld a, $30
 	ld [wD0A5], a
 	ld a, $04
@@ -715,7 +715,7 @@ Jump_13_69c0:
 	ld [wD195], a
 	ld bc, $0000
 	call Call_1a3d
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	ld a, [hl]
 	cp $c0
 	jr c, Jump_13_69f8
@@ -725,9 +725,9 @@ Jump_13_69c0:
 	ld a, $06
 	ld [wD177], a
 	ld a, $e0
-	ld [wD01E], a
+	ld [wObjectXLo], a
 	ld a, $ff
-	ld [wD02D], a
+	ld [wObjectXHi], a
 	ld hl, wD186
 	inc [hl]
 	ld a, $13
@@ -761,11 +761,11 @@ Jump_13_6a18:
 	ld [wD195], a
 	ld bc, $0000
 	call Call_1a3d
-	ld hl, wD02D
+	ld hl, wObjectXHi
 	ld a, [hl]
 	bit 7, a
 	jr nz, Jump_13_6a3f
-	ld hl, wD01E
+	ld hl, wObjectXLo
 	ld a, [hl]
 	cp $18
 	jr c, Jump_13_6a3f

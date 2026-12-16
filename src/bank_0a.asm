@@ -146,9 +146,9 @@ Jump_0a_4f20:
 	ld a, $90
 	ld [wC178], a
 	xor a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld [wC177], a
 	ld a, $08
@@ -2394,9 +2394,9 @@ Jump_0a_6c67:
 	ld a, $0a
 	call Call_0fcf
 	xor a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld [wC431], a
 	ld [wC418], a
@@ -2886,9 +2886,9 @@ Jump_0a_71c6:
 	call Call_0f28
 	call Call_0e29
 	xor a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld [wC4EC], a
 	ld [wC418], a
@@ -3078,9 +3078,9 @@ Jump_0a_7396:
 	ld a, $0a
 	call Call_0fcf
 	xor a
-	ldh [hFFB8], a
+	ldh [hCameraX], a
 	ldh [hFFB9], a
-	ldh [hFFBA], a
+	ldh [hCameraY], a
 	ldh [hFFBB], a
 	ld [wC177], a
 	ld a, $01
