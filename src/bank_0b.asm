@@ -5,7 +5,7 @@ SECTION "ROM Bank $0b", ROMX[$4000], BANK[$0b]
 
 
 Call_0b_4000:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_0b_401e
 	ld a, [wC38D]
@@ -32,7 +32,7 @@ Call_0b_401f:
 	ret
 
 Call_0b_4027:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_0b_4047
 	ld a, $03
@@ -68,7 +68,7 @@ Jump_0b_4047:
 	ret
 
 Call_0b_4074:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jp z, Jump_0b_40ff
 
@@ -229,7 +229,7 @@ Call_0b_421e:
 	rst $18
 
 Call_0b_4222:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_0b_4260
 	ld a, [wC383]
@@ -355,7 +355,7 @@ Call_0b_42f8:
 	and $03
 	ld e, a
 	ld d, $00
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_0b_4317
 	ld a, [wC383]
@@ -405,7 +405,7 @@ Call_0b_4343:
 	add a, e
 	ld e, a
 	ld d, $00
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jr nz, Jump_0b_4368
 	ld hl, wC366
@@ -593,10 +593,10 @@ Data_0b_5365:
 	db $2b, $7f, $ff, $7f, $df, $0a, $00, $0a
 
 Call_0b_536d:
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_0b_5383
-	ld a, [wC163]
+	ld a, [wLevel]
 	cp $1f
 	jr nz, Jump_0b_5383
 	ld hl, wD02D
@@ -653,7 +653,7 @@ Jump_0b_5741:
 	ld a, e
 	cp $10
 	jr nz, Jump_0b_5741
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_0b_575d
 	ld e, $00
@@ -710,7 +710,7 @@ Call_0b_575e:
 	call Call_0f56
 	ld a, $7c
 	ld [wDE68], a
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_0b_57ea
 	call Call_0b_5834
@@ -933,7 +933,7 @@ JumpTable_0b_5a50:
 	dw Jump_0b_5a54
 	dw Jump_0b_5ea7
 Jump_0b_5a54:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_0b_5ab2
 	ldh a, [hJoypadPressed]
@@ -983,7 +983,7 @@ Jump_0b_5ab2:
 	or [hl]
 	and $01
 	jr z, Jump_0b_5ae1
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_0b_5ad7
 	ld a, $44
@@ -1022,7 +1022,7 @@ Jump_0b_5afd:
 	ld a, $01
 	ld [wC1CE], a
 Jump_0b_5b09:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_0b_5b18
 	ld a, $0b
@@ -1133,7 +1133,7 @@ Jump_0b_5bc2:
 	call Call_0b_600c
 	ld a, [wC36C]
 	ld [wC36D], a
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_0b_5bda
 	ld a, $0b
@@ -1253,7 +1253,7 @@ Jump_0b_5c5a:
 	ld c, a
 	cp $0c
 	jr nz, Jump_0b_5c5a
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_0b_5cd1
 	ld bc, $0000
@@ -1368,7 +1368,7 @@ Jump_0b_5d29:
 	ld a, $0b
 	rst $10
 	dwb Call_03_7370
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Call_0b_5dd1
 	ld a, [wC36D]
@@ -1589,7 +1589,7 @@ Call_0b_5f9f:
 	rst $18
 
 Call_0b_5fa3:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_0b_5ff1
 	ld a, [wC36B]
@@ -1681,7 +1681,7 @@ Call_0b_602d:
 	add hl, de
 	ld a, $3a
 	add a, [hl]
-	ld [wC162], a
+	ld [wArea], a
 	ret
 
 Call_0b_604d:
@@ -1726,8 +1726,8 @@ Jump_0b_6084:
 	ld [wC0C4], a
 	ldh [hGameState], a
 	ld [wC172], a
-	ld [wC163], a
-	ld [wC166], a
+	ld [wLevel], a
+	ld [wSecondQuest], a
 	ld [wC169], a
 	ldh [hFFF2], a
 	ldh [hFFF3], a
@@ -1746,14 +1746,14 @@ Jump_0b_6084:
 	ld [wC28C], a
 	ld [wC28E], a
 	ld [wC16B], a
-	ld [wC283], a
+	ld [wChallengeMode], a
 	ld [wC18E], a
 	ld [wC18F], a
 	ld [wC190], a
 	ld [wC191], a
 	ld [wC37C], a
 	ld [wC380], a
-	ld [wC1A8], a
+	ld [wGameMode], a
 	ld [wC376], a
 	ld [wC375], a
 	ld [wC164], a
@@ -1772,10 +1772,10 @@ Jump_0b_6084:
 	ldh [rSTAT], a
 	xor a
 	ldh [hFFB8], a
-	ld [wC162], a
+	ld [wArea], a
 	ldh [hFFC3], a
 	ld a, $0d
-	ldh [hFFC2], a
+	ldh [hAreaFlags], a
 	ld a, $0a
 	ld [wC356], a
 	ld a, $70
@@ -1892,7 +1892,7 @@ Call_0b_6204:
 	ld b, $0b
 	call Call_39f5
 	xor a
-	ld [wC166], a
+	ld [wSecondQuest], a
 	ld [wC170], a
 	ld [wC3AA], a
 	ld [wC3A8], a
@@ -1920,7 +1920,7 @@ Call_0b_6204:
 	ld [wC1B3], a
 	ld [wC1ED], a
 	ld [wC1EE], a
-	ld [wC283], a
+	ld [wChallengeMode], a
 	ld [wC38D], a
 	ld [wC175], a
 	ld a, $70
@@ -1938,7 +1938,7 @@ Call_0b_6204:
 	ld a, $0b
 	rst $10
 	dwb Call_0b_6002
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_0b_62b2
 	ldh a, [hGameState]

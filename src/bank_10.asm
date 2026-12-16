@@ -4,6 +4,7 @@
 SECTION "ROM Bank $10", ROMX[$4000], BANK[$10]
 
 	INCBIN "data/bank_10_4000.bin", $0, $2d02
-Data_10_6d02:
+
+AreaPointers:
 	INCBIN "data/bank_10_4000.bin", $2d02, $de
 	ds 4640, $00

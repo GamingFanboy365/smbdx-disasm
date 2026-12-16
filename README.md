@@ -58,7 +58,8 @@ hand edits to `src/` are lost unless they are carried back into the tools.
 | `gfx/`, `data/` | *Extracted from your ROM, not committed:* graphics (PNG) and bulk data (binary) |
 | `include/hardware.inc` | Hardware register names (`rLCDC`, `rROMB`, …) |
 | `include/macros.inc` | `dwb` (a 3-byte far pointer: `dw addr` + `db BANK(addr)`) |
-| `tools/` | The disassembler, extractor, graphics exporter, emulator tracer and save forger |
+| `tools/` | The disassembler, extractor, graphics exporter, level reader, emulator tracer and probe, and save forger |
+| `docs/levels.md` | The level format: areas, warps, objects, Challenge overlays, enemy lists |
 
 ### Engine notes
 
@@ -83,9 +84,9 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 
 | Measure | Progress | | Detail |
 | --- | --- | ---: | --- |
-| Labelled | `###########.........` | 55.3% | 579,931 of 1,048,576 ROM bytes have a known role |
-| Named | `....................` | 1.4% | 15 of 1,084 routines have real names |
-| Decoded | `#######.............` | 32.7% | 228,964 of 699,630 data bytes are in a documented format |
+| Labelled | `############........` | 61.7% | 647,213 of 1,048,576 ROM bytes have a known role |
+| Named | `#...................` | 4.0% | 43 of 1,084 routines have real names |
+| Decoded | `########............` | 42.3% | 296,246 of 699,630 data bytes are in a documented format |
 
 <!-- progress:end -->
 
@@ -96,7 +97,8 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 * **Named:** routines with a real name in `tools/symbols.txt`, out of all call targets and traced
   routines.
 * **Decoded:** data (everything except code, header and padding) in a documented format that a
-  tool here can read. So far that is the graphics; the level formats are being added.
+  tool here can read: the graphics, and the level data (areas, warps, objects, Challenge
+  overlays, enemy lists and metatiles) that `tools/levels.py` reads.
 
 ### Notes
 
@@ -111,11 +113,11 @@ The generated disassembly is an **automatic first pass**:
   `Data_BB_AAAA` (pointer operand), `JumpTable_BB_AAAA`, and `wXXXX`/`hXXXX`/`sXXXX` for RAM.
   A handful of core routines and variables have real names (see `tools/symbols.txt`).
 * Graphics are extracted only where the tracer saw them loaded into VRAM. Other bulk data is
-  extracted as raw binaries and isn't decoded yet. That includes the level data in banks
-  `$0c`–`$10`, `$32` and others, plus any graphics the tracer never saw loaded.
+  extracted as raw binaries. The level data among it is decoded: see
+  [docs/levels.md](docs/levels.md). Graphics the tracer never saw loaded are still undecoded.
 
-Good next steps are naming routines and RAM, documenting the level format (banks `$0c`–`$10`,
-`$32`, …), and turning raw pointers inside data into labels.
+Good next steps are naming routines and RAM, identifying the remaining enemy types, decoding
+the other data (text, palettes, music), and turning raw pointers inside data into labels.
 
 ## How the code was found
 

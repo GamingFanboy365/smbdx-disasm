@@ -44,13 +44,13 @@ Call_13_6520:
 	xor a
 	ldh [rIE], a
 	ldh [hFF93], a
-	ld [wC162], a
+	ld [wArea], a
 	call Call_128d
 	xor a
 	ldh [rVBK], a
 	ld a, [wDA6A]
 	ld [wC3E8], a
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_13_6546
 	ld a, [wC383]
@@ -183,7 +183,7 @@ Jump_13_661b:
 	ld [wC0C4], a
 	ld a, $87
 	ldh [rLCDC], a
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_13_665a
 	ld hl, wC168
@@ -506,7 +506,7 @@ Jump_13_6858:
 	ret
 
 Call_13_685a:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_13_6891
 	ld hl, wDA76

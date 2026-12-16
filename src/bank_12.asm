@@ -3,12 +3,15 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $12", ROMX[$4000], BANK[$12]
 
-Data_12_4000:
+
+Metatiles:
 	INCBIN "data/bank_12_4000.bin", $0, $b21
-Data_12_4b21:
+
+ChallengeOverlayPointers:
 	INCBIN "data/bank_12_4000.bin", $b21, $1b4
 Data_12_4cd5:
 	INCBIN "data/bank_12_4000.bin", $cd5, $1e3f
-Data_12_6b14:
+
+LostEnemyPointers:
 	INCBIN "data/bank_12_4000.bin", $2b14, $c8
 	ds 5156, $00

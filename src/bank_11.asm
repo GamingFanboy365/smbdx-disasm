@@ -230,7 +230,7 @@ Jump_11_41b8:
 	jr z, Jump_11_41cd
 	ld a, $00
 	ldh [hFFB6], a
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_11_41fb
 	ld a, $18
@@ -253,7 +253,7 @@ Jump_11_41cd:
 	ld a, $11
 	rst $10
 	dwb Call_07_5584
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_11_41fb
 	ld a, $18
@@ -291,8 +291,8 @@ Call_11_4200:
 	ld [wC16B], a
 	ld [wC358], a
 	ld [wC359], a
-	ld [wC283], a
-	ld [wC162], a
+	ld [wChallengeMode], a
+	ld [wArea], a
 	ldh [hFFB8], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
@@ -413,7 +413,7 @@ Jump_11_431c:
 	ld a, $01
 	ld [wC358], a
 Jump_11_4333:
-	ld a, [wC162]
+	ld a, [wArea]
 	ld [wC359], a
 	ld a, $44
 	ldh [hFFF2], a
@@ -557,10 +557,10 @@ Jump_11_4433:
 	and $03
 Jump_11_4439:
 	push af
-	ld a, [wC166]
+	ld a, [wSecondQuest]
 	inc a
 	and $01
-	ld [wC166], a
+	ld [wSecondQuest], a
 	pop af
 Jump_11_4444:
 	ld [wC359], a
@@ -572,7 +572,7 @@ Jump_11_4444:
 	ld a, [wC169]
 	cp $03
 	jp z, Call_11_4507
-	ld a, [wC166]
+	ld a, [wSecondQuest]
 	and a
 	jp z, Call_11_4507
 	ld a, [wC359]
@@ -600,7 +600,7 @@ Jump_11_4444:
 	add a, b
 	ld [wC359], a
 	xor a
-	ld [wC166], a
+	ld [wSecondQuest], a
 	jr Call_11_4507
 Jump_11_4495:
 	sub $04
@@ -612,7 +612,7 @@ Jump_11_4498:
 	jr Call_11_4507
 Jump_11_449f:
 	xor a
-	ld [wC166], a
+	ld [wSecondQuest], a
 	ld a, [wC359]
 	and $03
 	ld [wC359], a
@@ -638,10 +638,10 @@ Jump_11_44b3:
 	ld a, $01
 	ldh [hFF9C], a
 Jump_11_44ce:
-	ld a, [wC166]
+	ld a, [wSecondQuest]
 	inc a
 	and $01
-	ld [wC166], a
+	ld [wSecondQuest], a
 Jump_11_44d7:
 	ld a, $00
 	and a
@@ -649,7 +649,7 @@ Jump_11_44d7:
 	ld a, [wC169]
 	cp $03
 	jr z, Call_11_4507
-	ld a, [wC166]
+	ld a, [wSecondQuest]
 	and a
 	jr z, Call_11_4507
 	ld a, [wC359]
@@ -665,7 +665,7 @@ Jump_11_44d7:
 	jr Call_11_4507
 Jump_11_4500:
 	xor a
-	ld [wC166], a
+	ld [wSecondQuest], a
 	ld [wC359], a
 
 Call_11_4507:
@@ -686,7 +686,7 @@ Call_11_4507:
 	or $d0
 	ld hl, wDF0B
 	ld [hl], a
-	ld a, [wC166]
+	ld a, [wSecondQuest]
 	and a
 	jr z, Jump_11_4530
 	ld hl, wDF09
@@ -723,7 +723,7 @@ Jump_11_4559:
 	ld [hl], $00
 	ld a, $04
 	ldh [hGameState], a
-	ld a, [wC166]
+	ld a, [wSecondQuest]
 	push af
 	ld a, $11
 	rst $10
@@ -734,7 +734,7 @@ Jump_11_4559:
 	and a
 	jr z, Jump_11_45a2
 	ld a, [wC359]
-	ld hl, wC163
+	ld hl, wLevel
 	cp [hl]
 	jr z, Jump_11_4594
 	ld a, $00
@@ -745,10 +745,10 @@ Jump_11_4559:
 	ld [wC1CE], a
 Jump_11_4594:
 	ldh a, [hFF97]
-	ld [wC166], a
+	ld [wSecondQuest], a
 	ld a, [wC359]
-	ld [wC163], a
-	ld [wC162], a
+	ld [wLevel], a
+	ld [wArea], a
 Jump_11_45a2:
 	ret
 Data_11_45a3:
@@ -1538,12 +1538,12 @@ Jump_11_4bbb:
 	ld [wC410], a
 	ld [wC0C4], a
 	ld [wC28E], a
-	ld [wC160], a
-	ld [wC283], a
+	ld [wLostLevels], a
+	ld [wChallengeMode], a
 	ld [wC1B4], a
-	ld [wC162], a
+	ld [wArea], a
 	ld [wC174], a
-	ld [wC163], a
+	ld [wLevel], a
 	ld [wC362], a
 	ld [wC168], a
 	ldh [hFFB6], a
@@ -1684,7 +1684,7 @@ JumpTable_11_4ccf:
 	dw Jump_11_4f32
 Jump_11_4cd3:
 	call Call_11_50c0
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_11_4cef
 	cp $04
@@ -1699,7 +1699,7 @@ Jump_11_4cea:
 Jump_11_4cef:
 	call Call_11_4ecf
 Jump_11_4cf2:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jp nz, Jump_11_4d07
 	ldh a, [hJoypadPressed]
@@ -1728,7 +1728,7 @@ Jump_11_4d07:
 	ldh [hGameState], a
 	ret
 Jump_11_4d28:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_11_4d98
 	cp $06
@@ -1760,7 +1760,7 @@ Jump_11_4d4e:
 	ld [wC35C], a
 	ld [wC195], a
 	ld a, $01
-	ld [wC283], a
+	ld [wChallengeMode], a
 	ld a, $1d
 Jump_11_4d74:
 	ldh [hGameState], a
@@ -1771,11 +1771,11 @@ Jump_11_4d7b:
 	ld a, $25
 	ldh [hFFF3], a
 	xor a
-	ld [wC166], a
-	ld [wC283], a
+	ld [wSecondQuest], a
+	ld [wChallengeMode], a
 	ld [wC168], a
 	inc a
-	ld [wC160], a
+	ld [wLostLevels], a
 	ld a, $03
 	ld [wC16B], a
 	ld a, $38
@@ -1814,12 +1814,12 @@ Jump_11_4dc2:
 	ret
 
 Call_11_4dcc:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	ld b, a
 	ld a, $0f
 	add a, b
 	ld [wC171], a
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	ld c, a
 	ld b, $00
 	ld hl, Data_11_4cb1
@@ -1842,7 +1842,7 @@ Call_11_4dcc:
 	ldh a, [hJoypadPressed]
 	and $c0
 	ret z
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	ld b, a
 	ld a, $0c
 	add a, b
@@ -1852,7 +1852,7 @@ Call_11_4dcc:
 	ldh a, [hJoypadPressed]
 	and $80
 	jr nz, Jump_11_4e1e
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	dec a
 	and $03
 	cp $03
@@ -1860,10 +1860,10 @@ Call_11_4dcc:
 	ld a, $04
 	jr Jump_11_4e3a
 Jump_11_4e1e:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	inc a
 	and $03
-	ld [wC1A8], a
+	ld [wGameMode], a
 	cp $03
 	ret nz
 	ld a, [wC192]
@@ -1876,11 +1876,11 @@ Jump_11_4e1e:
 Jump_11_4e38:
 	ld a, $07
 Jump_11_4e3a:
-	ld [wC1A8], a
+	ld [wGameMode], a
 	ret
 
 Call_11_4e3e:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	and $03
 	ld c, a
 	ld b, $00
@@ -1921,14 +1921,14 @@ Jump_11_4e70:
 	jr z, Jump_11_4e9d
 	cp $02
 	jr z, Jump_11_4e8d
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	inc a
 	cp $07
 	jr nz, Jump_11_4ecb
 	ld a, $04
 	jr Jump_11_4ecb
 Jump_11_4e8d:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	dec a
 	cp $03
 	jr nz, Jump_11_4ecb
@@ -1944,11 +1944,11 @@ Jump_11_4e9d:
 	ld a, $02
 	jr Jump_11_4ecb
 Jump_11_4ea7:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	and $02
 	sla a
 	or $03
-	ld [wC1A8], a
+	ld [wGameMode], a
 	cp $03
 	jr nz, Jump_11_4ec1
 	ld a, [wC192]
@@ -1963,11 +1963,11 @@ Jump_11_4ec1:
 	ld a, $03
 	jr Jump_11_4ecb
 Jump_11_4ecb:
-	ld [wC1A8], a
+	ld [wGameMode], a
 	ret
 
 Call_11_4ecf:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	and $04
 	srl a
 	srl a
@@ -2009,14 +2009,14 @@ Jump_11_4f05:
 	ld a, [wC192]
 	cp $03
 	ret nz
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	xor $04
 	jr Jump_11_4f2a
 Jump_11_4f1b:
 	ld a, $02
 	jr Jump_11_4f2a
 Jump_11_4f1f:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	bit 2, a
 	jr nz, Jump_11_4f29
 	inc a
@@ -2024,12 +2024,12 @@ Jump_11_4f1f:
 Jump_11_4f29:
 	dec a
 Jump_11_4f2a:
-	ld [wC1A8], a
+	ld [wGameMode], a
 	ld a, $47
 	ldh [hFFF2], a
 	ret
 Jump_11_4f32:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $06
 	jp z, Jump_11_4fd6
 	cp $05
@@ -2042,7 +2042,7 @@ Jump_11_4f32:
 	ld a, [wC326]
 	bit 2, a
 	jr nz, Jump_11_4f65
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $03
 	jr nz, Jump_11_4f5d
 	ld hl, Data_11_4c99
@@ -2057,7 +2057,7 @@ Jump_11_4f65:
 	ld de, wDF01
 	ld bc, $0010
 	call Call_1441
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $03
 	jr z, Jump_11_4f87
 	ld hl, wDF02
@@ -2187,8 +2187,8 @@ Call_11_52d2:
 	call Call_39f5
 	ld a, $00
 	ld [wC0C4], a
-	ld [wC162], a
-	ld [wC163], a
+	ld [wArea], a
+	ld [wLevel], a
 	ld [wC1CE], a
 	ld [wC1C5], a
 	ld [wC28E], a
@@ -2232,8 +2232,8 @@ Jump_11_533d:
 	dec b
 	jr nz, Jump_11_533d
 	ld a, [wC35C]
-	ld [wC162], a
-	ld [wC163], a
+	ld [wArea], a
+	ld [wLevel], a
 	call Call_11_543a
 	ld a, b
 	ld [wC35D], a
@@ -2278,7 +2278,7 @@ Jump_11_5383:
 	ret
 
 Call_11_539e:
-	ld a, [wC163]
+	ld a, [wLevel]
 	ldh [hFFA5], a
 	xor a
 	ld [wC1A1], a
@@ -2287,7 +2287,7 @@ Call_11_539e:
 	ldh [hFFA6], a
 Jump_11_53af:
 	ldh a, [hFFA6]
-	ld [wC163], a
+	ld [wLevel], a
 	ld a, $11
 	rst $10
 	dwb Call_07_5b10
@@ -2312,7 +2312,7 @@ Jump_11_53af:
 	cp $20
 	jr c, Jump_11_53af
 	ldh a, [hFFA5]
-	ld [wC163], a
+	ld [wLevel], a
 	ld a, [wC1A3]
 	cp $0f
 	jr c, Jump_11_5411
@@ -2953,15 +2953,15 @@ Jump_11_5866:
 	ldh [hFFF3], a
 	ret
 Jump_11_5872:
-	ld a, [wC162]
-	ld [wC163], a
+	ld a, [wArea]
+	ld [wLevel], a
 	ld [wC35C], a
 	ld a, $00
 	ldh [hFFB6], a
 	ld [wC1EF], a
 	ld [wC182], a
 	ld [wC1B3], a
-	ld [wC166], a
+	ld [wSecondQuest], a
 	ld [wC17A], a
 	ld [wC17B], a
 	ld [wC17C], a
@@ -3076,7 +3076,7 @@ Jump_11_5939:
 	ldh [hFFA6], a
 Jump_11_595a:
 	ldh a, [hFFA6]
-	ld [wC163], a
+	ld [wLevel], a
 	ld a, $11
 	rst $10
 	dwb Call_07_5b10
@@ -3256,42 +3256,42 @@ Jump_11_5a84:
 	jr z, Jump_11_5ac1
 	cp $02
 	jr z, Jump_11_5aa3
-	ld a, [wC162]
+	ld a, [wArea]
 	inc a
 	and $03
 	ld c, a
-	ld a, [wC162]
+	ld a, [wArea]
 	and $fc
 	or c
-	ld [wC162], a
+	ld [wArea], a
 	jr Jump_11_5acb
 Jump_11_5aa3:
-	ld a, [wC162]
+	ld a, [wArea]
 	dec a
 	and $03
 	ld c, a
-	ld a, [wC162]
+	ld a, [wArea]
 	and $fc
 	or c
-	ld [wC162], a
+	ld [wArea], a
 	jr Jump_11_5acb
 Jump_11_5ab5:
-	ld a, [wC162]
+	ld a, [wArea]
 	add a, $04
 	and $1f
-	ld [wC162], a
+	ld [wArea], a
 	jr Jump_11_5acb
 Jump_11_5ac1:
-	ld a, [wC162]
+	ld a, [wArea]
 	sub $04
 	and $1f
-	ld [wC162], a
+	ld [wArea], a
 Jump_11_5acb:
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	cp $01
 Data_11_5ad0:
 	jr nz, Jump_11_5aef
-	ld a, [wC162]
+	ld a, [wArea]
 	srl a
 	srl a
 	ld e, a
@@ -3299,7 +3299,7 @@ Data_11_5ad0:
 	ld hl, Data_11_52ca
 	add hl, de
 	ld c, [hl]
-	ld a, [wC162]
+	ld a, [wArea]
 	and $03
 	ld e, a
 	ld hl, wC18E
@@ -3308,7 +3308,7 @@ Data_11_5ad0:
 	and c
 	jr z, Jump_11_5a84
 Jump_11_5aef:
-	ld a, [wC162]
+	ld a, [wArea]
 	srl a
 	srl a
 	ld c, a
@@ -3316,7 +3316,7 @@ Jump_11_5aef:
 	ld hl, Data_11_52be
 	add hl, bc
 	ld d, [hl]
-	ld a, [wC162]
+	ld a, [wArea]
 	and $03
 	ld c, a
 	ld hl, Data_11_52c6
@@ -3402,7 +3402,7 @@ Jump_11_5ce3:
 	jr nz, Jump_11_5d17
 	xor a
 	ld [wC1B8], a
-	ld hl, wC163
+	ld hl, wLevel
 	dec [hl]
 Jump_11_5cf2:
 	call Call_11_66af
@@ -3416,14 +3416,14 @@ Jump_11_5cf2:
 	ld [wC1BA], a
 	xor a
 	ld [wC1C0], a
-	ld a, [wC163]
+	ld a, [wLevel]
 	cp $1d
 	jr nz, Jump_11_5d65
 	ld a, $01
 	ld [wC1C0], a
 	jr Jump_11_5d65
 Jump_11_5d17:
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	and a
 	jr nz, Jump_11_5cf2
 	ld a, [wC1B7]
@@ -3477,12 +3477,12 @@ Jump_11_5d65:
 	ld de, Data_11_5c40
 	call Call_0f28
 	call Call_128d
-	ld a, [wC163]
+	ld a, [wLevel]
 	srl a
 	srl a
 	and $07
 	ld b, a
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_11_5d99
 	ld a, b
@@ -3511,10 +3511,10 @@ Jump_11_5da8:
 	ld b, $11
 	ld de, $99c0
 	call Call_0f56
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_11_5dd8
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $1c
 	cp $04
 	jr z, Jump_11_5dc7
@@ -3540,8 +3540,8 @@ Jump_11_5dd8:
 	ldh [hFFBB], a
 	ld a, $70
 	ldh [hFFBA], a
-	ld a, [wC163]
-	ld [wC162], a
+	ld a, [wLevel]
+	ld [wArea], a
 	ld a, $fc
 	ld [wC1BB], a
 	ld a, $48
@@ -3562,18 +3562,18 @@ Jump_11_5dd8:
 	inc [hl]
 	ret
 Jump_11_5e1d:
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $03
 	add a, $d1
 	ld c, a
-	ld a, [wC163]
+	ld a, [wLevel]
 	srl a
 	srl a
 	and $07
 	add a, $d1
 	ld b, a
 	ld d, $f8
-	ld a, [wC166]
+	ld a, [wSecondQuest]
 	and a
 	jr z, Jump_11_5e3b
 	ld d, $fd
@@ -3594,7 +3594,7 @@ Jump_11_5e3b:
 	inc hl
 	ld [hli], a
 	ld [hl], c
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	cp $01
 	jr z, Jump_11_5e69
 	ld de, wDF0A
@@ -3622,7 +3622,7 @@ Jump_11_5e80:
 	dec b
 	jr nz, Jump_11_5e80
 Jump_11_5e87:
-	ld a, [wC163]
+	ld a, [wLevel]
 	ld e, a
 	sla a
 	add a, e
@@ -3736,11 +3736,11 @@ Jump_11_5f45:
 	call Call_1441
 	ld de, wC1A9
 	ld a, $05
-	ldh [hFFA2], a
+	ldh [hObjectScreen], a
 	ld a, $04
 	ldh [hFFA3], a
 Jump_11_5f5c:
-	ldh a, [hFFA2]
+	ldh a, [hObjectScreen]
 	ld c, a
 	ld b, $00
 	ld hl, wDF00
@@ -3816,9 +3816,9 @@ Jump_11_5fae:
 	ld a, e
 	ldh [hFFA5], a
 	pop de
-	ldh a, [hFFA2]
+	ldh a, [hObjectScreen]
 	add a, $02
-	ldh [hFFA2], a
+	ldh [hObjectScreen], a
 	ldh a, [hFFA3]
 	dec a
 	ldh [hFFA3], a
@@ -3840,7 +3840,7 @@ Jump_11_5fdf:
 	add hl, de
 	ld e, l
 	ld d, h
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $03
 	ld b, a
 	ld hl, wDF01
@@ -3915,7 +3915,7 @@ Jump_11_61cf:
 	ld hl, wC067
 	ld [hl], $24
 Jump_11_61f0:
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	cp $01
 	ret z
 	call Call_11_62ef
@@ -4078,13 +4078,13 @@ Call_11_62ef:
 	bit 5, a
 	jp nz, Jump_11_6323
 	ld hl, wC1A9
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $03
 	ld c, a
 	ld b, $00
 	add hl, bc
 	ld e, [hl]
-	ld a, [wC163]
+	ld a, [wLevel]
 	srl a
 	srl a
 	ld c, a
@@ -4103,14 +4103,14 @@ Jump_11_6322:
 	ret
 Jump_11_6323:
 	ld hl, wC1A9
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $03
 	ld c, a
 	ld b, $00
 	add hl, bc
 	ld a, [hl]
 	ldh [hFFA1], a
-	ld a, [wC163]
+	ld a, [wLevel]
 	srl a
 	srl a
 	ld c, a
@@ -4171,11 +4171,11 @@ Jump_11_638a:
 	and $f0
 	ld e, a
 Jump_11_638e:
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $18
 	add a, $80
 	ld b, a
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $03
 	sla a
 	sla a
@@ -4456,7 +4456,7 @@ Jump_11_6580:
 	ret nz
 	ld a, [wC1AF]
 	ld [wC1CE], a
-	ld hl, wC163
+	ld hl, wLevel
 	inc [hl]
 	xor a
 	ld [wC1B7], a
@@ -4654,9 +4654,9 @@ Jump_11_668b:
 	ret
 
 Call_11_66af:
-	ld a, [wC163]
+	ld a, [wLevel]
 	ld e, a
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_11_66d2
 	ld a, e
@@ -4710,7 +4710,7 @@ Jump_11_6857:
 	ld a, $1a
 	ld b, $11
 	call Call_39f5
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $03
 	cp $03
 	jr nz, Jump_11_686c
@@ -4726,7 +4726,7 @@ Jump_11_686f:
 	rst $10
 	dwb Call_0b_421e
 	call Call_128d
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $03
 	cp $03
 	jr nz, Jump_11_688d
@@ -4739,8 +4739,8 @@ Jump_11_6890:
 	ld b, $11
 	ld de, $99c0
 	call Call_0f56
-	ld a, [wC163]
-	ld [wC162], a
+	ld a, [wLevel]
+	ld [wArea], a
 	ld a, $60
 	ld [wC326], a
 	ld a, [wC196]
@@ -4836,7 +4836,7 @@ Jump_11_6951:
 	ld de, wDF01
 	ld bc, $003c
 	call Call_1441
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $03
 	cp $03
 	jr nz, Jump_11_6969
@@ -4854,7 +4854,7 @@ Jump_11_6977:
 	ld de, wDF01
 	ld bc, $003c
 	call Call_1441
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $03
 	cp $03
 	jr nz, Jump_11_698f
@@ -4917,7 +4917,7 @@ Jump_11_69e2:
 	ld [wC189], a
 	cp $05
 	jr c, Jump_11_6a00
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $1f
 	or $80
 	ld [wC197], a
@@ -4982,7 +4982,7 @@ Jump_11_6a63:
 	ld de, wDF01
 	ld bc, $003c
 	call Call_1441
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $03
 	cp $03
 	jr nz, Jump_11_6a7b
@@ -5096,7 +5096,7 @@ Jump_11_6b2c:
 Jump_11_6b3a:
 	ld a, $01
 	ld [wC18D], a
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $1f
 	or $40
 	ld b, a
@@ -5255,7 +5255,7 @@ Jump_11_6c47:
 	ld a, [wC194]
 	and a
 	jr nz, Jump_11_6c6c
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $1f
 	or $20
 	ld b, a
@@ -5299,7 +5299,7 @@ Jump_11_6c94:
 	ldh [hGameState], a
 	ret
 Jump_11_6cb0:
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $03
 	cp $03
 	jr nz, Jump_11_6cbe
@@ -5602,7 +5602,7 @@ Call_11_6ebb:
 	ldh [hFFB8], a
 	ldh [hFFB9], a
 	ldh [hFFBB], a
-	ld [wC162], a
+	ld [wArea], a
 	ld [wC1EF], a
 	ld [wC182], a
 	ld [wC1B3], a
@@ -5642,34 +5642,34 @@ Jump_11_6f2f:
 	ldh a, [hJoypadHeld]
 	and $80
 	jr nz, Jump_11_6f4f
-	ld a, [wC162]
+	ld a, [wArea]
 	inc a
-	ld [wC162], a
+	ld [wArea], a
 	cp $34
 	jr c, Jump_11_6f5f
 	xor a
-	ld [wC162], a
+	ld [wArea], a
 	jr Jump_11_6f5f
 Jump_11_6f4f:
-	ld a, [wC162]
+	ld a, [wArea]
 	dec a
-	ld [wC162], a
+	ld [wArea], a
 	cp $ff
 	jr nz, Jump_11_6f5f
 	ld a, $33
-	ld [wC162], a
+	ld [wArea], a
 Jump_11_6f5f:
 	ld de, wDF01
 	ld hl, Data_11_6eb1
 	ld bc, $000a
 	call Call_1441
-	ld a, [wC162]
+	ld a, [wArea]
 	srl a
 	srl a
 	add a, $d1
 	ld hl, wDF05
 	ld [hl], a
-	ld a, [wC162]
+	ld a, [wArea]
 	and $03
 	add a, $d1
 	ld hl, wDF09

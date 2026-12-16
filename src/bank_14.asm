@@ -69,7 +69,7 @@ Jump_14_40b7:
 	ld a, [wC191]
 	ld [wC4F9], a
 	xor a
-	ld [wC163], a
+	ld [wLevel], a
 Jump_14_40d8:
 	ld a, $14
 	rst $10
@@ -77,10 +77,10 @@ Jump_14_40d8:
 	ld a, [wC194]
 	and a
 	jr nz, Jump_14_40ef
-	ld a, [wC163]
+	ld a, [wLevel]
 	inc a
 	and $1f
-	ld [wC163], a
+	ld [wLevel], a
 	jr nz, Jump_14_40d8
 Jump_14_40ef:
 	ld [wC4FA], a
@@ -1182,7 +1182,7 @@ Jump_14_5136:
 	ld c, a
 	ld a, [wD911]
 	add a, c
-	ld [wC163], a
+	ld [wLevel], a
 Jump_14_515f:
 	ld a, $14
 	rst $10
@@ -1193,13 +1193,13 @@ Jump_14_515f:
 	call Call_10e4
 	and $03
 	jr z, Jump_14_517d
-	ld a, [wC163]
+	ld a, [wLevel]
 	inc a
 	and $1f
-	ld [wC163], a
+	ld [wLevel], a
 	jr Jump_14_515f
 Jump_14_517d:
-	ld a, [wC163]
+	ld a, [wLevel]
 	ld c, a
 	and $03
 	ld [wD911], a
@@ -4819,18 +4819,18 @@ Data_14_7310:
 
 Call_14_7358:
 	xor a
-	ld [wC163], a
+	ld [wLevel], a
 Jump_14_735c:
 	ld a, $14
 	rst $10
 	dwb Call_07_5b10
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $03
 	ld c, a
 	ld b, $00
 	ld hl, wC18E
 	add hl, bc
-	ld a, [wC163]
+	ld a, [wLevel]
 	srl a
 	srl a
 	add a, $50
@@ -4841,7 +4841,7 @@ Jump_14_735c:
 	ld a, [de]
 	and [hl]
 	jr z, Jump_14_73ff
-	ld a, [wC163]
+	ld a, [wLevel]
 	sla a
 	ld c, a
 	ld b, $00
@@ -4930,10 +4930,10 @@ Jump_14_73f9:
 	ld a, $04
 	ld [de], a
 Jump_14_73ff:
-	ld a, [wC163]
+	ld a, [wLevel]
 	inc a
 	and $1f
-	ld [wC163], a
+	ld [wLevel], a
 	jp nz, Jump_14_735c
 	ld hl, wD20F
 	ld a, $d0

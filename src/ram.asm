@@ -265,19 +265,19 @@ wC120:: ; c120
 	ds 16
 wC130:: ; c130
 	ds 48
-wC160:: ; c160
+wLostLevels:: ; c160
 	ds 1
-wC161:: ; c161
+wAreaLastScreen:: ; c161
 	ds 1
-wC162:: ; c162
+wArea:: ; c162
 	ds 1
-wC163:: ; c163
+wLevel:: ; c163
 	ds 1
 wC164:: ; c164
 	ds 1
 wC165:: ; c165
 	ds 1
-wC166:: ; c166
+wSecondQuest:: ; c166
 	ds 1
 wC167:: ; c167
 	ds 1
@@ -401,7 +401,7 @@ wC1A6:: ; c1a6
 	ds 1
 wC1A7:: ; c1a7
 	ds 1
-wC1A8:: ; c1a8
+wGameMode:: ; c1a8
 	ds 1
 wC1A9:: ; c1a9
 	ds 1
@@ -729,7 +729,7 @@ wC281:: ; c281
 	ds 1
 wC282:: ; c282
 	ds 1
-wC283:: ; c283
+wChallengeMode:: ; c283
 	ds 1
 wC284:: ; c284
 	ds 1
@@ -1705,7 +1705,7 @@ wD2F8:: ; d2f8
 	ds 1
 wD2F9:: ; d2f9
 	ds 1
-wD2FA:: ; d2fa
+wWarpRecords:: ; d2fa
 	ds 6
 wD300:: ; d300
 	ds 10
@@ -2368,7 +2368,7 @@ hFFA0:: ; ffa0
 	ds 1
 hFFA1:: ; ffa1
 	ds 1
-hFFA2:: ; ffa2
+hObjectScreen:: ; ffa2
 	ds 1
 hFFA3:: ; ffa3
 	ds 1
@@ -2424,7 +2424,7 @@ hFFC0:: ; ffc0
 	ds 1
 hFFC1:: ; ffc1
 	ds 1
-hFFC2:: ; ffc2
+hAreaFlags:: ; ffc2
 	ds 1
 hFFC3:: ; ffc3
 	ds 1

@@ -5,9 +5,11 @@ SECTION "ROM Bank $05", ROMX[$4000], BANK[$05]
 
 	db $00
 	INCBIN "data/bank_05_4001.bin", $0, $1216
-Data_05_5217:
+
+EnemyPointers:
 	INCBIN "data/bank_05_4001.bin", $1216, $1470
-Data_05_6687:
+
+EnemyPointersSecondQuest:
 	INCBIN "data/bank_05_4001.bin", $2686, $a0
 Data_05_6727:
 	INCBIN "data/bank_05_4001.bin", $2726, $ca

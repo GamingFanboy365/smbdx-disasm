@@ -41,7 +41,7 @@ Jump_06_4024:
 	ld a, [wC182]
 	or $08
 	ld [wC182], a
-	ld a, [wC162]
+	ld a, [wArea]
 	ld [wC186], a
 	ret
 
@@ -147,7 +147,7 @@ Data_06_40e1:
 
 Call_06_40e9:
 	ld a, $05
-	call Call_26be
+	call SpawnObject
 	jp c, Jump_06_4196
 	ldh a, [hFFB8]
 	add a, $a0
@@ -207,7 +207,7 @@ Jump_06_412b:
 	jr nc, Jump_06_414e
 	ld c, $01
 Jump_06_414e:
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $1c
 	cp $04
 	jr z, Jump_06_415c
@@ -708,10 +708,10 @@ Data_06_4559:
 	db $86, $00, $86, $00, $86, $00, $86, $00, $8c, $01, $8c, $01
 
 Func_06_4565:
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	and a
 	jr nz, Jump_06_45be
-	ld a, [wC163]
+	ld a, [wLevel]
 	cp $1f
 	jp z, Jump_06_4662
 	ldh a, [hGameState]
@@ -1103,7 +1103,7 @@ Data_06_482a:
 
 Call_06_482c:
 	ld a, $48
-	call Call_26be
+	call SpawnObject
 	ret c
 	ld hl, Data_06_482a
 	ld a, [wC1C5]
@@ -1279,7 +1279,7 @@ Jump_06_493e:
 Jump_06_4940:
 	push de
 	ldh a, [hFF97]
-	call Call_26be
+	call SpawnObject
 	jr c, Jump_06_499a
 	push bc
 	push de
@@ -1342,7 +1342,7 @@ Jump_06_499b:
 
 Call_06_499f:
 	ld a, $0a
-	call Call_26be
+	call SpawnObject
 	jr c, Jump_06_49db
 	ldh a, [hFFA7]
 	add a, $f0
@@ -1416,7 +1416,7 @@ Jump_06_4a0e:
 Call_06_4a0f:
 	push bc
 	ld a, $21
-	call Call_26be
+	call SpawnObject
 	jr c, Jump_06_4a36
 	ld hl, wD01E
 	add hl, de
@@ -1864,7 +1864,7 @@ Jump_06_4d64:
 	ld a, $01
 	ld [wDA69], a
 	ld a, $02
-	ld [wC1A8], a
+	ld [wGameMode], a
 	call Call_10a9
 	ldh a, [hGameState]
 	cp $18
@@ -3739,7 +3739,7 @@ Jump_06_5c8f:
 	dec a
 	ld [wC1AD], a
 	ret nz
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_06_5ca8
 	ld hl, hFFB6

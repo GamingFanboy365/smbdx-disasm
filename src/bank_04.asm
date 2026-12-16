@@ -85,12 +85,12 @@ Data_04_4442:
 
 Call_04_44a6:
 	ld hl, Data_04_4400
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_04_44b2
 	ld hl, Data_04_4442
 Jump_04_44b2:
-	ld a, [wC162]
+	ld a, [wArea]
 	ld c, a
 	ld b, $00
 	add hl, bc
@@ -189,12 +189,12 @@ Data_04_44e8:
 
 Call_04_48e8:
 	ld hl, Data_04_4400
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_04_48f4
 	ld hl, Data_04_4442
 Jump_04_48f4:
-	ld a, [wC162]
+	ld a, [wArea]
 	ld c, a
 	ld b, $00
 	add hl, bc
@@ -247,7 +247,7 @@ Data_04_497f:
 	INCBIN "data/bank_04_4939.bin", $46, $68
 
 Call_04_49e7:
-	ld a, [wC162]
+	ld a, [wArea]
 	cp $34
 	jr z, Jump_04_4a4c
 	cp $62
@@ -255,10 +255,10 @@ Call_04_49e7:
 	call Call_04_4a64
 
 Call_04_49f5:
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_04_4a14
-	ld a, [wC162]
+	ld a, [wArea]
 	cp $39
 	jr z, Jump_04_4a3a
 	cp $3c
@@ -271,7 +271,7 @@ Call_04_49f5:
 	jr z, Jump_04_4a3a
 	jr Jump_04_4a27
 Jump_04_4a14:
-	ld a, [wC162]
+	ld a, [wArea]
 	cp $26
 	jr z, Jump_04_4a3a
 	cp $27
@@ -281,7 +281,7 @@ Jump_04_4a14:
 	cp $2d
 	jr z, Jump_04_4a3a
 Jump_04_4a27:
-	ldh a, [hFFC2]
+	ldh a, [hAreaFlags]
 	and $0f
 	ld e, a
 	ld d, $00
@@ -298,7 +298,7 @@ Jump_04_4a3a:
 	ret
 	db $3e, $68, $ea, $68, $de, $ea, $6f, $c3, $c9
 Jump_04_4a4c:
-	ld a, [wC163]
+	ld a, [wLevel]
 	call Call_04_4a64
 	ld a, $72
 	ld [wDE68], a
@@ -311,7 +311,7 @@ Call_04_4a64:
 	sla e
 	ld d, $00
 	ld hl, Data_04_493f
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_04_4a75
 	ld hl, Data_04_497f
@@ -328,7 +328,7 @@ Data_04_4a84:
 	db $18, $01, $2c, $01, $2c, $01, $fa, $00, $2c, $01, $2c, $01, $2c, $01, $fa, $00
 
 Call_04_4a94:
-	ld a, [wC162]
+	ld a, [wArea]
 	sub $3a
 	and $07
 	sla a
@@ -405,7 +405,7 @@ Jump_04_4b21:
 	ldh [hFFF2], a
 	xor a
 	ld [wC168], a
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_04_4b35
 	ld a, $23
@@ -476,7 +476,7 @@ Jump_04_4ba2:
 	ret
 
 Call_04_4ba3:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_04_4bb2
 	ld hl, wDA76
@@ -508,7 +508,7 @@ Jump_04_4bd5:
 	dec a
 	ld [wC326], a
 	ret nz
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_04_4bee
 	ld a, $27
@@ -528,7 +528,7 @@ Call_04_4bf7:
 	ld a, [wC168]
 	and a
 	jr z, Jump_04_4c0f
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	cp $01
 	jr nz, Jump_04_4c0c
 	call Call_04_4fb5
@@ -572,13 +572,13 @@ Jump_04_4c4e:
 	ld a, e
 	cp $1e
 	jr nz, Jump_04_4c4e
-	ld a, [wC166]
+	ld a, [wSecondQuest]
 	and a
 	jr z, Jump_04_4c6a
 	ld hl, wDF07
 	ld [hl], $69
 Jump_04_4c6a:
-	ld a, [wC163]
+	ld a, [wLevel]
 	push af
 	srl a
 	srl a
@@ -600,7 +600,7 @@ Jump_04_4c6a:
 	ldh [hFFF3], a
 	ld hl, wC168
 	inc [hl]
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	cp $01
 	jr z, Jump_04_4c9c
 	inc [hl]
@@ -623,7 +623,7 @@ Jump_04_4cb3:
 	jr c, Jump_04_4cd5
 	ld a, $00
 	ld [wC322], a
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	cp $01
 	jr nz, Jump_04_4ccf
 	ld a, $08
@@ -774,10 +774,10 @@ Jump_04_4dc6:
 	ld [wC322], a
 	ld [wC168], a
 	ldh [hFFB6], a
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	and a
 	jr nz, Jump_04_4dee
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_04_4dea
 	ld a, $18
@@ -1103,7 +1103,7 @@ Jump_04_50ca:
 	inc e
 	jr Jump_04_50ca
 Jump_04_50d3:
-	ldh [hFFA2], a
+	ldh [hObjectScreen], a
 	ld a, e
 	ldh [hFFA3], a
 	ld bc, $0056
@@ -1114,11 +1114,11 @@ Jump_04_50d3:
 	call Call_04_5126
 	jr Jump_04_50ec
 Jump_04_50e7:
-	ldh a, [hFFA2]
+	ldh a, [hObjectScreen]
 	and a
 	jr z, Jump_04_50f1
 Jump_04_50ec:
-	ldh a, [hFFA2]
+	ldh a, [hObjectScreen]
 	call Call_04_5126
 Jump_04_50f1:
 	ldh a, [hFFA1]
@@ -1179,7 +1179,7 @@ Jump_04_5137:
 	inc bc
 	ret
 
-Call_04_514d:
+CheckPipeIntro:
 	call Call_04_517f
 	jr nc, Jump_04_5172
 	ld hl, wC287
@@ -1192,12 +1192,12 @@ Call_04_514d:
 	jr nz, Jump_04_5172
 	ld [hl], $01
 	ld a, $34
-	ld [wC162], a
-	ld a, [wC160]
+	ld [wArea], a
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_04_5172
 	ld a, $62
-	ld [wC162], a
+	ld [wArea], a
 Jump_04_5172:
 	ret
 	db $01, $05, $0d, $19, $01, $09, $11, $15
@@ -1205,7 +1205,7 @@ Data_04_517b:
 	db $73, $51, $77, $51
 
 Call_04_517f:
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	sla a
 	ld e, a
 	ld d, $00
@@ -1217,7 +1217,7 @@ Call_04_517f:
 	ld h, e
 	ld de, $0000
 Jump_04_5192:
-	ld a, [wC163]
+	ld a, [wLevel]
 	cp [hl]
 	jr z, Jump_04_51a2
 	inc hl

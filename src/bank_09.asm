@@ -201,7 +201,7 @@ Jump_09_413d:
 	ld [wC174], a
 	ld [wC168], a
 	ldh [hFFB6], a
-	ld [wC1A8], a
+	ld [wGameMode], a
 	ld [wC0C1], a
 	ld [wC170], a
 	ld [wC1F2], a
@@ -209,8 +209,8 @@ Jump_09_413d:
 	ld [wC17B], a
 	ld [wC17C], a
 	ld [wC187], a
-	ld [wC162], a
-	ld [wC163], a
+	ld [wArea], a
+	ld [wLevel], a
 	ld [wC362], a
 	ld [wC35C], a
 	ldh [hFFB8], a
@@ -727,7 +727,7 @@ Call_09_465d:
 	ld [wC285], a
 	ld a, $00
 	ld [wC286], a
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_09_46a7
 	call Call_09_46fb
@@ -880,8 +880,8 @@ Jump_09_479f:
 	ld [wC285], a
 	ld [wC286], a
 	ldh [hFFB6], a
-	ld [wC283], a
-	ld a, [wC160]
+	ld [wChallengeMode], a
+	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_09_47b7
 	ld a, $14
@@ -974,7 +974,7 @@ Jump_09_4853:
 	ld [wC285], a
 	ld [wC286], a
 	ldh [hFFB6], a
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	and a
 	jr z, Jump_09_4868
 	ld a, $1d
@@ -990,8 +990,8 @@ Jump_09_4868:
 	jr z, Jump_09_4889
 	ld a, $04
 	ldh [hGameState], a
-	ld a, [wC163]
-	ld [wC162], a
+	ld a, [wLevel]
+	ld [wArea], a
 	ld hl, wC164
 	ld [hl], $ff
 	inc hl
@@ -1034,7 +1034,7 @@ Call_09_4b7b:
 Jump_09_4b82:
 	call Call_128d
 	ld a, $00
-	ld [wC162], a
+	ld [wArea], a
 	ldh [hFFB6], a
 	ldh [hFFB8], a
 	ldh [hFFB9], a
@@ -1142,9 +1142,9 @@ Jump_09_4c3a:
 	and a
 	jr z, Jump_09_4c5b
 	ld a, $00
-	ld [wC163], a
+	ld [wLevel], a
 	inc a
-	ld [wC166], a
+	ld [wSecondQuest], a
 Jump_09_4c5b:
 	ld a, $1a
 	ldh [hGameState], a
@@ -1400,7 +1400,7 @@ Call_09_50f1:
 	call Call_39f5
 	call Call_128d
 	ld a, $00
-	ld [wC162], a
+	ld [wArea], a
 	ldh [hFFB6], a
 	ld [wC28F], a
 	ld [wC290], a
@@ -1441,16 +1441,16 @@ Jump_09_514a:
 	and a
 	jr z, Jump_09_516a
 	ld a, $1f
-	ld [wC163], a
+	ld [wLevel], a
 	ld a, [wC362]
 	bit 7, a
 	jr nz, Jump_09_516a
 	ld a, $00
-	ld [wC166], a
+	ld [wSecondQuest], a
 Jump_09_516a:
 	ld de, wC17A
 	call Call_3dfb
-	ld a, [wC166]
+	ld a, [wSecondQuest]
 	and a
 	jr nz, Jump_09_517a
 	ld c, $f8
@@ -1458,12 +1458,12 @@ Jump_09_516a:
 Jump_09_517a:
 	ld c, $cd
 Jump_09_517c:
-	ld a, [wC163]
+	ld a, [wLevel]
 	srl a
 	srl a
 	add a, $d1
 	ld d, a
-	ld a, [wC163]
+	ld a, [wLevel]
 	and $03
 	add a, $d1
 	ld e, a
@@ -2095,8 +2095,8 @@ Jump_09_5b70:
 	and a
 	jr nz, Jump_09_5ba7
 	xor a
-	ld [wC162], a
-	ld [wC163], a
+	ld [wArea], a
+	ld [wLevel], a
 	ld [wC1A9], a
 	ld [wC1AA], a
 	ld [wC1AB], a
@@ -2118,8 +2118,8 @@ Jump_09_5ba7:
 	ld a, [wC169]
 	and a
 	jr nz, Jump_09_5bbe
-	ld a, [wC163]
-	ld [wC162], a
+	ld a, [wLevel]
+	ld [wArea], a
 	ld hl, hFFB6
 	inc [hl]
 	jr Jump_09_5bee
@@ -2199,8 +2199,8 @@ Jump_09_5c35:
 	xor a
 	ld [wC1EF], a
 	ld a, [wC3F1]
-	ld [wC162], a
-	ld [wC163], a
+	ld [wArea], a
+	ld [wLevel], a
 	ld hl, hFFB6
 	inc [hl]
 	jr Jump_09_5c65
@@ -2340,7 +2340,7 @@ Jump_09_5d51:
 	ldh [hFFA6], a
 	call Call_09_5cfe
 	ld de, $99ec
-	ld a, [wC163]
+	ld a, [wLevel]
 	ld [wC3F1], a
 	ld b, a
 	and $03

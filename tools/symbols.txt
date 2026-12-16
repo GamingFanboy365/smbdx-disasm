@@ -33,6 +33,45 @@
 00:126d DisableLCD            ; waits for line $91 then turns the LCD off
 00:1284 ClearMemory           ; zero bc bytes at hl
 
+; --- level loading (see docs/levels.md) -------------------------------
+00:316b ClearLevelMap         ; fill WRAM banks 6-7 with metatile $03, clear warps
+00:319e DrawAreaData          ; de = area data: header, warps, objects -> metatile map
+00:327f AreaObjectJumpTable   ; special objects $80-$8d
+00:32cf DrawPipe              ; $80
+00:3310 DrawEnterablePipe     ; $87
+00:3324 DrawSidewaysPipe      ; $84
+00:335a DrawPipeJoint         ; $85
+00:337a DrawCloud             ; $81
+00:33c0 DrawBush              ; $82
+00:33e8 DrawHill              ; $83
+00:345b DrawTreetop           ; $86
+00:34b0 DrawTallTree          ; $88
+00:34ca DrawShortTree         ; $89
+00:34e1 DrawBillBlaster       ; $8a
+00:34f8 DrawPulleyRope        ; $8b
+00:351c DrawMushroomTop       ; $8c
+00:3545 DrawMushroomStem      ; $8d
+00:3568 GetObjectAddress      ; hl = map address of the object's position byte
+00:357c PutMetatileDown       ; [hl] = [de], hl += 16
+00:3587 WrapToNextScreen      ; after moving right off column 15, go to the next screen
+00:3593 DrawMapToBG           ; metatile map -> BG map, via Metatiles
+00:375a LoadArea              ; wC162 = area; picks the area table by wLostLevels
+00:37ae LoadChallengeOverlay  ; Challenge mode additions for the area
+00:37c6 DrawOverlayObjects
+00:380c OverlayObjectJumpTable
+00:2a18 LoadEnemies           ; enemy list for the area -> WRAM banks 2-3 enemy map
+00:2ce2 SpawnEnemyColumn
+00:26be SpawnObject           ; a = object type; carry set if no free slot
+04:514d CheckPipeIntro        ; 1-2, 2-2, 4-2, 7-2 (and Lost Levels 1-2, 3-2, 5-2, 6-2) start in area $34/$62
+03:769f TakeWarp              ; pick the warp record for the current screen
+10:6d02 AreaPointers          ; dw addr, db bank per area (original game)
+0d:7bb7 LostAreaPointers      ; same, for the Lost Levels
+05:5217 EnemyPointers         ; per area (first quest)
+05:6687 EnemyPointersSecondQuest
+12:6b14 LostEnemyPointers
+12:4b21 ChallengeOverlayPointers
+12:4000 Metatiles             ; 8 bytes each: (attr, tile) for TL, TR, BL, BR
+
 ; --- RAM ---------------------------------------------------------------
 00:c0c0 wNotCGB               ; nonzero when not running on a Game Boy Color
 00:ff8b hJoypadHeld
@@ -43,3 +82,13 @@
 00:ffb7 hFrameCounter
 00:ffbe hROMBank              ; currently mapped ROMX bank
 00:ffbf hFarCallReturnBank
+00:c160 wLostLevels           ; nonzero: Super Mario Bros. for Super Players (Lost Levels)
+00:c161 wAreaLastScreen       ; area header byte 0
+00:c162 wArea                 ; area being played
+00:c163 wLevel                ; (world - 1) * 4 + (level - 1)
+00:c166 wSecondQuest          ; nonzero: harder enemies (second enemy table, Goomba -> Buzzy Beetle)
+00:c1a8 wGameMode             ; main-menu mode picked (2 = VS Game, 7 = You vs Boo; VS courses have an extra header byte)
+00:c283 wChallengeMode
+00:d2fa wWarpRecords          ; 4 records x 4 bytes from the area header
+00:ffa2 hObjectScreen         ; screen being drawn
+00:ffc2 hAreaFlags            ; area header byte 2: start row << 4 | area type

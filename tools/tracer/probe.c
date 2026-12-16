@@ -22,6 +22,7 @@
  *                          BG and OBJ palettes, concatenated (see below)
  *   watch ADDR             print the frame/pc whenever ADDR is written
  *   poke ADDR VALUE        write a byte (hex) through the CPU's memory map
+ *   wpoke BANK ADDR VALUE  write a byte to WRAM bank BANK at ADDR ($D000-$DFFF)
  *   print TEXT
  *
  * dump layout: $0000 WRAM bank0..7 (32 KiB), $8000 VRAM bank0, $A000 VRAM
@@ -230,6 +231,9 @@ int main(int argc, char** argv) {
 			gWatch = (int) strtol(a1, NULL, 16);
 		} else if (!strcmp(cmd, "poke")) {
 			origStore8(gGB->cpu, (uint16_t) strtol(a1, NULL, 16), (int8_t) strtol(a2, NULL, 16));
+		} else if (!strcmp(cmd, "wpoke")) {
+			int bank = (int) strtol(a1, NULL, 16), addr = (int) strtol(a2, NULL, 16);
+			gGB->memory.wram[bank * 0x1000 + (addr & 0xFFF)] = (uint8_t) strtol(a3, NULL, 16);
 		} else if (!strcmp(cmd, "print")) {
 			printf("frame %ld: %s %s\n", gFrame, a1, a2);
 		} else {

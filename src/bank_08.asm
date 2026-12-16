@@ -30,7 +30,7 @@ Jump_08_4021:
 	ld a, e
 	cp $0f
 	jr nz, Jump_08_4003
-	ld a, [wC162]
+	ld a, [wArea]
 	ld [wC185], a
 	ld a, [wC182]
 	or $04
@@ -148,7 +148,7 @@ Jump_08_40ff:
 	bit 7, e
 	jr z, Jump_08_40f2
 	ld e, $02
-	ld a, [wC163]
+	ld a, [wLevel]
 	cp $1f
 	jr z, Jump_08_4113
 	inc e
@@ -160,7 +160,7 @@ Jump_08_4113:
 	cp e
 	ret nc
 	ld a, $23
-	call Call_26be
+	call SpawnObject
 	jp c, Jump_08_41c5
 	push de
 	ldh a, [hFFBC]
@@ -193,7 +193,7 @@ Jump_08_413e:
 	ld a, [hl]
 	ldh [hFFA5], a
 	ld a, $00
-	ldh [hFFA2], a
+	ldh [hObjectScreen], a
 	ldh a, [hFFAB]
 	and a
 	jr nz, Jump_08_4169
@@ -205,7 +205,7 @@ Jump_08_413e:
 	inc a
 	ldh [hFFA5], a
 	ld a, $01
-	ldh [hFFA2], a
+	ldh [hObjectScreen], a
 Jump_08_4169:
 	ldh a, [hFF97]
 	and $0f
@@ -234,7 +234,7 @@ Jump_08_4190:
 	pop de
 	ld hl, wD195
 	add hl, de
-	ldh a, [hFFA2]
+	ldh a, [hObjectScreen]
 	ld [hl], a
 	ld hl, wD01E
 	add hl, de
@@ -618,7 +618,7 @@ Jump_08_4410:
 	jr nc, Jump_08_4468
 Jump_08_441d:
 	ld a, $25
-	call Call_26be
+	call SpawnObject
 	jr c, Jump_08_4468
 	ld hl, wD01E
 	add hl, de
@@ -1055,7 +1055,7 @@ Jump_08_4722:
 	ld hl, wC1DB
 	or [hl]
 	jr nz, Jump_08_4762
-	ldh a, [hFFC2]
+	ldh a, [hAreaFlags]
 	and $0f
 	cp $02
 	jr z, Jump_08_4754
@@ -1271,7 +1271,7 @@ Jump_08_4890:
 	ld hl, wC1DB
 	or [hl]
 	jr nz, Jump_08_48c7
-	ldh a, [hFFC2]
+	ldh a, [hAreaFlags]
 	and $0f
 	cp $02
 	jr z, Jump_08_48b9
@@ -1394,7 +1394,7 @@ Func_08_4959:
 	call Call_2920
 	jp c, Jump_08_49e9
 	call Call_10e4
-	ld a, [wC166]
+	ld a, [wSecondQuest]
 	ld e, a
 	ld d, $00
 	ld hl, Data_08_494b
@@ -1406,7 +1406,7 @@ Func_08_4959:
 	ld a, c
 	srl a
 	jr nc, Jump_08_498a
-	ld a, [wC162]
+	ld a, [wArea]
 	cp $53
 	jr z, Jump_08_498a
 	ld a, [wC1C3]
@@ -1532,7 +1532,7 @@ Call_08_4a2a:
 	ld hl, wC1DB
 	or [hl]
 	jr nz, Jump_08_4a8a
-	ldh a, [hFFC2]
+	ldh a, [hAreaFlags]
 	and $0f
 	cp $02
 	jr z, Jump_08_4a7c
@@ -1708,15 +1708,15 @@ Jump_08_4b46:
 	ld [hl], a
 	ld a, c
 	ld [wD2F2], a
-	ld a, [wC162]
+	ld a, [wArea]
 	ld [wC183], a
 	ld a, [wC182]
 	or $01
 	ld [wC182], a
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_08_4b84
-	ld a, [wC163]
+	ld a, [wLevel]
 	cp $1e
 	jr nz, Jump_08_4b84
 	ld hl, wD0A5
@@ -1731,7 +1731,7 @@ Jump_08_4b88:
 	ld [hl], $01
 	ld a, c
 	ld [wD2F3], a
-	ld a, [wC162]
+	ld a, [wArea]
 	cp $1d
 	jr nz, Jump_08_4b9e
 	ld a, $00
@@ -2093,10 +2093,10 @@ Jump_08_4dd2:
 	ret
 
 Call_08_4dd6:
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_08_4de7
-	ld a, [wC163]
+	ld a, [wLevel]
 	cp $1e
 	jr nz, Jump_08_4de7
 	ld a, $89
@@ -2329,7 +2329,7 @@ Jump_08_4f63:
 	ldh [hFF9B], a
 	push bc
 	ld a, $2f
-	call Call_26be
+	call SpawnObject
 	jr c, Jump_08_4f9f
 	ld hl, wD069
 	add hl, de
@@ -2657,7 +2657,7 @@ Data_08_51b3:
 	db $00, $00, $f4, $ff
 
 Call_08_51b7:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jr nz, Jump_08_51e5
 	ld de, $0000
@@ -2715,7 +2715,7 @@ Jump_08_520d:
 	cp $38
 	jr c, Jump_08_5278
 	ld a, $35
-	call Call_26be
+	call SpawnObject
 	jr c, Jump_08_5278
 	ld a, [wC1C3]
 	srl a
@@ -2761,7 +2761,7 @@ Jump_08_5248:
 	ld hl, wD069
 	add hl, de
 	ld [hl], $f4
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jr nz, Jump_08_5278
 	ld hl, wD159
@@ -2857,7 +2857,7 @@ Jump_08_52ee:
 	jr nc, Jump_08_530e
 	ld a, c
 	ld [wD2F2], a
-	ld a, [wC162]
+	ld a, [wArea]
 	ld [wC184], a
 	ld a, [wC182]
 	or $02
@@ -2927,9 +2927,9 @@ Data_08_564d:
 	INCBIN "data/bank_08_5371.bin", $2dc, $7e
 
 Func_08_56cb:
-	ld a, [wC162]
+	ld a, [wArea]
 	ldh [hFF97], a
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_08_56dc
 	ldh a, [hFF97]
@@ -3251,7 +3251,7 @@ Func_08_5904:
 Jump_08_5910:
 	push de
 	ld a, $26
-	call Call_26be
+	call SpawnObject
 	jr c, Jump_08_5956
 	push bc
 	push de
@@ -4034,9 +4034,9 @@ Data_08_5eb6:
 	db $00, $08, $00, $04, $00, $04, $00, $00, $00, $09, $00, $05
 
 Func_08_5ef2:
-	ld a, [wC162]
+	ld a, [wArea]
 	ldh [hFF99], a
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_08_5f03
 	ldh a, [hFF99]
@@ -4193,9 +4193,9 @@ Jump_08_6010:
 	ld [hl], $00
 	ret
 Jump_08_601d:
-	ld a, [wC162]
+	ld a, [wArea]
 	ldh [hFF97], a
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_08_602e
 	ldh a, [hFF97]
@@ -4584,7 +4584,7 @@ Data_08_63a5:
 	INCBIN "data/bank_08_62be.bin", $e7, $8
 
 Call_08_63ad:
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_08_63b8
 	ld hl, Data_08_63a2
@@ -4613,7 +4613,7 @@ Jump_08_63bb:
 	sla a
 	ld e, a
 	ld d, $00
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_08_63f2
 	ld hl, Data_08_6388
@@ -4666,13 +4666,13 @@ Data_08_645d:
 
 Call_08_646d:
 	push bc
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_08_648a
 	ld hl, Data_08_644c
 	ld de, $0000
 Jump_08_647a:
-	ld a, [wC162]
+	ld a, [wArea]
 	cp [hl]
 	jr z, Jump_08_64a0
 	inc hl
@@ -4685,7 +4685,7 @@ Jump_08_648a:
 	ld hl, Data_08_644f
 	ld de, $0000
 Jump_08_6490:
-	ld a, [wC162]
+	ld a, [wArea]
 	cp [hl]
 	jr z, Jump_08_64a0
 	inc hl
@@ -4698,7 +4698,7 @@ Jump_08_64a0:
 	ld a, e
 	ld [wD2E6], a
 	ld hl, Data_08_6457
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_08_64b0
 	ld hl, Data_08_645d
@@ -4789,7 +4789,7 @@ Jump_08_651f:
 	add a, $10
 	ldh [hFF98], a
 Jump_08_6549:
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_08_6554
 	ld hl, Data_08_6420

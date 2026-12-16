@@ -148,7 +148,7 @@ Jump_0201:
 	call Bankswitch
 Jump_0204:
 	call Call_07_4000
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jr nz, Jump_0256
 	ldh a, [hGameState]
@@ -274,7 +274,7 @@ Jump_02ea:
 	and a
 	jr z, Jump_02f5
 	ld a, $20
-	ld [wC162], a
+	ld [wArea], a
 Jump_02f5:
 	ld a, $0b
 	call Bankswitch
@@ -282,12 +282,12 @@ Jump_02f5:
 	call Call_03a4
 	call Call_036b
 	ld l, $34
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr z, Jump_030d
 	ld l, $62
 Jump_030d:
-	ld a, [wC162]
+	ld a, [wArea]
 	cp l
 	jr nz, Jump_031d
 	ld a, $10
@@ -297,10 +297,10 @@ Jump_030d:
 Jump_031d:
 	ld hl, wD2F8
 	ld [hl], $00
-	ld a, [wC166]
+	ld a, [wSecondQuest]
 	and a
 	jr nz, Jump_032f
-	ld a, [wC163]
+	ld a, [wLevel]
 	cp $12
 	jr c, Jump_0330
 Jump_032f:
@@ -334,7 +334,7 @@ Jump_0330:
 	ret
 
 Call_036b:
-	ldh a, [hFFC2]
+	ldh a, [hAreaFlags]
 	and $0f
 	cp $01
 	jr z, Jump_0377
@@ -379,15 +379,15 @@ Call_03b1:
 	call Call_03_4a86
 	ld a, $04
 	call Bankswitch
-	call Call_04_514d
-	call Call_375a
-	ld a, [wC283]
+	call CheckPipeIntro
+	call LoadArea
+	ld a, [wChallengeMode]
 	and a
 	jr z, Jump_03d0
-	call Call_37ae
+	call LoadChallengeOverlay
 Jump_03d0:
-	call Call_2a18
-	call Call_3593
+	call LoadEnemies
+	call DrawMapToBG
 	ld a, $03
 	call Bankswitch
 	ld a, [wC1EF]
@@ -404,15 +404,15 @@ Jump_03e5:
 	call Call_03_71c9
 	ld a, $04
 	call Bankswitch
-	call Call_04_514d
-	call Call_375a
-	ld a, [wC283]
+	call CheckPipeIntro
+	call LoadArea
+	ld a, [wChallengeMode]
 	and a
 	jr z, Jump_0409
-	call Call_37ae
+	call LoadChallengeOverlay
 Jump_0409:
-	call Call_2a18
-	call Call_3593
+	call LoadEnemies
+	call DrawMapToBG
 	ld a, $03
 	call Bankswitch
 Jump_0414:
@@ -474,22 +474,22 @@ Jump_0473:
 	ld [wC174], a
 	ld a, $0b
 	ldh [hGameState], a
-	call Call_03_769f
+	call TakeWarp
 	ld a, [wC181]
 	push af
-	call Call_375a
+	call LoadArea
 	pop af
 	ld [wC181], a
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	and a
 	jr z, Jump_04ac
-	call Call_37ae
+	call LoadChallengeOverlay
 Jump_04ac:
-	call Call_2a18
+	call LoadEnemies
 	ld a, $04
 	call Bankswitch
 	call Call_04_44a6
-	call Call_3593
+	call DrawMapToBG
 	call Call_036b
 	ld a, $03
 	call Bankswitch
@@ -583,7 +583,7 @@ Jump_0536:
 	call Bankswitch
 	call Call_03_4033
 	call Call_03_7981
-	ldh a, [hFFC2]
+	ldh a, [hAreaFlags]
 	and $0f
 	cp $02
 	jr nz, Jump_0593
@@ -907,8 +907,8 @@ Jump_07fe:
 	call Bankswitch
 	call Call_06_4cf8
 	xor a
-	ld [wC162], a
-	ld [wC163], a
+	ld [wArea], a
+	ld [wLevel], a
 	ld [wC1EF], a
 	ld [wC182], a
 	ld [wC1B3], a
@@ -919,7 +919,7 @@ Jump_07fe:
 	ld [wC410], a
 	ld [wC1CE], a
 	ld [wC1C5], a
-	ld [wC166], a
+	ld [wSecondQuest], a
 	ld a, $0b
 	call Bankswitch
 	call Call_0b_61ac
@@ -977,8 +977,8 @@ Jump_08b1:
 	call Bankswitch
 	call Call_06_4cf8
 	ld a, $3a
-	ld [wC162], a
-	ld [wC163], a
+	ld [wArea], a
+	ld [wLevel], a
 	xor a
 	ld [wC3E7], a
 	ld [wC38D], a
@@ -992,7 +992,7 @@ Jump_08b1:
 	inc a
 	ld [wDA6A], a
 	ld a, $02
-	ld [wC1A8], a
+	ld [wGameMode], a
 	ld a, $01
 	ld [wC0C1], a
 	ld a, $0b
@@ -1364,7 +1364,7 @@ Jump_0bcb:
 	call Call_13_66d9
 	ret
 Jump_0bd4:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_0be9
 	ld a, $06
@@ -1466,7 +1466,7 @@ Jump_0c8d:
 	ldh [rWY], a
 	ld a, [wC177]
 	ldh [rWX], a
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_0ca1
 	call Call_13cb
@@ -1714,7 +1714,7 @@ Call_0e4f:
 	ld b, $a0
 	ld de, $0020
 	ld c, $28
-	ld hl, wC1A8
+	ld hl, wGameMode
 	ld a, [hl]
 	cp $07
 	jr z, Jump_0e6e
@@ -2066,7 +2066,7 @@ Bankswitch:
 
 Call_10e4:
 	push hl
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_10fb
 	ldh a, [hFrameCounter]
@@ -2113,7 +2113,7 @@ Call_1124:
 	rl d
 	ld a, $12
 	ld [rROMB], a
-	ld hl, Data_12_4000
+	ld hl, Metatiles
 	add hl, de
 	ld a, h
 	ldh [hFF99], a
@@ -3227,7 +3227,7 @@ Call_1831:
 	ld [wC1F6], a
 	ld [wD2F4], a
 	ld hl, $1829
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_187f
 	cp $02
@@ -3303,7 +3303,7 @@ Jump_18c6:
 	ld hl, wD000
 	add hl, bc
 	inc [hl]
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	and a
 	jr z, Jump_18f0
 	ld de, $0000
@@ -3847,7 +3847,7 @@ Jump_1d12:
 	db $1a, $14, $06, $0c, $14, $08, $00, $80
 
 Call_1d21:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jr nz, Call_1d55
 	ld a, [wDA6A]
@@ -5061,7 +5061,7 @@ Jump_25ca:
 	ret
 
 Call_25cb:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_25f3
 	ld a, [wC174]
@@ -5097,7 +5097,7 @@ Call_25fd:
 	ld a, [wD2F4]
 	and a
 	jp z, Jump_26a7
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_2646
 	ld a, [wC1C1]
@@ -5202,7 +5202,7 @@ Call_26ba:
 	push af
 	jr Jump_26d5
 
-Call_26be:
+SpawnObject:
 	push bc
 	push af
 	ld de, $0000
@@ -5324,7 +5324,7 @@ Call_2769:
 	ld a, [hli]
 	ldh [hFFA1], a
 	ld a, [hl]
-	ldh [hFFA2], a
+	ldh [hObjectScreen], a
 	ld hl, wD2B2
 	add hl, bc
 	ld a, [hl]
@@ -5373,7 +5373,7 @@ Call_27bd:
 	ld a, [hli]
 	ldh [hFFA1], a
 	ld a, [hl]
-	ldh [hFFA2], a
+	ldh [hObjectScreen], a
 	ld hl, wD2B2
 	add hl, bc
 	ld a, [hl]
@@ -5461,7 +5461,7 @@ Jump_2824:
 	ld [hli], a
 	ldh a, [hFFA1]
 	ld [hli], a
-	ldh a, [hFFA2]
+	ldh a, [hObjectScreen]
 	ld [hl], a
 	call Call_28fd
 Jump_2860:
@@ -5573,7 +5573,7 @@ Call_28fd:
 	add a, $04
 	cp $a0
 	jr c, Jump_2916
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_2910
 	cp $02
@@ -5609,7 +5609,7 @@ Call_2920:
 	ld a, [wC1EE]
 	sbc a, $00
 	ldh [hFF99], a
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_296a
 	cp $02
@@ -5746,7 +5746,7 @@ Jump_2a13:
 	ret
 	db $2e, $36, $22, $38
 
-Call_2a18:
+LoadEnemies:
 	ld de, $0000
 	ld a, $00
 	ld [wD2D2], a
@@ -5767,7 +5767,7 @@ Jump_2a23:
 	call Call_2b9d
 	ld a, $03
 	call Call_2b9d
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_2a51
 	xor a
@@ -5778,19 +5778,19 @@ Jump_2a23:
 Jump_2a51:
 	ld a, $12
 	call Bankswitch
-	ld hl, Data_12_6b14
-	ld a, [wC160]
+	ld hl, LostEnemyPointers
+	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_2a70
 	ld a, $05
 	call Bankswitch
-	ld hl, Data_05_6687
-	ld a, [wC166]
+	ld hl, EnemyPointersSecondQuest
+	ld a, [wSecondQuest]
 	and a
 	jr nz, Jump_2a70
-	ld hl, Data_05_5217
+	ld hl, EnemyPointers
 Jump_2a70:
-	ld a, [wC162]
+	ld a, [wArea]
 	sla a
 	ld e, a
 	ld d, $00
@@ -5844,7 +5844,7 @@ Jump_2a9b:
 	ldh a, [hFF99]
 	ld [hl], a
 	pop hl
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	and a
 	jr z, Jump_2ac8
 Jump_2ac8:
@@ -5912,7 +5912,7 @@ Jump_2b16:
 	ldh [hFFA6], a
 	pop de
 	push de
-	call Call_2ce2
+	call SpawnEnemyColumn
 	pop de
 	ld a, $01
 	add a, e
@@ -5940,13 +5940,13 @@ Jump_2b5a:
 	jr nc, Jump_2b96
 	ld hl, wC183
 	add hl, bc
-	ld a, [wC162]
+	ld a, [wArea]
 	cp [hl]
 	jr nz, Jump_2b96
 	ld hl, $2a14
 	add hl, bc
 	ld a, [hl]
-	call Call_26be
+	call SpawnObject
 	jr c, Jump_2b96
 	ld hl, wD000
 	add hl, de
@@ -5985,10 +5985,10 @@ Call_2bae:
 	jr nz, Jump_2bd0
 	ret
 Jump_2bba:
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	ret z
-	ld a, [wC162]
+	ld a, [wArea]
 	cp $0c
 	jr nz, Jump_2bcb
 	ldh a, [hFFB9]
@@ -5999,10 +5999,10 @@ Jump_2bcb:
 	ld [wC182], a
 	ret
 Jump_2bd0:
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	ret z
-	ld a, [wC162]
+	ld a, [wArea]
 	cp $18
 	jr z, Jump_2bcb
 	cp $1f
@@ -6018,10 +6018,10 @@ Call_2be1:
 	ret
 	db $20, $07, $50, $0c, $50, $08
 Jump_2bf3:
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_2c0e
-	ld a, [wC162]
+	ld a, [wArea]
 	cp $14
 	jr z, Jump_2c06
 	ldh a, [hFFB9]
@@ -6052,11 +6052,11 @@ Jump_2c10:
 	ret
 	db $ac, $d7, $ac, $d7, $ac, $d8
 Jump_2c2b:
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_2c43
 	call Call_2c52
-	ld a, [wC162]
+	ld a, [wArea]
 	cp $06
 	jr nz, Jump_2c3f
 	ld c, $00
@@ -6065,7 +6065,7 @@ Jump_2c3f:
 	ld c, $02
 	jr Jump_2c73
 Jump_2c43:
-	ld a, [wC162]
+	ld a, [wArea]
 	cp $06
 	ret z
 	push af
@@ -6161,11 +6161,11 @@ Call_2c88:
 	ld a, $00
 	ldh [hFFA6], a
 	pop de
-	call Call_2ce2
+	call SpawnEnemyColumn
 Jump_2ce1:
 	ret
 
-Call_2ce2:
+SpawnEnemyColumn:
 	ld b, $02
 	ld a, d
 	and a
@@ -6193,7 +6193,7 @@ Jump_2cfd:
 	ld e, [hl]
 	ld a, $00
 	ldh [rSVBK], a
-	ld a, [wC166]
+	ld a, [wSecondQuest]
 	and a
 	jr z, Jump_2d15
 	ld a, e
@@ -6202,7 +6202,7 @@ Jump_2cfd:
 	ld e, $31
 Jump_2d15:
 	ld a, e
-	call Call_26be
+	call SpawnObject
 	jr c, Jump_2d37
 	ld a, $01
 	ld hl, wD000
@@ -6238,7 +6238,7 @@ Jump_2d3c:
 	ret
 
 Call_2d4e:
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	and a
 	jr nz, Jump_2d61
 	ld a, [wC17F]
@@ -6256,7 +6256,7 @@ Jump_2d61:
 Call_2d66:
 	ld a, $24
 	ldh [hFFF3], a
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_2d86
 	cp $07
@@ -6764,7 +6764,7 @@ Jump_3163:
 	pop af
 	reti
 
-Call_316b:
+ClearLevelMap:
 	ld a, $06
 	ldh [rSVBK], a
 	ld b, $02
@@ -6788,7 +6788,7 @@ Jump_3178:
 	ldh [rSVBK], a
 	ld de, $000c
 Jump_318f:
-	ld hl, wD2FA
+	ld hl, wWarpRecords
 	add hl, de
 	ld [hl], $ff
 	dec e
@@ -6800,11 +6800,11 @@ Jump_318f:
 	jr nz, Jump_318f
 	ret
 
-Call_319e:
+DrawAreaData:
 	ld a, $00
-	ldh [hFFA2], a
+	ldh [hObjectScreen], a
 	ld a, [de]
-	ld [wC161], a
+	ld [wAreaLastScreen], a
 	ldh [hFFA1], a
 	ld a, $06
 	ldh [rSVBK], a
@@ -6831,13 +6831,13 @@ Jump_31b4:
 	ldh [rSVBK], a
 	ld h, $d0
 Jump_31cc:
-	ld a, [wC161]
+	ld a, [wAreaLastScreen]
 	cp b
 	jp nc, Jump_31b2
 	inc de
 	ld a, [de]
-	ldh [hFFC2], a
-	ld a, [wC1A8]
+	ldh [hAreaFlags], a
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_31e2
 	cp $02
@@ -6851,7 +6851,7 @@ Jump_31e2:
 Jump_31ea:
 	ld a, $00
 	ldh [rSVBK], a
-	ld hl, wD2FA
+	ld hl, wWarpRecords
 	inc de
 Jump_31f2:
 	ld a, [de]
@@ -6881,17 +6881,17 @@ Jump_3205:
 	ldh [rSVBK], a
 	ld b, $00
 	ld hl, wD004
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_3229
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_322b
 Jump_3229:
 	dec hl
 	dec hl
 Jump_322b:
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	cp $01
 	jr z, Jump_3237
 	ld a, $70
@@ -6919,16 +6919,16 @@ Jump_3242:
 	ldh [rSVBK], a
 	ld h, $d0
 Jump_3250:
-	ld a, [wC161]
+	ld a, [wAreaLastScreen]
 	cp b
 	jr nc, Jump_322b
 	ld a, $00
 	ldh [rSVBK], a
 	ret
 Jump_325b:
-	ldh a, [hFFA2]
+	ldh a, [hObjectScreen]
 	inc a
-	ldh [hFFA2], a
+	ldh [hObjectScreen], a
 	cp $10
 	jr nz, Jump_3205
 	ldh a, [rSVBK]
@@ -6948,7 +6948,8 @@ Jump_327a:
 	ldh a, [hFFA3]
 	and $7f
 	rst $00
-JumpTable_327f:
+
+AreaObjectJumpTable:
 	dw Jump_32c8
 	dw Jump_3373
 	dw Jump_33b9
@@ -6965,7 +6966,7 @@ JumpTable_327f:
 	dw Jump_353e
 Jump_329b:
 	pop de
-	call Call_3568
+	call GetObjectAddress
 	inc de
 	ldh a, [hFFA3]
 	and $3f
@@ -6976,12 +6977,12 @@ Jump_32a5:
 	jp z, Jump_3205
 	ld a, [de]
 	ld [hli], a
-	call Call_3587
+	call WrapToNextScreen
 	dec b
 	jr Jump_32a5
 Jump_32b2:
 	pop de
-	call Call_3568
+	call GetObjectAddress
 	inc de
 	ldh a, [hFFA3]
 	and $3f
@@ -6990,16 +6991,16 @@ Jump_32bc:
 	ld a, b
 	and a
 	jp z, Jump_3205
-	call Call_357c
+	call PutMetatileDown
 	dec b
 	jp Jump_32bc
 Jump_32c8:
 	pop de
-	call Call_32cf
+	call DrawPipe
 	jp Jump_3205
 
-Call_32cf:
-	call Call_3568
+DrawPipe:
+	call GetObjectAddress
 	inc de
 	ld a, [de]
 	ldh [hFFA6], a
@@ -7008,7 +7009,7 @@ Call_32cf:
 Jump_32da:
 	ld b, $02
 Jump_32dc:
-	call Call_357c
+	call PutMetatileDown
 	inc de
 	ldh a, [hFFA6]
 	ld c, a
@@ -7016,7 +7017,7 @@ Jump_32e3:
 	ld a, c
 	cp $00
 	jr z, Jump_32ee
-	call Call_357c
+	call PutMetatileDown
 	dec c
 	jr Jump_32e3
 Jump_32ee:
@@ -7024,7 +7025,7 @@ Jump_32ee:
 	jr z, Jump_3307
 	push bc
 	inc hl
-	call Call_3587
+	call WrapToNextScreen
 	ldh a, [hFFA6]
 	inc a
 	ld c, a
@@ -7042,11 +7043,11 @@ Jump_3307:
 	ret
 Jump_3309:
 	pop de
-	call Call_3310
+	call DrawEnterablePipe
 	jp Jump_3205
 
-Call_3310:
-	call Call_3568
+DrawEnterablePipe:
+	call GetObjectAddress
 	inc de
 	ld a, [de]
 	ldh [hFFA6], a
@@ -7055,11 +7056,11 @@ Call_3310:
 	jr Jump_32da
 Jump_331d:
 	pop de
-	call Call_3324
+	call DrawSidewaysPipe
 	jp Jump_3205
 
-Call_3324:
-	call Call_3568
+DrawSidewaysPipe:
+	call GetObjectAddress
 	inc de
 	ld a, [de]
 	ldh [hFFA5], a
@@ -7067,7 +7068,7 @@ Call_3324:
 	ld de, $3ea7
 	ld b, $00
 Jump_3331:
-	call Call_357c
+	call PutMetatileDown
 	inc de
 	ld a, [de]
 	ld [hl], a
@@ -7086,7 +7087,7 @@ Jump_3345:
 	ld bc, hFFF0
 	add hl, bc
 	inc hl
-	call Call_3587
+	call WrapToNextScreen
 	pop bc
 	jr Jump_3331
 Jump_3351:
@@ -7094,22 +7095,22 @@ Jump_3351:
 	ret
 Jump_3353:
 	pop de
-	call Call_335a
+	call DrawPipeJoint
 	jp Jump_3205
 
-Call_335a:
-	call Call_3568
+DrawPipeJoint:
+	call GetObjectAddress
 	inc de
 	ld a, [de]
 	ld b, a
 	push de
 	ld de, $3eab
 Jump_3364:
-	call Call_357c
+	call PutMetatileDown
 	dec b
 	jr nz, Jump_3364
 	inc de
-	call Call_357c
+	call PutMetatileDown
 	inc de
 	ld a, [de]
 	ld [hl], a
@@ -7117,17 +7118,17 @@ Jump_3364:
 	ret
 Jump_3373:
 	pop de
-	call Call_337a
+	call DrawCloud
 	jp Jump_3205
 
-Call_337a:
-	call Call_3568
+DrawCloud:
+	call GetObjectAddress
 	inc de
 	ld a, [de]
 	ldh [hFFA5], a
 	push de
 	ld de, $3eae
-	call Call_357c
+	call PutMetatileDown
 	inc de
 	ld a, [de]
 	ld [hl], a
@@ -7135,13 +7136,13 @@ Call_337a:
 	ld bc, hFFF0
 	add hl, bc
 	inc hl
-	call Call_3587
+	call WrapToNextScreen
 	ldh a, [hFFA5]
 	ld b, a
 Jump_3397:
 	ld c, $02
 Jump_3399:
-	call Call_357c
+	call PutMetatileDown
 	inc de
 	dec c
 	jr nz, Jump_3399
@@ -7149,7 +7150,7 @@ Jump_3399:
 	ld bc, hFFE0
 	add hl, bc
 	inc hl
-	call Call_3587
+	call WrapToNextScreen
 	pop bc
 	dec b
 	jr z, Jump_33b1
@@ -7157,7 +7158,7 @@ Jump_3399:
 	dec de
 	jr Jump_3397
 Jump_33b1:
-	call Call_357c
+	call PutMetatileDown
 	inc de
 	ld a, [de]
 	ld [hl], a
@@ -7165,11 +7166,11 @@ Jump_33b1:
 	ret
 Jump_33b9:
 	pop de
-	call Call_33c0
+	call DrawBush
 	jp Jump_3205
 
-Call_33c0:
-	call Call_3568
+DrawBush:
+	call GetObjectAddress
 	inc de
 	ld a, [de]
 	ldh [hFFA5], a
@@ -7177,14 +7178,14 @@ Call_33c0:
 	ld de, $3eb4
 	ld a, [de]
 	ld [hli], a
-	call Call_3587
+	call WrapToNextScreen
 	inc de
 	ldh a, [hFFA5]
 	ld b, a
 Jump_33d4:
 	ld a, [de]
 	ld [hli], a
-	call Call_3587
+	call WrapToNextScreen
 	dec b
 	jr nz, Jump_33d4
 	inc de
@@ -7194,11 +7195,11 @@ Jump_33d4:
 	ret
 Jump_33e1:
 	pop de
-	call Call_33e8
+	call DrawHill
 	jp Jump_3205
 
-Call_33e8:
-	call Call_3568
+DrawHill:
+	call GetObjectAddress
 	inc de
 	ld a, [de]
 	ldh [hFFA5], a
@@ -7227,7 +7228,7 @@ Call_33e8:
 Jump_3411:
 	ld c, $02
 Jump_3413:
-	call Call_357c
+	call PutMetatileDown
 	inc de
 	dec c
 	jr nz, Jump_3413
@@ -7238,7 +7239,7 @@ Jump_3413:
 	ld bc, hFFE0
 	add hl, bc
 	inc hl
-	call Call_3587
+	call WrapToNextScreen
 	pop bc
 	jr Jump_3411
 Jump_342a:
@@ -7257,7 +7258,7 @@ Jump_342a:
 Jump_343a:
 	ld c, $03
 Jump_343c:
-	call Call_357c
+	call PutMetatileDown
 	inc de
 	dec c
 	jr nz, Jump_343c
@@ -7267,7 +7268,7 @@ Jump_343c:
 	ld bc, hFFD0
 	add hl, bc
 	inc hl
-	call Call_3587
+	call WrapToNextScreen
 	pop bc
 	jr Jump_343a
 Jump_3452:
@@ -7275,11 +7276,11 @@ Jump_3452:
 	ret
 Jump_3454:
 	pop de
-	call Call_345b
+	call DrawTreetop
 	jp Jump_3205
 
-Call_345b:
-	call Call_3568
+DrawTreetop:
+	call GetObjectAddress
 	inc de
 	ld a, [de]
 	ldh [hFFA5], a
@@ -7294,25 +7295,25 @@ Call_345b:
 	ld de, $3ec6
 	ld a, [de]
 	ld [hli], a
-	call Call_3587
+	call WrapToNextScreen
 	inc de
 	ldh a, [hFFA5]
 	ld b, a
 Jump_347b:
-	call Call_357c
+	call PutMetatileDown
 	inc de
 	ldh a, [hFFA4]
 	ld c, a
 	and c
 Jump_3483:
 	jr z, Jump_348b
-	call Call_357c
+	call PutMetatileDown
 	dec c
 	jr Jump_3483
 Jump_348b:
 	push bc
 	inc hl
-	call Call_3587
+	call WrapToNextScreen
 	ldh a, [hFFA4]
 	inc a
 	ld c, a
@@ -7335,17 +7336,17 @@ Jump_34a4:
 	ret
 Jump_34a9:
 	pop de
-	call Call_34b0
+	call DrawTallTree
 	jp Jump_3205
 
-Call_34b0:
-	call Call_3568
+DrawTallTree:
+	call GetObjectAddress
 	inc de
 	push de
 	ld de, $3eca
 	ld b, $03
 Jump_34ba:
-	call Call_357c
+	call PutMetatileDown
 	inc de
 	dec b
 	jr nz, Jump_34ba
@@ -7353,15 +7354,15 @@ Jump_34ba:
 	ret
 Jump_34c3:
 	pop de
-	call Call_34ca
+	call DrawShortTree
 	jp Jump_3205
 
-Call_34ca:
-	call Call_3568
+DrawShortTree:
+	call GetObjectAddress
 	inc de
 	push de
 	ld de, $3ecd
-	call Call_357c
+	call PutMetatileDown
 	inc de
 	ld a, [de]
 	ld [hl], a
@@ -7369,15 +7370,15 @@ Call_34ca:
 	ret
 Jump_34da:
 	pop de
-	call Call_34e1
+	call DrawBillBlaster
 	jp Jump_3205
 
-Call_34e1:
-	call Call_3568
+DrawBillBlaster:
+	call GetObjectAddress
 	inc de
 	push de
 	ld de, $3ecf
-	call Call_357c
+	call PutMetatileDown
 	inc de
 	ld a, [de]
 	ld [hl], a
@@ -7385,11 +7386,11 @@ Call_34e1:
 	ret
 Jump_34f1:
 	pop de
-	call Call_34f8
+	call DrawPulleyRope
 	jp Jump_3205
 
-Call_34f8:
-	call Call_3568
+DrawPulleyRope:
+	call GetObjectAddress
 	inc de
 	ld a, [de]
 	ld b, a
@@ -7398,11 +7399,11 @@ Call_34f8:
 	ld a, [de]
 	ld [hli], a
 	inc de
-	call Call_3587
+	call WrapToNextScreen
 Jump_3508:
 	ld a, [de]
 	ld [hli], a
-	call Call_3587
+	call WrapToNextScreen
 	dec b
 	jr nz, Jump_3508
 	inc de
@@ -7412,11 +7413,11 @@ Jump_3508:
 	ret
 Jump_3515:
 	pop de
-	call Call_351c
+	call DrawMushroomTop
 	jp Jump_3205
 
-Call_351c:
-	call Call_3568
+DrawMushroomTop:
+	call GetObjectAddress
 	inc de
 	ld a, [de]
 	ldh [hFFA5], a
@@ -7424,13 +7425,13 @@ Call_351c:
 	ld de, $3ed4
 	ld a, [de]
 	ld [hli], a
-	call Call_3587
+	call WrapToNextScreen
 	inc de
 	ldh a, [hFFA5]
 	ld b, a
 	ld a, [de]
 	ld [hli], a
-	call Call_3587
+	call WrapToNextScreen
 	dec b
 	jp nz, Jump_33d4
 	inc de
@@ -7440,11 +7441,11 @@ Call_351c:
 	ret
 Jump_353e:
 	pop de
-	call Call_3545
+	call DrawMushroomStem
 	jp Jump_3205
 
-Call_3545:
-	call Call_3568
+DrawMushroomStem:
+	call GetObjectAddress
 	inc de
 	push de
 	ldh a, [hFFA4]
@@ -7455,22 +7456,22 @@ Call_3545:
 	sub b
 	ld b, a
 	ld de, $3ed7
-	call Call_357c
+	call PutMetatileDown
 	inc de
 	ld a, b
 	and a
 Jump_355e:
 	jr z, Jump_3566
-	call Call_357c
+	call PutMetatileDown
 	dec b
 	jr Jump_355e
 Jump_3566:
 	pop de
 	ret
 
-Call_3568:
+GetObjectAddress:
 	ld hl, wD000
-	ldh a, [hFFA2]
+	ldh a, [hObjectScreen]
 	and $0f
 	ld b, a
 	ld c, $00
@@ -7483,7 +7484,7 @@ Call_3568:
 	add hl, bc
 	ret
 
-Call_357c:
+PutMetatileDown:
 	ld a, [de]
 	ld [hl], a
 	ld a, l
@@ -7494,7 +7495,7 @@ Call_357c:
 	ld h, a
 	ret
 
-Call_3587:
+WrapToNextScreen:
 	ld a, l
 	and $0f
 	jr nz, Jump_3592
@@ -7505,7 +7506,7 @@ Call_3587:
 Jump_3592:
 	ret
 
-Call_3593:
+DrawMapToBG:
 	ld a, $06
 	ldh [rSVBK], a
 	ld hl, $9800
@@ -7537,7 +7538,7 @@ Jump_35be:
 	push hl
 	ld a, $12
 	call Bankswitch
-	ld hl, Data_12_4000
+	ld hl, Metatiles
 	ld a, [de]
 	ld c, a
 	cp $3f
@@ -7715,7 +7716,7 @@ Jump_36ca:
 	ld a, $12
 	ld [rROMB], a
 	ld a, $10
-	ldh [hFFA2], a
+	ldh [hObjectScreen], a
 Jump_36da:
 	push hl
 	ld a, [hl]
@@ -7736,7 +7737,7 @@ Jump_36eb:
 	rl b
 	sla c
 	rl b
-	ld hl, Data_12_4000
+	ld hl, Metatiles
 	add hl, bc
 	ldh a, [hFFC8]
 	sla a
@@ -7762,10 +7763,10 @@ Jump_3709:
 	ld a, l
 	add a, $10
 	ld l, a
-	ldh a, [hFFA2]
+	ldh a, [hObjectScreen]
 	dec a
 Jump_3720:
-	ldh [hFFA2], a
+	ldh [hObjectScreen], a
 	jr nz, Jump_36da
 	ld a, $00
 	ldh [rSVBK], a
@@ -7806,9 +7807,9 @@ Jump_373d:
 	ldh [hFFC8], a
 	ret
 
-Call_375a:
-	call Call_316b
-	ld a, [wC162]
+LoadArea:
+	call ClearLevelMap
+	ld a, [wArea]
 	ld c, a
 	ld b, $00
 	ld l, c
@@ -7818,17 +7819,17 @@ Call_375a:
 	add hl, bc
 	ld c, l
 	ld b, h
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_377c
 	ld a, $10
 	call Bankswitch
-	ld hl, Data_10_6d02
+	ld hl, AreaPointers
 	jr Jump_3784
 Jump_377c:
 	ld a, $0d
 	call Bankswitch
-	ld hl, Data_0d_7bb7
+	ld hl, LostAreaPointers
 Jump_3784:
 	add hl, bc
 	ld e, [hl]
@@ -7837,7 +7838,7 @@ Jump_3784:
 	inc hl
 	ld a, [hl]
 	call Bankswitch
-	call Call_319e
+	call DrawAreaData
 	ld a, $00
 	ldh [hFFC8], a
 	ldh a, [hFFB8]
@@ -7854,24 +7855,24 @@ Jump_3784:
 	ld [wC181], a
 	ret
 
-Call_37ae:
-	ld a, [wC162]
+LoadChallengeOverlay:
+	ld a, [wArea]
 	sla a
 	ld c, a
 	ld b, $00
 	ld a, $12
 	call Bankswitch
-	ld hl, Data_12_4b21
+	ld hl, ChallengeOverlayPointers
 	add hl, bc
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-	call Call_37c6
+	call DrawOverlayObjects
 	ret
 
-Call_37c6:
+DrawOverlayObjects:
 	ld a, $00
-	ldh [hFFA2], a
+	ldh [hObjectScreen], a
 	ld a, $06
 	ldh [rSVBK], a
 Jump_37ce:
@@ -7885,7 +7886,7 @@ Jump_37ce:
 	bit 6, a
 	jr nz, Jump_37f4
 	pop de
-	call Call_3568
+	call GetObjectAddress
 	inc de
 	ldh a, [hFFA3]
 	and $3f
@@ -7893,19 +7894,19 @@ Jump_37ce:
 Jump_37e9:
 	ld a, [de]
 	ld [hli], a
-	call Call_3587
+	call WrapToNextScreen
 	dec b
 	jr nz, Jump_37e9
 	jp Jump_389e
 Jump_37f4:
 	pop de
-	call Call_3568
+	call GetObjectAddress
 	inc de
 	ldh a, [hFFA3]
 	and $3f
 	ld b, a
 Jump_37fe:
-	call Call_357c
+	call PutMetatileDown
 	dec b
 	jr nz, Jump_37fe
 	jp Jump_389e
@@ -7913,7 +7914,8 @@ Jump_3807:
 	ldh a, [hFFA3]
 	and $7f
 	rst $00
-JumpTable_380c:
+
+OverlayObjectJumpTable:
 	dw Jump_382c
 	dw Jump_3832
 	dw Jump_3838
@@ -7932,77 +7934,77 @@ JumpTable_380c:
 	dw Jump_388b
 Jump_382c:
 	pop de
-	call Call_32cf
+	call DrawPipe
 	jr Jump_389e
 Jump_3832:
 	pop de
-	call Call_337a
+	call DrawCloud
 	jr Jump_389e
 Jump_3838:
 	pop de
-	call Call_33c0
+	call DrawBush
 	jr Jump_389e
 Jump_383e:
 	pop de
-	call Call_33e8
+	call DrawHill
 	jr Jump_389e
 Jump_3844:
 	pop de
-	call Call_3324
+	call DrawSidewaysPipe
 	jr Jump_389e
 Jump_384a:
 	pop de
-	call Call_335a
+	call DrawPipeJoint
 	jr Jump_389e
 Jump_3850:
 	pop de
-	call Call_345b
+	call DrawTreetop
 	jr Jump_389e
 Jump_3856:
 	pop de
-	call Call_3310
+	call DrawEnterablePipe
 	jr Jump_389e
 Jump_385c:
 	pop de
-	call Call_34b0
+	call DrawTallTree
 	jr Jump_389e
 Jump_3862:
 	pop de
-	call Call_34ca
+	call DrawShortTree
 	jr Jump_389e
 Jump_3868:
 	pop de
-	call Call_34e1
+	call DrawBillBlaster
 	jr Jump_389e
 Jump_386e:
 	pop de
-	call Call_34f8
+	call DrawPulleyRope
 	jr Jump_389e
 Jump_3874:
 	pop de
-	call Call_351c
+	call DrawMushroomTop
 	jr Jump_389e
 Jump_387a:
 	pop de
-	call Call_3545
+	call DrawMushroomStem
 	jr Jump_389e
 Jump_3880:
 	pop de
-	call Call_3568
+	call GetObjectAddress
 	inc de
 	push de
 	ld de, $3ed9
 	jr Jump_3894
 Jump_388b:
 	pop de
-	call Call_3568
+	call GetObjectAddress
 	inc de
 	push de
 	ld de, $3edc
 Jump_3894:
 	ld b, $03
 Jump_3896:
-	call Call_357c
+	call PutMetatileDown
 	inc de
 	dec b
 	jr nz, Jump_3896
@@ -8012,16 +8014,16 @@ Jump_389e:
 	jp Jump_37ce
 Jump_38a2:
 	inc de
-	ldh a, [hFFA2]
+	ldh a, [hObjectScreen]
 	inc a
-	ldh [hFFA2], a
+	ldh [hObjectScreen], a
 	ld b, a
 	cp $10
 	jr nz, Jump_38b1
 	ld a, $07
 	ldh [rSVBK], a
 Jump_38b1:
-	ld a, [wC161]
+	ld a, [wAreaLastScreen]
 	cp b
 	jp nz, Jump_37ce
 	ld a, $00
@@ -8057,7 +8059,7 @@ Jump_38d2:
 	inc [hl]
 	ret
 Jump_38f8:
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	cp $01
 	jr z, Jump_390e
 	ld a, [wC1B7]
@@ -8070,7 +8072,7 @@ Jump_390e:
 	ld a, $11
 	call Bankswitch
 	call Call_11_61ad
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	cp $01
 	jr z, Jump_396c
 	ldh a, [hJoypadPressed]
@@ -8089,7 +8091,7 @@ Jump_392f:
 	jr z, Jump_3949
 	ld a, [wC1AF]
 	ld [wC1CE], a
-	ld hl, wC163
+	ld hl, wLevel
 	inc [hl]
 	xor a
 	ld [wC1B7], a
@@ -8101,8 +8103,8 @@ Jump_3949:
 	ld [wC1B7], a
 	ld a, $01
 	ld [wC1B8], a
-	ld a, [wC163]
-	ld [wC162], a
+	ld a, [wLevel]
+	ld [wArea], a
 	ld a, $03
 	ld de, $0008
 	call Call_10b2
@@ -8125,7 +8127,7 @@ Jump_397c:
 	ld a, $03
 	ld de, $0008
 	call Call_10b2
-	ld a, [wC163]
+	ld a, [wLevel]
 	sla a
 	ld c, a
 	ld b, $00
@@ -8180,8 +8182,8 @@ Jump_39e2:
 	ld a, $03
 	ld de, $0008
 	call Call_10b2
-	ld a, [wC162]
-	ld [wC163], a
+	ld a, [wArea]
+	ld [wLevel], a
 	ld a, $06
 	ldh [hGameState], a
 	ret
@@ -8214,12 +8216,12 @@ Call_39f5:
 	ds 21, $f4
 
 Call_3a80:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $02
 	jr z, Jump_3a9c
 	cp $07
 	jr z, Jump_3a9c
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	cp $01
 	jr z, Jump_3a97
 	ld de, $3a20
@@ -8289,7 +8291,7 @@ Jump_3af4:
 
 Call_3aff:
 	call Call_3cef
-	ld a, [wC283]
+	ld a, [wChallengeMode]
 	cp $01
 	jr z, Jump_3b3c
 	ld hl, wC10B
@@ -8297,15 +8299,15 @@ Call_3aff:
 	ld a, [wC170]
 	and a
 	jr nz, Jump_3b33
-	ld a, [wC160]
+	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_3b24
-	ld a, [wC162]
+	ld a, [wArea]
 	cp $34
 	jr z, Jump_3b33
 	jr Jump_3b2b
 Jump_3b24:
-	ld a, [wC162]
+	ld a, [wArea]
 	cp $62
 	jr z, Jump_3b33
 Jump_3b2b:
@@ -8376,7 +8378,7 @@ Jump_3b90:
 	ld a, [wC170]
 	and a
 	jr nz, Jump_3ba4
-	ld a, [wC162]
+	ld a, [wArea]
 	cp $34
 	jr z, Jump_3ba4
 	ld hl, wC111
@@ -8400,7 +8402,7 @@ Call_3bbb:
 	ld hl, wC10B
 	call Call_3d0d
 Jump_3bcd:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_3bd9
 	ld hl, wC581
@@ -8431,7 +8433,7 @@ Jump_3bdc:
 	ret
 Jump_3bf9:
 	dec hl
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_3c06
 	ld bc, wC501
@@ -8495,7 +8497,7 @@ Jump_3c4a:
 	sub b
 	ld b, a
 Jump_3c4e:
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_3c77
 	ld a, [wC589]
@@ -8548,7 +8550,7 @@ Jump_3c87:
 	inc a
 	add a, c
 	ld c, a
-	ld a, [wC1A8]
+	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_3cb3
 	ld de, $3bb9
