@@ -86,6 +86,7 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 | --- | --- | ---: | --- |
 | Labelled | `############........` | 62.0% | 649,754 of 1,048,576 ROM bytes have a known role |
 | Named | `####################` | 100.0% | 1,153 of 1,153 routines have real names |
+| RAM named | `###.................` | 14.8% | 181 of 1,223 RAM addresses the code uses have real names |
 | Decoded | `########............` | 42.4% | 296,246 of 698,706 data bytes are in a documented format |
 
 <!-- progress:end -->
@@ -96,6 +97,8 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
   seen in VRAM, data in a decoded format, the cartridge header, and padding.
 * **Named:** routines with a real name in `tools/symbols.txt`, out of all call targets and traced
   routines.
+* **RAM named:** RAM addresses (WRAM, HRAM and the SRAM save data) used by the code that
+  have a real name in `tools/symbols.txt`.
 * **Decoded:** data (everything except code, header and padding) in a documented format that a
   tool here can read: the graphics, and the level data (areas, warps, objects, Challenge
   overlays, enemy lists and metatiles) that `tools/levels.py` reads.

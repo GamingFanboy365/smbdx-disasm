@@ -1,10 +1,12 @@
-"""Progress tracker: three percentages, written into README.md by `make disasm`.
+"""Progress tracker: four percentages, written into README.md by `make disasm`.
 
 * Labelled -- share of the ROM whose role is known: code, tables the code
   points at, graphics seen in VRAM, data in a decoded format, the cartridge
   header, and padding (runs of 64+ identical $00/$ff bytes).
 * Named -- share of routines (call targets and traced code with no direct
   reference) that have a real name in tools/symbols.txt.
+* RAM named -- share of the RAM addresses (WRAM, HRAM, SRAM) referenced by
+  the code that have a real name in tools/symbols.txt.
 * Decoded -- share of the data (everything except code, header and padding)
   that is in a documented format a tool can read: graphics (PNG) and the
   formats listed in DECODERS.
@@ -106,6 +108,8 @@ def render(s):
          '{:,} of {:,} ROM bytes have a known role'.format(s['known'], s['rom'])),
         ('Named', pct(s['named'], s['routines']),
          '{:,} of {:,} routines have real names'.format(s['named'], s['routines'])),
+        ('RAM named', pct(s['ram_named'], s['ram']),
+         '{:,} of {:,} RAM addresses the code uses have real names'.format(s['ram_named'], s['ram'])),
         ('Decoded', pct(s['data_decoded'], s['data']),
          '{:,} of {:,} data bytes are in a documented format'.format(s['data_decoded'], s['data'])),
     ]

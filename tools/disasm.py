@@ -867,6 +867,7 @@ def main():
         entries.append((v, 'Call'))
     d.analyze(entries)
     d.compute_emittable()
+    stats = None
     if gfx_path:
         import gzip
         opener = gzip.open if gfx_path.endswith('.gz') else open
@@ -878,11 +879,6 @@ def main():
         if os.path.exists(readme):
             import progress
             stats = progress.compute(d, regions)
-            progress.update_readme(readme, stats)
-            print('progress: labelled {:.1f}%, named {:.1f}%, decoded {:.1f}%'.format(
-                progress.pct(stats['known'], stats['rom']),
-                progress.pct(stats['named'], stats['routines']),
-                progress.pct(stats['data_decoded'], stats['data'])))
 
     os.makedirs(os.path.join(outdir, 'src'), exist_ok=True)
     bank_files = []
@@ -898,6 +894,19 @@ def main():
     with open(os.path.join(outdir, 'src', 'ram.asm'), 'w') as f:
         f.write('; RAM addresses referenced by the code (auto-generated names)\n\n')
         f.write('\n'.join(d.emit_ram()) + '\n')
+
+    if stats is not None:
+        # RAM names are counted once the code has been written out, since
+        # that is when the RAM references are collected.
+        ram_names = d.symbols.get('ram', {})
+        stats['ram'] = len(d.ram_refs)
+        stats['ram_named'] = sum(1 for v in d.ram_refs if v in ram_names)
+        progress.update_readme(readme, stats)
+        print('progress: labelled {:.1f}%, named {:.1f}%, RAM {:.1f}%, decoded {:.1f}%'.format(
+            progress.pct(stats['known'], stats['rom']),
+            progress.pct(stats['named'], stats['routines']),
+            progress.pct(stats['ram_named'], stats['ram']),
+            progress.pct(stats['data_decoded'], stats['data'])))
 
     code = sum(1 for k in d.kind if k in (CODE, CODE_CONT))
     data = sum(1 for k in d.kind if k == DATA)
