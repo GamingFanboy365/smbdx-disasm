@@ -1680,7 +1680,6 @@ Jump_0d97:
 	ld [hli], a
 	ld a, $05
 	ld [hl], a
-Jump_0dd0:
 	xor a
 	ld [wHDMATileSrc], a
 	ld [wHDMATileSrcHi], a
@@ -3596,7 +3595,7 @@ Jump_1a0f:
 	sla a
 	ld e, a
 	ld d, $00
-	ld hl, Data_05_6727
+	ld hl, DefeatedObjectSpritePointers
 	add hl, de
 	ld a, [hli]
 	ld e, a
@@ -3767,7 +3766,6 @@ Jump_1bfc:
 	call GetBlockCollision
 	pop de
 	ld hl, hTemp8
-Jump_1c30:
 	sla [hl]
 	inc e
 	ld a, e
@@ -7849,7 +7847,6 @@ Jump_3709:
 	ld l, a
 	ldh a, [hObjectScreen]
 	dec a
-Jump_3720:
 	ldh [hObjectScreen], a
 	jr nz, Jump_36da
 	ld a, $00

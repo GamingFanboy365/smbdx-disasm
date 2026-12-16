@@ -11,7 +11,8 @@ EnemyPointers:
 
 EnemyPointersSecondQuest:
 	INCBIN "data/bank_05_4001.bin", $2686, $a0
-Data_05_6727:
+
+DefeatedObjectSpritePointers:
 	INCBIN "data/bank_05_4001.bin", $2726, $ca
 
 ObjectProperties0:

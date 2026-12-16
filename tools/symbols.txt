@@ -3099,3 +3099,19 @@
 11:57b9 UnusedChallengeMenuSetup      ; unreferenced: sets up a Challenge menu state (nothing jumps here)
 0b:5ec9 BooDialogUnreachableTail     ; unreachable code after a ret
 04:69d5 CongratsUnreachableTail      ; unreachable code after CongratulationsScreen's ret
+
+; unused and unreachable code found while mapping the data
+02:486b DrawSpinningBlockCoin          ; steps a 4-frame spin each time wObjectTimer runs out and draws BlockCoinSprites; only the unused stub below calls it
+02:489f DrawSpinningBlockCoinFarUnused ; unreferenced far-callable wrapper: call DrawSpinningBlockCoin / rst $18
+02:5cc0 UnreachableJr_02_5cc0          ; a second jr right after an unconditional jr
+03:5d37 UnreachableShiftCheck          ; dead code after ld a, $09 / jr (srl a twice, cp $0e ...)
+03:64ca UnreachableShiftCheckCopy      ; identical copy of UnreachableShiftCheck, also dead
+06:5043 UnusedLinkInit                 ; unreferenced: clears the link state and send buffer, masks interrupts, sends $dd as clock slave
+06:507b UnusedRequestLinkConnectionFar ; unreferenced stub: far call RequestLinkConnection
+06:5082 DebugShowLinkStateHex          ; unreferenced debug routine: writes VS record and link bytes as hex digit tiles to wC100-wC113
+06:5455 UnusedSetD8B0Bit0              ; unreferenced: sets bit 0 of wD8B0
+08:507d UnreachableRet_08_507d         ; extra ret after a ret
+08:5e47 UnusedClearCarry               ; unreferenced: scf / ccf / ret
+05:6727 DefeatedObjectSpritePointers   ; 101 words per object type pointing at the 4-byte sprite records at 05:66fb
+06:6280 LoadAfterCastleScreenTiles     ; disables the LCD and copies AfterCastleTiles ($300 bytes) to $8800
+06:62b2 LoadAfterCastleScreenTilemap   ; copies AfterCastleTilemap (06:5fb0) to the screen at $99c0

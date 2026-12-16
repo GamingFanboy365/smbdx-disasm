@@ -2366,10 +2366,42 @@ LinkDelayBC:
 	or c
 	jr nz, LinkDelayBC
 	ret
-	db $af, $ea, $69, $da, $ea, $6a, $da, $ea, $6b, $da, $ea, $6c, $da, $ea, $6d, $da
-	db $ea, $68, $da, $21, $77, $d9, $06, $f0, $af, $22, $05, $c2, $5c, $50, $f0, $ff
-	db $e6, $13, $e0, $ff, $f0, $0f, $e6, $13, $e0, $0f, $3e, $dd, $e0, $01, $3e, $82
-	db $e0, $02, $f0, $0f, $e6, $13, $e0, $0f, $c9, $3e, $06, $d7, $d3, $4c, $06, $c9
+
+UnusedLinkInit:
+	xor a
+	ld [wLinkSessionActive], a
+	ld [wLinkMaster], a
+	ld [wLinkTransferDone], a
+	ld [wLinkHandshakeTimer], a
+	ld [wLinkPacketMode], a
+	ld [wLinkPacketIndex], a
+	ld hl, wLinkSendBuffer
+	ld b, $f0
+	xor a
+Jump_06_505c:
+	ld [hli], a
+	dec b
+	jp nz, Jump_06_505c
+	ldh a, [rIE]
+	and $13
+	ldh [rIE], a
+	ldh a, [rIF]
+	and $13
+	ldh [rIF], a
+	ld a, $dd
+	ldh [rSB], a
+	ld a, $82
+	ldh [rSC], a
+	ldh a, [rIF]
+	and $13
+	ldh [rIF], a
+
+UnusedRequestLinkConnectionFar:
+	ret
+	db $3e, $06, $d7, $d3, $4c, $06
+
+DebugShowLinkStateHex:
+	ret
 	db $fa, $02, $c5, $47, $e6, $f0, $cb, $37, $c6, $d0, $ea, $00, $c1, $78, $e6, $0f
 	db $c6, $d0, $ea, $01, $c1, $fa, $01, $c5, $47, $e6, $f0, $cb, $37, $c6, $d0, $ea
 	db $02, $c1, $78, $e6, $0f, $c6, $d0, $ea, $03, $c1, $fa, $82, $c5, $47, $e6, $f0
@@ -2854,7 +2886,12 @@ Jump_06_544f:
 	ld a, $02
 	ld [wIRStatus], a
 	ret
-	db $fa, $b0, $d8, $f6, $01, $ea, $b0, $d8, $c9
+
+UnusedSetD8B0Bit0:
+	ld a, [wIRStatus]
+	or $01
+	ld [wIRStatus], a
+	ret
 Jump_06_545e:
 	ld a, [wIRStatus]
 	or $04
@@ -3870,7 +3907,7 @@ AfterCastleScreen:
 	rst $00
 JumpTable_06_5c87:
 	dw Jump_06_5c8f
-	dw Jump_06_6280
+	dw LoadAfterCastleScreenTiles
 	dw Jump_06_62eb
 	dw Jump_06_62fe
 Jump_06_5c8f:
@@ -3900,7 +3937,8 @@ AfterCastleTiles:
 AfterCastleTilemap:
 	INCBIN "data/bank_06_5fb0.bin"
 	ds 360, $00
-Jump_06_6280:
+
+LoadAfterCastleScreenTiles:
 	call DisableLCD
 	ld a, $00
 	ldh [rIE], a
@@ -3926,13 +3964,14 @@ Jump_06_629e:
 	ldh [rSVBK], a
 	ld hl, wBGPalettes
 	ld b, $20
-Jump_06_62b2:
+
+LoadAfterCastleScreenTilemap:
 	ld [hl], $ff
 	inc hl
 	ld [hl], $7f
 	inc hl
 	dec b
-	jr nz, Jump_06_62b2
+	jr nz, LoadAfterCastleScreenTilemap
 	call ClearBGMaps
 	ld a, $06
 	ld b, a

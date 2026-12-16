@@ -2483,7 +2483,9 @@ Jump_08_505f:
 	ld [hl], $11
 Jump_08_507c:
 	ret
-	db $c9
+
+UnreachableRet_08_507d:
+	ret
 Data_08_507e:
 	db $4a, $2e, $48, $2e, $4e, $2e, $4c, $2e, $48, $0e, $4a, $0e, $4c, $0e, $4e, $0e
 	db $4a, $6e, $48, $6e, $4a, $6e, $48, $6e, $48, $4e, $4a, $4e, $48, $4e, $4a, $4e
@@ -3997,7 +3999,11 @@ Jump_08_5e2d:
 Jump_08_5e45:
 	scf
 	ret
-	db $37, $3f, $c9
+
+UnusedClearCarry:
+	scf
+	ccf
+	ret
 
 PutSpringBlockInMap:
 	ld hl, wObjectXLo

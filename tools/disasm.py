@@ -63,6 +63,16 @@ CODE_ENTRIES = [
     (0x11, 0x57b9),         # unreferenced Challenge menu setup
     (0x0b, 0x5ec9),         # unreachable tail after a ret in the Boo race dialogue
     (0x04, 0x69d5),         # unreachable tail after CongratulationsScreen's ret
+    (0x02, 0x489f),         # unreached far-call stub
+    (0x02, 0x5cc0),         # dead jr after an unconditional jr
+    (0x03, 0x5d37),         # dead code after ld a, $09 / jr (copy at 03:64ca)
+    (0x03, 0x64ca),
+    (0x06, 0x5043),         # unreferenced link init and debug hex display code
+    (0x06, 0x507b),
+    (0x06, 0x5082),
+    (0x06, 0x5455),         # unreferenced: sets bit 0 of wD8B0
+    (0x08, 0x507d),         # extra ret after a ret
+    (0x08, 0x5e47),         # unreferenced scf / ccf / ret
     (0x1d, 0x4009),         # MusicInitUnused (vector at 1d:4000)
     (0x1d, 0x4058),         # MusicDisableUpdates
     (0x1d, 0x4198),         # StartMusicOldIdRanges (jumped over)

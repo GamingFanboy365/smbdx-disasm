@@ -3785,7 +3785,13 @@ Jump_03_5d18:
 Jump_03_5d33:
 	ld a, $09
 	jr Jump_03_5d41
-	db $cb, $3f, $cb, $3f, $fe, $0e, $20, $02, $cb, $3f
+
+UnreachableShiftCheck:
+	srl a
+	srl a
+	cp $0e
+	jr nz, Jump_03_5d41
+	srl a
 Jump_03_5d41:
 	ld e, a
 	ld d, $00
@@ -4848,7 +4854,13 @@ Jump_03_64af:
 Jump_03_64c6:
 	ld a, $09
 	jr Jump_03_64d4
-	db $cb, $3f, $cb, $3f, $fe, $0e, $20, $02, $cb, $3f
+
+UnreachableShiftCheckCopy:
+	srl a
+	srl a
+	cp $0e
+	jr nz, Jump_03_64d4
+	srl a
 Jump_03_64d4:
 	ld e, a
 	ld d, $00

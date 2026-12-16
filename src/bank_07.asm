@@ -2433,8 +2433,7 @@ JumpTable_07_5144:
 	dw Jump_07_530a
 	dw Jump_07_5304
 Data_07_514a:
-	dw Jump_0dd0
-	db $d0, $0e, $18, $00, $20, $00, $ff, $01
+	db $d0, $0d, $d0, $0e, $18, $00, $20, $00, $ff, $01
 Jump_07_5154:
 	push bc
 	call TickBooToggleTimer

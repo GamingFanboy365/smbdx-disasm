@@ -1,3 +1,247 @@
+02:4001 02:4005 table         FireballXOffsets ; 16-bit X offset from the player, per side. data table (4 bytes) never read in the trace; addressed by code -- QueueMetatileDraw+18, Jump_35be+7, Jump_36eb+14 [medium confidence]
+02:4005 02:4007 table         FireballXSpeeds ; per side. data table (2 bytes) never read in the trace; addressed by code -- QueueMetatileDraw+18, Jump_35be+7, Jump_36eb+14 [medium confidence]
+02:419f 02:41a2 farptrs       FarCallTarget_02_419f ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 07:4155 (CheckVsFireballHitPlayers) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:419e
+02:437b 02:4383 table         FireballSprites ; data table (8 bytes) never read in the trace; addressed by code -- Jump_02_43c0+27 [medium confidence]
+02:43e3 02:43ef table         FireballBurstSprites ; data table (12 bytes) never read in the trace; addressed by code -- DrawFireballBurst+16 [medium confidence]
+02:4407 02:4419 table         BumpableBlockMetatiles ; metatile id -> contents index (position in this list). data table (18 bytes) read by Jump_02_449b+6 -- Jump_02_449b+6 [medium confidence]
+02:4419 02:442b table         Data_02_4419 ; data table (18 bytes) read by Jump_02_44ac+4 -- Jump_02_44ac+4 [medium confidence]
+02:44e7 02:44f3 table         BumpedBlockSprites ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_02_45d7+4
+02:44f3 02:44f5 table         BumpKnockXSpeeds ; X speed of a knocked object, by side. data table (2 bytes) never read in the trace; addressed by code -- Jump_02_45d7, Jump_02_4643+2 [medium confidence]
+02:4751 02:4775 jumptable     JumpTable_02_4751 ; jump table (dw) for rst $00 / JumpTable dispatch, 18 entries: ObjectNoop, SpawnBlockItem, ObjectNoop, SpawnBlockItem, SpawnBlockItem, SpawnBlockItem, SpawnBlockItem, SpawnVine, ObjectNoop, SpawnBlockItem, SpawnBlockItem, SpawnBlockItem, SpawnBlockItem, SpawnBlockItem, SpawnBlockItem, SpawnBlockItem, SpawnBlockItem, SpawnBlockItem -- JumpTable (00:1210, rst $00) called from UpdateBumpedBlock+77
+02:47f7 02:480f table         BlockCoinSprites ; sprite records, 2 bytes each (tile, attr) Entry: tile,attr -- DrawObjectSprite via Jump_02_487f+28
+02:4867 02:486a farptrs       FarCallTarget_02_4867 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 02:76af (FarSpawnScorePopup) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:4866
+02:48a3 02:48b5 table         BlockItemKinds ; per contents index: item kind, 0 = by player size. data table (18 bytes) read by Jump_02_4951+16 -- Jump_02_4951+16 [medium confidence]
+02:49e5 02:4a1d table         BlockItemSprites ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side); 8 bytes per item kind Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_02_4a61+4
+02:4a6f 02:4a77 jumptable     JumpTable_02_4a6f ; jump table (dw) for rst $00 / JumpTable dispatch, 4 entries: Jump_02_4ae9, Jump_02_4b49, Jump_02_4c2b, Jump_02_4c2f -- JumpTable (00:1210, rst $00) called from UpdateBlockItem+21
+02:4a77 02:4a97 table         FireFlowerSprites ; palette-cycling frames. data table (32 bytes) never read in the trace; addressed by code -- Jump_02_4ab7 [medium confidence]
+02:4a97 02:4ab7 table         StarSprites ; palette-cycling frames. data table (32 bytes) never read in the trace; addressed by code -- Jump_02_4ab7, Jump_02_4abc [medium confidence]
+02:4adb 02:4ae9 table         BlockItemXSpeeds ; data table (14 bytes) read by Jump_02_4ae9+46, Jump_02_4bc8+6 -- Jump_02_4ae9+46, Jump_02_4bc8+6 [medium confidence]
+02:4ce8 02:4cf6 jumptable     JumpTable_02_4ce8 ; jump table (dw) for rst $00 / JumpTable dispatch, 7 entries: Jump_02_4cf6, Jump_02_4cf6, Jump_02_4da4, Jump_02_4e01, Jump_02_4e33, Jump_02_4e58, Jump_02_4e68 -- JumpTable (00:1210, rst $00) called from Jump_02_4c9d+22
+02:4cf9 02:4cfc farptrs       FarCallTarget_02_4cf9 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 03:70e4 (GivePlayerPowerUp) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:4cf8
+02:4e64 02:4e67 farptrs       FarCallTarget_02_4e64 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:4e63
+02:4ed7 02:4edb table         Data_02_4ed7 ; data table (4 bytes) read by Jump_02_4ea3+12, Jump_02_5073+36 -- Jump_02_4ea3+12, Jump_02_5073+36 [medium confidence]
+02:4edb 02:4edf table         Data_02_4edb ; data table (4 bytes) read by Jump_02_4ef1+12 -- Jump_02_4ef1+12 [medium confidence]
+02:4f30 02:4f38 jumptable     JumpTable_02_4f30 ; jump table (dw) for rst $00 / JumpTable dispatch, 4 entries: Jump_02_4f46, Jump_02_50f1, Jump_02_524e, Jump_02_546f -- JumpTable (00:1210, rst $00) called from Jump_02_4f1c+7
+02:4f3e 02:4f46 jumptable     JumpTable_02_4f3e ; jump table (dw) for rst $00 / JumpTable dispatch, 4 entries: Jump_02_55b3, Jump_02_56b6, Jump_02_56cd, Jump_02_56cd -- JumpTable (00:1210, rst $00) called from Jump_02_4f26
+02:4fcd 02:4fd0 farptrs       FarCallTarget_02_4fcd ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:4fcc
+02:50e7 02:50e9 table         Data_02_50e7 ; data table (2 bytes) read by Jump_02_554d+4 -- Jump_02_554d+4 [medium confidence]
+02:50e9 02:50f1 table         Data_02_50e9 ; data table (8 bytes) never read in the trace; addressed by code -- Jump_02_51b4+17, Jump_02_554d [medium confidence]
+02:533f 02:5342 farptrs       FarCallTarget_02_533f ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:533e
+02:5573 02:55a3 table         Data_02_5573 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_02_55d1+19
+02:55a3 02:55b3 table         Data_02_55a3 ; data table (16 bytes) read by Jump_02_55f4+35, Jump_02_55f4+38 -- Jump_02_55f4+35, Jump_02_55f4+38 [medium confidence]
+02:5680 02:5690 table         Data_02_5680 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawSpritePairAt via Jump_02_56e7+54
+02:5690 02:56a0 table         Data_02_5690 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawSpritePairAt via Jump_02_56e7+54
+02:56a0 02:56b0 table         Data_02_56a0 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawSpritePairAt via Jump_02_56e7+54
+02:56b0 02:56b6 table         Data_02_56b0 ; data table (6 bytes) read by Jump_02_56e7+48, Jump_02_56e7+49 -- Jump_02_56e7+48, Jump_02_56e7+49 [medium confidence]
+02:57a2 02:57a6 jumptable     JumpTable_02_57a2 ; jump table (dw) for rst $00 / JumpTable dispatch, 2 entries: Jump_02_57b0, Jump_02_585c -- JumpTable (00:1210, rst $00) called from Jump_02_578e+7
+02:57ac 02:57b0 jumptable     JumpTable_02_57ac ; jump table (dw) for rst $00 / JumpTable dispatch, 2 entries: Jump_02_5875, Jump_02_588d -- JumpTable (00:1210, rst $00) called from Jump_02_5798
+02:57fa 02:57fd farptrs       FarCallTarget_02_57fa ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:57f9
+02:586d 02:5875 table         Data_02_586d ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_02_5875+16
+02:5889 02:588d table         Data_02_5889 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_02_588d+3
+02:58fd 02:5905 table         BrickDebrisSprites ; sprite records, 2 bytes each (tile, attr) Entry: tile,attr -- DrawObjectSprite via Jump_02_59dd+15
+02:5a76 02:5a7a table         Data_02_5a76 ; data table (4 bytes) read by Jump_02_5acf+12, Jump_02_5acf+20 -- Jump_02_5acf+12, Jump_02_5acf+20 [medium confidence]
+02:5afc 02:5aff table         Data_02_5afc ; data table (3 bytes) read by UpdateHammerBro+17 -- UpdateHammerBro+17 [medium confidence]
+02:5b35 02:5b3b jumptable     JumpTable_02_5b35 ; jump table (dw) for rst $00 / JumpTable dispatch, 3 entries: Jump_02_5b3f, Jump_02_5d44, Jump_02_5b3f -- JumpTable (00:1210, rst $00) called from Jump_02_5b21+7
+02:5b3b 02:5b3d table         Data_02_5b3b ; data table (2 bytes) read by Jump_02_5c88+10 -- Jump_02_5c88+10 [medium confidence]
+02:5b3d 02:5b3f table         Data_02_5b3d ; data table (2 bytes) read by Jump_02_5d10+7 -- Jump_02_5d10+7 [medium confidence]
+02:5be3 02:5be6 farptrs       FarCallTarget_02_5be3 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:5be2
+02:5d57 02:5d5b table         Data_02_5d57 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_02_5e43+31
+02:5d5b 02:5d77 table         Data_02_5d5b ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_02_5e43+31, Jump_02_5df3+30
+02:5d77 02:5d87 table         Data_02_5d77 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawSpritePairAt via Jump_02_5e96+6
+02:5d87 02:5d8f table         Data_02_5d87 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawSpritePairAt via DrawDefeatedHammerBro+42
+02:5d8f 02:5d99 table         Data_02_5d8f ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via DrawDefeatedHammerBro+70
+02:5d99 02:5d9d table         Data_02_5d99 ; sprite records, 2 bytes each (tile, attr) Entry: tile,attr -- DrawSpriteAt via Jump_02_5dab+69
+02:5d9d 02:5d9f table         Data_02_5d9d ; data table (2 bytes) read by Jump_02_5dab+50 -- Jump_02_5dab+50 [medium confidence]
+02:5da5 02:5dab jumptable     JumpTable_02_5da5 ; jump table (dw) for rst $00 / JumpTable dispatch, 3 entries: Jump_02_5dab, DrawDefeatedHammerBro, Jump_02_5dab -- JumpTable (00:1210, rst $00) called from Jump_02_5b2b
+02:5ef0 02:5ef2 table         HammerXSpeeds ; by facing. data table (2 bytes) read by ThrowHammer+27 -- ThrowHammer+27 [medium confidence]
+02:5ef2 02:5ef4 table         HammerYSpeeds ; data table (2 bytes) read by Jump_02_5f21+4 -- Jump_02_5f21+4 [medium confidence]
+02:5fc4 02:5fc7 farptrs       FarCallTarget_02_5fc4 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:5fc3
+02:5fdd 02:5fe5 table         Data_02_5fdd ; sprite records, 2 bytes each (tile, attr) Entry: tile,attr -- DrawSpriteAt via DrawHammer+68
+02:5fe5 02:5ff5 table         Data_02_5fe5 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_02_6045+73
+02:5ff5 02:5ffd table         Data_02_5ff5 ; data table (8 bytes) read by Jump_02_6045+43, Jump_02_6045+46 -- Jump_02_6045+43, Jump_02_6045+46 [medium confidence]
+02:609c 02:609f table         Data_02_609c ; data table (3 bytes) never read in the trace; addressed by code -- Jump_02_60c4 [medium confidence]
+02:614e 02:616e table         Data_02_614e ; data table (32 bytes) never read in the trace; addressed by code -- Jump_02_6115+18 [medium confidence]
+02:61ad 02:61b0 farptrs       FarCallTarget_02_61ad ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:61ac
+02:6204 02:6207 farptrs       FarCallTarget_02_6204 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:6203
+02:622f 02:6232 farptrs       FarCallTarget_02_622f ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:622e
+02:625f 02:6269 jumptable     JumpTable_02_625f ; jump table (dw) for rst $00 / JumpTable dispatch, 5 entries: Jump_02_6269, Jump_02_6336, Jump_02_635b, Jump_02_6379, Jump_02_639d -- JumpTable (00:1210, rst $00) called from Jump_02_61c5
+02:63a1 02:63b1 table         Data_02_63a1 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via DrawPiranhaPlant+28
+02:63b1 02:63b9 table         Data_02_63b1 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via DrawPiranhaPlant+53
+02:63f5 02:6405 table         Data_02_63f5 ; data table (16 bytes) never read in the trace; addressed by code -- Jump_02_6416+10 [medium confidence]
+02:6408 02:640b farptrs       FarCallTarget_02_6408 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:536d (LoadBowserPalette) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:6407
+02:64f4 02:64f7 unused        Unused_02_64f4 ; 3 unreferenced bytes (02 01 06) after a ret -- none [low confidence]
+02:6506 02:650e jumptable     JumpTable_02_6506 ; jump table (dw) for rst $00 / JumpTable dispatch, 4 entries: Jump_02_6528, ObjectNoop, Jump_02_69ae, ObjectNoop -- JumpTable (00:1210, rst $00) called from Jump_02_64ea+3
+02:6514 02:651c jumptable     JumpTable_02_6514 ; jump table (dw) for rst $00 / JumpTable dispatch, 4 entries: Jump_02_6a69, Jump_02_6a69, Jump_02_6a69, Jump_02_6b8b -- JumpTable (00:1210, rst $00) called from Jump_02_64f0
+02:651c 02:6524 table         Data_02_651c ; data table (8 bytes) read by Jump_02_65cb+35 -- Jump_02_65cb+35 [medium confidence]
+02:6524 02:6528 table         Data_02_6524 ; data table (4 bytes) read by Jump_02_6430+92, Jump_02_6755+13 -- Jump_02_6430+92, Jump_02_6755+13 [medium confidence]
+02:66ea 02:66ed farptrs       FarCallTarget_02_66ea ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:66e9
+02:67a8 02:67b0 table         Padding_02_67a8 ; 8 zero bytes after ToggleBowserFrame ret, padding before Data_02_67b0 -- none
+02:67b0 02:67b4 table         Data_02_67b0 ; data table (4 bytes) never read in the trace; addressed by code -- VsCheckBowserHitsPlayers+27 [medium confidence]
+02:67b4 02:67b8 table         Data_02_67b4 ; data table (4 bytes) never read in the trace; addressed by code -- VsCheckBowserHitsPlayers+27, VsCheckBowserHitsPlayers+37 [medium confidence]
+02:699f 02:69a7 table         Data_02_699f ; data table (8 bytes) never read in the trace; addressed by code -- LoadObjectProperties+55, Jump_02_69ae+33 [medium confidence]
+02:69a7 02:69ae table         Data_02_69a7 ; data table (7 bytes) never read in the trace; addressed by code -- LoadObjectProperties+55, Jump_02_69ae+33, Jump_02_69f5+8 [medium confidence]
+02:6a31 02:6a51 table         Data_02_6a31 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair/DrawSpritePairAt via Jump_02_6a69+32, Jump_02_6a69+76
+02:6a51 02:6a55 table         Data_02_6a51 ; sprite records, 2 bytes each (tile, attr) Entry: tile,attr -- DrawSpriteAt via Jump_02_6a69+133
+02:6a55 02:6a65 table         Data_02_6a55 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawSpritePairAt via Jump_02_6a69+210
+02:6a65 02:6a67 table         Data_02_6a65 ; data table (2 bytes) read by Jump_02_6a69+100 -- Jump_02_6a69+100 [medium confidence]
+02:6a67 02:6a69 table         Data_02_6a67 ; data table (2 bytes) read by Jump_02_6a69+160 -- Jump_02_6a69+160 [medium confidence]
+02:6b3f 02:6b67 table         Data_02_6b3f ; data table (40 bytes) never read in the trace; addressed by code -- Jump_2a51+5, Jump_02_6bb5+2 [medium confidence]
+02:6b67 02:6b6b table         Data_02_6b67 ; data table (4 bytes) never read in the trace; addressed by code -- Jump_02_6bb5+2, Jump_02_6bbf [medium confidence]
+02:6b6b 02:6b6f table         Data_02_6b6b ; data table (4 bytes) never read in the trace; addressed by code -- Jump_02_6bb5+2, Jump_02_6bbf, Jump_02_6bbf+40 [medium confidence]
+02:6b6f 02:6b73 table         Data_02_6b6f ; data table (4 bytes) never read in the trace; addressed by code -- Jump_02_6bb5+2, Jump_02_6bbf, Jump_02_6bbf+40 [medium confidence]
+02:6b73 02:6b7b table         Data_02_6b73 ; data table (8 bytes) never read in the trace; addressed by code -- Jump_02_6bb5+2, Jump_02_6bbf, Jump_02_6bbf+40 [medium confidence]
+02:6b7b 02:6b83 table         Data_02_6b7b ; data table (8 bytes) never read in the trace; addressed by code -- Jump_02_6bb5+2, Jump_02_6bbf, Jump_02_6bbf+40 [medium confidence]
+02:6b83 02:6b8b table         Data_02_6b83 ; data table (8 bytes) never read in the trace; addressed by code -- Jump_02_6bbf, Jump_02_6bbf+40, Jump_02_6bf8+69 [medium confidence]
+02:6cb2 02:6cba table         Data_02_6cb2 ; data table (8 bytes) read by BowserBreatheFire+90 -- BowserBreatheFire+90 [medium confidence]
+02:6db9 02:6dbc farptrs       FarCallTarget_02_6db9 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:6db8
+02:6e31 02:6e51 table         Data_02_6e31 ; sprite records, 2 bytes each (tile, attr) Entry: tile,attr -- DrawSpriteAt via DrawBowserFlame+95, DrawBowserFlame+132, DrawBowserFlame+162
+02:6e51 02:6e55 table         Data_02_6e51 ; data table (4 bytes) read by DrawBowserFlame+34, DrawBowserFlame+37 -- DrawBowserFlame+34, DrawBowserFlame+37 [medium confidence]
+02:6efb 02:6efd table         Data_02_6efb ; data table (2 bytes) read by InitLiftGenerator+55 -- InitLiftGenerator+55 [medium confidence]
+02:6efd 02:6f03 table         Data_02_6efd ; data table (6 bytes) read by InitLiftGenerator+19 -- InitLiftGenerator+19 [medium confidence]
+02:6f58 02:6f5c table         Data_02_6f58 ; data table (4 bytes) read by Jump_02_6f82+17, Jump_02_6f82+20 -- Jump_02_6f82+17, Jump_02_6f82+20 [medium confidence]
+02:6f5c 02:6f5e table         Data_02_6f5c ; data table (2 bytes) read by InitLiftGenerator+80 -- InitLiftGenerator+80 [medium confidence]
+02:7013 02:7029 table         Data_02_7013 ; data table (22 bytes) read by InitLift+31, InitLift+34 -- InitLift+31, InitLift+34 [medium confidence]
+02:7029 02:703f table         Data_02_7029 ; data table (22 bytes) read by InitLift+41, InitLift+44 -- InitLift+41, InitLift+44 [medium confidence]
+02:703f 02:704a table         Data_02_703f ; data table (11 bytes) read by InitLift+19 -- InitLift+19 [medium confidence]
+02:7147 02:715d jumptable     JumpTable_02_7147 ; jump table (dw) for rst $00 / JumpTable dispatch, 11 entries: Jump_02_7256, Jump_02_7256, Jump_02_72ba, Jump_02_7311, Jump_02_73a8, Jump_02_73d6, Jump_02_72ba, Jump_02_7311, Jump_02_73d6, Jump_02_73a8, Jump_02_7256 -- JumpTable (00:1210, rst $00) called from Jump_02_711a+6
+02:716e 02:7176 table         LiftSprites ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via DrawShortLift+17, DrawLongLift+19
+02:7176 02:7181 table         LiftSpriteOffsets ; per lift kind: offset into LiftSprites (4 = cloud). data table (11 bytes) read by DrawShortLift+11, DrawLongLift+12 -- DrawShortLift+11, DrawLongLift+12 [medium confidence]
+02:72b5 02:72b8 farptrs       FarCallTarget_02_72b5 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 03:74c7 (FarUpdateCamera) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 02:72b4
+02:7446 02:745c table         LiftStandHeights ; player Y offset above the lift, per kind and direction. data table (22 bytes) read by Jump_02_751e+4 -- Jump_02_751e+4 [medium confidence]
+02:75d2 02:75e2 table         CoinBlockSprites ; data table (16 bytes) never read in the trace; addressed by code -- Jump_02_76a7 [medium confidence]
+02:75e2 02:75e4 table         CoinBlockMetatiles ; $24, $7a. data table (2 bytes) never read in the trace; addressed by code -- Jump_02_765f+7, Jump_02_76a7 [medium confidence]
+02:76fa 02:772a table         Data_02_76fa ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_02_7759+17
+02:772a 02:772c table         Data_02_772a ; data table (2 bytes) never read in the trace; addressed by code -- Jump_02_7759+13, Jump_02_7759+51 [medium confidence]
+02:782d 02:7831 table         VineTopSprites ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_02_783e+3
+02:7831 02:7835 table         VineStemSprites ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawSpritePairAt via Jump_02_786d+57
+02:78b2 02:78ba jumptable     JumpTable_02_78b2 ; jump table (dw) for rst $00 / JumpTable dispatch, 4 entries: Jump_02_78ba, Jump_02_78f5, Jump_02_78ba, Jump_02_79da -- JumpTable (00:1210, rst $00) called from UpdateVine+6
+02:79ea 02:79ee table         Data_02_79ea ; data table (4 bytes) read by Jump_02_7a19+73 -- Jump_02_7a19+73 [medium confidence]
+02:7a74 02:7a75 table         DeadFarRet_02_7a74 ; dead rst $18 (FarRet) byte after an unconditional exit -- none [medium confidence]
+02:7a76 02:7aae table         UnreachableCode_02_7a76 ; unreachable code after UpdateObject3DStub: call $7a82; rst $18; dw $4000,$4040,$4080,$40c0 table and a routine using wDA6A and wC375-wC377 -- none (no reference to $7a76/$7a82/$7a7a) [medium confidence]
+02:7af9 02:7afd table         Data_02_7af9 ; data table (4 bytes) never read in the trace; addressed by code -- Jump_02_7b69+11 [medium confidence]
+02:7c0d 02:7c11 jumptable     JumpTable_02_7c0d ; jump table (dw) for rst $00 / JumpTable dispatch, 2 entries: Jump_02_7c11, Jump_02_7c2a -- JumpTable (00:1210, rst $00) called from the rst $00 just before it
+02:7c2e 02:7c3b table         DefeatFlagEnemyTypes ; data table (13 bytes) never read in the trace; addressed by code -- SetEnemyDefeatFlag+10 [medium confidence]
+02:7c3b 02:7c55 table         DefeatFlagAddresses ; data table (26 bytes) never read in the trace; addressed by code -- SetEnemyDefeatFlag+10, Jump_02_7c7d+7 [medium confidence]
+02:7c55 02:7c62 table         DefeatFlagBits ; data table (13 bytes) never read in the trace; addressed by code -- SetEnemyDefeatFlag+10, Jump_02_7c7d, Jump_02_7c7d+7 [medium confidence]
+02:7c92 02:7c96 table         Data_02_7c92 ; data table (4 bytes) read by InitBalanceLift+58 -- InitBalanceLift+58 [medium confidence]
+02:7c96 02:7c9a table         Data_02_7c96 ; data table (4 bytes) read by InitBalanceLift+48 -- InitBalanceLift+48 [medium confidence]
+02:7cf2 02:7cf6 table         Data_02_7cf2 ; data table (4 bytes) read by Jump_02_7d25+26 -- Jump_02_7d25+26 [medium confidence]
+02:7e09 02:7e0d jumptable     JumpTable_02_7e09 ; jump table (dw) for rst $00 / JumpTable dispatch, 2 entries: Jump_02_7e0d, Jump_02_7ebc -- JumpTable (00:1210, rst $00) called from Jump_02_7d25+3
+02:7fff 02:8000 table         Padding_02_7fff ; last byte of bank $02, zero padding -- none
+03:4009 03:400c farptrs       FarCallTarget_03_4009 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:488f (ReadLevelDemoJoypad) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:4008
+03:401a 03:401d farptrs       FarCallTarget_03_401a ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:52c5 (ReadVsDemoJoypads) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:4019
+03:41c5 03:41c8 farptrs       FarCallTarget_03_41c5 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:5302 (RecordDemoJoypad) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:41c4
+03:4203 03:4206 farptrs       FarCallTarget_03_4203 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:421e (FarLoadPlayerPalette) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:4202
+03:4281 03:42af jumptable     JumpTable_03_4281 ; jump table (dw) for rst $00 / JumpTable dispatch, 23 entries: Jump_03_4365, Jump_03_4572, Jump_03_47fa, Jump_03_483d, Jump_03_489a, Jump_03_4ad6, Jump_03_4d75, Jump_03_4de8, Jump_03_74cb, Jump_03_4e31, Jump_03_4e71, Jump_03_7524, Jump_03_43c0, Jump_03_447f, Jump_03_449c, Jump_03_4737, Jump_03_47d4, Jump_03_4a24, Jump_03_47e6, Jump_03_4572, Jump_03_4737, Jump_03_4e70, Jump_03_46e5 -- JumpTable (00:1210, rst $00) called from Jump_03_4230+56
+03:4361 03:4364 farptrs       FarCallTarget_03_4361 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:433f (FarLoadStarPalette) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:4360
+03:43b6 03:43b9 farptrs       FarCallTarget_03_43b6 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 08:51b7 (SpawnAirBubble) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:43b5
+03:43ba 03:43bc table         Data_03_43ba ; data table (2 bytes) never read in the trace; addressed by code -- Jump_03_4452, Jump_03_44bb, Jump_03_44fd [medium confidence]
+03:43bc 03:43c0 table         Data_03_43bc ; data table (4 bytes) never read in the trace; addressed by code -- Jump_03_4426+11, Jump_03_4452, Jump_03_44bb [medium confidence]
+03:44a4 03:44b0 jumptable     JumpTable_03_44a4 ; jump table (dw) for rst $00 / JumpTable dispatch, 6 entries: Jump_03_44b0, Jump_03_44ef, Jump_03_44fc, Jump_03_44fd, Jump_03_451b, Jump_03_453a -- JumpTable (00:1210, rst $00) called from the rst $00 just before it
+03:44f2 03:44f5 farptrs       FarCallTarget_03_44f2 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 02:7806 (SpawnVineAtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:44f1
+03:46d5 03:46e5 table         Data_03_46d5 ; data table (16 bytes) never read in the trace; addressed by code -- Jump_03_4737+39 [medium confidence]
+03:47f2 03:47f6 table         Data_03_47f2 ; data table (4 bytes) never read in the trace; addressed by code -- Jump_03_4829 [medium confidence]
+03:47f6 03:47fa table         Data_03_47f6 ; data table (4 bytes) never read in the trace; addressed by code -- Jump_03_4810, Jump_03_4829 [medium confidence]
+03:484d 03:4850 farptrs       FarCallTarget_03_484d ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:421e (FarLoadPlayerPalette) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:484c
+03:4a46 03:4a66 table         LevelCheckpointScreens ; per level (original game): midpoint screen, 0 = none; Lost Levels follow at +$20. data table (32 bytes) read by Jump_03_4a97+10 -- Jump_03_4a97+10 [medium confidence]
+03:4a66 03:4a86 table         LostCheckpointScreens ; same for the Lost Levels. data table (32 bytes) read by Jump_03_4a97+10 -- Jump_03_4a97+10 [medium confidence]
+03:4ae8 03:4af4 jumptable     JumpTable_03_4ae8 ; jump table (dw) for rst $00 / JumpTable dispatch, 6 entries: Jump_03_4b2d, Jump_03_4af4, Jump_03_4b6e, Jump_03_4bc6, Jump_03_4c4b, Jump_03_4cac -- JumpTable (00:1210, rst $00) called from Jump_03_4ad6+10
+03:4b2e 03:4b4e table         CastleDoorX ; per level (original game): X where Mario stops after the flagpole. data table (32 bytes) read by Jump_03_4b91+1 -- Jump_03_4b91+1 [medium confidence]
+03:4b4e 03:4b6e table         LostCastleDoorX ; same for the Lost Levels. data table (32 bytes) read by Jump_03_4b91+1 -- Jump_03_4b91+1 [medium confidence]
+03:4bf5 03:4bf8 farptrs       FarCallTarget_03_4bf5 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 06:499f (SpawnCastleFlag) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:4bf4
+03:4c3b 03:4c4b table         Data_03_4c3b ; data table (16 bytes) never read in the trace; addressed by code -- Jump_03_4c4b+19 [medium confidence]
+03:4c76 03:4c79 farptrs       FarCallTarget_03_4c76 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 06:4a0f (SpawnFirework) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:4c75
+03:4ca4 03:4cac table         Data_03_4ca4 ; data table (8 bytes) never read in the trace; addressed by code -- SetLevelClearedBit+11 [medium confidence]
+03:4cec 03:4cef farptrs       FarCallTarget_03_4cec ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 07:57ef (SaveGlobalSaveData) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:4ceb
+03:4d5d 03:4d69 table         Data_03_4d5d ; data table (12 bytes) never read in the trace; addressed by code -- Jump_03_4db6+1 [medium confidence]
+03:4d69 03:4d75 table         Data_03_4d69 ; data table (12 bytes) never read in the trace; addressed by code -- Jump_03_4db6+1, Jump_03_4db6+9 [medium confidence]
+03:4db2 03:4db5 farptrs       FarCallTarget_03_4db2 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:421e (FarLoadPlayerPalette) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:4db1
+03:4dc8 03:4dd8 table         Data_03_4dc8 ; data table (16 bytes) read by Jump_03_4e1f+5 -- Jump_03_4e1f+5 [medium confidence]
+03:4dd8 03:4de8 table         Data_03_4dd8 ; data table (16 bytes) read by Jump_03_4e1f+13 -- Jump_03_4e1f+13 [medium confidence]
+03:4e6c 03:4e6f farptrs       FarCallTarget_03_4e6c ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:42f4 (FarLoadPowerUpFlashPalette) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:4e6b
+03:4e75 03:4e8d jumptable     JumpTable_03_4e75 ; jump table (dw) for rst $00 / JumpTable dispatch, 12 entries: Jump_03_4e8d, Jump_03_4efc, Jump_03_4fa9, Jump_03_5000, Jump_03_5071, Jump_03_50c3, Jump_03_5349, Jump_03_53cf, Jump_03_53e6, CastleEndCountdown, Jump_03_5429, Jump_03_542a -- JumpTable (00:1210, rst $00) called from Jump_03_4230+56
+03:4fe8 03:4ff8 table         Data_03_4fe8 ; data table (16 bytes) read by Jump_03_505f -- Jump_03_505f [medium confidence]
+03:4ff8 03:5000 table         Data_03_4ff8 ; data table (8 bytes) never read in the trace; addressed by code -- Jump_03_5039+5, Jump_03_5039+14 [medium confidence]
+03:511c 03:511f farptrs       FarCallTarget_03_511c ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 07:57ef (SaveGlobalSaveData) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:511b
+03:52f1 03:5315 table         CastleEndingStripPointers ; 18 words. data table (36 bytes) never read in the trace; addressed by code -- Jump_03_5384+15 [medium confidence]
+03:5315 03:5339 table         CastleEndingStripLengths ; bytes to copy, one per pointer (even offsets). data table (36 bytes) never read in the trace; addressed by code -- Jump_03_5384+10, Jump_03_5384+15 [medium confidence]
+03:5339 03:5349 table         CastleEndingFirstMessage ; per world: 8 Mario, 8 Luigi; byte offset into the pointer table. data table (16 bytes) never read in the trace; addressed by code -- Jump_03_5368, Jump_03_5384+10 [medium confidence]
+03:548f 03:5492 farptrs       FarCallTarget_03_548f ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 09:4736 (UpdateSuperPlayersTopScore) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:548e
+03:54f3 03:54f6 farptrs       FarCallTarget_03_54f3 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 07:57ef (SaveGlobalSaveData) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:54f2
+03:5503 03:5506 farptrs       FarCallTarget_03_5503 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 07:5584 (SaveFileProgress) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:5502
+03:552d 03:5537 table         Data_03_552d ; data table (10 bytes) read by Jump_03_55c3+6, Jump_03_55c3+10 -- Jump_03_55c3+6, Jump_03_55c3+10 [medium confidence]
+03:5537 03:5541 table         Data_03_5537 ; data table (10 bytes) read by Jump_03_55c3+18, Jump_03_55c3+22 -- Jump_03_55c3+18, Jump_03_55c3+22 [medium confidence]
+03:5541 03:5546 table         Data_03_5541 ; data table (5 bytes) read by Jump_03_55c3+32 -- Jump_03_55c3+32 [medium confidence]
+03:5546 03:5548 table         Data_03_5546 ; data table (2 bytes) read by Jump_03_5594+13 -- Jump_03_5594+13 [medium confidence]
+03:5633 03:5636 farptrs       FarCallTarget_03_5633 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 02:4007 (ThrowFireball) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:5632
+03:566a 03:566d farptrs       FarCallTarget_03_566a ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 02:4030 (SpawnPlayerFireball) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:5669
+03:5754 03:575c table         Data_03_5754 ; data table (8 bytes) read by Jump_03_58d8+32, Jump_03_5907+17 -- Jump_03_58d8+32, Jump_03_5907+17 [medium confidence]
+03:575c 03:5764 table         Data_03_575c ; data table (8 bytes) never read in the trace; addressed by code -- Jump_03_58bf+17, Jump_03_58d5 [medium confidence]
+03:5764 03:576c table         Data_03_5764 ; data table (8 bytes) read by Jump_03_586d+1, Jump_03_586d+4 -- Jump_03_586d+1, Jump_03_586d+4 [medium confidence]
+03:576c 03:5774 table         Data_03_576c ; data table (8 bytes) read by Jump_03_586d+1, Jump_03_586d+4 -- Jump_03_586d+1, Jump_03_586d+4 [medium confidence]
+03:5774 03:577c table         Data_03_5774 ; data table (8 bytes) read by Jump_03_586d+1, Jump_03_586d+4 -- Jump_03_586d+1, Jump_03_586d+4 [medium confidence]
+03:577c 03:577e table         Data_03_577c ; data table (2 bytes) read by CheckPlayerHoldingForward+17 -- CheckPlayerHoldingForward+17 [medium confidence]
+03:5968 03:596c table         Data_03_5968 ; data table (4 bytes) read by Jump_03_5979+4, Jump_03_5979+6 -- Jump_03_5979+4, Jump_03_5979+6 [medium confidence]
+03:5a27 03:5a31 table         Data_03_5a27 ; data table (10 bytes) read by Jump_03_64d4+7 -- Jump_03_64d4+7 [medium confidence]
+03:5a31 03:5a34 table         Data_03_5a31 ; data table (3 bytes) read by Jump_03_5d87+6 -- Jump_03_5d87+6 [medium confidence]
+03:5a34 03:5a3c table         Data_03_5a34 ; data table (8 bytes) never read in the trace; addressed by code -- Jump_03_5b89+34, Jump_03_5d41+3, Jump_03_5d87 [medium confidence]
+03:5e29 03:5e69 table         FlagpoleCameraLimits ; per level, 16-bit: camera X limit during the flagpole. data table (64 bytes) read by Jump_03_5ec4+9, Jump_03_5ec4+12 -- Jump_03_5ec4+9, Jump_03_5ec4+12 [medium confidence]
+03:5e69 03:5ea9 table         LostFlagpoleCameraLimits ; same for the Lost Levels. data table (64 bytes) read by Jump_03_5ec4+9, Jump_03_5ec4+12 -- Jump_03_5ec4+9, Jump_03_5ec4+12 [medium confidence]
+03:5f89 03:5f8c table         Data_03_5f89 ; data table (3 bytes) read by Jump_03_5fb5+11 -- Jump_03_5fb5+11 [medium confidence]
+03:5f94 03:5f9a jumptable     JumpTable_03_5f94 ; jump table (dw) for rst $00 / JumpTable dispatch, 3 entries: Jump_03_5f9a, Jump_03_5fa6, Jump_03_5f9a -- JumpTable (00:1210, rst $00) called from Jump_03_5b6f+23
+03:5fc9 03:5fcd table         Data_03_5fc9 ; data table (4 bytes) read by Jump_03_5fd4+7 -- Jump_03_5fd4+7 [medium confidence]
+03:5fcd 03:5fd1 table         Data_03_5fcd ; data table (4 bytes) read by Jump_03_5fe7+4 -- Jump_03_5fe7+4 [medium confidence]
+03:612e 03:6130 table         Data_03_612e ; data table (2 bytes) read by Jump_03_61ad+23 -- Jump_03_61ad+23 [medium confidence]
+03:61d7 03:61d9 table         Data_03_61d7 ; data table (2 bytes) read by Jump_03_620f+13 -- Jump_03_620f+13 [medium confidence]
+03:61d9 03:61dc table         Data_03_61d9 ; data table (3 bytes) read by Jump_03_62f2+10 -- Jump_03_62f2+10 [medium confidence]
+03:61dc 03:61df table         Data_03_61dc ; data table (3 bytes) read by Jump_03_62d6+14 -- Jump_03_62d6+14 [medium confidence]
+03:6301 03:6311 table         Data_03_6301 ; data table (16 bytes) read by Jump_03_6389+10 -- Jump_03_6389+10 [medium confidence]
+03:6311 03:6321 table         Data_03_6311 ; data table (16 bytes) read by Jump_03_637d+8 -- Jump_03_637d+8 [medium confidence]
+03:64e6 03:64fe table         Jump_03_64d4_plus18 ; data table (24 bytes) read by Jump_03_6585+9, Jump_03_6585+49 -- Jump_03_6585+9, Jump_03_6585+49 [medium confidence]
+03:64fe 03:6505 table         TestPointBits ; bit per player test point (hTemp4). data table (7 bytes) read by Jump_03_6585+74 -- Jump_03_6585+74 [medium confidence]
+03:6505 03:6509 table         PlayerTestPointsX ; pointer per size. data table (4 bytes) read by Jump_03_655c+18, Jump_03_655c+22 -- Jump_03_655c+18, Jump_03_655c+22 [medium confidence]
+03:6509 03:650d table         PlayerTestPointsY ; pointer per size. data table (4 bytes) read by Jump_03_655c+30, Jump_03_655c+34 -- Jump_03_655c+30, Jump_03_655c+34 [medium confidence]
+03:650d 03:650f table         PlayerTestPointCount ; small, big. data table (2 bytes) read by Jump_03_655c+6 -- Jump_03_655c+6 [medium confidence]
+03:65fa 03:65fd farptrs       FarCallTarget_03_65fa ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:407c (HurtMainPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:65f9
+03:6735 03:6738 farptrs       FarCallTarget_03_6735 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:5328 (CheckVsGoalWinner) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:6734
+03:674b 03:674e farptrs       FarCallTarget_03_674b ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 07:5d06 (SaveBooCourseRecord) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:674a
+03:6803 03:6806 farptrs       FarCallTarget_03_6803 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 07:4412 (SpawnSpringBlock) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:6802
+03:6830 03:6833 farptrs       FarCallTarget_03_6830 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 08:5bfb (PressSpringUnderPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:682f
+03:6972 03:6975 farptrs       FarCallTarget_03_6972 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 02:442b (SpawnBumpedBlock) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:6971
+03:69a5 03:69a8 farptrs       FarCallTarget_03_69a5 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 02:7560 (SpawnBumpedCoinBlock) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:69a4
+03:69b1 03:69b4 farptrs       FarCallTarget_03_69b1 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 02:7560 (SpawnBumpedCoinBlock) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:69b0
+03:69d0 03:69d3 farptrs       FarCallTarget_03_69d0 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 07:4022 (SpawnBlockTogglerFar) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:69cf
+03:69d8 03:69db farptrs       FarCallTarget_03_69d8 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 02:7aae (SpawnBumpedBlock81) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:69d7
+03:6a39 03:6a3c farptrs       FarCallTarget_03_6a39 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 02:5894 (SpawnBrickDebris) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:6a38
+03:6c51 03:6c54 farptrs       FarCallTarget_03_6c51 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 02:47f3 (FarSpawnBlockCoin) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:6c50
+03:6d16 03:6db1 table         BlockContactClasses ; per block id: index into the SetBlockContactBit jump table. data table (155 bytes) read by Jump_03_6e22+48 -- Jump_03_6e22+48 [medium confidence]
+03:6e77 03:6ea5 jumptable     JumpTable_03_6e77 ; jump table (dw) for rst $00 / JumpTable dispatch, 23 entries: Jump_03_6eac, Jump_03_6ea5, Jump_03_6ead, Jump_03_6eca, Jump_03_6ebb, Jump_03_6ec2, Jump_03_6eda, Jump_03_6ee2, Jump_03_6ef5, Jump_03_6f03, Jump_03_6f0b, Jump_03_6eb5, Jump_03_6eef, Jump_03_6f13, Jump_03_6f1c, Jump_03_6f4b, Jump_03_6f85, Jump_03_6f8e, Jump_03_6fa1, Jump_03_6fb1, Jump_03_6fba, Jump_03_6fc3, Jump_03_6ff8 -- JumpTable (00:1210, rst $00) called from Jump_03_6585+78
+03:703b 03:703f table         Data_03_703b ; data table (4 bytes) never read in the trace; addressed by code -- Jump_03_7093 [medium confidence]
+03:703f 03:7043 table         Data_03_703f ; data table (4 bytes) never read in the trace; addressed by code -- Jump_03_7093, Jump_03_70a5 [medium confidence]
+03:70be 03:70c1 farptrs       FarCallTarget_03_70be ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 07:48e2 (SpawnCoinBonusTally) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:70bd
+03:7290 03:72d8 table         ResetPlayerState_plus199 ; clear the player's state, speeds, timers and camera flags. data table (72 bytes) read by Jump_03_74a2+9, Jump_03_74a2+12 -- Jump_03_74a2+9, Jump_03_74a2+12 [medium confidence]
+03:72d8 03:72fc table         Data_03_72d8 ; data table (36 bytes) never read in the trace; addressed by code -- Jump_03_748d [medium confidence]
+03:72fc 03:7360 table         Data_03_72fc ; data table (100 bytes) read by Jump_03_7430, Jump_03_7492+12, Jump_03_7492+13 -- Jump_03_7430, Jump_03_7492+12, Jump_03_7492+13 [medium confidence]
+03:7360 03:7364 table         Data_03_7360 ; data table (4 bytes) read by Jump_03_73fd+28, Jump_03_73fd+30 -- Jump_03_73fd+28, Jump_03_73fd+30 [medium confidence]
+03:7364 03:7366 table         Data_03_7364 ; data table (2 bytes) read by Jump_03_73fd+15 -- Jump_03_73fd+15 [medium confidence]
+03:7366 03:7368 table         Data_03_7366 ; data table (2 bytes) read by Jump_03_7430+16 -- Jump_03_7430+16 [medium confidence]
+03:7368 03:736c table         Data_03_7368 ; data table (4 bytes) read by Jump_03_73fd+46, Jump_03_73fd+48 -- Jump_03_73fd+46, Jump_03_73fd+48 [medium confidence]
+03:736c 03:7370 table         Data_03_736c ; data table (4 bytes) read by Jump_03_74a2+25, Jump_03_74a2+27 -- Jump_03_74a2+25, Jump_03_74a2+27 [medium confidence]
+03:74d3 03:74d7 jumptable     JumpTable_03_74d3 ; jump table (dw) for rst $00 / JumpTable dispatch, 2 entries: Jump_03_74d7, Jump_03_75e4 -- JumpTable (00:1210, rst $00) called from Jump_03_74cb
+03:752c 03:7532 jumptable     JumpTable_03_752c ; jump table (dw) for rst $00 / JumpTable dispatch, 3 entries: Jump_03_7532, Jump_03_7554, Jump_03_75e4 -- JumpTable (00:1210, rst $00) called from Jump_03_7524
+03:75ae 03:75b1 table         Data_03_75ae ; data table (3 bytes) read by Jump_03_7607+3 -- Jump_03_7607+3 [medium confidence]
+03:75b1 03:75c3 table         Data_03_75b1 ; data table (18 bytes) read by Jump_03_7633+17, Jump_03_7633+30, Jump_03_7633+41 -- Jump_03_7633+17, Jump_03_7633+30, Jump_03_7633+41 [medium confidence]
+03:75c3 03:75cc table         Data_03_75c3 ; data table (9 bytes) read by Jump_03_7663+6 -- Jump_03_7663+6 [medium confidence]
+03:75cc 03:75d4 table         Data_03_75cc ; data table (8 bytes) read by Jump_03_7607+3 -- Jump_03_7607+3 [medium confidence]
+03:75d4 03:75dc table         Data_03_75d4 ; data table (8 bytes) never read in the trace; addressed by code -- Jump_03_75e4+18, Jump_03_75e4+27, Jump_03_7633+12 [medium confidence]
+03:75dc 03:75e4 table         Data_03_75dc ; data table (8 bytes) never read in the trace; addressed by code -- Jump_03_75e4+18, Jump_03_75e4+27, Jump_03_7633+12 [medium confidence]
+03:7729 03:772f jumptable     JumpTable_03_7729 ; jump table (dw) for rst $00 / JumpTable dispatch, 3 entries: Jump_03_772f, Jump_03_7740, Jump_03_7773 -- JumpTable (00:1210, rst $00) called from Jump_03_76f0+33
+03:784b 03:7853 table         Data_03_784b ; data table (8 bytes) read by QueueLevelTileAnimations+31, QueueLevelTileAnimations+35 -- QueueLevelTileAnimations+31, QueueLevelTileAnimations+35 [medium confidence]
+03:7853 03:785b table         Data_03_7853 ; data table (8 bytes) read by Jump_03_78b5+25, Jump_03_78b5+29 -- Jump_03_78b5+25, Jump_03_78b5+29 [medium confidence]
+03:785b 03:7863 table         Data_03_785b ; data table (8 bytes) read by Jump_03_788f+25, Jump_03_788f+29 -- Jump_03_788f+25, Jump_03_788f+29 [medium confidence]
+03:78dc 03:78f4 table         Data_03_78dc ; data table (24 bytes) read by Jump_03_7954+9, Jump_03_7954+13 -- Jump_03_7954+9, Jump_03_7954+13 [medium confidence]
+03:78f4 03:78f6 table         Data_03_78f4 ; data table (2 bytes) read by Jump_03_6b6c+12 -- Jump_03_6b6c+12 [medium confidence]
+03:797d 03:7980 farptrs       FarCallTarget_03_797d ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 07:4022 (SpawnBlockTogglerFar) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 03:797c
 04:52e1 04:52e2 table         StrayRet ; single unreachable $c9 (ret) byte after the previous routine's ret, before CongratsTiles -- none [medium confidence]
 04:52e2 04:5ae2 tiles         CongratsTiles ; Staff-roll / congratulations font and logo tiles: 128 tiles to $8800 -- LoadCongratsGraphics 04:6a1a (hl=CongratsTiles de=$8800 bc=$0800 CopyBytes)
 04:5ae2 04:60e2 text          CongratsTextLines ; Staff roll lines: 64 lines x 20 tile bytes (5ae2-5fe1), then $100 zero bytes; line 0 blank, lines 1-2 big title, 60-63 logo -- SetCongratsLineSource 04:69d9 (CongratsTextLines + 20*n; CongratsVBlankScrollRow copies 32 bytes/line); Jump_04_68d5 uses lines 3-4 (Data_04_5b1e, 5b32) at $9a40/$9ae0; LoadCongratsGraphics lines 1-2 at $9900/$9920
@@ -7,9 +251,48 @@
 04:687a 04:687d ptrs          FarCallArg ; inline far-call target after rst $10 -> FarFadeBGPalettesToTarget -- CongratulationsScreen
 04:68c3 04:68c6 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarBrightenBGPalettes -- CongratulationsScreen
 04:6956 04:6959 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarFadeBGPalettesToTarget -- CongratulationsScreen
+05:66fb 05:6727 table         DefeatedObjectSpriteFrames ; 11 sprite frame records (tile,attr,tile,attr) for defeated/flipped objects, selected through Data_05_6727 Entry: tile,attr,tile,attr -- LaunchDefeatedObject path (Jump_1a0f) and Jump_2a70 -> DrawObjectSpritePair
+05:6727 05:67f1 ptrs          DefeatedObjectSpritePointers ; 101 words (per object type) pointing into DefeatedObjectSpriteFrames -- Jump_1a0f+31/+33
+05:67f1 05:6856 table         ObjectProperties0 ; five byte tables per object type 0-100. data table (101 bytes) read by LoadObjectProperties+19 -- LoadObjectProperties+19 [medium confidence]
+05:6856 05:68bb table         ObjectProperties1 ; data table (101 bytes) read by LoadObjectProperties+29 -- LoadObjectProperties+29 [medium confidence]
+05:68bb 05:6920 table         ObjectProperties2 ; data table (101 bytes) read by LoadObjectProperties+39 -- LoadObjectProperties+39 [medium confidence]
+05:6920 05:6985 table         ObjectProperties3 ; data table (101 bytes) read by LoadObjectProperties+49 -- LoadObjectProperties+49 [medium confidence]
+05:6985 05:69cd table         ObjectProperties4 ; data table (72 bytes) read by LoadObjectProperties+59 -- LoadObjectProperties+59 [medium confidence]
+06:40d9 06:40e1 table         CheepCheepSpawnRows ; Y positions for SpawnSwimmingCheepCheep. data table (8 bytes) read by Jump_06_412b+6 -- Jump_06_412b+6 [medium confidence]
+06:40e1 06:40e9 table         Data_06_40e1 ; data table (8 bytes) read by Jump_06_410e+11 -- Jump_06_410e+11 [medium confidence]
+06:4197 06:4199 table         CheepCheepXSpeeds ; by colour. data table (2 bytes) read by Jump_06_415c+16 -- Jump_06_415c+16 [medium confidence]
+06:41b2 06:41b4 jumptable     JumpTable_06_41b2 ; jump table (dw) for rst $00 / JumpTable dispatch, 1 entries: Jump_06_41bc -- JumpTable (00:1210, rst $00) called from UpdateSwimmingCheepCheep+12
+06:41ba 06:41bc jumptable     JumpTable_06_41ba ; jump table (dw) for rst $00 / JumpTable dispatch, 1 entries: Jump_06_422a -- JumpTable (00:1210, rst $00) called from Jump_06_41a8
+06:41d0 06:41d3 farptrs       FarCallTarget_06_41d0 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 06:41cf
+06:421a 06:422a table         Data_06_421a ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_06_422a+41
+06:4257 06:4258 table         Jump_06_422a_plus45 ; data table (1 bytes) never read in the trace; addressed by code -- Jump_06_422a+37 [medium confidence]
+06:42a1 06:42a5 jumptable     JumpTable_06_42a1 ; jump table (dw) for rst $00 / JumpTable dispatch, 2 entries: Jump_06_42af, Jump_06_42e4 -- JumpTable (00:1210, rst $00) called from UpdatePodoboo+12
+06:42ab 06:42af jumptable     JumpTable_06_42ab ; jump table (dw) for rst $00 / JumpTable dispatch, 2 entries: Jump_06_4324, Jump_06_434b -- JumpTable (00:1210, rst $00) called from Jump_06_4297
+06:42c3 06:42c6 farptrs       FarCallTarget_06_42c3 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 06:42c2
+06:4314 06:4324 table         Data_06_4314 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_06_4339+14
+06:43a5 06:43a8 farptrs       FarCallTarget_06_43a5 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 06:43a4
+06:43dd 06:43e7 jumptable     JumpTable_06_43dd ; jump table (dw) for rst $00 / JumpTable dispatch, 5 entries: Jump_06_43e7, Jump_06_43fd, Jump_06_4422, Jump_06_4438, Jump_06_445d -- JumpTable (00:1210, rst $00) called from Jump_06_43bc
+06:4461 06:4471 table         Data_06_4461 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_06_44ab+4
+06:4471 06:4475 table         Data_06_4471 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via DrawUpsideDownPiranhaPlant+11
+06:44b6 06:44c6 table         Data_06_44b6 ; data table (16 bytes) never read in the trace; addressed by code -- Jump_06_451f+10 [medium confidence]
+06:4541 06:4559 table         Data_06_4541 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair/DrawSpritePairAt via Jump_06_458e+5, Jump_06_458e+44
+06:4559 06:4565 table         Data_06_4559 ; data table (12 bytes) never read in the trace; addressed by code -- Jump_06_458e+1, Jump_06_458e+40, Jump_06_45be+6 [medium confidence]
+06:461e 06:4622 jumptable     JumpTable_06_461e ; jump table (dw) for rst $00 / JumpTable dispatch, 2 entries: Jump_06_4622, Jump_06_4634 -- JumpTable (00:1210, rst $00) called from the rst $00 just before it
+06:4672 06:467e jumptable     JumpTable_06_4672 ; jump table (dw) for rst $00 / JumpTable dispatch, 6 entries: Jump_06_467e, Jump_06_4694, Jump_06_46b6, Jump_06_46ca, Jump_06_472e, Jump_06_4769 -- JumpTable (00:1210, rst $00) called from the rst $00 just before it
+06:4692 06:4694 table         Data_06_4692 ; data table (2 bytes) never read in the trace; addressed by code -- Jump_06_469f+12 [medium confidence]
+06:46c6 06:46ca table         Data_06_46c6 ; data table (4 bytes) never read in the trace; addressed by code -- Jump_06_469f+12, Jump_06_4709+20 [medium confidence]
+06:4728 06:472b table         Data_06_4728 ; data table (3 bytes) never read in the trace; addressed by code -- Jump_06_46ca+37, Jump_06_4744+8 [medium confidence]
+06:472b 06:472e table         Data_06_472b ; data table (3 bytes) never read in the trace; addressed by code -- Jump_06_46ca+37, Jump_06_46ca+46, Jump_06_4744+8 [medium confidence]
 06:476a 06:478a table         PeachSpriteTopRows ; Peach (final castle captive) top sprite pair per animation frame: 8 frames x (tile, attr, tile, attr) Entry: tile,attr,tile,attr -- DrawPeach 06:47ba (wObjectAnimFrame*4 -> DrawSpritePairAt)
 06:478a 06:47aa table         PeachSpriteBottomRows ; Peach bottom sprite pair per frame (drawn 16 px lower) Entry: tile,attr,tile,attr -- DrawPeach (same index, Data_06_478a)
 06:47aa 06:47ba table         PeachFrameOffsets ; Per-frame X offset (47aa-47b1, subtracted) and Y offset (47b2-47b9, added) for Peach's top row -- DrawPeach (Data_06_47aa / Data_06_47b2 indexed by wObjectAnimFrame)
+06:482a 06:482c table         Data_06_482a ; data table (2 bytes) never read in the trace; addressed by code -- Jump_038e+9, SpawnPeachFloatSprite+6 [medium confidence]
+06:48d6 06:48d8 table         Data_06_48d6 ; data table (2 bytes) never read in the trace; addressed by code -- DrawPeachFloatSprite+21 [medium confidence]
+06:4958 06:495b farptrs       FarCallTarget_06_4958 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 02:4e89 (FarInitKoopaTroopa) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 06:4957
+06:4960 06:4963 farptrs       FarCallTarget_06_4960 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 02:5754 (FarInitGoomba) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 06:495f
+06:49dc 06:49e0 table         Data_06_49dc ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via UpdateCastleFlag+6
+06:49f0 06:49f4 jumptable     JumpTable_06_49f0 ; jump table (dw) for rst $00 / JumpTable dispatch, 2 entries: Jump_06_49f4, InitCheepCheepSpawner -- JumpTable (00:1210, rst $00) called from UpdateCastleFlag
+06:4a38 06:4a44 table         Data_06_4a38 ; data table (12 bytes) never read in the trace; addressed by code -- Jump_06_4a66+11 [medium confidence]
 06:5560 06:5566 jumptable     LoadRankingTradeJumpTable ; LoadRankingTrade sub-state table -- LoadRankingTrade rst $00
 06:55aa 06:55ad ptrs          FarCallArg ; inline far-call target after rst $10 -> LoadRankingTable -- ranking trade
 06:5619 06:5623 jumptable     RankingTradeJumpTable ; RankingTrade sub-state table: prompt, connect, exchange, success, failure -- RankingTrade rst $00
@@ -34,6 +317,138 @@
 06:5cb0 06:5fb0 tiles         AfterCastleTiles ; Tiles for the after-castle text screen: 48 tiles to $8800 (5e9a-5faf is zero) -- AfterCastleScreen Jump_06_6280 (hl=Data_06_5cb0 de=$8800 bc=$0300 CopyBytes)
 06:5fb0 06:6280 screen        AfterCastleTilemap ; After-castle text screen 20x18 tiles + attributes (attr half all zero) -- AfterCastleScreen Jump_06_6280 (CopyScreenTilemap a=$06 hl=Data_06_5fb0 de=$99c0)
 06:62ee 06:62f1 ptrs          FarCallArg ; inline far-call target after rst $10 -> FarFadeBGPalettesToTarget -- AfterCastleScreen
+06:6336 06:6462 table         ObjectInitPointers ; far pointer per object type 1-100, run once on spawn. data table (300 bytes) read by Jump_1900+13, Jump_1900+15, Jump_1900+17 -- Jump_1900+13, Jump_1900+15, Jump_1900+17 [medium confidence]
+06:6462 06:658e table         ObjectUpdatePointers ; far pointer per object type 1-100, run every frame. data table (300 bytes) read by Jump_1900+13, Jump_1900+15, Jump_1900+17 -- Jump_1900+13, Jump_1900+15, Jump_1900+17 [medium confidence]
+07:40d4 07:40f4 table         ToggleBlockTileSources ; tile graphics addresses per toggle frame. data table (32 bytes) read by Jump_07_4129+29, Jump_07_4129+33 -- Jump_07_4129+29, Jump_07_4129+33 [medium confidence]
+07:42b8 07:42cc table         Data_07_42b8 ; data table (20 bytes) never read in the trace; addressed by code -- Jump_07_432f+17 [medium confidence]
+07:42cc 07:42d4 table         RaceCourseMusic ; music per VS/Boo course (wArea - $3a). data table (8 bytes) never read in the trace; addressed by code -- Jump_07_4301+30, Jump_07_432f+17 [medium confidence]
+07:437e 07:4382 table         DeadBytes_07_437e ; dead rst $18 plus 11 00 00 after a ret -- none [low confidence]
+07:4405 07:4407 jumptable     JumpTable_07_4405 ; jump table (dw) for rst $00 / JumpTable dispatch, 1 entries: Jump_07_4407 -- JumpTable (00:1210, rst $00) called from the rst $00 just before it
+07:444a 07:444e table         Data_07_444a ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_07_4456+3
+07:45fd 07:460b table         Data_07_460b_unused_head ; 7 words just before Data_07_460b; Data_07_460b is indexed by ((X>>4)-5)*2 from 0 so these words are never addressed Entry: dw -- none [low confidence]
+07:460b 07:4645 table         Data_07_460b ; data table (58 bytes) never read in the trace; addressed by code -- Jump_07_4721+16 [medium confidence]
+07:4645 07:4653 table         Data_07_4645 ; data table (14 bytes) never read in the trace; addressed by code -- Jump_07_4721+16, Jump_07_4767+30 [medium confidence]
+07:4653 07:4661 table         Data_07_4653 ; data table (14 bytes) never read in the trace; addressed by code -- Jump_07_4767+23, Jump_07_4767+30 [medium confidence]
+07:4661 07:466f table         Data_07_4661 ; data table (14 bytes) read by Jump_07_474c+6 -- Jump_07_474c+6 [medium confidence]
+07:466f 07:46ff table         Data_07_466f ; data table (144 bytes) read by CheckXInWaterCurrent+29, CheckXInWaterCurrent+32, CheckXInWaterCurrent+35 -- CheckXInWaterCurrent+29, CheckXInWaterCurrent+32, CheckXInWaterCurrent+35 [medium confidence]
+07:46ff 07:4706 table         Data_07_46ff ; data table (7 bytes) read by CheckXInWaterCurrent+13 -- CheckXInWaterCurrent+13 [medium confidence]
+07:47b2 07:47b4 table         Data_07_47b2 ; data table (2 bytes) never read in the trace; addressed by code -- UpdateWaterCurrent+43, Jump_07_47f4+30, Jump_07_4829+8 [medium confidence]
+07:48fc 07:494e table         Data_07_48fc ; data table (82 bytes) never read in the trace; addressed by code -- Jump_07_496e [medium confidence]
+07:49ea 07:49f0 jumptable     JumpTable_07_49ea ; jump table (dw) for rst $00 / JumpTable dispatch, 3 entries: Jump_07_49f0, Jump_07_49ff, Jump_07_4a3e -- JumpTable (00:1210, rst $00) called from the rst $00 just before it
+07:4a3f 07:4a45 table         Data_07_4a3f ; data table (6 bytes) never read in the trace; addressed by code -- Jump_07_4a50 [medium confidence]
+07:4a78 07:4a88 table         RaceGoalFlagX ; goal flag X per VS/Boo course (wArea - $3a). data table (16 bytes) never read in the trace; addressed by code -- Jump_07_4a50, Jump_07_4a93+10 [medium confidence]
+07:4ad0 07:4ad4 table         Data_07_4ad0 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via UpdateGoalFlag+41
+07:4ad4 07:4ad8 table         Data_07_4ad4 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_07_4b7a+56
+07:4ad8 07:4adc table         Data_07_4ad8 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_07_4b7a+84
+07:4adc 07:4afc table         Data_07_4adc ; data table (32 bytes) read by Jump_07_4b7a+1 -- Jump_07_4b7a+1 [medium confidence]
+07:4afc 07:4b1c table         Data_07_4afc ; data table (32 bytes) read by Jump_07_4b7a+1 -- Jump_07_4b7a+1 [medium confidence]
+07:4bf3 07:4bfb jumptable     JumpTable_07_4bf3 ; jump table (dw) for rst $00 / JumpTable dispatch, 4 entries: Jump_07_4ca7, Jump_07_4ea9, Jump_07_5057, Jump_07_4bfb -- JumpTable (00:1210, rst $00) called from UpdateGoalFlag+7
+07:4e9a 07:4ea4 table         Data_07_4e9a ; data table (10 bytes) read by Jump_07_4f5a+15, Jump_07_4f5a+18 -- Jump_07_4f5a+15, Jump_07_4f5a+18 [medium confidence]
+07:4ea4 07:4ea9 table         Data_07_4ea4 ; data table (5 bytes) read by Jump_07_4f5a+7 -- Jump_07_4f5a+7 [medium confidence]
+07:4f1e 07:4f21 farptrs       FarCallTarget_07_4f1e ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 03:74c7 (FarUpdateCamera) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 07:4f1d
+07:4f7a 07:4f7d farptrs       FarCallTarget_07_4f7a ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 07:5d06 (SaveBooCourseRecord) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 07:4f79
+07:502d 07:5030 farptrs       FarCallTarget_07_502d ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 03:7813 (FarLoadPlayerRecord0) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 07:502c
+07:5033 07:5036 farptrs       FarCallTarget_07_5033 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 03:74c7 (FarUpdateCamera) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 07:5032
+07:511b 07:512b table         Data_07_511b ; data table (16 bytes) never read in the trace; addressed by code -- DrawBooRacer+26 [medium confidence]
+07:5144 07:514a jumptable     JumpTable_07_5144 ; jump table (dw) for rst $00 / JumpTable dispatch, 3 entries: Jump_07_5154, Jump_07_530a, Jump_07_5304 -- JumpTable (00:1210, rst $00) called from the rst $00 just before it
+07:514a 07:5154 table         Data_07_514a ; data table (10 bytes) never read in the trace; addressed by code -- Jump_07_5165+11, DrawBooRacer+26 [medium confidence]
+07:5483 07:5485 table         Data_07_5483 ; data table (2 bytes) read by LoadSaveFile+112 -- LoadSaveFile+112 [medium confidence]
+07:56a1 07:56d9 table         Data_07_56a1 ; data table (56 bytes) read by Jump_07_5739 -- Jump_07_5739 [medium confidence]
+07:5965 07:5997 table         DefaultRankingTable_plus120 ; $aa bytes copied to sRankingNames when invalid. data table (50 bytes) read by Jump_07_599f -- Jump_07_599f [medium confidence]
+07:5c16 07:5c26 table         DefaultBooRecordGoalX ; 8 words. data table (16 bytes) read by Jump_07_5c5b+4 -- Jump_07_5c5b+4 [medium confidence]
+07:5c26 07:5c36 table         DefaultBooRecordTimes ; 8 words. data table (16 bytes) read by Jump_07_5c6e+4 -- Jump_07_5c6e+4 [medium confidence]
+07:5f05 07:5f15 table         Data_07_5f05 ; data table (16 bytes) read by LoadMysteryRoomMessage+17, LoadMysteryRoomMessage+18 -- LoadMysteryRoomMessage+17, LoadMysteryRoomMessage+18 [medium confidence]
+08:4036 08:403a table         Data_08_4036 ; data table (4 bytes) read by Jump_08_4077+61 -- Jump_08_4077+61 [medium confidence]
+08:40c0 08:40d0 table         Data_08_40c0 ; data table (16 bytes) read by Jump_08_4169+17 -- Jump_08_4169+17 [medium confidence]
+08:40d0 08:40e0 table         Data_08_40d0 ; data table (16 bytes) read by Jump_08_4183+6 -- Jump_08_4183+6 [medium confidence]
+08:40e0 08:40ec table         Data_08_40e0 ; data table (12 bytes) read by Jump_08_413e+15 -- Jump_08_413e+15 [medium confidence]
+08:41c6 08:41d6 table         Data_08_41c6 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_08_428d+31
+08:4265 08:4268 farptrs       FarCallTarget_08_4265 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 08:4264
+08:4332 08:4334 table         Data_08_4332 ; data table (2 bytes) read by UpdateBulletBillBlaster+26 -- UpdateBulletBillBlaster+26 [medium confidence]
+08:43ec 08:43ee table         Data_08_43ec ; data table (2 bytes) read by Jump_08_441d+65 -- Jump_08_441d+65 [medium confidence]
+08:4469 08:4479 table         Data_08_4469 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_08_44e6+17
+08:4501 08:4505 jumptable     JumpTable_08_4501 ; jump table (dw) for rst $00 / JumpTable dispatch, 2 entries: Jump_08_4505, Jump_08_4569 -- JumpTable (00:1210, rst $00) called from UpdateBulletBillShot+21
+08:4533 08:4536 farptrs       FarCallTarget_08_4533 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 08:4532
+08:457c 08:4582 table         Data_08_457c ; data table (6 bytes) read by Jump_08_45a0+19 -- Jump_08_45a0+19 [medium confidence]
+08:45ce 08:45d4 jumptable     JumpTable_08_45ce ; jump table (dw) for rst $00 / JumpTable dispatch, 3 entries: Jump_08_45d4, Jump_08_45e5, Jump_08_45ec -- JumpTable (00:1210, rst $00) called from Jump_08_45a0+36
+08:45ed 08:460d table         Data_08_45ed ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_08_4659+42
+08:460d 08:462d table         Data_08_460d ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawSpritePairAt via Jump_08_4659+84
+08:46b7 08:46bd jumptable     JumpTable_08_46b7 ; jump table (dw) for rst $00 / JumpTable dispatch, 3 entries: Jump_08_46c3, Jump_08_47c6, Jump_08_4890 -- JumpTable (00:1210, rst $00) called from UpdateParatroopa+21
+08:46bd 08:46c3 table         Data_08_46bd ; data table (6 bytes) read by Jump_08_4776+42 -- Jump_08_4776+42 [medium confidence]
+08:475d 08:4760 farptrs       FarCallTarget_08_475d ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 08:475c
+08:47c0 08:47c6 table         Data_08_47c0 ; data table (6 bytes) read by Jump_08_4776+52 -- Jump_08_4776+52 [medium confidence]
+08:4804 08:4807 farptrs       FarCallTarget_08_4804 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 08:4803
+08:48c2 08:48c5 farptrs       FarCallTarget_08_48c2 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 08:48c1
+08:494b 08:494d table         Data_08_494b ; data table (2 bytes) read by UpdateBlooper+27 -- UpdateBlooper+27 [medium confidence]
+08:494d 08:4955 table         Data_08_494d ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_08_49e9+17
+08:4955 08:4959 table         Data_08_4955 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawSpritePairAt via Jump_08_49e9+61
+08:4a85 08:4a88 farptrs       FarCallTarget_08_4a85 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 08:4a84
+08:4c09 08:4c13 jumptable     JumpTable_08_4c09 ; jump table (dw) for rst $00 / JumpTable dispatch, 5 entries: Jump_08_4c25, Jump_08_4d49, Jump_08_4d7f, Jump_08_4dd2, Jump_08_4d3d -- JumpTable (00:1210, rst $00) called from Jump_08_4bf6+6
+08:4c19 08:4c23 jumptable     JumpTable_08_4c19 ; jump table (dw) for rst $00 / JumpTable dispatch, 5 entries: Jump_08_4eb0, Jump_08_4f02, Jump_08_4f30, Jump_08_4eb0, Jump_08_4f02 -- JumpTable (00:1210, rst $00) called from Jump_08_4bff
+08:4c23 08:4c25 table         Data_08_4c23 ; data table (2 bytes) read by Jump_08_4cc8+12 -- Jump_08_4cc8+12 [medium confidence]
+08:4d13 08:4d16 farptrs       FarCallTarget_08_4d13 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 08:4d12
+08:4e01 08:4e04 table         Data_08_4e01 ; data table (3 bytes) read by Jump_08_4e84+4 -- Jump_08_4e84+4 [medium confidence]
+08:4e9c 08:4eac table         Data_08_4e9c ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_08_4eb0+30
+08:4eac 08:4eb0 table         Data_08_4eac ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawSpritePairAt via Jump_08_4eb0+70
+08:4efa 08:4efe table         Data_08_4efa ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_08_4f02+3
+08:4efe 08:4f02 table         Data_08_4efe ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawSpritePairAt via Jump_08_4f02+43
+08:4f31 08:4f35 table         Data_08_4f31 ; data table (4 bytes) read by Jump_08_4f63+4 -- Jump_08_4f63+4 [medium confidence]
+08:4fa1 08:4fa9 table         Data_08_4fa1 ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_08_4fe7+15
+08:5011 08:5014 farptrs       FarCallTarget_08_5011 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 08:5010
+08:507e 08:509e table         Data_08_507e ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_08_510f+17
+08:512a 08:5132 jumptable     JumpTable_08_512a ; jump table (dw) for rst $00 / JumpTable dispatch, 4 entries: Jump_08_5132, Jump_08_51a9, Jump_08_51a9, Jump_08_51aa -- JumpTable (00:1210, rst $00) called from Jump_08_50d4+7
+08:5149 08:514c farptrs       FarCallTarget_08_5149 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 08:5148
+08:51b1 08:51b3 table         Data_08_51b1 ; data table (2 bytes) read by Jump_08_520d+27 -- Jump_08_520d+27 [medium confidence]
+08:51b3 08:51b7 table         Data_08_51b3 ; data table (4 bytes) read by Jump_08_5248+8, Jump_08_5248+14 -- Jump_08_5248+8, Jump_08_5248+14 [medium confidence]
+08:5279 08:527b table         Data_08_5279 ; sprite records, 2 bytes each (tile, attr) Entry: tile,attr -- DrawObjectSprite via Jump_08_528d+21
+08:532d 08:5335 table         Data_08_532d ; data table (8 bytes) read by UpdateBulletBillSpawner+41 -- UpdateBulletBillSpawner+41 [medium confidence]
+08:5371 08:5551 table         CameraTriggerAreas ; starts with the $3f areas (+$40 Lost Levels) that have camera triggers; per-area tables follow. data table (480 bytes) read by Jump_08_56df+6, Jump_08_5721+9, Jump_08_5721+15 -- Jump_08_56df+6, Jump_08_5721+9, Jump_08_5721+15 [medium confidence]
+08:5551 08:55cf table         Data_08_5551 ; data table (126 bytes) read by Jump_08_56f2+14, Jump_08_56f2+17 -- Jump_08_56f2+14, Jump_08_56f2+17 [medium confidence]
+08:55cf 08:564d table         Data_08_55cf ; data table (126 bytes) read by Jump_08_56f2+24, Jump_08_56f2+27 -- Jump_08_56f2+24, Jump_08_56f2+27 [medium confidence]
+08:564d 08:56cb table         Data_08_564d ; data table (126 bytes) read by Jump_08_5741+13, Jump_08_5741+15 -- Jump_08_5741+13, Jump_08_5741+15 [medium confidence]
+08:5829 08:584b table         Data_08_5829 ; data table (34 bytes) read by CheckPlayerInCameraTrigger+22, CheckPlayerInCameraTrigger+25 -- CheckPlayerInCameraTrigger+22, CheckPlayerInCameraTrigger+25 [medium confidence]
+08:59a0 08:59a2 table         Data_08_59a0 ; data table (2 bytes) read by Jump_08_5a0e+11 -- Jump_08_5a0e+11 [medium confidence]
+08:5a0b 08:5a0e farptrs       FarCallTarget_08_5a0b ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 08:5a0a
+08:5a65 08:5ac8 table         Data_08_5a65 ; data table (99 bytes) read by Jump_08_5ae7+18, Jump_08_5b0a+17 -- Jump_08_5ae7+18, Jump_08_5b0a+17 [medium confidence]
+08:5ac8 08:5acc table         Data_08_5ac8 ; data table (4 bytes) read by Jump_08_5b0a+32 -- Jump_08_5b0a+32 [medium confidence]
+08:5acc 08:5ad8 table         Data_08_5acc ; data table (12 bytes) read by Jump_08_5ae7+7 -- Jump_08_5ae7+7 [medium confidence]
+08:5b2e 08:5b36 table         Data_08_5b2e ; sprite records, 2 bytes each (tile, attr) Entry: tile,attr -- DrawObjectSprite via Jump_08_59ed+13
+08:5bd8 08:5bdb farptrs       FarCallTarget_08_5bd8 ; operand of rst $10 (FarCall): far pointer lo,hi,bank to 0b:4074 (HurtPlayer) -- FarCall (00:123c) reads the 3 bytes after the rst $10 at 08:5bd7
+08:5c5c 08:5c6c table         Data_08_5c5c ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_08_5cdc+1
+08:5c6c 08:5c7c table         Data_08_5c6c ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawSpritePairAt via Jump_08_5d2f
+08:5c7c 08:5c8c table         Data_08_5c7c ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawObjectSpritePair via Jump_08_5cdc+1
+08:5c8c 08:5c9c table         Data_08_5c8c ; sprite frame records, 4 bytes each (tile, attr, tile, attr: two 8x16 OBJ side by side) Entry: tile,attr,tile,attr -- DrawSpritePairAt via Jump_08_5d2f
+08:5c9c 08:5ca4 table         Data_08_5c9c ; data table (8 bytes) read by Jump_08_5ce1+15, Jump_08_5ce1+20 -- Jump_08_5ce1+15, Jump_08_5ce1+20 [medium confidence]
+08:5ca4 08:5ca7 table         Data_08_5ca4 ; data table (3 bytes) never read in the trace; addressed by code -- Jump_08_5cba+24, Jump_08_5ce1+11, Jump_08_5ce1+68 [medium confidence]
+08:5ca7 08:5cab table         Data_08_5ca7 ; data table (4 bytes) never read in the trace; addressed by code -- Jump_08_5cba+24, Jump_08_5ce1+11, Jump_08_5ce1+68 [medium confidence]
+08:5d33 08:5d37 table         Data_08_5d33 ; data table (4 bytes) never read in the trace; addressed by code -- Jump_08_5d9e+13 [medium confidence]
+08:5e89 08:5e98 table         MazeCheckAreas ; areas (+$40 Lost Levels) of the maze checks. data table (15 bytes) read by Jump_08_5f0d+6 -- Jump_08_5f0d+6 [medium confidence]
+08:5e98 08:5ea7 table         Data_08_5e98 ; data table (15 bytes) read by Jump_08_5f0d+15 -- Jump_08_5f0d+15 [medium confidence]
+08:5ea7 08:5eb6 table         Data_08_5ea7 ; data table (15 bytes) read by Jump_08_5f29+10 -- Jump_08_5f29+10 [medium confidence]
+08:5eb6 08:5ef2 table         Data_08_5eb6 ; data table (60 bytes) read by CopyMazeBlockScreen+9, CopyMazeBlockScreen+11, CopyMazeBlockScreen+13 -- CopyMazeBlockScreen+9, CopyMazeBlockScreen+11, CopyMazeBlockScreen+13 [medium confidence]
+08:5f70 08:5f7f table         Data_08_5f70 ; data table (15 bytes) read by Jump_08_5ff1+6 -- Jump_08_5ff1+6 [medium confidence]
+08:5f7f 08:5f8e table         Data_08_5f7f ; data table (15 bytes) read by Jump_08_6040+18 -- Jump_08_6040+18 [medium confidence]
+08:5f8e 08:5fac table         Data_08_5f8e ; data table (30 bytes) read by Jump_08_61a9+13, Jump_08_61a9+18, Jump_08_5fbc+13 -- Jump_08_61a9+13, Jump_08_61a9+18, Jump_08_5fbc+13 [medium confidence]
+08:5fb6 08:5fbc jumptable     JumpTable_08_5fb6 ; jump table (dw) for rst $00 / JumpTable dispatch, 3 entries: Jump_08_5fbc, Jump_08_6137, Jump_08_61f2 -- JumpTable (00:1210, rst $00) called from UpdateMazeCheck
+08:611f 08:6127 table         Data_08_611f ; data table (8 bytes) read by Jump_08_6137+64 -- Jump_08_6137+64 [medium confidence]
+08:6127 08:6137 table         Data_08_6127 ; data table (16 bytes) read by Jump_08_6137+44, Jump_08_6137+48 -- Jump_08_6137+44, Jump_08_6137+48 [medium confidence]
+08:61da 08:61e2 table         Data_08_61da ; data table (8 bytes) read by Jump_08_61f2+62 -- Jump_08_61f2+62 [medium confidence]
+08:61e2 08:61f2 table         Data_08_61e2 ; data table (16 bytes) read by Jump_08_61f2+42, Jump_08_61f2+46 -- Jump_08_61f2+42, Jump_08_61f2+46 [medium confidence]
+08:631c 08:6372 table         WarpZonePipeNumberStrips ; data table (86 bytes) never read in the trace; addressed by code -- Jump_18f0+13 [medium confidence]
+08:6372 08:6378 table         Data_08_6372 ; data table (6 bytes) never read in the trace; addressed by code -- Jump_18f0+13, Jump_08_63bb+50 [medium confidence]
+08:6378 08:6388 table         Data_08_6378 ; data table (16 bytes) never read in the trace; addressed by code -- Jump_08_63bb+50, Jump_08_63f2+7 [medium confidence]
+08:6388 08:638e table         Data_08_6388 ; data table (6 bytes) never read in the trace; addressed by code -- Jump_08_63bb+43, Jump_08_63bb+50, Jump_08_63f2+7 [medium confidence]
+08:638e 08:639e table         Data_08_638e ; data table (16 bytes) never read in the trace; addressed by code -- Jump_08_63bb+43, Jump_08_63bb+50, Jump_08_63f2 [medium confidence]
+08:639e 08:63a2 table         WarpZoneTextPointers ; data table (4 bytes) never read in the trace; addressed by code -- Jump_08_63bb+11, Jump_08_63bb+43, Jump_08_63bb+50 [medium confidence]
+08:63a2 08:63a5 table         WarpZoneTextChoice ; per Warp Zone; $08:63a5 for the Lost Levels. data table (3 bytes) never read in the trace; addressed by code -- QueueWarpZoneTextStrips+6, Jump_08_63bb+11, Jump_08_63bb+43 [medium confidence]
+08:63a5 08:63ad table         Data_08_63a5 ; data table (8 bytes) never read in the trace; addressed by code -- QueueWarpZoneTextStrips+6, Jump_08_63b8, Jump_08_63bb+11 [medium confidence]
+08:6414 08:6420 table         Data_08_6414 ; data table (12 bytes) never read in the trace; addressed by code -- Jump_08_64e3 [medium confidence]
+08:6420 08:642c table         Data_08_6420 ; data table (12 bytes) never read in the trace; addressed by code -- Jump_08_64e3, Jump_08_6549+6 [medium confidence]
+08:642c 08:644c table         Data_08_642c ; data table (32 bytes) never read in the trace; addressed by code -- Jump_08_64e3, Jump_08_6549+6, Jump_08_6554 [medium confidence]
+08:644c 08:644f table         Data_08_644c ; data table (3 bytes) never read in the trace; addressed by code -- PutWarpZoneBlocks+7, Jump_08_64e3, Jump_08_6549+6 [medium confidence]
+08:644f 08:6457 table         Data_08_644f ; data table (8 bytes) never read in the trace; addressed by code -- PutWarpZoneBlocks+7, Jump_08_648a, Jump_08_64e3 [medium confidence]
+08:6457 08:645d table         Data_08_6457 ; data table (6 bytes) never read in the trace; addressed by code -- PutWarpZoneBlocks+7, Jump_08_648a, Jump_08_64a0+4 [medium confidence]
+08:645d 08:646d table         Data_08_645d ; data table (16 bytes) never read in the trace; addressed by code -- Jump_191a+13, PutWarpZoneBlocks+7, Jump_08_648a [medium confidence]
 09:400d 09:4010 farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> LoadGlobalSaveData -- LoadOpeningLogo
 09:4074 09:4077 farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> LoadMysteryRoomMessage -- LoadOpeningLogo custom opening
 09:407a 09:407d farptrs       FarCallArg ; inline far-call target (dwb: lo, hi, bank) after rst $10 -> LoadCustomOpeningScreen -- LoadOpeningLogo custom opening
@@ -509,6 +924,111 @@
 1c:7000 1c:72d0 screen        ChallengeMissTilemap ; Challenge 'Miss' screen 20x18 tiles + attributes, tileset $1c -- ChallengeMissScreen Jump_06_5916 (CopyScreenTilemap a=$1c hl=Data_1c_7000 de=$99c0)
 1c:72d0 1c:75a0 screen        YoshiHatchTilemap ; Yoshi hatch screen 20x18 tiles + attributes, tileset $1c -- YoshiHatchScreen 11:6e2f Jump_11_6e36 (CopyScreenTilemap a=$1c hl=Data_1c_72d0)
 1c:7620 1c:7e00 tiles         MysteryRoomItem0PreviewTiles ; Item 0 (banner) preview tiles. -- Jump_15_6e0a: bank $1c hl=$7620 (mislabelled Data_15_7620) bc=$07e0
+1d:4000 1d:4006 unused        MusicEngineUnusedVectors ; two jump vectors at the start of the sound bank: jp $4009 (MusicInitUnused), jp $4da2 (StopMusicNow); the game calls SoundEngineFrame (1d:4006) directly -- none (UpdateSound 00:0f13 calls 1d:4006; no call/jp to 1d:4000/4003 in the ROM)
+1d:408b 1d:4095 table         MusicNoiseHitRegs ; NR41-NR44 + timer values for music noise note $ff (already named; no song uses that note) -- MusicPlayNoiseNote (1d:4891) path for note $ff
+1d:40a2 1d:40e4 ptrs          MusicHeaderPointersUnused ; first 33 entries of MusicHeaderPointers (song ids below $22), all = $5125 Song62Header; unused song ids -- StartMusic (1d:4353 ld hl,MusicHeaderPointers; MusicTablePointer index = id-1)
+1d:4229 1d:422a table         MusicHurryFlagsUnused ; one MusicHurryFlags entry for a song id no song uses -- StartMusicCheckHurry (1d:4238) [medium confidence]
+1d:426d 1d:43e7 table         MusicPanningTableTail ; rest of MusicPanningTable after the 6 bytes InitMusicPanning copies (repeating 01 00 ff ff 00 00 pattern) -- InitMusicPanning (1d:4411) reads only 6 bytes
+1d:4ac1 1d:4ac3 table         MusicCmdLockSquare2SFXCode ; first instruction (ld a,$01) of the music command handler MusicCmdLockSquare2SFX, which no song uses -- music command dispatch (no song uses the command)
+1d:4c2f 1d:4c3f table         MusicNoteFrequenciesUnused ; NR13/NR14 frequency words for notes no song plays -- MusicNoteFrequencies lookup per note byte
+1d:4c41 1d:4c43 table         MusicNoteFrequenciesUnused ; NR13/NR14 frequency words for notes no song plays -- MusicNoteFrequencies lookup per note byte
+1d:4c47 1d:4c49 table         MusicNoteFrequenciesUnused ; NR13/NR14 frequency words for notes no song plays -- MusicNoteFrequencies lookup per note byte
+1d:4ca1 1d:4ca3 table         MusicNoteFrequenciesUnused ; NR13/NR14 frequency words for notes no song plays -- MusicNoteFrequencies lookup per note byte
+1d:4ca5 1d:4ca7 table         MusicNoteFrequenciesUnused ; NR13/NR14 frequency words for notes no song plays -- MusicNoteFrequencies lookup per note byte
+1d:4caf 1d:4cb1 table         MusicNoteFrequenciesUnused ; NR13/NR14 frequency words for notes no song plays -- MusicNoteFrequencies lookup per note byte
+1d:4cb5 1d:4cb7 table         MusicNoteFrequenciesUnused ; NR13/NR14 frequency words for notes no song plays -- MusicNoteFrequencies lookup per note byte
+1d:4cb9 1d:4cbb table         MusicNoteFrequenciesUnused ; NR13/NR14 frequency words for notes no song plays -- MusicNoteFrequencies lookup per note byte
+1d:4cbd 1d:4cbf table         MusicNoteFrequenciesUnused ; NR13/NR14 frequency words for notes no song plays -- MusicNoteFrequencies lookup per note byte
+1d:4cc1 1d:4cc2 table         MusicNoiseDrumsUnused ; noise drum records (5 bytes each) for noise notes no song uses -- MusicPlayNoiseNote (1d:4891) [medium confidence]
+1d:4cc7 1d:4cdb table         MusicNoiseDrumsUnused ; noise drum records (5 bytes each) for noise notes no song uses -- MusicPlayNoiseNote (1d:4891) [medium confidence]
+1d:4ce0 1d:4cea table         MusicNoiseDrumsUnused ; noise drum records (5 bytes each) for noise notes no song uses -- MusicPlayNoiseNote (1d:4891) [medium confidence]
+1d:4cf4 1d:4d08 table         MusicNoiseDrumsUnused ; noise drum records (5 bytes each) for noise notes no song uses -- MusicPlayNoiseNote (1d:4891) [medium confidence]
+1d:4d09 1d:4d0a table         MusicLengthsHurryUnused ; entries of shared note-length table MusicLengthsHurry that no song indexes -- song note bytes index the length table [medium confidence]
+1d:4d11 1d:4d12 table         MusicLengthsHurryUnused ; entries of shared note-length table MusicLengthsHurry that no song indexes -- song note bytes index the length table [medium confidence]
+1d:4d20 1d:4d22 table         MusicLengthsQ16Unused ; entries of shared note-length table MusicLengthsQ16 that no song indexes -- song note bytes index the length table [medium confidence]
+1d:4d23 1d:4d27 table         MusicLengthsQ16Unused ; entries of shared note-length table MusicLengthsQ16 that no song indexes -- song note bytes index the length table [medium confidence]
+1d:4d2c 1d:4d2e table         MusicLengthsQ20Unused ; entries of shared note-length table MusicLengthsQ20 that no song indexes -- song note bytes index the length table [medium confidence]
+1d:4d2f 1d:4d31 table         MusicLengthsQ20Unused ; entries of shared note-length table MusicLengthsQ20 that no song indexes -- song note bytes index the length table [medium confidence]
+1d:4d33 1d:4d38 table         MusicLengthsQ20Unused ; entries of shared note-length table MusicLengthsQ20 that no song indexes -- song note bytes index the length table [medium confidence]
+1d:4d3a 1d:4d3f table         MusicLengthsQ24Unused ; entries of shared note-length table MusicLengthsQ24 that no song indexes -- song note bytes index the length table [medium confidence]
+1d:4d41 1d:4d62 table         MusicLengthsQ24Unused ; entries of shared note-length table MusicLengthsQ24 that no song indexes -- song note bytes index the length table [medium confidence]
+1d:4d63 1d:4d64 table         MusicDefaultNoteLengthsUnused ; entries of MusicDefaultNoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:4d68 1d:4d69 table         MusicDefaultNoteLengthsUnused ; entries of MusicDefaultNoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:4d6b 1d:4d6c table         MusicDefaultNoteLengthsUnused ; entries of MusicDefaultNoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:4d71 1d:4d82 table         MusicLengthsUnused4Unused ; entries of shared note-length table MusicLengthsUnused4 that no song indexes -- song note bytes index the length table [medium confidence]
+1d:4d84 1d:4d86 table         MusicLengthsHurry65Unused ; entries of shared note-length table MusicLengthsHurry65 that no song indexes -- song note bytes index the length table [medium confidence]
+1d:4d88 1d:4d8a table         MusicLengthsHurry65Unused ; entries of shared note-length table MusicLengthsHurry65 that no song indexes -- song note bytes index the length table [medium confidence]
+1d:4d8d 1d:4d8e table         MusicLengthsHurry65Unused ; entries of shared note-length table MusicLengthsHurry65 that no song indexes -- song note bytes index the length table [medium confidence]
+1d:4d8f 1d:4d96 table         MusicLengthsHurry65Unused ; entries of shared note-length table MusicLengthsHurry65 that no song indexes -- song note bytes index the length table [medium confidence]
+1d:5023 1d:5025 table         Song71Square2ListEnd ; $00 end byte(s) of Song71Square2List (list terminator / end of section) not reached because the song stops first -- music list/section reader [medium confidence]
+1d:502f 1d:5031 table         Song71WaveListEnd ; $00 end byte(s) of Song71WaveList (list terminator / end of section) not reached because the song stops first -- music list/section reader [medium confidence]
+1d:505a 1d:505b table         Song71Square2Section2End ; $00 end byte(s) of Song71Square2Section2 (list terminator / end of section) not reached because the song stops first -- music list/section reader [medium confidence]
+1d:5093 1d:5094 table         Song71WaveSection2End ; $00 end byte(s) of Song71WaveSection2 (list terminator / end of section) not reached because the song stops first -- music list/section reader [medium confidence]
+1d:559a 1d:55a0 table         Song63OrphanChannelList ; an extra channel list (dw $55b4, dw $ffff, dw $55a2 loop) after Song63Header that the header does not point to (its 4th channel word is $0000): disabled noise part -- none (Song63Header channel-4 pointer = $0000) [medium confidence]
+1d:55b4 1d:55b7 table         Song63OrphanNoiseSection ; section bytes ($9d $83 $00) of Song63's disabled noise list -- only via the orphan list 1d:559a [medium confidence]
+1d:5973 1d:597b table         Song67OrphanChannelList ; extra channel list (dw $59d5, $5000, $ffff, $5975) after Song67WaveLoop: disabled noise part not referenced by the header -- none [medium confidence]
+1d:59d5 1d:59dd table         Song67OrphanNoiseSection ; noise section bytes of Song67's disabled noise list -- only via 1d:5973 [medium confidence]
+1d:5c87 1d:5cae table         MusicEnvelope_5c7ePadding ; never-read zero tail of the 48-byte volume envelope table MusicEnvelope_5c7e -- UpdateMusicVolumeEnvelopes reads table[k] only while the note lasts (k<$30)
+1d:5cba 1d:5cde table         MusicEnvelope_5caePadding ; never-read zero tail of the 48-byte volume envelope table MusicEnvelope_5cae -- UpdateMusicVolumeEnvelopes reads table[k] only while the note lasts (k<$30)
+1d:5d3e 1d:5d49 unused        MusicEnvelope5d0ePaddingAndUnused ; end of envelope 1d:5d0e padding plus an orphan channel list (dw $4d96 x3 = the silent list Song63Square1List, then $0000) not referenced by any header: a disabled noise part -- none [medium confidence]
+1d:5f08 1d:5f09 table         Song6ENoteLengthsUnused ; entries of Song6ENoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:5f0d 1d:5f0e table         Song6ENoteLengthsUnused ; entries of Song6ENoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:6691 1d:6692 table         Song6FNoteLengthsData_1d_6690Unused ; entries of Song6FNoteLengths(Data_1d_6690) (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:6696 1d:669a table         Song6FNoteLengthsData_1d_6690Unused ; entries of Song6FNoteLengths(Data_1d_6690) (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:669c 1d:669d table         Song6FNoteLengthsData_1d_6690Unused ; entries of Song6FNoteLengths(Data_1d_6690) (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:684d 1d:684e table         Song70NoteLengthsUnused ; entries of Song70NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:684f 1d:6850 table         Song70NoteLengthsUnused ; entries of Song70NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:6851 1d:685a table         Song70NoteLengthsUnused ; entries of Song70NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:68d9 1d:68da table         Song73NoteLengthsUnused ; entries of Song73NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:68dd 1d:68de table         Song73NoteLengthsUnused ; entries of Song73NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:68e1 1d:68e8 table         Song73NoteLengthsUnused ; entries of Song73NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:6934 1d:694a table         MusicEnvelope_691aPadding ; never-read zero tail of the 48-byte volume envelope table MusicEnvelope_691a -- UpdateMusicVolumeEnvelopes reads table[k] only while the note lasts (k<$30)
+1d:699b 1d:699e table         Song74NoteLengthsUnused ; entries of Song74NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:69a1 1d:69a6 table         Song74NoteLengthsUnused ; entries of Song74NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:69a7 1d:69a8 table         Song74NoteLengthsUnused ; entries of Song74NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:69a9 1d:69aa table         Song74NoteLengthsUnused ; entries of Song74NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:69f3 1d:6a15 table         MusicEnvelope_69e5Padding ; never-read zero tail of the 48-byte volume envelope table MusicEnvelope_69e5 -- UpdateMusicVolumeEnvelopes reads table[k] only while the note lasts (k<$30)
+1d:6a8b 1d:6a8d table         Song75NoteLengthsUnused ; entries of Song75NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:6a8f 1d:6a95 table         Song75NoteLengthsUnused ; entries of Song75NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:6a96 1d:6a97 table         Song75NoteLengthsUnused ; entries of Song75NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:6a98 1d:6a99 table         Song75NoteLengthsUnused ; entries of Song75NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:6bbf 1d:6bc0 table         Song76NoteLengthsUnused ; entries of Song76NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:6bcb 1d:6bcc table         Song76NoteLengthsUnused ; entries of Song76NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:6c36 1d:6c4e table         MusicEnvelope_6c1ePadding ; never-read zero tail of the 48-byte volume envelope table MusicEnvelope_6c1e -- UpdateMusicVolumeEnvelopes reads table[k] only while the note lasts (k<$30)
+1d:6dac 1d:6daf table         Song77NoteLengthsUnused ; entries of Song77NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:6db0 1d:6db1 table         Song77NoteLengthsUnused ; entries of Song77NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:6db2 1d:6db7 table         Song77NoteLengthsUnused ; entries of Song77NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:6db8 1d:6db9 table         Song77NoteLengthsUnused ; entries of Song77NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:6dba 1d:6dbb table         Song77NoteLengthsUnused ; entries of Song77NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:70af 1d:70b2 table         Song78NoteLengthsUnused ; entries of Song78NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:70b4 1d:70ba table         Song78NoteLengthsUnused ; entries of Song78NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:70bb 1d:70bc table         Song78NoteLengthsUnused ; entries of Song78NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:70bd 1d:70be table         Song78NoteLengthsUnused ; entries of Song78NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:711e 1d:7138 table         MusicEnvelope_7108Padding ; never-read zero tail of the 48-byte volume envelope table MusicEnvelope_7108 -- UpdateMusicVolumeEnvelopes reads table[k] only while the note lasts (k<$30)
+1d:7248 1d:724c table         Song79NoteLengthsUnused ; entries of Song79NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:724d 1d:724e table         Song79NoteLengthsUnused ; entries of Song79NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:724f 1d:7251 table         Song79NoteLengthsUnused ; entries of Song79NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7255 1d:7256 table         Song79NoteLengthsUnused ; entries of Song79NoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7333 1d:7336 table         Song7ANoteLengthsUnused ; entries of Song7ANoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7337 1d:7338 table         Song7ANoteLengthsUnused ; entries of Song7ANoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7339 1d:733e table         Song7ANoteLengthsUnused ; entries of Song7ANoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:733f 1d:7340 table         Song7ANoteLengthsUnused ; entries of Song7ANoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:735a 1d:7362 table         Song7AOrphanChannelList ; extra channel list (dw $73fe, $5000, $ffff, $735c) after Song7AWaveLoop: disabled noise part -- none [medium confidence]
+1d:739f 1d:73b0 table         MusicEnvelope_7380Padding ; never-read zero tail of the 48-byte volume envelope table MusicEnvelope_7380 -- UpdateMusicVolumeEnvelopes reads table[k] only while the note lasts (k<$30)
+1d:73fe 1d:7411 table         Song7AOrphanNoiseSection ; noise section bytes of Song7A's disabled noise list (ends with $00) -- only via 1d:735a [medium confidence]
+1d:741f 1d:7421 table         Song7BNoteLengthsUnused ; entries of Song7BNoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7422 1d:7425 table         Song7BNoteLengthsUnused ; entries of Song7BNoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7428 1d:742b table         Song7BNoteLengthsUnused ; entries of Song7BNoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7595 1d:7596 table         Song7CNoteLengthsUnused ; entries of Song7CNoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7599 1d:75a1 table         Song7CNoteLengthsUnused ; entries of Song7CNoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:77ff 1d:7800 table         Song7DNoteLengthsUnused ; entries of Song7DNoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7801 1d:7804 table         Song7DNoteLengthsUnused ; entries of Song7DNoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7807 1d:7809 table         Song7DNoteLengthsUnused ; entries of Song7DNoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7ac8 1d:7ac9 table         Song7ENoteLengthsUnused ; entries of Song7ENoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7acc 1d:7ad8 table         Song7ENoteLengthsUnused ; entries of Song7ENoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7d8b 1d:7d8d table         Song7FNoteLengthsUnused ; entries of Song7FNoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7d8e 1d:7d97 table         Song7FNoteLengthsUnused ; entries of Song7FNoteLengths (15-byte note-length table) that the song never indexes ($6f filler or unused lengths) -- song notes index the table selected in the song header
+1d:7f9e 1d:7fda table         MusicSongSizes ; word per song $62-$7f = size of its data block (already named; not read by the engine) -- none
 1e:4000 1e:40e0 tiles         MysteryRoomItem3Design0Tiles ; Item 3 design 0 tiles (ids $80+), consecutive sets in bank $1e. -- 15:6c3d via Jump_15_6c5b (copies $1000 from the start)
 1e:40e0 1e:46e0 tiles         MysteryRoomItem3Design1Tiles ; Item 3 design 1 tiles (ids $80+), consecutive sets in bank $1e. -- 15:6c3d via Jump_15_6c5b (copies $1000 from the start)
 1e:46e0 1e:4ec0 tiles         MysteryRoomItem3Design2Tiles ; Item 3 design 2 tiles (ids $80+), consecutive sets in bank $1e. -- 15:6c3d via Jump_15_6c5b (copies $1000 from the start)
@@ -522,10 +1042,8 @@
 1e:7540 1e:7ba0 tiles         AlbumPrint17Tiles ; Printer tile set (2bpp, VRAM-$8800 order: first $800 bytes = tiles $80-$ff, then tiles $00-$7f) of Album picture 17. -- AlbumPrintTilesPtrs entry 17 (AlbumSetupPrint: CopyBytesFromBank $800 -> WRAM2 $d800, $800 -> $d000; PrintGetBufferTileAddress = $d000 + id*16)
 20:4000 20:5800 tiles         EndingMarioTilesVRAM1 ; Ending background tiles for Mario, 384 tiles to VRAM bank 1 $8000-$97ff -- EndingScene Jump_06_59ed (wPlayerCharacter=0: push $4000; rVBK=1; CopyBytesFromBank wCopyBank=$20 de=$8000 bc=$1800)
 20:5800 20:7000 tiles         EndingLuigiTilesVRAM1 ; Ending background tiles for Luigi, 384 tiles to VRAM bank 1 -- EndingScene Jump_06_5a2a (ld hl,$5800; bc=$1800, bank $20)
-20:7000 20:72d0 screen        EndingMarioTilemapTop ; Ending scene (Mario) upper 20x18 tiles+attrs at $9800 (rows 14-17 are then overwritten by the lower map) -- EndingScene Jump_06_59ed (CopyScreenTilemap a=$20 hl=$7000 de=$9800)
-20:72d0 20:75a0 screen        EndingMarioTilemapBottom ; Ending scene (Mario) lower 20x18 map at $99c0; the camera pans down through both -- EndingScene (hl += $02d0, CopyScreenTilemap de=$99c0)
-20:75a0 20:7870 screen        EndingLuigiTilemapTop ; Ending scene (Luigi) upper map at $9800 -- EndingScene Jump_06_5a2a (hl=Data_06_75a0 = $20:75a0)
-20:7870 20:7b40 screen        EndingLuigiTilemapBottom ; Ending scene (Luigi) lower map at $99c0 -- EndingScene (+$02d0)
+20:7000 20:75a0 screen        EndingTilemapsMario ; two 720-byte screen tilemaps (20x18 tiles + 20x18 attrs) for the Mario ending: first to $9800, second (+$2d0) to $99c0 -- 06:5a31: CopyScreenTilemap a=$20 de=$9800 hl=$7000; then hl+$2d0 de=$99c0
+20:75a0 20:7b40 screen        EndingTilemapsLuigi ; two 720-byte screen tilemaps for the Luigi ending ($9800 and $99c0) -- 06:5a2e ld hl,$75a0 (Data_06_75a0) -> same CopyScreenTilemap pair with bank $20
 20:7b40 20:7c40 palette       EndingTargetPalettes ; 2 x (8 BG + 8 OBJ) palettes by wPlayerCharacter; fade target in WRAM bank 7 -- EndingScene (Data_06_7b40 + char*$80, LoadPalettes a=$20 with rSVBK=7)
 20:7c40 20:7f10 screen        AlbumMemoryTilemap ; Background of the Album memory/message page (wAlbumPage 5, substate 11). -- Jump_0a_7396 (wCopyBank $20; ld hl,Data_0a_7c40 = 20:7c40; ExpandScreenTilemap)
 21:4000 21:4b00 tiles         AlbumPage0Tiles ; Album page 0 tile block (already gfx): thumbnails of its pictures from offset 0 ($180/$c0/$2a0 per slot), then page tiles; $800 -> $9000 and $300 -> $8800. -- Jump_0a_4f20 via AlbumPageThumbTilesPtrs; AlbumLoadPagePictureTiles/AlbumQueuePictureDMA (real thumbnails)

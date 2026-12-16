@@ -1232,7 +1232,7 @@ Jump_02_4820:
 	ld a, [hl]
 	dec [hl]
 	and a
-	jr nz, Jump_02_486b
+	jr nz, DrawSpinningBlockCoin
 	ld hl, wObjectState
 	add hl, bc
 	ld [hl], a
@@ -1268,7 +1268,8 @@ Jump_02_4820:
 	dwb FarSpawnScorePopup
 Jump_02_486a:
 	ret
-Jump_02_486b:
+
+DrawSpinningBlockCoin:
 	ld hl, wObjectTimer
 	add hl, bc
 	ld a, [hl]
@@ -1301,7 +1302,10 @@ Jump_02_487f:
 	add hl, de
 	call DrawObjectSprite
 	ret
-	db $cd, $6b, $48, $df
+
+DrawSpinningBlockCoinFarUnused:
+	call DrawSpinningBlockCoin
+	rst $18
 
 BlockItemKinds:
 	db $00, $00, $00, $02, $00, $03, $03, $00, $00, $06, $06, $06, $04, $04, $05, $00
@@ -4043,9 +4047,9 @@ JumpTable_02_5b35:
 	dw Jump_02_5d44
 	dw Jump_02_5b3f
 Data_02_5b3b:
-	dw Jump_1c30
+	db $30, $1c
 Data_02_5b3d:
-	dw Jump_3720
+	db $20, $37
 Jump_02_5b3f:
 	call DeleteObjectIfBehind
 	jp c, Jump_02_5d43
@@ -4273,7 +4277,9 @@ Jump_02_5cad:
 	add hl, bc
 	ld [hl], $01
 	jr Jump_02_5d2e
-	db $18, $6c
+
+UnreachableJr_02_5cc0:
+	jr Jump_02_5d2e
 Jump_02_5cc2:
 	ld hl, wObjectOnGround
 	add hl, bc
@@ -4880,7 +4886,6 @@ Jump_02_60c4:
 	ret
 Jump_02_60dc:
 	ld hl, wObjectXHi
-Jump_02_60df:
 	add hl, bc
 	push hl
 	ld hl, wObjectXLo
@@ -5511,8 +5516,7 @@ JumpTable_02_6514:
 	dw Jump_02_6a69
 	dw Jump_02_6b8b
 Data_02_651c:
-	dw Jump_02_60df
-	db $df, $df, $df, $60, $60, $df
+	db $df, $60, $df, $df, $df, $60, $60, $df
 Data_02_6524:
 	db $21, $41, $11, $31
 Jump_02_6528:
