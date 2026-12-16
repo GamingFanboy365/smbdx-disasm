@@ -8,8 +8,9 @@
 * RAM named -- share of the RAM addresses (WRAM, HRAM, SRAM) referenced by
   the code that have a real name in tools/symbols.txt.
 * Decoded -- share of the data (everything except code, header and padding)
-  that is in a documented format a tool can read: graphics (PNG) and the
-  formats listed in DECODERS.
+  that is in a documented format a tool can read: graphics (PNG), the
+  formats listed in DECODERS, and pointers the sources write as dw / dwb
+  labels.
 
 Decoders are modules in tools/ with a function regions(rom) returning
 (start, end, description) ROM spans in their format.  Add a module name to
@@ -68,6 +69,11 @@ def compute(d, external):
             decoded[s:e] = b'\x01' * (e - s)
     for s, e, _ in decoder_regions(rom):
         decoded[s:e] = b'\x01' * (e - s)
+    # pointers the disassembler writes as dw / dwb labels (jump tables, data
+    # pointer tables, rst $10 operands) are decoded too
+    for o, u in getattr(d, 'units', {}).items():
+        if u[1] in ('ptr', 'far', 'ram'):
+            decoded[o:o + u[0]] = b'\x01' * u[0]
 
     code = known = data = data_decoded = 0
     for i in range(n):

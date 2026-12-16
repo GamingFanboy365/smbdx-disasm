@@ -91,7 +91,7 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 | Labelled | `####################` | 99.9% | 1,047,195 of 1,048,576 ROM bytes have a known role |
 | Named | `####################` | 100.0% | 1,183 of 1,183 routines have real names |
 | RAM named | `####################` | 100.0% | 1,234 of 1,234 RAM addresses the code uses have real names |
-| Decoded | `####################` | 99.7% | 695,815 of 697,968 data bytes are in a documented format |
+| Decoded | `####################` | 99.8% | 696,587 of 697,968 data bytes are in a documented format |
 
 <!-- progress:end -->
 
@@ -108,7 +108,8 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
   overlays, enemy lists and metatiles) that `tools/levels.py` reads, the text that
   `tools/text.py` reads, the songs and sound effect data that `tools/music.py` reads, the
   palettes that `tools/palettes.py` reads, and the screens, pictures and tables listed in
-  `tools/datamap.txt` (see [docs/data.md](docs/data.md)).
+  `tools/datamap.txt` (see [docs/data.md](docs/data.md)), and the pointers the sources write
+  as `dw` / `dwb` labels.
 
 ### Notes
 
