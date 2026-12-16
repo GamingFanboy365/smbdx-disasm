@@ -822,7 +822,17 @@ def main():
         opener = gzip.open if gfx_path.endswith('.gz') else open
         with opener(gfx_path, 'rb') as f:
             gmap = bytearray(f.read()[:len(rom)])
-        write_layout(outdir, d, d.compute_external(gmap))
+        regions = d.compute_external(gmap)
+        write_layout(outdir, d, regions)
+        readme = os.path.join(outdir, 'README.md')
+        if os.path.exists(readme):
+            import progress
+            stats = progress.compute(d, regions)
+            progress.update_readme(readme, stats)
+            print('progress: labelled {:.1f}%, named {:.1f}%, decoded {:.1f}%'.format(
+                progress.pct(stats['known'], stats['rom']),
+                progress.pct(stats['named'], stats['routines']),
+                progress.pct(stats['data_decoded'], stats['data'])))
 
     os.makedirs(os.path.join(outdir, 'src'), exist_ok=True)
     bank_files = []
