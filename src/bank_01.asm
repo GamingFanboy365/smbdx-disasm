@@ -7,11 +7,7 @@ SECTION "ROM Bank $01", ROMX[$4000], BANK[$01]
 Data_01_4800:
 	INCBIN "gfx/bank_01_4000.2bpp", $800, $30
 Data_01_4830:
-	INCBIN "gfx/bank_01_4000.2bpp", $830, $2cd0
-	INCBIN "data/bank_01_7500.bin"
-	INCBIN "gfx/bank_01_7600.2bpp"
-	INCBIN "data/bank_01_7980.bin"
-	INCBIN "gfx/bank_01_7a00.2bpp"
+	INCBIN "gfx/bank_01_4000.2bpp", $830, $32d0
 	ds 256, $00
 	INCBIN "gfx/bank_01_7c00.2bpp"
 	ds 64, $00

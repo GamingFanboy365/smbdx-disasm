@@ -855,8 +855,16 @@ wVsPowerUp2:: ; c36d
 	ds 2
 wAreaMusic:: ; c36f
 	ds 1
-wRankingTradeUnused:: ; c370
-	ds 5
+wRumbleStrength:: ; c370
+	ds 1
+wRumbleTime:: ; c371
+	ds 1
+wRumbleTimeHi:: ; c372
+	ds 1
+wRumblePhase:: ; c373
+	ds 1
+wRumbleMotorOn:: ; c374
+	ds 1
 wToggleBlockState:: ; c375
 	ds 1
 wAnimTiles8800Pending:: ; c376
@@ -881,7 +889,7 @@ wAnimTiles93F0SrcHi:: ; c37f
 	ds 1
 wAnimTiles93F0Frame:: ; c380
 	ds 1
-wTitleUnusedFlag:: ; c381
+wRumbleOff:: ; c381
 	ds 2
 wPlayerCharacter:: ; c383
 	ds 1

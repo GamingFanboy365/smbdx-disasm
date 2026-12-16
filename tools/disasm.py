@@ -73,6 +73,13 @@ CODE_ENTRIES = [
     (0x06, 0x5455),         # unreferenced: sets bit 0 of wD8B0
     (0x08, 0x507d),         # extra ret after a ret
     (0x08, 0x5e47),         # unreferenced scf / ccf / ret
+    (0x00, 0x1049),         # rumble motor update, cut off by the ret at UpdateRumble
+    (0x00, 0x10b3),         # rumble start, cut off by the ret at StartRumble
+    (0x00, 0x15b7),         # unreferenced: copies a 10-column block of a screen tilemap
+    (0x00, 0x2166),         # dead code after an unconditional jr
+    (0x00, 0x23fa),
+    (0x00, 0x2b83),
+    (0x00, 0x3a1f),         # stray ret after LoadTilesetBothBanks
     (0x1d, 0x4009),         # MusicInitUnused (vector at 1d:4000)
     (0x1d, 0x4058),         # MusicDisableUpdates
     (0x1d, 0x4198),         # StartMusicOldIdRanges (jumped over)

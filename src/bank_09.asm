@@ -226,7 +226,7 @@ Jump_09_413d:
 	ld a, $0a
 	ld [wRankingPlace], a
 	ld a, $01
-	ld [wTitleUnusedFlag], a
+	ld [wRumbleOff], a
 	ld a, $20
 	ld [wFadeTimer], a
 	ld a, $09

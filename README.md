@@ -88,10 +88,10 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 
 | Measure | Progress | | Detail |
 | --- | --- | ---: | --- |
-| Labelled | `####################` | 99.7% | 1,045,651 of 1,048,576 ROM bytes have a known role |
-| Named | `####################` | 100.0% | 1,177 of 1,177 routines have real names |
-| RAM named | `####################` | 100.0% | 1,230 of 1,230 RAM addresses the code uses have real names |
-| Decoded | `####################` | 99.4% | 694,299 of 698,242 data bytes are in a documented format |
+| Labelled | `####################` | 99.9% | 1,047,195 of 1,048,576 ROM bytes have a known role |
+| Named | `####################` | 100.0% | 1,183 of 1,183 routines have real names |
+| RAM named | `####################` | 100.0% | 1,234 of 1,234 RAM addresses the code uses have real names |
+| Decoded | `####################` | 99.7% | 695,815 of 697,968 data bytes are in a documented format |
 
 <!-- progress:end -->
 

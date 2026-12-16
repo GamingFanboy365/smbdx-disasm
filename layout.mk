@@ -3,8 +3,6 @@ GFX := \
 	gfx/bank_00_001b.2bpp \
 	gfx/bank_00_0061.2bpp \
 	gfx/bank_01_4000.2bpp \
-	gfx/bank_01_7600.2bpp \
-	gfx/bank_01_7a00.2bpp \
 	gfx/bank_01_7c00.2bpp \
 	gfx/bank_04_52e2.2bpp \
 	gfx/bank_06_5cb0.2bpp \
@@ -58,8 +56,6 @@ GFX := \
 	gfx/bank_3d_4000.2bpp \
 
 DATA := \
-	data/bank_01_7500.bin \
-	data/bank_01_7980.bin \
 	data/bank_03_513e.bin \
 	data/bank_03_5e29.bin \
 	data/bank_03_6d16.bin \
@@ -295,7 +291,6 @@ DATA := \
 
 gfx/bank_00_001b.2bpp: TRIM := 14
 gfx/bank_00_0061.2bpp: TRIM := 15
-gfx/bank_01_7600.2bpp: TRIM := 8
 gfx/bank_01_7c00.2bpp: TRIM := 4
 gfx/bank_1c_7620.2bpp: TRIM := 2
 gfx/bank_22_5ad0.2bpp: TRIM := 2

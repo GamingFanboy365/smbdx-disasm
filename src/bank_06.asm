@@ -3145,7 +3145,7 @@ Jump_06_5566:
 	ld hl, Data_06_4100
 	ld a, $00
 	ld [hl], a
-	ld hl, wRankingTradeUnused
+	ld hl, wRumbleStrength
 	ld [hli], a
 	ld [hli], a
 	ld [hli], a

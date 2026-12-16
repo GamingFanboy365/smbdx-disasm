@@ -2086,16 +2086,65 @@ Jump_102e:
 	cp c
 	jr nz, Jump_102e
 	ret
+
+RumblePatterns:
 	db $00, $00, $01, $02, $01, $01, $02, $01
 
 UpdateRumble:
 	ret
-	db $21, $72, $c3, $fa, $71, $c3, $b6, $a7, $28, $47, $fa, $71, $c3, $5f, $fa, $72
-	db $c3, $57, $1b, $7b, $ea, $71, $c3, $7a, $ea, $72, $c3, $fa, $70, $c3, $a7, $28
-	db $3e, $fa, $73, $c3, $3d, $cb, $7f, $20, $23, $fa, $74, $c3, $3c, $e6, $01, $ea
-	db $74, $c3, $5f, $16, $00, $cb, $27, $cb, $27, $cb, $27, $ea, $00, $41, $fa, $70
-	db $c3, $cb, $27, $6f, $26, $00, $19, $11, $40, $10, $19, $7e, $ea, $73, $c3, $18
-	db $0e, $fa, $74, $c3, $a7, $28, $08, $3e, $00, $ea, $74, $c3, $ea, $00, $41, $c9
+
+UpdateRumbleCut:
+	ld hl, wRumbleTimeHi
+	ld a, [wRumbleTime]
+	or [hl]
+	and a
+	jr z, Jump_109a
+	ld a, [wRumbleTime]
+	ld e, a
+	ld a, [wRumbleTimeHi]
+	ld d, a
+	dec de
+	ld a, e
+	ld [wRumbleTime], a
+	ld a, d
+	ld [wRumbleTimeHi], a
+	ld a, [wRumbleStrength]
+	and a
+	jr z, Jump_10a8
+	ld a, [wRumblePhase]
+	dec a
+	bit 7, a
+	jr nz, Jump_1095
+	ld a, [wRumbleMotorOn]
+	inc a
+	and $01
+	ld [wRumbleMotorOn], a
+	ld e, a
+	ld d, $00
+	sla a
+	sla a
+	sla a
+	ld [$4100], a
+	ld a, [wRumbleStrength]
+	sla a
+	ld l, a
+	ld h, $00
+	add hl, de
+	ld de, RumblePatterns
+	add hl, de
+	ld a, [hl]
+Jump_1095:
+	ld [wRumblePhase], a
+	jr Jump_10a8
+Jump_109a:
+	ld a, [wRumbleMotorOn]
+	and a
+	jr z, Jump_10a8
+	ld a, $00
+	ld [wRumbleMotorOn], a
+	ld [$4100], a
+Jump_10a8:
+	ret
 
 PlaySelectSound:
 	ld a, $44
@@ -2107,9 +2156,29 @@ RumbleShort:
 
 StartRumble:
 	ret
-	db $ea, $70, $c3, $fa, $81, $c3, $a7, $20, $21, $f0, $b5, $fe, $3c, $28, $1b, $fe
-	db $3e, $28, $17, $7b, $ea, $71, $c3, $7a, $ea, $72, $c3, $3e, $01, $ea, $74, $c3
-	db $3e, $08, $ea, $00, $41, $3e, $02, $ea, $73, $c3, $c9
+
+StartRumbleCut:
+	ld [wRumbleStrength], a
+	ld a, [wRumbleOff]
+	and a
+	jr nz, Jump_10dd
+	ldh a, [hGameState]
+	cp $3c
+	jr z, Jump_10dd
+	cp $3e
+	jr z, Jump_10dd
+	ld a, e
+	ld [wRumbleTime], a
+	ld a, d
+	ld [wRumbleTimeHi], a
+	ld a, $01
+	ld [wRumbleMotorOn], a
+	ld a, $08
+	ld [$4100], a
+	ld a, $02
+	ld [wRumblePhase], a
+Jump_10dd:
+	ret
 
 Bankswitch:
 	ldh [hROMBank], a
@@ -2918,11 +2987,58 @@ Jump_15a1:
 	pop af
 	ld [rROMB], a
 	ret
-	db $f5, $fa, $15, $c4, $ea, $00, $21, $3e, $0a, $e0, $9a, $d5, $1a, $22, $7b, $c6
-	db $68, $5f, $7a, $ce, $01, $57, $1a, $02, $03, $d1, $13, $f0, $9a, $3d, $e0, $9a
-	db $20, $e9, $7b, $c6, $0a, $5f, $7a, $ce, $00, $57, $7d, $c6, $16, $6f, $7c, $ce
-	db $00, $67, $79, $c6, $16, $4f, $78, $ce, $00, $47, $f0, $99, $3d, $e0, $99, $20
-	db $c6, $f1, $ea, $00, $21, $c9
+
+CopyScreenTilemapHalfUnused:
+	push af
+	ld a, [wCopyBank]
+	ld [rROMB], a
+Jump_15be:
+	ld a, $0a
+	ldh [hTemp3], a
+Jump_15c2:
+	push de
+	ld a, [de]
+	ld [hli], a
+	ld a, e
+	add a, $68
+	ld e, a
+	ld a, d
+	adc a, $01
+	ld d, a
+	ld a, [de]
+	ld [bc], a
+	inc bc
+	pop de
+	inc de
+	ldh a, [hTemp3]
+	dec a
+	ldh [hTemp3], a
+	jr nz, Jump_15c2
+	ld a, e
+	add a, $0a
+	ld e, a
+	ld a, d
+	adc a, $00
+	ld d, a
+	ld a, l
+	add a, $16
+	ld l, a
+	ld a, h
+	adc a, $00
+	ld h, a
+	ld a, c
+	add a, $16
+	ld c, a
+	ld a, b
+	adc a, $00
+	ld b, a
+	ldh a, [hTemp2]
+	dec a
+	ldh [hTemp2], a
+	jr nz, Jump_15be
+	pop af
+	ld [rROMB], a
+	ret
 
 PrintCopyTileRowsFromBank3B:
 	push af
@@ -4498,8 +4614,22 @@ Jump_2152:
 Jump_2161:
 	ld de, $0000
 	jr Jump_2183
-	db $11, $00, $00, $fa, $d8, $c1, $a7, $20, $14, $1c, $21, $d6, $d2, $fa, $3b, $c2
-	db $96, $21, $d7, $d2, $fa, $3c, $c2, $9e, $cb, $7f, $20, $01, $1c
+
+UnreachableGroundProbe_2166:
+	ld de, $0000
+	ld a, [wPlayerOnGround]
+	and a
+	jr nz, Jump_2183
+	inc e
+	ld hl, wHitboxAY
+	ld a, [wTestPointYOffsets]
+	sub [hl]
+	ld hl, wHitboxAYHi
+	ld a, [wTestPointYOffsetsHi]
+	sbc a, [hl]
+	bit 7, a
+	jr nz, Jump_2183
+	inc e
 Jump_2183:
 	ld a, e
 	scf
@@ -4863,7 +4993,17 @@ CheckBumpMovingRight:
 	sub [hl]
 	jr c, Jump_2437
 	jr Jump_242e
-	db $21, $2d, $d0, $19, $7e, $21, $2d, $d0, $09, $be, $28, $04, $38, $1a, $18, $0c
+
+UnreachableXCompare_23fa:
+	ld hl, wObjectXHi
+	add hl, de
+	ld a, [hl]
+	ld hl, wObjectXHi
+	add hl, bc
+	cp [hl]
+	jr z, CheckObjectsApproaching
+	jr c, Jump_2422
+	jr Jump_2416
 
 CheckObjectsApproaching:
 	ld hl, wObjectXLo
@@ -4873,6 +5013,7 @@ CheckObjectsApproaching:
 	add hl, bc
 	cp [hl]
 	jr c, Jump_2422
+Jump_2416:
 	ld hl, wObjectXSpeed
 	add hl, de
 	ld a, [hl]
@@ -6029,8 +6170,18 @@ Jump_2b5a:
 	call PlaceCarriedSpawner
 	pop bc
 	jr Jump_2b96
-	db $21, $1e, $d0, $19, $36, $00, $21, $2d, $d0, $19, $f0, $b9, $77, $21, $3c, $d0
-	db $19, $36, $40
+
+UnreachableSpawnX_2b83:
+	ld hl, wObjectXLo
+	add hl, de
+	ld [hl], $00
+	ld hl, wObjectXHi
+	add hl, de
+	ldh a, [hCameraXHi]
+	ld [hl], a
+	ld hl, wObjectYLo
+	add hl, de
+	ld [hl], $40
 Jump_2b96:
 	inc c
 	ld a, c
@@ -8292,7 +8443,9 @@ LoadTilesetBothBanks:
 	ld a, b
 	call Bankswitch
 	ret
-	db $c9
+
+StrayRet_3a1f:
+	ret
 
 HUDTilesNormal:
 	db $f4, $f4, $f4, $f4, $f4, $f4, $f4, $d0, $f4, $fe, $f9, $d0, $d0, $f4, $f4, $f4

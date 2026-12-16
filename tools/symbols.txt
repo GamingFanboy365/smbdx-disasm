@@ -1775,7 +1775,7 @@
 00:c368 wVsRaceUnused2          ; cleared by PrepareVsRaceScreen; never read (purpose unclear)
 00:c369 wPlayerSpriteSlot       ; 0/1: OAM slot DrawPlayerSprites uses (VS: which player)
 00:c36a wVsOutcome              ; race result: 1 player 1 won, 0 player 2 / the Boo won, 2 draw, 3 win tally
-00:c370 wRankingTradeUnused     ; 5 bytes cleared when the ranking trade screen loads; never read (purpose unclear)
+00:c370 wRumbleStrength         ; rumble pattern (0-3) of the cut rumble code (StartRumbleCut); also cleared by the ranking trade screen
 00:c376 wAnimTiles8800Pending   ; set: VBlank HDMAs animated tiles from wAnimTiles8800Src to VRAM1 $8800
 00:c377 wAnimTiles8800Src       ; 16-bit source in bank $0f (Challenge tile animation, toggle block frames)
 00:c378 wAnimTiles8800SrcHi     ; high byte of wAnimTiles8800Src
@@ -1787,7 +1787,7 @@
 00:c37e wAnimTiles93F0Src       ; 16-bit source in bank $0f
 00:c37f wAnimTiles93F0SrcHi     ; high byte of wAnimTiles93F0Src
 00:c380 wAnimTiles93F0Frame     ; frame 0-3 of the $93f0 tile animation (every 16 frames)
-00:c381 wTitleUnusedFlag        ; set to 1 by LoadTitleScreen; never read (purpose unclear)
+00:c381 wRumbleOff             ; set to 1 by LoadTitleScreen; the cut StartRumbleCut code skips rumble while it is set
 00:c384 wFlipTimerDelay         ; VS flip timer: frames until the next phase ($3c)
 00:c385 wFlipTimerPhase         ; VS flip timer phase 0-11; Challenge: frame 0-3 of the $8800 tile animation
 00:c386 wFlipTimerTileSrc       ; 16-bit bank $0f source of the flip timer tile frame
@@ -3130,3 +3130,17 @@
 00:c110 wHUDTile10 ; status-bar row column $10
 00:c112 wHUDTile12 ; status-bar row column $12
 00:c113 wHUDTile13 ; status-bar row column $13
+
+; the rumble motor code (cut: UpdateRumble and StartRumble start with ret)
+00:1049 UpdateRumbleCut                ; counts down the rumble time and toggles the motor bit ($4100 bit 3) by pattern (RumblePatterns)
+00:10b3 StartRumbleCut                 ; a = strength, de = frames; skipped while wRumbleOff or in the demo states $3c/$3e
+00:c371 wRumbleTime                    ; frames of rumble left (16-bit)
+00:c372 wRumbleTimeHi
+00:c373 wRumblePhase                   ; frames until the motor bit next toggles
+00:c374 wRumbleMotorOn                 ; motor bit currently written to the cartridge
+00:15b7 CopyScreenTilemapHalfUnused    ; unreferenced: copies a 10-column x hTemp2-row block of a 20x18 screen tilemap
+00:2166 UnreachableGroundProbe_2166    ; dead code after an unconditional jr
+00:23fa UnreachableXCompare_23fa       ; dead code: compares two objects' wObjectXHi
+00:2b83 UnreachableSpawnX_2b83         ; dead code in the carried-spawner loop
+00:3a1f StrayRet_3a1f                  ; extra ret after LoadTilesetBothBanks
+00:1040 RumblePatterns                 ; 2 bytes per strength: frames between motor toggles (read by UpdateRumbleCut)

@@ -179,7 +179,7 @@ def check(rom, rs):
         if base in ('farptrs', 'farcall'):
             for p in range(s, e - 2, 3):
                 a = rom[p] | rom[p + 1] << 8
-                if not (0x4000 <= a < 0x8000 or (a < 0x4000 and rom[p + 2] == 0)) or rom[p + 2] >= len(rom) // BANK:
+                if not (0x4000 <= a < 0x8000 or (rom[p + 2] == 0 and (a < 0x4000 or a >= 0xa000))) or rom[p + 2] >= len(rom) // BANK:
                     print('far pointer out of range', r['name'], ba(p)); bad += 1
                     break
         last = r if not last or r['end'] > last['end'] else last
