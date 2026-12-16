@@ -86,7 +86,7 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 | --- | --- | ---: | --- |
 | Labelled | `############........` | 62.0% | 649,699 of 1,048,576 ROM bytes have a known role |
 | Named | `####################` | 100.0% | 1,153 of 1,153 routines have real names |
-| RAM named | `##############......` | 68.4% | 832 of 1,217 RAM addresses the code uses have real names |
+| RAM named | `####################` | 100.0% | 1,217 of 1,217 RAM addresses the code uses have real names |
 | Decoded | `########............` | 42.4% | 296,246 of 698,735 data bytes are in a documented format |
 
 <!-- progress:end -->
@@ -114,15 +114,17 @@ The generated disassembly is an **automatic first pass**:
 * Label names are mechanical: `Call_BB_AAAA` (call target), `Jump_BB_AAAA` (jump target),
   `Func_BB_AAAA` (code found by tracing or speculation, with no direct reference),
   `Data_BB_AAAA` (pointer operand), `JumpTable_BB_AAAA`, and `wXXXX`/`hXXXX`/`sXXXX` for RAM.
-  Every routine now has a real name, as do many tables and variables (see
-  `tools/symbols.txt`). The names come from reading each routine and its callers. About 30
-  routines whose purpose is still uncertain are named for what they do, and their comment in
+  Every routine and every RAM address the code uses now has a real name, as do many tables
+  (see `tools/symbols.txt`). WRAM `$d000`-`$dfff` is banked, so one address can mean
+  different things in different WRAM banks: names follow WRAM bank 1 unless the comment says
+  otherwise, and comments list the other uses. The names come from reading each routine and its callers. About 30
+  routines (and some variables) whose purpose is still uncertain are named for what they do, and their comment in
   `symbols.txt` says "purpose unclear". Jump targets inside routines keep mechanical names.
 * Graphics are extracted only where the tracer saw them loaded into VRAM. Other bulk data is
   extracted as raw binaries. The level data among it is decoded: see
   [docs/levels.md](docs/levels.md). Graphics the tracer never saw loaded are still undecoded.
 
-Good next steps are naming the remaining RAM, decoding the other data (text, palettes,
+Good next steps are decoding the other data (text, palettes,
 music), and turning raw pointers inside data into labels.
 
 ## How the code was found

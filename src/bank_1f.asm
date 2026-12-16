@@ -11,7 +11,7 @@ InitSound:
 SFXEngineFrame:
 	jp Jump_1f_4060
 Jump_1f_4009:
-	ld hl, wDE00
+	ld hl, wMusicTranspose
 Jump_1f_400c:
 	ld [hl], $00
 	inc l
@@ -403,13 +403,13 @@ Jump_1f_4418:
 	xor a
 	ld [wSFX1Timer], a
 	ld [wSFX1Step], a
-	ld [wDEE2], a
-	ld a, [wDE1F]
+	ld [wSFX1StartByte], a
+	ld a, [wMusicCh1Flags]
 	set 7, a
-	ld [wDE1F], a
-	ld a, [wDED2]
+	ld [wMusicCh1Flags], a
+	ld a, [wMusicSquareNoteOn]
 	res 0, a
-	ld [wDED2], a
+	ld [wMusicSquareNoteOn], a
 	jp SetSquare1Regs
 
 StopSquare1SFX:
@@ -427,14 +427,14 @@ Jump_1f_444b:
 	ld [wSFXPlaying1], a
 	ld [wSFX1Timer], a
 	ld [wSFX1Step], a
-	ld [wDEBC], a
-	ld [wDEA0], a
+	ld [wSFX1SlideWork], a
+	ld [wSFX1Work], a
 	ld [wSFX1Priority], a
 	ld a, $08
 	ldh [rNR10], a
-	ld a, [wDE1F]
+	ld a, [wMusicCh1Flags]
 	res 7, a
-	ld [wDE1F], a
+	ld [wMusicCh1Flags], a
 	ret
 
 Square1RestoreRegs:
@@ -863,9 +863,9 @@ StartNoiseSFX:
 	xor a
 	ld [wSFX3Timer], a
 	ld [wSFX3Step], a
-	ld a, [wDE4F]
+	ld a, [wMusicCh4Flags]
 	set 7, a
-	ld [wDE4F], a
+	ld [wMusicCh4Flags], a
 	jp SetNoiseRegs
 
 EndNoiseSFX:
@@ -876,11 +876,11 @@ Jump_1f_4795:
 	ld [wSFXPlaying3], a
 	ld [wSFX3Timer], a
 	ld [wSFX3Step], a
-	ld [wDEBF], a
+	ld [wSFX3SlideWork], a
 	ld [wSFX3Priority], a
-	ld a, [wDE4F]
+	ld a, [wMusicCh4Flags]
 	res 7, a
-	ld [wDE4F], a
+	ld [wMusicCh4Flags], a
 	ret
 
 NoiseRestoreRegs:
@@ -906,15 +906,15 @@ Jump_1f_47d2:
 Jump_1f_47d5:
 	ld a, [wSFXQueue2]
 	ld [wSFXPlaying2], a
-	ld a, [wDE2F]
+	ld a, [wMusicCh2Flags]
 	set 7, a
-	ld [wDE2F], a
+	ld [wMusicCh2Flags], a
 	xor a
 	ld [wSFX2Timer], a
 	ld [wSFX2Step], a
-	ld a, [wDED2]
+	ld a, [wMusicSquareNoteOn]
 	res 1, a
-	ld [wDED2], a
+	ld [wMusicSquareNoteOn], a
 	jp SetSquare2Regs
 
 EndSquare2SFX:
@@ -926,7 +926,7 @@ Jump_1f_47fb:
 	ld [wSFX2Step], a
 	ld [wSFXPlaying2], a
 	ld [wSFX2Priority], a
-	ld hl, wDE2F
+	ld hl, wMusicCh2Flags
 	res 7, [hl]
 	ret
 
@@ -948,7 +948,7 @@ ClaimWaveChannelForSFX:
 	ld [wSFX3Timer], a
 	ld [wSFX3Step], a
 	push hl
-	ld hl, wDE3F
+	ld hl, wMusicCh3Flags
 	set 7, [hl]
 	pop hl
 	ret
@@ -961,12 +961,12 @@ Jump_1f_4839:
 	ld [wSFXPlaying3], a
 	ld [wSFX3Timer], a
 	ld [wSFX3Step], a
-	ld [wDEBF], a
+	ld [wSFX3SlideWork], a
 	ld [wSFX3Priority], a
-	ld hl, wDE3F
+	ld hl, wMusicCh3Flags
 	res 7, [hl]
 	ld a, $01
-	ld [wDEE7], a
+	ld [wWaveReloadPending], a
 	ret
 
 StartSFX32Arpeggio:
@@ -1227,18 +1227,18 @@ Jump_1f_4ab6:
 	ld hl, hTemp5
 	jp Jump_1f_4abc
 Jump_1f_4abc:
-	ld a, [wDEC0]
+	ld a, [wSFX1SlideFreq]
 	ld e, a
-	ld a, [wDEC1]
+	ld a, [wSFX1SlideFreqHi]
 	ld d, a
 	add hl, de
 	ld a, l
-	ld [wDEC0], a
+	ld [wSFX1SlideFreq], a
 	ldh [rNR13], a
 	ld a, h
 	and $07
 	ldh [rNR14], a
-	ld [wDEC1], a
+	ld [wSFX1SlideFreqHi], a
 	ret
 Data_1f_4ad4:
 	db $08, $80, $f8, $83, $84, $08
@@ -1272,7 +1272,7 @@ StartPauseSFX:
 Jump_1f_4b13:
 	xor a
 	ld [wMusicPlaying], a
-	ld [wDED2], a
+	ld [wMusicSquareNoteOn], a
 	ldh [rNR32], a
 	jp StopSquare1SFX
 
@@ -1311,7 +1311,7 @@ Data_1f_4b57:
 StartSFX61Jingle:
 	call StopMusicAndSFX
 	xor a
-	ld [wDE95], a
+	ld [wSFX1Step2], a
 	ld [wSFX2Step], a
 	ld [wSFX3Step], a
 	ld hl, Data_1f_4ba6
@@ -1341,7 +1341,7 @@ Jump_1f_4be2:
 	ld de, wSFX2Timer
 	call SoundDecrementDE
 	jr nz, Jump_1f_4bf9
-	ld bc, wDE95
+	ld bc, wSFX1Step2
 	call SoundIncrementBC
 	ld hl, Data_1f_4c0f
 	call SoundTablePointer
@@ -2514,7 +2514,7 @@ StartSFX5BSilenceAll:
 	ld [wPausedMusic], a
 	xor a
 	ld [wMusicPlaying], a
-	ld [wDED2], a
+	ld [wMusicSquareNoteOn], a
 	ldh [rNR32], a
 	jp StopSquare1SFX
 
@@ -2595,10 +2595,10 @@ StartSFX2ANoteSequence:
 	ld a, [wSFXPlaying2]
 	cp $2a
 	ret z
-	ld a, [wDED3]
+	ld a, [wSFXCycleCounter]
 	inc a
 	and $07
-	ld [wDED3], a
+	ld [wSFXCycleCounter], a
 	inc a
 	ld hl, Data_1f_60f5
 	call SoundTablePointer
@@ -3132,13 +3132,13 @@ Data_1f_6747:
 	db $00, $49, $26, $80, $18
 
 StartNoise47Stepped:
-	ld a, [wDED3]
+	ld a, [wSFXCycleCounter]
 	inc a
 	cp $14
 	jr c, Jump_1f_6756
 	ld a, $14
 Jump_1f_6756:
-	ld [wDED3], a
+	ld [wSFXCycleCounter], a
 	ld hl, Data_1f_6762
 	call SoundTablePointer
 	jp StartNoiseSFX
@@ -3278,7 +3278,7 @@ Jump_1f_6871:
 
 LoadSFXSlideFreq:
 	push de
-	ld de, wDEC0
+	ld de, wSFX1SlideFreq
 	jr Jump_1f_68a1
 	db $d5, $11, $c4, $de
 Jump_1f_68a1:
@@ -3306,53 +3306,53 @@ StopMusicAndSFX:
 	ld a, $ff
 	ldh [rNR51], a
 	ld a, $03
-	ld [wDE55], a
+	ld [wMusicPanning], a
 	xor a
 	ld [wMusicPlaying], a
 	xor a
 	ld [wSFXPlaying1], a
 	ld [wSFXPlaying2], a
 	ld [wSFXPlaying3], a
-	ld [wDE1F], a
-	ld [wDE2F], a
-	ld [wDE3F], a
-	ld [wDE4F], a
-	ld [wDE9E], a
-	ld [wDE9F], a
-	ld [wDED9], a
-	ld [wDEDA], a
-	ld [wDEB6], a
-	ld [wDEB7], a
-	ld [wDEB8], a
-	ld [wDEB9], a
-	ld [wDEBA], a
-	ld [wDEBB], a
+	ld [wMusicCh1Flags], a
+	ld [wMusicCh2Flags], a
+	ld [wMusicCh3Flags], a
+	ld [wMusicCh4Flags], a
+	ld [wMusicWaveEffect], a
+	ld [wMusicWaveEffectStep], a
+	ld [wMusicWaveEffect2], a
+	ld [wMusicWaveEffect2Step], a
+	ld [wMusicPitchBend], a
+	ld [wMusicPitchBendPlus1], a
+	ld [wMusicPitchBendPlus2], a
+	ld [wMusicPitchBendPlus3], a
+	ld [wMusicPitchBendPlus4], a
+	ld [wMusicPitchBendPlus5], a
 	ld [wSFX1Step], a
-	ld [wDE95], a
+	ld [wSFX1Step2], a
 	ld [wSFX2Step], a
 	ld [wSFX3Step], a
 	ld [wSFX1Timer], a
-	ld [wDE91], a
+	ld [wSFX1Timer2], a
 	ld [wSFX2Timer], a
 	ld [wSFX3Timer], a
 	ld [wSFX1Priority], a
-	ld [wDEC7], a
+	ld [wSFX1Priority2], a
 	ld [wSFX2Priority], a
 	ld [wSFX3Priority], a
-	ld [wDEA0], a
-	ld [wDEA1], a
-	ld [wDEA2], a
-	ld [wDEA3], a
+	ld [wSFX1Work], a
+	ld [wSFX1Work2], a
+	ld [wSFX2Work], a
+	ld [wSFX3Work], a
 	ld [wSquare2SFXLocked], a
-	ld [wDED6], a
-	ld [wDED7], a
-	ld [wDED8], a
-	ld [wDEDC], a
-	ld [wDEE7], a
-	ld [wDEE2], a
-	ld [wDEE3], a
-	ld [wDEE4], a
-	ld [wDEE5], a
+	ld [wSoundResetByte1], a
+	ld [wSoundResetByte2], a
+	ld [wSoundResetByte3], a
+	ld [wSoundResetByte4], a
+	ld [wWaveReloadPending], a
+	ld [wSFX1StartByte], a
+	ld [wSoundResetByte5], a
+	ld [wSoundResetByte6], a
+	ld [wSFX3ResetByte], a
 	ld a, $08
 	ldh [rNR12], a
 	ldh [rNR22], a

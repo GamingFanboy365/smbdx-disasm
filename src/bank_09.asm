@@ -87,7 +87,7 @@ Jump_09_4096:
 	ld hl, hGameState
 	inc [hl]
 	ld a, $01
-	ld [wDA6E], a
+	ld [wLinkPollEnabled], a
 	ret
 
 OpeningLogo:
@@ -238,7 +238,7 @@ Jump_09_413d:
 	ld hl, hGameState
 	inc [hl]
 	ld a, $01
-	ld [wDA6E], a
+	ld [wLinkPollEnabled], a
 	ld [wTitlePaletteSetStep], a
 	ld [wTitlePaletteIndexStep], a
 	ld [wHUDSplitScroll], a
@@ -660,7 +660,7 @@ Jump_09_45ee:
 	ld a, $00
 	ldh [rSC], a
 	ld a, $00
-	ld [wDA6E], a
+	ld [wLinkPollEnabled], a
 	xor a
 	ld [wTitleDemoIndex], a
 	ld a, $18
@@ -1156,7 +1156,7 @@ BuildRankingRow:
 	ld [hl], $0a
 	ld a, $07
 	ldh [rSVBK], a
-	ld hl, wD878
+	ld hl, wRankingScores
 	ld b, $00
 	ldh a, [hTemp9]
 	ld c, a
@@ -1203,7 +1203,7 @@ Jump_09_4c9a:
 	ld [hl], $f4
 	inc hl
 	push hl
-	ld hl, wD800
+	ld hl, wRankingNames
 	ld b, $00
 	ldh a, [hTemp9]
 	sla a
@@ -1228,7 +1228,7 @@ Jump_09_4cc6:
 	ld [hl], $f4
 	inc hl
 	push hl
-	ld hl, wD8A0
+	ld hl, wRankingSecondQuest
 	ld b, $00
 	ldh a, [hTemp9]
 	ld c, a
@@ -1241,7 +1241,7 @@ Jump_09_4cc6:
 Jump_09_4ce4:
 	ld d, $cd
 Jump_09_4ce6:
-	ld hl, wD896
+	ld hl, wRankingCourses
 	ld b, $00
 	ldh a, [hTemp9]
 	ld c, a
@@ -1419,7 +1419,7 @@ LoadNameEntryScreen:
 	ld b, a
 	ld de, Data_09_50a7
 	call LoadPalettes
-	ld hl, wDFC2
+	ld hl, wObjPal0Color1
 	ld [hl], $ff
 	inc hl
 	ld [hl], $7f
@@ -1530,7 +1530,7 @@ Jump_09_51e7:
 	add a, e
 	ld e, a
 	ld d, $00
-	ld hl, wD87A
+	ld hl, wRankingScore0Hi
 	add hl, de
 	ld de, wScoreHi
 	ld c, $03
@@ -1569,7 +1569,7 @@ Jump_09_5222:
 	jr nz, Jump_09_5222
 	ld a, $07
 	ldh [rSVBK], a
-	ld de, wD800
+	ld de, wRankingNames
 	ld hl, wNameEntryList1
 	ld b, $78
 Jump_09_5234:
@@ -1757,7 +1757,7 @@ Jump_09_5484:
 	add hl, bc
 	ld e, l
 	ld d, h
-	ld hl, wDF82
+	ld hl, wBGPal0Color1
 	ld a, [de]
 	ld [hli], a
 	inc de

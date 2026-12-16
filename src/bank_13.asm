@@ -214,37 +214,37 @@ Jump_13_665a:
 	rst $10
 	dwb FarLoadBooPalette
 	xor a
-	ld [wD087], a
-	ld [wD078], a
+	ld [wObjectYSubpixel], a
+	ld [wObjectXSubpixel], a
 	ld [wObjectYHi], a
 	ld [wObjectXHi], a
-	ld [wD177], a
-	ld [wD0D2], a
+	ld [wObjectAnimFrame], a
+	ld [wObjectStep], a
 	ld [wObjectFacing], a
-	ld [wD096], a
+	ld [wObjectTimer], a
 	inc a
-	ld [wD11D], a
+	ld [wObjectVarE], a
 	ld a, $07
 	ld [wObjectYSpeed], a
 	ld a, $20
 	ld [wObjectYLo], a
-	ld [wD12C], a
+	ld [wObjectVarF], a
 	ld a, $80
 	ld [wObjectXLo], a
 	ld a, $30
-	ld [wD0A5], a
+	ld [wObjectTimer2], a
 	ld a, $04
-	ld [wD0B4], a
+	ld [wObjectTimer3], a
 	ld a, [wVsOutcome]
-	ld [wD186], a
+	ld [wObjectSubState], a
 	cp $01
 	jr nz, Jump_13_66b5
 	ld a, $03
-	ld [wD177], a
+	ld [wObjectAnimFrame], a
 	call UpdateBooRaceRank
 	jr c, Jump_13_66b5
 	ld a, $02
-	ld [wD186], a
+	ld [wObjectSubState], a
 Jump_13_66b5:
 	ldh a, [rIE]
 	or $01
@@ -458,13 +458,13 @@ Jump_13_680a:
 	jr z, Jump_13_6820
 	ld a, d
 	or $40
-	ld hl, wDF05
+	ld hl, wVRAMBufferPlus4
 	add hl, bc
 	ld [hl], a
 Jump_13_6820:
 	ld a, e
 	or $40
-	ld hl, wDF07
+	ld hl, wVRAMBufferPlus6
 	add hl, bc
 	ld [hl], a
 	ret
@@ -534,7 +534,7 @@ Jump_13_6887:
 	ret
 Jump_13_6891:
 	call UpdateBooResultSprite
-	ld a, [wD186]
+	ld a, [wObjectSubState]
 	sub $02
 	bit 7, a
 	jr z, Jump_13_68ab
@@ -646,7 +646,7 @@ UpdateBooResultSprite:
 	ret
 
 BooResultSpriteStep:
-	ld a, [wD186]
+	ld a, [wObjectSubState]
 	rst $00
 JumpTable_13_6968:
 	dw Jump_13_6974
@@ -657,7 +657,7 @@ JumpTable_13_6968:
 Data_13_6972:
 	dw Jump_0201
 Jump_13_6974:
-	ld hl, wD0B4
+	ld hl, wObjectTimer3
 	ld a, [hl]
 	and a
 	jr nz, Jump_13_6983
@@ -668,7 +668,7 @@ Jump_13_6974:
 Jump_13_6983:
 	dec [hl]
 Jump_13_6984:
-	ld hl, wD096
+	ld hl, wObjectTimer
 	ld a, [hl]
 	and a
 	jr z, Jump_13_698d
@@ -676,21 +676,21 @@ Jump_13_6984:
 	ret
 Jump_13_698d:
 	ld [hl], $04
-	ld a, [wD0D2]
+	ld a, [wObjectStep]
 	inc a
 	and $01
-	ld [wD0D2], a
+	ld [wObjectStep], a
 	ld e, a
 	ld d, $00
 	ld hl, Data_13_6972
 	add hl, de
 	ld a, [hl]
-	ld [wD177], a
+	ld [wObjectAnimFrame], a
 	ret
 Jump_13_69a4:
 	ret
 Jump_13_69a5:
-	ld hl, wD0A5
+	ld hl, wObjectTimer2
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -700,8 +700,8 @@ Jump_13_69a5:
 Jump_13_69af:
 	ld [hl], $02
 	xor a
-	ld [wD0D2], a
-	ld hl, wD186
+	ld [wObjectStep], a
+	ld hl, wObjectSubState
 	inc [hl]
 	ld a, $78
 	ldh [hSFX1Request], a
@@ -723,19 +723,19 @@ Jump_13_69c0:
 	xor a
 	ld [wObjectFacing], a
 	ld a, $06
-	ld [wD177], a
+	ld [wObjectAnimFrame], a
 	ld a, $e0
 	ld [wObjectXLo], a
 	ld a, $ff
 	ld [wObjectXHi], a
-	ld hl, wD186
+	ld hl, wObjectSubState
 	inc [hl]
 	ld a, $13
 	rst $10
 	dwb FarLoadBooPalette
 	ret
 Jump_13_69f8:
-	ld hl, wD096
+	ld hl, wObjectTimer
 	ld a, [hl]
 	and a
 	jr z, Jump_13_6a01
@@ -743,16 +743,16 @@ Jump_13_69f8:
 	ret
 Jump_13_6a01:
 	ld [hl], $04
-	ld a, [wD0D2]
+	ld a, [wObjectStep]
 	inc a
 	and $01
-	ld [wD0D2], a
+	ld [wObjectStep], a
 	ld e, a
 	ld d, $00
 	ld hl, Data_13_69be
 	add hl, de
 	ld a, [hl]
-	ld [wD177], a
+	ld [wObjectAnimFrame], a
 	ret
 Jump_13_6a18:
 	ld a, $10
@@ -771,7 +771,7 @@ Jump_13_6a18:
 	jr c, Jump_13_6a3f
 	ld [hl], $18
 	ld a, $01
-	ld [wD186], a
+	ld [wObjectSubState], a
 Jump_13_6a3f:
 	ret
 Data_13_6a40:

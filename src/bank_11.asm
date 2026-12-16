@@ -681,18 +681,18 @@ DrawFileLevelChoice:
 	srl a
 	inc a
 	or $d0
-	ld hl, wDF07
+	ld hl, wVRAMBufferPlus6
 	ld [hl], a
 	pop af
 	and $03
 	inc a
 	or $d0
-	ld hl, wDF0B
+	ld hl, wVRAMBufferPlus10
 	ld [hl], a
 	ld a, [wSecondQuest]
 	and a
 	jr z, Jump_11_4530
-	ld hl, wDF09
+	ld hl, wVRAMBufferPlus8
 	ld [hl], $cd
 Jump_11_4530:
 	ret
@@ -1102,7 +1102,7 @@ Jump_11_485e:
 	dwb LoadSaveFile
 	call DrawSaveFileLabel
 	call AppendFileLabelBlank
-	ld hl, wDF02
+	ld hl, wVRAMBufferPlus1
 	ld a, [hl]
 	sub $20
 	ld [hl], a
@@ -1137,9 +1137,9 @@ Jump_11_48a2:
 	ld a, [wCopyEraseChoice]
 	and a
 	jr z, Jump_11_48c7
-	ld hl, wDF1D
+	ld hl, wVRAMBufferPlus28
 	ld [hl], $f4
-	ld hl, wDF1F
+	ld hl, wVRAMBufferPlus30
 	ld [hl], $ca
 Jump_11_48c7:
 	ld a, $01
@@ -1225,7 +1225,7 @@ Jump_11_4951:
 	ld [wSaveFile], a
 	call DrawSaveFileLabel
 	call AppendFileLabelBlank
-	ld hl, wDF0D
+	ld hl, wVRAMBufferPlus12
 	ld a, [hl]
 	sub $20
 	ld [hl], a
@@ -1262,7 +1262,7 @@ Jump_11_497a:
 	ld [wSaveFile], a
 	call DrawSaveFileLabel
 	call AppendFileLabelBlank
-	ld hl, wDF18
+	ld hl, wVRAMBufferPlus23
 	ld a, [hl]
 	sub $20
 	ld [hl], a
@@ -1365,9 +1365,9 @@ Jump_11_4a5a:
 	ld a, [wCopyEraseChoice]
 	and a
 	jr z, Jump_11_4a7a
-	ld hl, wDF22
+	ld hl, wVRAMBufferPlus33
 	ld [hl], $f4
-	ld hl, wDF24
+	ld hl, wVRAMBufferPlus35
 	ld [hl], $ca
 Jump_11_4a7a:
 	ld a, $01
@@ -1398,9 +1398,9 @@ ToggleCopyEraseChoice:
 	xor $01
 	ld [wCopyEraseChoice], a
 	jr z, Jump_11_4abc
-	ld hl, wDF05
+	ld hl, wVRAMBufferPlus4
 	ld [hl], $f4
-	ld hl, wDF07
+	ld hl, wVRAMBufferPlus6
 	ld [hl], $ca
 Jump_11_4abc:
 	ret
@@ -1419,9 +1419,9 @@ ToggleYesNoChoice:
 	xor $01
 	ld [wFileConfirmChoice], a
 	jr z, Jump_11_4ae7
-	ld hl, wDF05
+	ld hl, wVRAMBufferPlus4
 	ld [hl], $f4
-	ld hl, wDF07
+	ld hl, wVRAMBufferPlus6
 	ld [hl], $ca
 Jump_11_4ae7:
 	ret
@@ -1585,7 +1585,7 @@ Jump_11_4bbb:
 	ld hl, hGameState
 	inc [hl]
 	ld a, $01
-	ld [wDA6E], a
+	ld [wLinkPollEnabled], a
 	ret
 
 DrawMainMenuIcon:
@@ -1724,7 +1724,7 @@ Jump_11_4d07:
 	ld a, $00
 	ldh [rSC], a
 	ld a, $00
-	ld [wDA6E], a
+	ld [wLinkPollEnabled], a
 	ldh a, [hJoypadPressed]
 	and $01
 	jr nz, Jump_11_4d28
@@ -2066,11 +2066,11 @@ Jump_11_4f65:
 	ld a, [wGameMode]
 	cp $03
 	jr z, Jump_11_4f87
-	ld hl, wDF02
+	ld hl, wVRAMBufferPlus1
 	ld [hl], $ce
-	ld hl, wDF07
+	ld hl, wVRAMBufferPlus6
 	ld [hl], $ee
-	ld hl, wDF0C
+	ld hl, wVRAMBufferPlus11
 	ld [hl], $0e
 Jump_11_4f87:
 	call SetMainMenuSprites
@@ -2462,7 +2462,7 @@ Jump_11_54b3:
 	ret
 
 SetChallengeMeterColours:
-	ld hl, wDF8A
+	ld hl, wBGPal1Color1
 	ld b, $04
 Jump_11_54bb:
 	ld a, [de]
@@ -2529,7 +2529,7 @@ Jump_11_551f:
 	ld [wFadeTimer], a
 	ld a, $34
 	ld [wFadeColourOffset], a
-	ld hl, wDFB4
+	ld hl, wBGPal6Color2
 	ld c, [hl]
 	inc hl
 	ld b, [hl]
@@ -2572,7 +2572,7 @@ Jump_11_5572:
 	ld [wFadeTimer], a
 	ld a, $2c
 	ld [wFadeColourOffset], a
-	ld hl, wDFAC
+	ld hl, wBGPal5Color2
 	ld c, [hl]
 	inc hl
 	ld b, [hl]
@@ -2615,7 +2615,7 @@ Jump_11_55c5:
 	ld [wFadeTimer], a
 	ld a, $24
 	ld [wFadeColourOffset], a
-	ld hl, wDFA4
+	ld hl, wBGPal4Color2
 	ld c, [hl]
 	inc hl
 	ld b, [hl]
@@ -2977,8 +2977,8 @@ Jump_11_5872:
 	ld [wCoins], a
 	ld [wRedCoinCount], a
 	ld [wRedCoinsFound], a
-	ld [wD30B], a
-	ld [wD32C], a
+	ld [wRedCoinsShown], a
+	ld [wRedCoinFlashTimer], a
 	ld [wChallengeResultsStep], a
 	ld [wNewChallengeGoals], a
 	ld [wChallengeScoreLevels], a
@@ -3001,7 +3001,7 @@ BuildChallengeLevelGrid:
 	ld a, $0e
 	ld [wCopyBank], a
 	ld hl, Data_11_5800
-	ld de, wDC00
+	ld de, wChallengeGridTiles
 	ld bc, $02d0
 	ld a, $11
 	call CopyBytesFromBank
@@ -3036,7 +3036,7 @@ Jump_11_58ec:
 	ld a, d
 	adc a, $00
 	ld d, a
-	ld hl, wDD6A
+	ld hl, wChallengeGridCellAttrs
 	add hl, de
 	ld a, $04
 	ld [hli], a
@@ -3192,12 +3192,12 @@ GetChallengeGridCell:
 	ld a, d
 	add a, $00
 	ld d, a
-	ld hl, wDC16
+	ld hl, wChallengeGridCells
 	add hl, de
 	ret
 
 CopyChallengeGridToBG:
-	ld de, wDC00
+	ld de, wChallengeGridTiles
 	xor a
 	ldh [rVBK], a
 	call CopyChallengeGridPlane
@@ -3606,7 +3606,7 @@ Jump_11_5e3b:
 	ld a, [wChallengeMode]
 	cp $01
 	jr z, Jump_11_5e69
-	ld de, wDF0A
+	ld de, wVRAMBufferPlus9
 	ld hl, Data_11_5b73
 	ld bc, $0041
 	call CopyBytes
@@ -3615,7 +3615,7 @@ Jump_11_5e3b:
 	inc [hl]
 	ret
 Jump_11_5e69:
-	ld de, wDF0A
+	ld de, wVRAMBufferPlus9
 	ld hl, Data_11_5b48
 	ld bc, $002b
 	call CopyBytes
@@ -3623,7 +3623,7 @@ Jump_11_5e69:
 	cp $00
 	jr z, Jump_11_5e87
 	ld b, a
-	ld hl, wDF16
+	ld hl, wVRAMBufferPlus21
 Jump_11_5e80:
 	ld [hl], $2e
 	dec hl
@@ -3647,7 +3647,7 @@ Jump_11_5e87:
 	ld [wChallengeScoreTargetHi], a
 	ld de, wChallengeBestScore
 	call FormatNumber
-	ld hl, wDF1B
+	ld hl, wVRAMBufferPlus26
 	ld de, wNumberString
 	ld b, $06
 Jump_11_5eaf:
@@ -3659,7 +3659,7 @@ Jump_11_5eaf:
 	jr nz, Jump_11_5eaf
 	ld de, wChallengeScoreTarget
 	call FormatNumber
-	ld hl, wDF2B
+	ld hl, wVRAMBufferPlus42
 	ld de, wNumberStringPlus2
 	ld b, $04
 Jump_11_5ec4:
@@ -3685,12 +3685,12 @@ Jump_11_5ed8:
 	ld a, [wChallengeRedCoins]
 	cp $05
 	jr c, Jump_11_5ef7
-	ld hl, wDF05
+	ld hl, wVRAMBufferPlus4
 	ld [hl], $46
 	inc hl
 	inc hl
 	ld [hl], $47
-	ld hl, wDF14
+	ld hl, wVRAMBufferPlus19
 	ld [hl], $56
 	inc hl
 	inc hl
@@ -3699,12 +3699,12 @@ Jump_11_5ef7:
 	ld a, [wChallengeScoreGoalMet]
 	and a
 	jr z, Jump_11_5f0f
-	ld hl, wDF09
+	ld hl, wVRAMBufferPlus8
 	ld [hl], $48
 	inc hl
 	inc hl
 	ld [hl], $49
-	ld hl, wDF18
+	ld hl, wVRAMBufferPlus23
 	ld [hl], $58
 	inc hl
 	inc hl
@@ -3713,12 +3713,12 @@ Jump_11_5f0f:
 	ld a, [wChallengeHasEgg]
 	and a
 	jr z, Jump_11_5f27
-	ld hl, wDF0D
+	ld hl, wVRAMBufferPlus12
 	ld [hl], $4a
 	inc hl
 	inc hl
 	ld [hl], $4b
-	ld hl, wDF1C
+	ld hl, wVRAMBufferPlus27
 	ld [hl], $5a
 	inc hl
 	inc hl
@@ -4898,7 +4898,7 @@ Jump_11_69b9:
 	ld b, a
 	ld d, $3b
 	ld e, $06
-	ld hl, wDF0D
+	ld hl, wVRAMBufferPlus12
 	ld c, $05
 Jump_11_69c3:
 	ld a, b
@@ -5017,7 +5017,7 @@ Jump_11_6a89:
 	call CopyBytes
 	ld de, wScore
 	call FormatNumber
-	ld hl, wDF04
+	ld hl, wVRAMBufferPlus3
 	ld de, wNumberString
 	ld b, $06
 Jump_11_6aa3:
@@ -5334,17 +5334,17 @@ Jump_11_6cc1:
 
 PatchResultsStripForCastle:
 	ld a, $0b
-	ld hl, wDF04
+	ld hl, wVRAMBufferPlus3
 	ld [hl], a
-	ld hl, wDF1A
+	ld hl, wVRAMBufferPlus25
 	ld [hli], a
 	ld [hl], $2d
-	ld hl, wDF1F
+	ld hl, wVRAMBufferPlus30
 	ld [hl], a
-	ld hl, wDF35
+	ld hl, wVRAMBufferPlus52
 	ld [hli], a
 	ld [hl], $3d
-	ld hl, wDF3A
+	ld hl, wVRAMBufferPlus57
 	ld [hli], a
 	ld [hl], $2b
 	ret
@@ -5686,12 +5686,12 @@ Jump_11_6f5f:
 	srl a
 	srl a
 	add a, $d1
-	ld hl, wDF05
+	ld hl, wVRAMBufferPlus4
 	ld [hl], a
 	ld a, [wArea]
 	and $03
 	add a, $d1
-	ld hl, wDF09
+	ld hl, wVRAMBufferPlus8
 	ld [hl], a
 Jump_11_6f83:
 	ret

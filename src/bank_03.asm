@@ -1982,10 +1982,10 @@ JumpTable_03_4e75:
 Jump_03_4e8d:
 	xor a
 	ld [wLostLifeFlag], a
-	ld [wD2F6], a
+	ld [wAxeNoBowserFlag], a
 	ld de, $0000
 Jump_03_4e97:
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, de
 	ld a, [hl]
 	and a
@@ -1995,7 +1995,7 @@ Jump_03_4e97:
 	ld a, [hl]
 	cp $1a
 	jr nz, Jump_03_4edb
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, de
 	ld a, [hl]
 	cp $03
@@ -2029,7 +2029,7 @@ Jump_03_4ee1:
 	ld a, $04
 	ld [hl], a
 	ld a, $01
-	ld [wD2F6], a
+	ld [wAxeNoBowserFlag], a
 	ld a, [wGameMode]
 	cp $02
 	jp z, Jump_03_502b
@@ -2084,7 +2084,7 @@ Jump_03_4f54:
 	and $0f
 	ld d, a
 	ld e, $00
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, de
 	ld d, $00
 	ld a, [wCastleEndY]
@@ -2131,7 +2131,7 @@ Jump_03_4fa9:
 	jr nz, Jump_03_4fe7
 	ld de, $0000
 Jump_03_4fb4:
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, de
 	ld a, [hl]
 	and a
@@ -2147,7 +2147,7 @@ Jump_03_4fc5:
 	cp $0f
 	jr nz, Jump_03_4fb4
 Jump_03_4fcb:
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, de
 	ld [hl], $01
 	ld hl, wObjectYSpeed
@@ -2171,7 +2171,7 @@ Data_03_4ff8:
 Jump_03_5000:
 	ld de, $0000
 Jump_03_5003:
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, de
 	ld a, [hl]
 	and a
@@ -2779,7 +2779,7 @@ Jump_03_5641:
 Jump_03_5642:
 	ld de, $0000
 Jump_03_5645:
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, de
 	ld a, [hl]
 	and a
@@ -2790,7 +2790,7 @@ Jump_03_5645:
 	cp $0d
 	jr nz, Jump_03_5661
 	ld a, [wVsCurrentPlayer]
-	ld hl, wD10E
+	ld hl, wObjectVarD
 	add hl, de
 	cp [hl]
 	jr nz, Jump_03_5661
@@ -2806,7 +2806,7 @@ Jump_03_5661:
 	ldh a, [hSFX1Request]
 	cp $48
 	ret nz
-	ld hl, wD10E
+	ld hl, wObjectVarD
 	add hl, de
 	ld a, [wVsCurrentPlayer]
 	ld [hl], a
@@ -5148,7 +5148,7 @@ Jump_03_673f:
 	ld a, $01
 	ld [wVsOutcome], a
 	inc a
-	ld [wD186], a
+	ld [wObjectSubState], a
 	ld a, $03
 	rst $10
 	dwb SaveBooCourseRecord
@@ -5438,12 +5438,12 @@ Jump_03_6977:
 	cp $06
 	jr z, Jump_03_69b7
 	xor a
-	ld [wD2E5], a
+	ld [wObjectTemp5], a
 	ld a, [wTenCoinBlockContacts]
 	and $10
 	jr z, Jump_03_69aa
 	ld a, $01
-	ld [wD2E5], a
+	ld [wObjectTemp5], a
 	srl e
 	ld hl, wMultiCoinCounts
 	add hl, de
@@ -5452,7 +5452,7 @@ Jump_03_6977:
 	cp $0a
 	jr nz, Jump_03_69aa
 	ld a, $01
-	ld [wD2E4], a
+	ld [wObjectTemp4], a
 	ldh [hTemp12], a
 	ld a, $03
 	rst $10
@@ -5460,7 +5460,7 @@ Jump_03_6977:
 	jr Jump_03_69b7
 Jump_03_69aa:
 	xor a
-	ld [wD2E4], a
+	ld [wObjectTemp4], a
 	ld a, $03
 	rst $10
 	dwb SpawnBumpedCoinBlock
@@ -6014,7 +6014,7 @@ Jump_03_6e22:
 	and $0f
 	ld d, a
 	ld e, $00
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, de
 	ld d, $00
 	ldh a, [hTemp2]
@@ -6293,7 +6293,7 @@ Jump_03_700d:
 	and $0f
 	ld d, a
 	ld e, $00
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, de
 	ld d, $00
 	ldh a, [hTemp2]
@@ -6453,7 +6453,7 @@ Jump_03_7110:
 Jump_03_7121:
 	rst $18
 Jump_03_7122:
-	ld a, [wD2F5]
+	ld a, [wVsCheckPlayer]
 	swap a
 	sla a
 	sla a

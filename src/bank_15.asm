@@ -270,13 +270,13 @@ PrintPopupDeleteDate:
 	ld [hli], a
 	ld [hli], a
 	ld [hli], a
-	ld a, [wD92D]
-	ld [wD906], a
-	ld a, [wD92E]
+	ld a, [wCalendarSavedYearHi]
+	ld [wCalendarYearHi], a
+	ld a, [wCalendarSavedYear]
 	ld [wCalendarYear], a
-	ld a, [wD92F]
+	ld a, [wCalendarSavedMonth]
 	ld [wCalendarMonth], a
-	ld a, [wD930]
+	ld a, [wCalendarSavedDay]
 	ld [wCalendarDay], a
 	ld a, $15
 	rst $10
@@ -356,7 +356,7 @@ Jump_15_4ea1:
 	ld a, $03
 	ldh [rSVBK], a
 	ld hl, $9000
-	ld de, wD000
+	ld de, wObjectState
 	ld bc, $0800
 	call CopyBytes
 	ld hl, $8800
@@ -368,14 +368,14 @@ Jump_15_4ea1:
 	ld [wCopyBank], a
 	ld hl, Data_15_4449
 	ld a, $15
-	call ExpandScreenTilemapToD480
+	call ExpandScreenTilemapToBuffer2
 	ld a, $15
 	rst $10
 	dwb LoadGlobalSaveData
 	ld a, [wChallengeOpenLevels4]
 	and $a0
 	jr nz, Jump_15_4efd
-	ld hl, wD684
+	ld hl, wScreen2TileRow16Col4
 	ld a, $ff
 	ld [hli], a
 	ld [hli], a
@@ -384,22 +384,22 @@ Jump_15_4ea1:
 	ld [hli], a
 Jump_15_4efd:
 	ld hl, Data_15_4719
-	ld de, wD580
+	ld de, wScreen2TileRow8Col0
 	ld bc, $00e0
 	call CopyBytes
-	ld de, wD7C0
+	ld de, wScreen2AttrRow8Col0
 	ld bc, $00e0
 	call CopyBytes
 	call MessageEntryLoadText
 	ld a, $01
 	ldh [rVBK], a
-	ld hl, wD6C0
+	ld hl, wScreen2AttrBuffer
 	ld de, $9800
 	ld bc, $0240
 	call CopyBytes
 	xor a
 	ldh [rVBK], a
-	ld hl, wD480
+	ld hl, wScreenBuffer2
 	ld de, $9800
 	ld bc, $0240
 	call CopyBytes
@@ -456,7 +456,7 @@ Jump_15_4f98:
 	ret
 Jump_15_4f99:
 	ld hl, wMessageTextMarks
-	ld de, wD4A1
+	ld de, wScreen2TileRow1Col1
 	ld c, $03
 Jump_15_4fa1:
 	ld b, $12
@@ -476,7 +476,7 @@ Jump_15_4fa3:
 	dec c
 	jr nz, Jump_15_4fa1
 	ld hl, wMessageText
-	ld de, wD4C1
+	ld de, wScreen2TileRow2Col1
 	ld c, $03
 Jump_15_4fbd:
 	ld b, $12
@@ -526,7 +526,7 @@ Jump_15_4ffa:
 	bit 1, a
 	jr z, Jump_15_5015
 	xor a
-	ld [wD90C], a
+	ld [wSubMenuTimer], a
 	ld a, $47
 	ldh [hSFX1Request], a
 	ld c, $00
@@ -637,7 +637,7 @@ Jump_15_50ca:
 	bit 0, a
 	jr z, Jump_15_50db
 	xor a
-	ld [wD90C], a
+	ld [wSubMenuTimer], a
 	call RumbleShort
 	call MessageEntryPressKey
 Jump_15_50db:
@@ -680,9 +680,9 @@ Jump_15_50db:
 	ld a, [wMessageEntryTextFull]
 	and a
 	jr nz, Jump_15_5167
-	ld a, [wD90C]
+	ld a, [wSubMenuTimer]
 	inc a
-	ld [wD90C], a
+	ld [wSubMenuTimer], a
 	and $10
 	ret nz
 	ld a, [wMessageEntryTextLine]
@@ -736,10 +736,10 @@ MessageEntrySetCharset:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ld de, wD580
+	ld de, wScreen2TileRow8Col0
 	ld bc, $00e0
 	call CopyBytes
-	ld de, wD7C0
+	ld de, wScreen2AttrRow8Col0
 	ld bc, $00e0
 	call CopyBytes
 	ld a, $01
@@ -795,7 +795,7 @@ Jump_15_5303:
 	ld a, [wMessageEntryKeyCol]
 	add a, c
 	ld c, a
-	ld hl, wD580
+	ld hl, wScreen2TileRow8Col0
 	add hl, bc
 	ld a, [hl]
 Jump_15_531b:
@@ -858,7 +858,7 @@ Jump_15_536d:
 	ld a, [wMessageEntryTextCol]
 	add a, c
 	ld c, a
-	ld hl, wD4A1
+	ld hl, wScreen2TileRow1Col1
 	add hl, bc
 	ld a, l
 	ldh [hTemp0], a
@@ -901,7 +901,7 @@ Jump_15_53b2:
 	ld a, [wMessageEntryTextCol]
 	add a, c
 	ld c, a
-	ld hl, wD4A1
+	ld hl, wScreen2TileRow1Col1
 	add hl, bc
 	xor a
 	ld [hl], a
@@ -998,7 +998,7 @@ Jump_15_5468:
 	ld a, [wMessageEntryTextCol]
 	add a, c
 	ld c, a
-	ld hl, wD4A1
+	ld hl, wScreen2TileRow1Col1
 	add hl, bc
 	ld a, l
 	ldh [hTemp0], a
@@ -1117,7 +1117,7 @@ Jump_15_5530:
 	dwb StoreAlbumMessage
 	ld a, [wPopupReturnState]
 	ldh [hGameState], a
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	cp $05
 	jr nz, Jump_15_554a
 	ld a, $0b
@@ -1129,7 +1129,7 @@ Jump_15_554a:
 	ret
 
 MessageEntryStoreText:
-	ld hl, wD4A1
+	ld hl, wScreen2TileRow1Col1
 	ld de, wMessageTextMarks
 	ld c, $03
 Jump_15_5557:
@@ -1149,7 +1149,7 @@ Jump_15_5559:
 	ld h, a
 	dec c
 	jr nz, Jump_15_5557
-	ld hl, wD4C1
+	ld hl, wScreen2TileRow2Col1
 	ld de, wMessageText
 	ld c, $03
 Jump_15_5573:
@@ -1181,7 +1181,7 @@ MessageEntrySaveMemo:
 	ld a, $0f
 	ldh [hGameSubState], a
 	xor a
-	ld [wD90C], a
+	ld [wSubMenuTimer], a
 	ret
 Jump_15_559f:
 	ret
@@ -1205,7 +1205,7 @@ Jump_15_55b3:
 	ldh [hGameSubState], a
 	ret
 Jump_15_55c0:
-	ld hl, wD4A1
+	ld hl, wScreen2TileRow1Col1
 	ld c, $06
 Jump_15_55c5:
 	ld b, $12
@@ -1226,7 +1226,7 @@ Jump_15_55c8:
 	ld [wMessageEntryTextLine], a
 	ld [wMessageEntryTextCol], a
 	ld [wMessageEntryTextFull], a
-	ld [wD90C], a
+	ld [wSubMenuTimer], a
 	ld a, $01
 	ld [wBGMapHDMARequest], a
 	ld a, $80
@@ -1289,7 +1289,7 @@ Jump_15_5652:
 	ld a, [wPopupSkipPrintFlag]
 	and a
 	jr z, Jump_15_5676
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	cp $05
 	jr nz, Jump_15_5668
 	ld a, $18
@@ -1318,7 +1318,7 @@ Jump_15_5686:
 	call PrintLoadNextPage
 	jp Jump_15_5638
 Jump_15_568c:
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	cp $05
 	jr nz, Jump_15_569c
 	ld a, $18
@@ -1463,7 +1463,7 @@ PrintLoadNextPage:
 	ld [wPrintTilemapPtr], a
 	ld a, h
 	ld [wPrintTilemapPtrHi], a
-	ld a, [wD927]
+	ld a, [wAlbumPictureState]
 	cp $03
 	ret nz
 	ld a, [wPrintTilesPtr]
@@ -1474,11 +1474,11 @@ PrintLoadNextPage:
 	ld [wCopyBank], a
 	ld a, $02
 	ldh [rSVBK], a
-	ld de, wD800
+	ld de, wRankingNames
 	ld bc, $0800
 	ld a, $15
 	call CopyBytesFromBank
-	ld de, wD000
+	ld de, wObjectState
 	ld bc, $0800
 	ld a, $15
 	call CopyBytesFromBank
@@ -3488,17 +3488,17 @@ Jump_15_6aec:
 	ld a, $02
 	ldh [rSVBK], a
 	ld hl, $8800
-	ld de, wD800
+	ld de, wRankingNames
 	ld bc, $0800
 	call CopyBytes
-	ld de, wD000
+	ld de, wObjectState
 	ld bc, $0800
 	call CopyBytes
 	ld a, $00
 	ldh [rSVBK], a
 	call MysteryRoomLoadExtraTiles
 	call MysteryRoomBuildItemTilemap
-	ld hl, wD000
+	ld hl, wObjectState
 	ld de, $9800
 	ld bc, $0240
 	call CopyBytes
@@ -3540,11 +3540,11 @@ Jump_15_6b7a:
 	ldh [hCameraYHi], a
 	ld [wMysteryRoomBlinkTimer], a
 	ld a, $00
-	ld [wD913], a
+	ld [wPrintMapPtr], a
 	ld a, $d0
-	ld [wD914], a
+	ld [wPrintMapPtrHi], a
 	ld a, $02
-	ld [wD915], a
+	ld [wPrintTileBank], a
 	ld a, $09
 	ld [wPrintBandCount], a
 	ld a, $09
@@ -3922,8 +3922,8 @@ Jump_15_6e9a:
 	ld a, $d0
 	ld [wBGMapHDMASrcHi], a
 	ld bc, $0240
-	ld hl, wD000
-	ld de, wD240
+	ld hl, wObjectState
+	ld de, wScreenAttrBuffer
 Jump_15_6ec5:
 	ld a, $d2
 	ld [hli], a
@@ -3939,7 +3939,7 @@ Jump_15_6ec5:
 	and a
 	ret z
 	ld hl, wMessageText
-	ld de, wD04A
+	ld de, wScreenTileRow2Col10
 	ld a, $4a
 	ldh [hTemp14], a
 	ld a, $d0
@@ -4190,19 +4190,19 @@ BannerDrawDesign:
 	ld a, $64
 	adc a, $00
 	ld h, a
-	ld de, wD00A
+	ld de, wScreenTileRow0Col10
 	ld bc, $0008
 	ld a, $15
 	call CopyBytesFromBank
-	ld de, wD02A
+	ld de, wScreenTileRow1Col10
 	ld bc, $0008
 	ld a, $15
 	call CopyBytesFromBank
-	ld de, wD20A
+	ld de, wScreenTileRow16Col10
 	ld bc, $0008
 	ld a, $15
 	call CopyBytesFromBank
-	ld de, wD22A
+	ld de, wScreenTileRow17Col10
 	ld bc, $0008
 	ld a, $15
 	call CopyBytesFromBank
@@ -4216,19 +4216,19 @@ BannerDrawDesign:
 	ld a, $65
 	adc a, $00
 	ld h, a
-	ld de, wD24A
+	ld de, wScreenAttrRow0Col10
 	ld bc, $0008
 	ld a, $15
 	call CopyBytesFromBank
-	ld de, wD26A
+	ld de, wScreenAttrRow1Col10
 	ld bc, $0008
 	ld a, $15
 	call CopyBytesFromBank
-	ld de, wD44A
+	ld de, wScreenAttrRow16Col10
 	ld bc, $0008
 	ld a, $15
 	call CopyBytesFromBank
-	ld de, wD46A
+	ld de, wScreenAttrRow17Col10
 	ld bc, $0008
 	ld a, $15
 	call CopyBytesFromBank
@@ -4243,7 +4243,7 @@ BannerDrawDesign:
 	ld l, a
 	ld a, $3b
 	ld [wCopyBank], a
-	ld de, wD000
+	ld de, wObjectState
 	ld a, $24
 	ldh [hTemp0], a
 Jump_15_7113:
@@ -4284,7 +4284,7 @@ Jump_15_7113:
 	ld h, a
 	ld a, $3b
 	ld [wCopyBank], a
-	ld de, wD00A
+	ld de, wScreenTileRow0Col10
 	ld a, $24
 	ldh [hTemp0], a
 Jump_15_7158:
@@ -4576,7 +4576,7 @@ Jump_15_73d5:
 	ld l, e
 	ld h, d
 	ld a, $15
-	call ExpandScreenTilemapToD480
+	call ExpandScreenTilemapToBuffer2
 	ld a, $c0
 	ld [wBGAttrHDMASrc], a
 	ld a, $d6
@@ -4585,7 +4585,7 @@ Jump_15_73d5:
 	ld [wBGMapHDMASrc], a
 	ld a, $d4
 	ld [wBGMapHDMASrcHi], a
-	ld hl, wD480
+	ld hl, wScreenBuffer2
 	ld de, $9800
 	ld bc, $0240
 	call CopyBytes
@@ -4756,7 +4756,7 @@ Jump_15_751c:
 	ld l, e
 	ld h, d
 	ld a, $15
-	call ExpandScreenTilemapToD480
+	call ExpandScreenTilemapToBuffer2
 	xor a
 	ld [wMysteryRoomBlinkTimer], a
 	ld a, $47
@@ -5043,7 +5043,7 @@ BannerRenderPrintPage:
 	ld a, $65
 	adc a, $00
 	ldh [hTemp13], a
-	ld de, wD000
+	ld de, wObjectState
 	ld c, $02
 Jump_15_7725:
 	ld b, $03
@@ -5094,8 +5094,8 @@ Jump_15_7727:
 	ld d, a
 	dec c
 	jr nz, Jump_15_7725
-	ld hl, wD1A0
-	ld de, wD3E0
+	ld hl, wScreenTileRow13Col0
+	ld de, wScreenAttrRow13Col0
 	ld c, $60
 Jump_15_777d:
 	ld a, $00
@@ -5105,7 +5105,7 @@ Jump_15_777d:
 	inc de
 	dec c
 	jr nz, Jump_15_777d
-	ld de, wD200
+	ld de, wScreenTileRow16Col0
 	ld c, $02
 Jump_15_778c:
 	ld b, $03

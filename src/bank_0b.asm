@@ -137,7 +137,7 @@ Jump_0b_40d8:
 Jump_0b_40fe:
 	rst $18
 Jump_0b_40ff:
-	ld a, [wD2F5]
+	ld a, [wVsCheckPlayer]
 	swap a
 	sla a
 	sla a
@@ -184,7 +184,7 @@ Jump_0b_40ff:
 	ld hl, wVsRecordBlinkTimer
 	add hl, de
 	ld [hl], $a0
-	ld a, [wD2F5]
+	ld a, [wVsCheckPlayer]
 	ld [wVsCurrentPlayer], a
 	ld a, [wPlayerFire]
 	push af
@@ -251,17 +251,17 @@ Jump_0b_423a:
 	ld de, PlayerPaletteColours
 	add hl, de
 	ld a, [hli]
-	ld [wDFE2], a
+	ld [wObjPal4Color1], a
 	ld a, [hli]
-	ld [wDFE3], a
+	ld [wObjPal4Color1Hi], a
 	ld a, [hli]
-	ld [wDFE4], a
+	ld [wObjPal4Color2], a
 	ld a, [hli]
-	ld [wDFE5], a
+	ld [wObjPal4Color2Hi], a
 	ld a, [hli]
-	ld [wDFE6], a
+	ld [wObjPal4Color3], a
 	ld a, [hl]
-	ld [wDFE7], a
+	ld [wObjPal4Color3Hi], a
 	ld hl, wObjPalettesDirty
 	set 0, [hl]
 	ret
@@ -291,17 +291,17 @@ Jump_0b_427c:
 	ld de, PlayerPaletteColours
 	add hl, de
 	ld a, [hli]
-	ld [wDFDA], a
+	ld [wObjPal3Color1], a
 	ld a, [hli]
-	ld [wDFDB], a
+	ld [wObjPal3Color1Hi], a
 	ld a, [hli]
-	ld [wDFDC], a
+	ld [wObjPal3Color2], a
 	ld a, [hli]
-	ld [wDFDD], a
+	ld [wObjPal3Color2Hi], a
 	ld a, [hli]
-	ld [wDFDE], a
+	ld [wObjPal3Color3], a
 	ld a, [hl]
-	ld [wDFDF], a
+	ld [wObjPal3Color3Hi], a
 	ld hl, wObjPalettesDirty
 	set 0, [hl]
 	ret
@@ -545,7 +545,7 @@ RecordDemoJoypad:
 Jump_0b_5312:
 	ld a, $04
 	ldh [rSVBK], a
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, de
 	ldh a, [hJoypadHeld]
 	ld [hl], a
@@ -752,18 +752,18 @@ Jump_0b_57ea:
 	call DrawVRAMStripsThenBankswitch
 	call LoadBooPalette
 	xor a
-	ld [wD087], a
+	ld [wObjectYSubpixel], a
 	ld [wObjectYHi], a
 	ld [wObjectXHi], a
-	ld [wD177], a
+	ld [wObjectAnimFrame], a
 	ld [wObjectFacing], a
 	inc a
-	ld [wD11D], a
+	ld [wObjectVarE], a
 	ld a, $07
 	ld [wObjectYSpeed], a
 	ld a, $18
 	ld [wObjectYLo], a
-	ld [wD12C], a
+	ld [wObjectVarF], a
 	ld a, $70
 	ld [wObjectXLo], a
 	xor a
@@ -799,45 +799,45 @@ Jump_0b_583a:
 	cp $00
 	jr z, Jump_0b_5861
 	or $b0
-	ld [wDF05], a
+	ld [wVRAMBufferPlus4], a
 	ld a, $06
-	ld [wDF04], a
+	ld [wVRAMBufferPlus3], a
 Jump_0b_5861:
 	ld a, e
 	or $b0
-	ld [wDF07], a
+	ld [wVRAMBufferPlus6], a
 	ld a, $06
-	ld [wDF06], a
+	ld [wVRAMBufferPlus5], a
 	ld a, [wVsWinsP2]
 	call VsSplitTwoDigits
 	ld a, d
 	cp $00
 	jr z, Jump_0b_5881
 	or $b0
-	ld [wDF11], a
+	ld [wVRAMBufferPlus16], a
 	ld a, $06
-	ld [wDF10], a
+	ld [wVRAMBufferPlus15], a
 Jump_0b_5881:
 	ld a, e
 	or $b0
-	ld [wDF13], a
+	ld [wVRAMBufferPlus18], a
 	ld a, $06
-	ld [wDF12], a
+	ld [wVRAMBufferPlus17], a
 	ld a, [wVsDraws]
 	call VsSplitTwoDigits
 	ld a, d
 	cp $00
 	jr z, Jump_0b_58a1
 	or $b0
-	ld [wDF1D], a
+	ld [wVRAMBufferPlus28], a
 	ld a, $06
-	ld [wDF1C], a
+	ld [wVRAMBufferPlus27], a
 Jump_0b_58a1:
 	ld a, e
 	or $b0
-	ld [wDF1F], a
+	ld [wVRAMBufferPlus30], a
 	ld a, $06
-	ld [wDF1E], a
+	ld [wVRAMBufferPlus29], a
 	ret
 
 DrawBooTallies:
@@ -862,30 +862,30 @@ Jump_0b_58b3:
 	cp $00
 	jr z, Jump_0b_58da
 	or $b0
-	ld [wDF05], a
+	ld [wVRAMBufferPlus4], a
 	ld a, $06
-	ld [wDF04], a
+	ld [wVRAMBufferPlus3], a
 Jump_0b_58da:
 	ld a, e
 	or $b0
-	ld [wDF07], a
+	ld [wVRAMBufferPlus6], a
 	ld a, $06
-	ld [wDF06], a
+	ld [wVRAMBufferPlus5], a
 	ld a, [wVsWinsP2]
 	call VsSplitTwoDigits
 	ld a, d
 	cp $00
 	jr z, Jump_0b_58fa
 	or $b0
-	ld [wDF17], a
+	ld [wVRAMBufferPlus22], a
 	ld a, $06
-	ld [wDF16], a
+	ld [wVRAMBufferPlus21], a
 Jump_0b_58fa:
 	ld a, e
 	or $b0
-	ld [wDF19], a
+	ld [wVRAMBufferPlus24], a
 	ld a, $06
-	ld [wDF18], a
+	ld [wVRAMBufferPlus23], a
 	ret
 
 VsSplitTwoDigits:
@@ -959,7 +959,7 @@ Jump_0b_5a54:
 	inc a
 	ld [wLinkMaster], a
 	ldh a, [hFrameCounter]
-	ld [wDA79], a
+	ld [wLinkFrameCounter], a
 	ld hl, wVsJoypadPressed1
 	ld a, [wVsJoypadPressed2]
 	or [hl]
@@ -1433,7 +1433,7 @@ UpdateMenuBoo:
 	ldh a, [hFrameCounter]
 	bit 0, a
 	jr nz, Jump_0b_5e19
-	ld a, [wD11D]
+	ld a, [wObjectVarE]
 	and a
 	jr nz, Jump_0b_5dff
 Jump_0b_5ddd:
@@ -1443,10 +1443,10 @@ Jump_0b_5ddd:
 	jr nz, Jump_0b_5dfa
 	cp $07
 	jr c, Jump_0b_5dfa
-	ld a, [wD11D]
+	ld a, [wObjectVarE]
 	xor $01
-	ld [wD11D], a
-	ld a, [wD12C]
+	ld [wObjectVarE], a
+	ld a, [wObjectVarF]
 	ld [wObjectYLo], a
 	jr Jump_0b_5dff
 Jump_0b_5dfa:
@@ -1459,9 +1459,9 @@ Jump_0b_5dff:
 	jr z, Jump_0b_5e16
 	cp $fa
 	jr nc, Jump_0b_5e16
-	ld a, [wD11D]
+	ld a, [wObjectVarE]
 	xor $01
-	ld [wD11D], a
+	ld [wObjectVarE], a
 	jr Jump_0b_5ddd
 Jump_0b_5e16:
 	ld [wObjectYSpeed], a
@@ -1484,7 +1484,7 @@ Jump_0b_5e19:
 	jr z, Jump_0b_5e43
 	ld hl, Data_0b_5db1
 Jump_0b_5e43:
-	ld a, [wD177]
+	ld a, [wObjectAnimFrame]
 	sla a
 	sla a
 	ld e, a
@@ -1537,9 +1537,9 @@ Jump_0b_5edc:
 	ld [wBooResetDialogChoice], a
 	cp $01
 	jr nz, Jump_0b_5f09
-	ld hl, wDF02
+	ld hl, wVRAMBufferPlus1
 	ld [hl], $48
-	ld hl, wDF07
+	ld hl, wVRAMBufferPlus6
 	ld [hl], $45
 Jump_0b_5f09:
 	ldh a, [hJoypadPressed]
@@ -1586,7 +1586,7 @@ Jump_0b_5f48:
 Jump_0b_5f51:
 	call DrawBooTallies
 	ld hl, Data_0b_5f68
-	ld de, wDF1C
+	ld de, wVRAMBufferPlus27
 	ld bc, $0017
 	call CopyBytes
 	xor a
@@ -1631,21 +1631,21 @@ LoadBooPalette:
 	ld hl, BooPalettes
 	add hl, de
 	ld a, [hli]
-	ld [wDFD8], a
+	ld [wObjPal3Color0], a
 	ld a, [hli]
-	ld [wDFD9], a
+	ld [wObjPal3Color0Hi], a
 	ld a, [hli]
-	ld [wDFDA], a
+	ld [wObjPal3Color1], a
 	ld a, [hli]
-	ld [wDFDB], a
+	ld [wObjPal3Color1Hi], a
 	ld a, [hli]
-	ld [wDFDC], a
+	ld [wObjPal3Color2], a
 	ld a, [hli]
-	ld [wDFDD], a
+	ld [wObjPal3Color2Hi], a
 	ld a, [hli]
-	ld [wDFDE], a
+	ld [wObjPal3Color3], a
 	ld a, [hl]
-	ld [wDFDF], a
+	ld [wObjPal3Color3Hi], a
 	ld a, $01
 	ld [wObjPalettesDirty], a
 Jump_0b_5ff1:
@@ -1850,7 +1850,7 @@ ClearRAMAndBGMaps:
 	ld hl, wHUDTiles
 	ld bc, $0e7f
 	call ClearMemory
-	ld hl, wD000
+	ld hl, wObjectState
 	ld bc, $0fff
 	call ClearMemory
 	ld a, $01
@@ -2004,9 +2004,9 @@ Jump_0b_62c8:
 	ld hl, CycledPaletteColours
 	add hl, de
 	ld a, [hli]
-	ld [wDF8A], a
+	ld [wBGPal1Color1], a
 	ld a, [hl]
-	ld [wDF8B], a
+	ld [wBGPal1Color1Hi], a
 	ld a, $01
 	ld [wCyclePalPending], a
 	ret

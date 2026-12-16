@@ -127,11 +127,11 @@ Jump_1d_4132:
 ResetNoiseSFXState:
 	xor a
 	ld [wSFXPlaying3], a
-	ld [wDE4F], a
+	ld [wMusicCh4Flags], a
 	ld [wSFX3Step], a
 	ld [wSFX3Timer], a
 	ld [wSFX3Priority], a
-	ld [wDEA3], a
+	ld [wSFX3Work], a
 	ld a, $08
 	ldh [rNR42], a
 	ld a, $80
@@ -154,7 +154,7 @@ Jump_1d_4172:
 	ld [wPausedMusic], a
 	xor a
 	ld [wMusicPlaying], a
-	ld [wDED2], a
+	ld [wMusicSquareNoteOn], a
 	ldh [rNR32], a
 	ld a, $11
 	ldh [rNR22], a
@@ -210,23 +210,23 @@ Jump_1d_41ea:
 	ld [wMusicID], a
 	ld [hl], a
 	xor a
-	ld [wDED2], a
+	ld [wMusicSquareNoteOn], a
 	ld a, b
 	add a, $c0
 	cp $31
 	jr nz, Jump_1d_4238
 	ld b, a
 	ld a, $01
-	ld [wDED0], a
+	ld [wMusicHurry], a
 	ld a, [wPrevMusicID]
 	cp $62
 	call z, GetMusic62ResumeOffset
-	ld [wDED5], a
+	ld [wMusicAfterJingle], a
 	ld a, b
 	jr Jump_1d_424e
 
 GetMusic62ResumeOffset:
-	ld a, [wDE20]
+	ld a, [wMusicCh2Sections]
 	sub $30
 	ret
 Data_1d_421a:
@@ -243,7 +243,7 @@ Jump_1d_4238:
 	and a
 	jr nz, Jump_1d_424a
 	xor a
-	ld [wDED0], a
+	ld [wMusicHurry], a
 Jump_1d_424a:
 	ld a, b
 	ld hl, wMusicPlaying
@@ -252,7 +252,7 @@ Jump_1d_424e:
 	ld [hli], a
 	ld b, a
 	ld a, $01
-	ld [wDECE], a
+	ld [wMusicActive], a
 	ld a, b
 	ld [hl], a
 	ld b, a
@@ -287,16 +287,16 @@ Data_1d_4267:
 	db $00, $00, $01, $00, $ff, $ff, $00, $00, $01, $00, $ff, $ff, $00, $00, $01, $00
 	db $ff, $ff, $00, $00, $01, $00, $ff, $ff, $00, $00, $01, $00, $ff, $ff, $00, $00
 Jump_1d_43e7:
-	ld a, [wDEE7]
+	ld a, [wWaveReloadPending]
 	and a
 	jp z, Jump_1d_4960
 	xor a
 	ldh [rNR30], a
-	ld [wDEE7], a
+	ld [wWaveReloadPending], a
 	push hl
-	ld a, [wDE36]
+	ld a, [wMusicCh3WavePtr]
 	ld l, a
-	ld a, [wDE37]
+	ld a, [wMusicCh3WavePtrHi]
 	ld h, a
 	push bc
 	ld c, $30
@@ -315,7 +315,7 @@ Jump_1d_4400:
 Jump_1d_4411:
 	ld a, [wMusicPlaying]
 	ld hl, Data_1d_4267
-	ld bc, wDE55
+	ld bc, wMusicPanning
 	ld a, [hli]
 	ld [bc], a
 	inc c
@@ -343,7 +343,7 @@ Jump_1d_4411:
 	ret
 
 UpdateMusicPanning:
-	ld hl, wDE55
+	ld hl, wMusicPanning
 	ld a, [hli]
 	cp $01
 	ret z
@@ -414,36 +414,36 @@ InitSongChannels:
 	call ResetNoiseSFXState
 Jump_1d_448f:
 	call ResetSoundEffectState
-	ld de, wDE00
+	ld de, wMusicTranspose
 	ld b, $00
 	ld a, [hli]
 	ld [de], a
 	inc e
 	call MusicCopyWord
-	ld de, wDE10
+	ld de, wMusicCh1Sections
 	call MusicCopyWord
-	ld de, wDE20
+	ld de, wMusicCh2Sections
 	call MusicCopyWord
-	ld de, wDE30
+	ld de, wMusicCh3Sections
 	call MusicCopyWord
-	ld de, wDE40
+	ld de, wMusicCh4Sections
 	call MusicCopyWord
 
 RewindMusicChannels:
-	ld hl, wDE10
-	ld de, wDE14
+	ld hl, wMusicCh1Sections
+	ld de, wMusicCh1DataPtr
 	call MusicCopyPointedWord
-	ld hl, wDE20
-	ld de, wDE24
+	ld hl, wMusicCh2Sections
+	ld de, wMusicCh2DataPtr
 	call MusicCopyPointedWord
-	ld hl, wDE30
-	ld de, wDE34
+	ld hl, wMusicCh3Sections
+	ld de, wMusicCh3DataPtr
 	call MusicCopyPointedWord
-	ld hl, wDE40
-	ld de, wDE44
+	ld hl, wMusicCh4Sections
+	ld de, wMusicCh4DataPtr
 	call MusicCopyPointedWord
 	ld bc, $0410
-	ld hl, wDE12
+	ld hl, wMusicCh1NoteTimer
 Jump_1d_44df:
 	ld [hl], $01
 	ld a, c
@@ -452,17 +452,17 @@ Jump_1d_44df:
 	dec b
 	jr nz, Jump_1d_44df
 	xor a
-	ld [wDE1E], a
-	ld [wDE2E], a
-	ld [wDE3E], a
+	ld [wMusicCh1EnvStep], a
+	ld [wMusicCh2EnvStep], a
+	ld [wMusicCh3EnvStep], a
 	ret
 Jump_1d_44f2:
 	push hl
 	ld a, e
-	ld [wDE36], a
+	ld [wMusicCh3WavePtr], a
 	ld a, d
-	ld [wDE37], a
-	ld a, [wDE3F]
+	ld [wMusicCh3WavePtrHi], a
+	ld a, [wMusicCh3Flags]
 	bit 7, a
 	jr nz, Jump_1d_4511
 	ldh a, [rNR30]
@@ -549,23 +549,23 @@ Jump_1d_4563:
 	ld a, [wSoundChannel]
 	cp $03
 	jr nz, Jump_1d_4599
-	ld a, [wDE3B]
+	ld a, [wMusicCh3CutTimer]
 	and a
 	jr z, Jump_1d_4589
 	cp $03
 	jr z, Jump_1d_4589
 	inc a
-	ld [wDE3B], a
-	ld a, [wDE3F]
+	ld [wMusicCh3CutTimer], a
+	ld a, [wMusicCh3Flags]
 	bit 7, a
 	jr nz, Jump_1d_4589
-	ld a, [wDE3B]
+	ld a, [wMusicCh3CutTimer]
 	cp $03
 	jr nz, Jump_1d_4589
 	xor a
 	ldh [rNR32], a
 Jump_1d_4589:
-	ld a, [wDE38]
+	ld a, [wMusicCh3Voice]
 	bit 7, a
 	jr z, Jump_1d_4599
 	ld a, [hl]
@@ -632,12 +632,12 @@ Jump_1d_45ea:
 	ld a, [wMusicPlaying]
 	cp $31
 	jp nz, Jump_1d_46a7
-	ld a, [wDED5]
+	ld a, [wMusicAfterJingle]
 	cp $62
 	jr c, Jump_1d_4603
 	ld [wMusicRequest], a
 	xor a
-	ld [wDECE], a
+	ld [wMusicActive], a
 	jp Jump_1d_401e
 Jump_1d_4603:
 	push af
@@ -651,53 +651,53 @@ Jump_1d_460e:
 	ld e, a
 	ld d, $00
 	add hl, de
-	ld de, wDE20
+	ld de, wMusicCh2Sections
 	call StoreHLAtDE
 	ld de, $0022
 	add hl, de
-	ld de, wDE10
+	ld de, wMusicCh1Sections
 	call StoreHLAtDE
 	ld de, $0022
 	add hl, de
-	ld de, wDE30
+	ld de, wMusicCh3Sections
 	call StoreHLAtDE
 	ld de, $0020
 	add hl, de
-	ld de, wDE40
+	ld de, wMusicCh4Sections
 	call StoreHLAtDE
 	xor a
-	ld [wDE00], a
+	ld [wMusicTranspose], a
 	ld hl, MusicDefaultNoteLengths
-	ld de, wDE01
+	ld de, wMusicNoteLengths
 	call StoreHLAtDE
 	call RewindMusicChannels
 	ld hl, $0067
-	ld de, wDE16
+	ld de, wMusicCh1Envelope
 	call StoreHLAtDE
-	ld de, wDE26
+	ld de, wMusicCh2Envelope
 	call StoreHLAtDE
 	ld hl, Data_1d_557f
-	ld de, wDE36
+	ld de, wMusicCh3WavePtr
 	call StoreHLAtDE
 	ld a, $80
-	ld [wDE18], a
-	ld [wDE28], a
+	ld [wMusicCh1Voice], a
+	ld [wMusicCh2Voice], a
 	ld a, $21
-	ld [wDE38], a
+	ld [wMusicCh3Voice], a
 	ld hl, $0000
-	ld de, wDE1C
+	ld de, wMusicCh1Aux
 	call StoreHLAtDE
-	ld de, wDE2C
+	ld de, wMusicCh2Aux
 	call StoreHLAtDE
-	ld de, wDE3C
+	ld de, wMusicCh3Aux
 	call StoreHLAtDE
-	ld de, wDE4C
+	ld de, wMusicCh4Aux
 	call StoreHLAtDE
 	xor a
-	ld [wDE1B], a
-	ld [wDE2B], a
-	ld [wDE3B], a
-	ld [wDE4B], a
+	ld [wMusicCh1EnvHold], a
+	ld [wMusicCh2EnvHold], a
+	ld [wMusicCh3CutTimer], a
+	ld [wMusicCh4EnvHold], a
 	ld a, $22
 	ld [wMusicPlaying], a
 	ld a, $62
@@ -720,10 +720,10 @@ Jump_1d_46a7:
 MusicCmdSetNoteLengths:
 	call IncWordAtHL
 	call ReadPointedByte
-	ld [wDE01], a
+	ld [wMusicNoteLengths], a
 	call IncWordAtHL
 	call ReadPointedByte
-	ld [wDE02], a
+	ld [wMusicNoteLengthsHi], a
 	jr Jump_1d_46cd
 	db $cd, $44, $45, $cd, $59, $45, $ea, $00, $de
 Jump_1d_46cd:
@@ -806,11 +806,11 @@ Jump_1d_4734:
 	jr Jump_1d_4767
 Jump_1d_4739:
 	ld a, b
-	ld [wDE80], a
+	ld [wMusicSquare1Env], a
 	jr Jump_1d_4734
 Jump_1d_473f:
 	ld a, b
-	ld [wDE81], a
+	ld [wMusicSquare2Env], a
 	jr Jump_1d_4734
 
 UpdateMusic:
@@ -818,13 +818,13 @@ UpdateMusic:
 	ld a, [hl]
 	and a
 	ret z
-	ld a, [wDECE]
+	ld a, [wMusicActive]
 	and a
 	ret z
 	call UpdateMusicPanning
 	ld a, $01
 	ld [wSoundChannel], a
-	ld hl, wDE10
+	ld hl, wMusicCh1Sections
 Jump_1d_475b:
 	inc l
 	ld a, [hli]
@@ -861,13 +861,13 @@ Jump_1d_4767:
 	ld c, a
 	ld b, $00
 	push hl
-	ld de, wDE01
+	ld de, wMusicNoteLengths
 	ld a, [de]
 	ld l, a
 	inc e
 	ld a, [de]
 	ld h, a
-	ld a, [wDED0]
+	ld a, [wMusicHurry]
 	and a
 	jr z, Jump_1d_47ce
 	ld a, [wMusicID]
@@ -924,7 +924,7 @@ Jump_1d_47f5:
 	dec a
 	ld e, a
 	ld d, $00
-	ld hl, wDE07
+	ld hl, wMusicNoteCut
 	add hl, de
 	ld [hl], c
 	pop af
@@ -939,13 +939,13 @@ Jump_1d_480c:
 	cp $04
 	jr z, Jump_1d_484b
 	push de
-	ld de, wDEB0
+	ld de, wMusicSlideCounters
 	call IndexByChannel
 	xor a
 	ld [de], a
 	inc e
 	ld [de], a
-	ld de, wDEB6
+	ld de, wMusicPitchBend
 	call IndexByChannel
 	inc e
 	xor a
@@ -953,23 +953,23 @@ Jump_1d_480c:
 	ld a, [wSoundChannel]
 	cp $03
 	jr nz, Jump_1d_484a
-	ld de, wDE9E
+	ld de, wMusicWaveEffect
 	ld a, [de]
 	and a
 	jr z, Jump_1d_483c
 	ld a, $01
 	ld [de], a
 	xor a
-	ld [wDE9F], a
+	ld [wMusicWaveEffectStep], a
 Jump_1d_483c:
-	ld de, wDED9
+	ld de, wMusicWaveEffect2
 	ld a, [de]
 	and a
 	jr z, Jump_1d_484a
 	ld a, $01
 	ld [de], a
 	xor a
-	ld [wDEDA], a
+	ld [wMusicWaveEffect2Step], a
 Jump_1d_484a:
 	pop de
 Jump_1d_484b:
@@ -991,7 +991,7 @@ Jump_1d_484b:
 	cp $01
 	jr z, Jump_1d_4888
 	ld [hl], $00
-	ld a, [wDE00]
+	ld a, [wMusicTranspose]
 	and a
 	jr z, Jump_1d_487b
 	ld l, a
@@ -1026,7 +1026,7 @@ Jump_1d_4891:
 	ld a, c
 	cp $ff
 	jr z, Jump_1d_48af
-	ld de, wDE46
+	ld de, wMusicCh4NoiseRegs
 	ld hl, MusicNoiseDrums
 	add hl, bc
 Jump_1d_489e:
@@ -1037,11 +1037,11 @@ Jump_1d_489e:
 	cp $4b
 	jr nz, Jump_1d_489e
 	ld c, $20
-	ld hl, wDE44
+	ld hl, wMusicCh4DataPtr
 	ld b, $00
 	jr Jump_1d_48ff
 Jump_1d_48af:
-	ld a, [wDE4F]
+	ld a, [wMusicCh4Flags]
 	bit 7, a
 	jp nz, Jump_1d_4993
 	ld a, $01
@@ -1057,7 +1057,7 @@ Jump_1d_48c2:
 	cp $02
 	jr z, Jump_1d_48f8
 	ld c, $1a
-	ld a, [wDE3F]
+	ld a, [wMusicCh3Flags]
 	bit 7, a
 	jr nz, Jump_1d_48ed
 	ldh a, [c]
@@ -1125,16 +1125,16 @@ Jump_1d_4910:
 	jr z, Jump_1d_4949
 	cp $02
 	jr z, Jump_1d_4936
-	ld a, [wDED2]
+	ld a, [wMusicSquareNoteOn]
 	bit 0, a
 	jr z, Jump_1d_4946
-	ld a, [wDE80]
+	ld a, [wMusicSquare1Env]
 	jr Jump_1d_4940
 Jump_1d_4936:
-	ld a, [wDED2]
+	ld a, [wMusicSquareNoteOn]
 	bit 1, a
 	jr z, Jump_1d_4946
-	ld a, [wDE81]
+	ld a, [wMusicSquare2Env]
 Jump_1d_4940:
 	and a
 	jr z, Jump_1d_4946
@@ -1179,14 +1179,14 @@ Jump_1d_4960:
 	ld a, [hl]
 	jr Jump_1d_4992
 Jump_1d_497c:
-	ld a, [wDED2]
+	ld a, [wMusicSquareNoteOn]
 	set 1, a
-	ld [wDED2], a
+	ld [wMusicSquareNoteOn], a
 	jr Jump_1d_498e
 Jump_1d_4986:
-	ld a, [wDED2]
+	ld a, [wMusicSquareNoteOn]
 	set 0, a
-	ld [wDED2], a
+	ld [wMusicSquareNoteOn], a
 Jump_1d_498e:
 	inc c
 	ld a, [hl]
@@ -1211,11 +1211,11 @@ Jump_1d_4998:
 	ld l, a
 	jp Jump_1d_475b
 Jump_1d_49a9:
-	ld hl, wDE1E
+	ld hl, wMusicCh1EnvStep
 	inc [hl]
-	ld hl, wDE2E
+	ld hl, wMusicCh2EnvStep
 	inc [hl]
-	ld hl, wDE3E
+	ld hl, wMusicCh3EnvStep
 	inc [hl]
 	ret
 Jump_1d_49b6:
@@ -1230,7 +1230,7 @@ UpdateMusicPitchEffects:
 	ld a, [hl]
 	and $0f
 	jr z, Jump_1d_49da
-	ld [wDE51], a
+	ld [wMusicPitchEffect], a
 	ld a, [wSoundChannel]
 	ld c, $13
 	cp $01
@@ -1245,7 +1245,7 @@ Jump_1d_49da:
 	ld a, [wSoundChannel]
 	cp $04
 	jp z, Jump_1d_49b6
-	ld de, wDEB6
+	ld de, wMusicPitchBend
 	call IndexByChannel
 	ld a, [de]
 	and a
@@ -1263,10 +1263,10 @@ Jump_1d_4a03:
 	ld a, [wSoundChannel]
 	cp $03
 	jp nz, Jump_1d_49b6
-	ld a, [wDE9E]
+	ld a, [wMusicWaveEffect]
 	and a
 	jp nz, Jump_1d_4ae0
-	ld a, [wDED9]
+	ld a, [wMusicWaveEffect2]
 	and a
 	jp nz, Jump_1d_4c05
 	jp Jump_1d_49b6
@@ -1282,7 +1282,7 @@ Jump_1d_4a1c:
 	add a, $04
 	ld l, a
 	ld b, [hl]
-	ld a, [wDE51]
+	ld a, [wMusicPitchEffect]
 	cp $01
 	jp z, Jump_1d_4b8d
 	cp $02
@@ -1294,23 +1294,23 @@ Jump_1d_4a1c:
 	jp Jump_1d_49da
 
 UpdateMusicVolumeEnvelopes:
-	ld a, [wDE1B]
+	ld a, [wMusicCh1EnvHold]
 	and a
 	jr nz, Jump_1d_4a85
-	ld a, [wDE17]
+	ld a, [wMusicCh1EnvelopeHi]
 	and a
 	jr z, Jump_1d_4a85
-	ld a, [wDED2]
+	ld a, [wMusicSquareNoteOn]
 	bit 0, a
 	jr z, Jump_1d_4a85
-	ld a, [wDE1F]
+	ld a, [wMusicCh1Flags]
 	bit 7, a
 	jr nz, Jump_1d_4a85
-	ld a, [wDE16]
+	ld a, [wMusicCh1Envelope]
 	ld l, a
-	ld a, [wDE17]
+	ld a, [wMusicCh1EnvelopeHi]
 	ld h, a
-	ld a, [wDE1E]
+	ld a, [wMusicCh1EnvStep]
 	and a
 	jr z, Jump_1d_4a85
 	cp $30
@@ -1322,30 +1322,30 @@ UpdateMusicVolumeEnvelopes:
 	and a
 	jr z, Jump_1d_4a85
 	ldh [rNR12], a
-	ld a, [wDE19]
+	ld a, [wMusicCh1Freq]
 	ldh [rNR13], a
-	ld a, [wDE1A]
+	ld a, [wMusicCh1FreqHi]
 	or $80
 	ldh [rNR14], a
 	jr Jump_1d_4a85
 Jump_1d_4a85:
-	ld a, [wDE2B]
+	ld a, [wMusicCh2EnvHold]
 	and a
 	ret nz
-	ld a, [wDE27]
+	ld a, [wMusicCh2EnvelopeHi]
 	and a
 	ret z
-	ld a, [wDED2]
+	ld a, [wMusicSquareNoteOn]
 	bit 1, a
 	ret z
-	ld a, [wDE2F]
+	ld a, [wMusicCh2Flags]
 	bit 7, a
 	ret nz
-	ld a, [wDE26]
+	ld a, [wMusicCh2Envelope]
 	ld l, a
-	ld a, [wDE27]
+	ld a, [wMusicCh2EnvelopeHi]
 	ld h, a
-	ld a, [wDE2E]
+	ld a, [wMusicCh2EnvStep]
 	and a
 	ret z
 	cp $30
@@ -1357,9 +1357,9 @@ Jump_1d_4a85:
 	and a
 	ret z
 	ldh [rNR22], a
-	ld a, [wDE29]
+	ld a, [wMusicCh2Freq]
 	ldh [rNR23], a
-	ld a, [wDE2A]
+	ld a, [wMusicCh2FreqHi]
 	or $80
 	ldh [rNR24], a
 	ret
@@ -1374,7 +1374,7 @@ MusicCmdLockSquare2SFX:
 Jump_1d_4ae0:
 	cp $02
 	jp z, Jump_1d_49b6
-	ld bc, wDE9F
+	ld bc, wMusicWaveEffectStep
 	call MusicIncByteAtBC
 	ld c, $1c
 	ld b, $40
@@ -1391,7 +1391,7 @@ Jump_1d_4ae0:
 	cp $0d
 	jp nz, Jump_1d_49b6
 	ld a, $02
-	ld [wDE9E], a
+	ld [wMusicWaveEffect], a
 Jump_1d_4b0d:
 	ld a, b
 	ldh [c], a
@@ -1403,7 +1403,7 @@ MusicIncByteAtBC:
 	ld [bc], a
 	ret
 Jump_1d_4b16:
-	ld de, wDEB6
+	ld de, wMusicPitchBend
 	call IndexByChannel
 	ld a, $01
 Jump_1d_4b1e:
@@ -1411,7 +1411,7 @@ Jump_1d_4b1e:
 	call IncWordAtHL
 	jp Jump_1d_4767
 Jump_1d_4b25:
-	ld de, wDEB6
+	ld de, wMusicPitchBend
 	call IndexByChannel
 	xor a
 	jr Jump_1d_4b1e
@@ -1446,7 +1446,7 @@ GetMusicNoteFreq:
 	ret
 
 SetMusicChannelFreq:
-	ld de, wDEA4
+	ld de, wMusicChannelFreqs
 	call IndexByChannel
 	ld a, l
 	ldh [c], a
@@ -1468,7 +1468,7 @@ IndexByChannel:
 	ret
 
 GetSavedMusicFreq:
-	ld de, wDEA4
+	ld de, wMusicChannelFreqs
 	call IndexByChannel
 	ld a, [de]
 	ld l, a
@@ -1479,7 +1479,7 @@ GetSavedMusicFreq:
 	ret
 Jump_1d_4b7b:
 	pop de
-	ld de, wDEB0
+	ld de, wMusicSlideCounters
 	call IndexByChannel
 	ld a, [de]
 	and a
@@ -1492,7 +1492,7 @@ Jump_1d_4b88:
 	jr Jump_1d_4b98
 Jump_1d_4b8d:
 	pop de
-	ld de, wDEB0
+	ld de, wMusicSlideCounters
 	call IndexByChannel
 	ld a, [de]
 	inc a
@@ -1547,7 +1547,7 @@ Data_1d_4bd2:
 Jump_1d_4c05:
 	cp $02
 	jp z, Jump_1d_49b6
-	ld bc, wDEDA
+	ld bc, wMusicWaveEffect2Step
 	call MusicIncByteAtBC
 	ld c, $1c
 	ld b, $60
@@ -1560,7 +1560,7 @@ Jump_1d_4c05:
 	cp $06
 	jp nz, Jump_1d_49b6
 	ld a, $02
-	ld [wDED9], a
+	ld [wMusicWaveEffect2], a
 	jp Jump_1d_4b0d
 
 MusicNoteFrequencies:
@@ -1580,12 +1580,12 @@ Data_1d_4d80:
 Jump_1d_4da2:
 	xor a
 	ld [wSFXPlaying3], a
-	ld [wDE4F], a
+	ld [wMusicCh4Flags], a
 	ld [wSFX3Step], a
 	ld [wSFX3Timer], a
 	ld [wSFX3Priority], a
-	ld [wDEA3], a
-	ld [wDEE5], a
+	ld [wSFX3Work], a
+	ld [wSFX3ResetByte], a
 	ld a, $08
 	ldh [rNR42], a
 	ld a, $80
@@ -1593,7 +1593,7 @@ Jump_1d_4da2:
 	ld a, $ff
 	ldh [rNR51], a
 	ld a, $01
-	ld [wDE55], a
+	ld [wMusicPanning], a
 	xor a
 	ld [wMusicRequest], a
 	ld [wMusicPlaying], a
@@ -1602,46 +1602,46 @@ ResetSoundEffectState:
 	xor a
 	ld [wSFXPlaying1], a
 	ld [wSFXPlaying2], a
-	ld [wDE1F], a
-	ld [wDE2F], a
-	ld [wDE3F], a
-	ld [wDE9E], a
-	ld [wDE9F], a
-	ld [wDED9], a
-	ld [wDEDA], a
-	ld [wDEB6], a
-	ld [wDEB7], a
-	ld [wDEB8], a
-	ld [wDEB9], a
-	ld [wDEBA], a
-	ld [wDEBB], a
+	ld [wMusicCh1Flags], a
+	ld [wMusicCh2Flags], a
+	ld [wMusicCh3Flags], a
+	ld [wMusicWaveEffect], a
+	ld [wMusicWaveEffectStep], a
+	ld [wMusicWaveEffect2], a
+	ld [wMusicWaveEffect2Step], a
+	ld [wMusicPitchBend], a
+	ld [wMusicPitchBendPlus1], a
+	ld [wMusicPitchBendPlus2], a
+	ld [wMusicPitchBendPlus3], a
+	ld [wMusicPitchBendPlus4], a
+	ld [wMusicPitchBendPlus5], a
 	ld [wSFX1Step], a
-	ld [wDE95], a
+	ld [wSFX1Step2], a
 	ld [wSFX2Step], a
 	ld [wSFX1Timer], a
-	ld [wDE91], a
+	ld [wSFX1Timer2], a
 	ld [wSFX2Timer], a
 	ld [wSFX1Priority], a
-	ld [wDEC7], a
+	ld [wSFX1Priority2], a
 	ld [wSFX2Priority], a
-	ld [wDEA0], a
-	ld [wDEA1], a
-	ld [wDEA2], a
+	ld [wSFX1Work], a
+	ld [wSFX1Work2], a
+	ld [wSFX2Work], a
 	ld [wSquare2SFXLocked], a
-	ld [wDED6], a
-	ld [wDED7], a
-	ld [wDED8], a
-	ld [wDEDC], a
-	ld [wDEE7], a
-	ld [wDEE2], a
-	ld [wDEE3], a
-	ld [wDEE4], a
+	ld [wSoundResetByte1], a
+	ld [wSoundResetByte2], a
+	ld [wSoundResetByte3], a
+	ld [wSoundResetByte4], a
+	ld [wWaveReloadPending], a
+	ld [wSFX1StartByte], a
+	ld [wSoundResetByte5], a
+	ld [wSoundResetByte6], a
 	xor a
 	ld [wPausedMusic], a
-	ld [wDED3], a
+	ld [wSFXCycleCounter], a
 	ld a, $11
-	ld [wDE80], a
-	ld [wDE81], a
+	ld [wMusicSquare1Env], a
+	ld [wMusicSquare2Env], a
 	ld a, $77
 	ldh [rNR50], a
 	ld a, $08

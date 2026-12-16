@@ -329,7 +329,7 @@ Jump_04_4a75:
 	ld a, [hl]
 	ld [wTimeHi], a
 	ld a, $00
-	ld [wDED0], a
+	ld [wMusicHurry], a
 	ret
 
 VsCourseTimeLimits:
@@ -349,7 +349,7 @@ SetVsCourseTime:
 	ld a, [hl]
 	ld [wTimeHi], a
 	ld a, $00
-	ld [wDED0], a
+	ld [wMusicHurry], a
 	ret
 	db $00
 
@@ -471,15 +471,15 @@ Jump_04_4b71:
 	jr z, Jump_04_4ba2
 	cp $01
 	jr nz, Jump_04_4b98
-	ld hl, wDF02
+	ld hl, wVRAMBufferPlus1
 	ld [hl], $46
-	ld hl, wDF07
+	ld hl, wVRAMBufferPlus6
 	ld [hl], $06
 	jr Jump_04_4ba2
 Jump_04_4b98:
-	ld hl, wDF02
+	ld hl, wVRAMBufferPlus1
 	ld [hl], $86
-	ld hl, wDF0C
+	ld hl, wVRAMBufferPlus11
 	ld [hl], $06
 Jump_04_4ba2:
 	ret
@@ -586,7 +586,7 @@ Jump_04_4c4e:
 	ld a, [wSecondQuest]
 	and a
 	jr z, Jump_04_4c6a
-	ld hl, wDF07
+	ld hl, wVRAMBufferPlus6
 	ld [hl], $69
 Jump_04_4c6a:
 	ld a, [wLevel]
@@ -595,13 +595,13 @@ Jump_04_4c6a:
 	srl a
 	inc a
 	or $50
-	ld hl, wDF05
+	ld hl, wVRAMBufferPlus4
 	ld [hl], a
 	pop af
 	and $03
 	inc a
 	or $50
-	ld hl, wDF09
+	ld hl, wVRAMBufferPlus8
 	ld [hl], a
 	ld a, $90
 	ld [wWindowY], a
@@ -763,15 +763,15 @@ Jump_04_4d94:
 	jr z, Jump_04_4dc5
 	cp $01
 	jr z, Jump_04_4dbb
-	ld hl, wDF02
+	ld hl, wVRAMBufferPlus1
 	ld [hl], $c6
-	ld hl, wDF0C
+	ld hl, wVRAMBufferPlus11
 	ld [hl], $46
 	ret
 Jump_04_4dbb:
-	ld hl, wDF02
+	ld hl, wVRAMBufferPlus1
 	ld [hl], $86
-	ld hl, wDF07
+	ld hl, wVRAMBufferPlus6
 	ld [hl], $46
 Jump_04_4dc5:
 	ret
@@ -843,13 +843,13 @@ Jump_04_4e65:
 	rl d
 	sla e
 	rl d
-	ld hl, wDF05
+	ld hl, wVRAMBufferPlus4
 	add hl, de
 	ld [hl], $3e
 	inc hl
 	inc hl
 	ld [hl], $3f
-	ld hl, wDF1C
+	ld hl, wVRAMBufferPlus27
 	add hl, de
 	ld [hl], $4e
 	inc hl
@@ -890,9 +890,9 @@ Jump_04_4eaa:
 	ld a, [wPauseMenuCursor]
 	and a
 	jr z, Jump_04_4ecb
-	ld hl, wDF02
+	ld hl, wVRAMBufferPlus1
 	ld [hl], $86
-	ld hl, wDF07
+	ld hl, wVRAMBufferPlus6
 	ld [hl], $46
 Jump_04_4ecb:
 	ldh a, [hJoypadPressed]

@@ -43,7 +43,7 @@ SpawnBlockToggler:
 	ld hl, wTestPointX
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD1B3
+	ld hl, wObjectHomeX
 	add hl, de
 	ld [hl], a
 	ld hl, wObjectXLo
@@ -58,20 +58,20 @@ SpawnBlockToggler:
 	add hl, de
 	ldh a, [hTemp2]
 	ld [hl], a
-	ld hl, wD13B
+	ld hl, wObjectVarG
 	add hl, de
 	ldh a, [hTemp6]
 	ld [hl], a
-	ld hl, wD14A
+	ld hl, wObjectVarH
 	add hl, de
 	ldh a, [hTemp7]
 	ld [hl], a
-	ld hl, wD0FF
+	ld hl, wObjectVarC
 	add hl, de
 	ldh a, [hTemp8]
 	ld [hl], a
 Jump_07_4069:
-	ld hl, wD0E1
+	ld hl, wObjectVarA
 	add hl, de
 	ldh a, [hTemp4]
 	ld [hl], a
@@ -82,7 +82,7 @@ Jump_07_4078:
 	ret
 
 UpdateBlockToggler:
-	ld hl, wD096
+	ld hl, wObjectTimer
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -91,33 +91,33 @@ UpdateBlockToggler:
 	jr Jump_07_40d3
 Jump_07_4084:
 	ld [hl], $04
-	ld hl, wD0D2
+	ld hl, wObjectStep
 	add hl, bc
 	inc [hl]
 	ld a, [hl]
 	cp $04
 	jr c, Jump_07_40cf
 	ld a, $00
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, bc
 	ld [hl], a
 	ld hl, wObjectType
 	add hl, bc
 	ld [hl], a
-	ld hl, wD0E1
+	ld hl, wObjectVarA
 	add hl, bc
 	ld a, [hl]
 	and a
 	jr nz, Jump_07_40c3
-	ld hl, wD0FF
+	ld hl, wObjectVarC
 	add hl, bc
 	ld a, [hl]
 	ldh [hTemp15], a
-	ld hl, wD13B
+	ld hl, wObjectVarG
 	add hl, bc
 	ld a, [hl]
 	ld e, a
-	ld hl, wD14A
+	ld hl, wObjectVarH
 	add hl, bc
 	ld a, [hl]
 	ld h, a
@@ -204,8 +204,8 @@ CheckVsFireballHitPlayers:
 	jp nz, Jump_07_41a3
 	ld e, $00
 	call GetVsPlayerIndex
-	ld [wD2F5], a
-	ld hl, wD0FF
+	ld [wVsCheckPlayer], a
+	ld hl, wObjectVarC
 	add hl, bc
 	cp [hl]
 	jp z, Jump_07_4180
@@ -221,8 +221,8 @@ CheckVsFireballHitPlayers:
 Jump_07_4180:
 	ld e, $01
 	call GetVsPlayerIndex
-	ld [wD2F5], a
-	ld hl, wD0FF
+	ld [wVsCheckPlayer], a
+	ld hl, wObjectVarC
 	add hl, bc
 	cp [hl]
 	jp z, Jump_07_41a3
@@ -239,9 +239,9 @@ Jump_07_41a3:
 	rst $18
 
 VsFireballHitPlayer:
-	ld hl, wD0FF
+	ld hl, wObjectVarC
 	add hl, bc
-	ld a, [wD2F5]
+	ld a, [wVsCheckPlayer]
 	swap a
 	sla a
 	sla a
@@ -384,7 +384,7 @@ Jump_07_427b:
 	ld [hl], a
 Jump_07_4292:
 	xor a
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, bc
 	ld [hl], a
 	ld hl, wObjectType
@@ -404,7 +404,7 @@ InitRaceCountdown:
 	ldh a, [hCameraY]
 	add a, $20
 	ld [hl], a
-	ld hl, wD096
+	ld hl, wObjectTimer
 	add hl, bc
 	ld [hl], $20
 	ret
@@ -416,7 +416,7 @@ RaceCourseMusic:
 	db $7e, $7e, $7e, $68, $7e, $7e, $7e, $68
 
 UpdateRaceCountdown:
-	ld hl, wD096
+	ld hl, wObjectTimer
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -425,7 +425,7 @@ UpdateRaceCountdown:
 	jr Jump_07_432f
 Jump_07_42df:
 	ld [hl], $30
-	ld hl, wD0D2
+	ld hl, wObjectStep
 	add hl, bc
 	inc [hl]
 	ld a, [hl]
@@ -437,7 +437,7 @@ Jump_07_42df:
 	ld [wRaceStarted], a
 	ld a, $01
 	ld [wTimerRunning], a
-	ld hl, wD096
+	ld hl, wObjectTimer
 	add hl, bc
 	ld [hl], $18
 	jr Jump_07_432f
@@ -445,7 +445,7 @@ Jump_07_4301:
 	cp $05
 	jr nz, Jump_07_432b
 	ld a, $00
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, bc
 	ld [hl], a
 	ld hl, wObjectType
@@ -469,7 +469,7 @@ Jump_07_432b:
 	ld a, $64
 	ldh [hSFX1Request], a
 Jump_07_432f:
-	ld hl, wD0D2
+	ld hl, wObjectStep
 	add hl, bc
 	ld a, [hl]
 	cp $00
@@ -483,7 +483,7 @@ Jump_07_432f:
 	add hl, de
 	push hl
 	call DrawObjectSpritePair
-	ld hl, wD0D2
+	ld hl, wObjectStep
 	add hl, bc
 	ld a, [hl]
 	cp $04
@@ -521,7 +521,7 @@ Jump_07_437c:
 	ret
 	db $df, $11, $00, $00
 Jump_07_4382:
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, de
 	ld a, [hl]
 	and a
@@ -531,17 +531,17 @@ Jump_07_4382:
 	ld a, [hl]
 	cp $43
 	jr nz, Jump_07_43af
-	ld hl, wD11D
+	ld hl, wObjectVarE
 	add hl, de
 	ldh a, [hTemp6]
 	cp [hl]
 	jr nz, Jump_07_43af
-	ld hl, wD12C
+	ld hl, wObjectVarF
 	add hl, de
 	ldh a, [hTemp7]
 	cp [hl]
 	jr nz, Jump_07_43af
-	ld hl, wD13B
+	ld hl, wObjectVarG
 	add hl, de
 	ldh a, [hTemp8]
 	cp [hl]
@@ -572,19 +572,19 @@ SpawnObject43Once:
 	ld hl, wObjectYHi
 	add hl, de
 	ld [hl], $00
-	ld hl, wD11D
+	ld hl, wObjectVarE
 	add hl, de
 	ldh a, [hTemp6]
 	ld [hl], a
-	ld hl, wD12C
+	ld hl, wObjectVarF
 	add hl, de
 	ldh a, [hTemp7]
 	ld [hl], a
-	ld hl, wD13B
+	ld hl, wObjectVarG
 	add hl, de
 	ldh a, [hTemp8]
 	ld [hl], a
-	ld hl, wD096
+	ld hl, wObjectTimer
 	add hl, de
 	ld [hl], $40
 Jump_07_43f2:
@@ -599,14 +599,14 @@ Jump_07_43fe:
 	ret
 
 TickObject43Timer:
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	ld a, [hl]
 	rst $00
 JumpTable_07_4405:
 	dw Jump_07_4407
 Jump_07_4407:
-	ld hl, wD096
+	ld hl, wObjectTimer
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -635,15 +635,15 @@ SpawnSpringBlock:
 	ld hl, wObjectYHi
 	add hl, de
 	ld [hl], $00
-	ld hl, wD13B
+	ld hl, wObjectVarG
 	add hl, de
 	ldh a, [hTemp6]
 	ld [hl], a
-	ld hl, wD14A
+	ld hl, wObjectVarH
 	add hl, de
 	ldh a, [hTemp7]
 	ld [hl], a
-	ld hl, wD0FF
+	ld hl, wObjectVarC
 	add hl, de
 	ldh a, [hTemp8]
 	ld [hl], a
@@ -662,14 +662,14 @@ Jump_07_4456:
 	ret
 
 RunSpringBlock:
-	ld hl, wD0D2
+	ld hl, wObjectStep
 	add hl, bc
 	inc [hl]
 	ld a, [hl]
 	cp $03
 	jr nz, Jump_07_4477
 	xor a
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, bc
 	ld [hl], a
 	ld hl, wObjectType
@@ -692,7 +692,7 @@ Jump_07_4489:
 Jump_07_448a:
 	ld e, $00
 	call GetVsPlayerIndex
-	ld [wD2F5], a
+	ld [wVsCheckPlayer], a
 	ld e, a
 	ld d, $00
 	ld hl, $1d1f
@@ -705,7 +705,7 @@ Jump_07_448a:
 Jump_07_44a5:
 	ld e, $01
 	call GetVsPlayerIndex
-	ld [wD2F5], a
+	ld [wVsCheckPlayer], a
 	ld e, a
 	ld d, $00
 	ld hl, $1d1f
@@ -720,7 +720,7 @@ Jump_07_44c0:
 
 SpringBlockLaunchVsPlayer:
 	push af
-	ld a, [wD2F5]
+	ld a, [wVsCheckPlayer]
 	swap a
 	sla a
 	sla a
@@ -763,7 +763,7 @@ Jump_07_44e6:
 	sub $18
 	ld [hl], a
 Jump_07_450c:
-	ld hl, wD0D2
+	ld hl, wObjectStep
 	add hl, bc
 	ld a, [hl]
 	cp $03
@@ -796,7 +796,7 @@ Jump_07_450c:
 	ld hl, wVsRecordYFraction
 	add hl, de
 	ld [hl], a
-	ld a, [wD2F5]
+	ld a, [wVsCheckPlayer]
 	and a
 	jr nz, Jump_07_4559
 	ld a, $6c
@@ -824,7 +824,7 @@ SpringBlockLaunchPlayer:
 	sub $18
 	ldh [hPlayerY], a
 Jump_07_4577:
-	ld hl, wD0D2
+	ld hl, wObjectStep
 	add hl, bc
 	ld a, [hl]
 	cp $03
@@ -850,15 +850,15 @@ Jump_07_45a6:
 	ret
 
 RestoreSpringBlockTile:
-	ld hl, wD0FF
+	ld hl, wObjectVarC
 	add hl, bc
 	ld a, [hl]
 	ldh [hTemp15], a
-	ld hl, wD13B
+	ld hl, wObjectVarG
 	add hl, bc
 	ld a, [hl]
 	ld e, a
-	ld hl, wD14A
+	ld hl, wObjectVarH
 	add hl, bc
 	ld a, [hl]
 	ld h, a
@@ -978,7 +978,7 @@ Jump_07_474c:
 	jr nz, Jump_07_474c
 Jump_07_475b:
 	xor a
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, bc
 	ld [hl], a
 	ld hl, wObjectType
@@ -997,7 +997,7 @@ Jump_07_4767:
 	ld a, e
 	and $fe
 	ld e, a
-	ld hl, wD11D
+	ld hl, wObjectVarE
 	add hl, bc
 	ld [hl], a
 	ld hl, Data_07_4653
@@ -1034,7 +1034,7 @@ Jump_07_479f:
 Jump_07_47a9:
 	ld a, e
 	srl a
-	ld hl, wD12C
+	ld hl, wObjectVarF
 	add hl, bc
 	ld [hl], a
 	ret
@@ -1120,11 +1120,11 @@ Jump_07_483e:
 
 GetVsPlayerSlotOffset:
 	call GetVsPlayerIndex
-	ld [wD2F5], a
+	ld [wVsCheckPlayer], a
 	jr Jump_07_484a
 
 GetSavedVsPlayerSlotOffset:
-	ld a, [wD2F5]
+	ld a, [wVsCheckPlayer]
 Jump_07_484a:
 	ld e, a
 	ld d, $00
@@ -1142,7 +1142,7 @@ CheckPlayerInWaterCurrent:
 	ldh [hTemp7], a
 
 CheckXInWaterCurrent:
-	ld hl, wD11D
+	ld hl, wObjectVarE
 	add hl, bc
 	ld e, [hl]
 	srl e
@@ -1150,7 +1150,7 @@ CheckXInWaterCurrent:
 	ld hl, Data_07_46ff
 	add hl, de
 	ld e, [hl]
-	ld hl, wD12C
+	ld hl, wObjectVarF
 	add hl, bc
 	ld a, [hl]
 	sla a
@@ -1226,13 +1226,13 @@ SpawnCoinBonusTally:
 	ld a, $45
 	call SpawnObject
 	jr c, Jump_07_48fb
-	ld hl, wD11D
+	ld hl, wObjectVarE
 	add hl, de
 	ld [hl], $e8
-	ld hl, wD12C
+	ld hl, wObjectVarF
 	add hl, de
 	ld [hl], $03
-	ld hl, wD096
+	ld hl, wObjectTimer
 	add hl, de
 	ld [hl], $40
 Jump_07_48fb:
@@ -1247,10 +1247,10 @@ Data_07_48fc:
 
 UpdateCoinBonusTally:
 	call CountDownCoinBonus
-	ld hl, wD11D
+	ld hl, wObjectVarE
 	add hl, bc
 	ld e, [hl]
-	ld hl, wD12C
+	ld hl, wObjectVarF
 	add hl, bc
 	ld d, [hl]
 	call SplitBonusDigits
@@ -1259,7 +1259,7 @@ UpdateCoinBonusTally:
 	ld a, $38
 	ldh [hTemp10], a
 	xor a
-	ld [wD2E4], a
+	ld [wObjectTemp4], a
 	push bc
 	ld de, $0000
 Jump_07_496e:
@@ -1291,7 +1291,7 @@ Jump_07_496e:
 	ld a, [hl]
 	and a
 	jr nz, Jump_07_49ad
-	ld a, [wD2E4]
+	ld a, [wObjectTemp4]
 	and a
 	jr nz, Jump_07_49ad
 	ld a, $f4
@@ -1301,7 +1301,7 @@ Jump_07_496e:
 	jr Jump_07_49b2
 Jump_07_49ad:
 	ld a, $01
-	ld [wD2E4], a
+	ld [wObjectTemp4], a
 Jump_07_49b2:
 	ld hl, $ff97
 	add hl, de
@@ -1338,7 +1338,7 @@ Jump_07_49be:
 	ret
 
 CountDownCoinBonus:
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	ld a, [hl]
 	rst $00
@@ -1347,19 +1347,19 @@ JumpTable_07_49ea:
 	dw Jump_07_49ff
 	dw Jump_07_4a3e
 Jump_07_49f0:
-	ld hl, wD096
+	ld hl, wObjectTimer
 	add hl, bc
 	ld a, [hl]
 	dec [hl]
 	and a
 	jr nz, Jump_07_49fe
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	inc [hl]
 Jump_07_49fe:
 	ret
 Jump_07_49ff:
-	ld hl, wD0A5
+	ld hl, wObjectTimer2
 	add hl, bc
 	ld a, [hl]
 	dec [hl]
@@ -1374,10 +1374,10 @@ Jump_07_4a0e:
 	xor a
 	ldh [hTemp1], a
 	call AddScore
-	ld hl, wD11D
+	ld hl, wObjectVarE
 	add hl, bc
 	ld e, [hl]
-	ld hl, wD12C
+	ld hl, wObjectVarF
 	add hl, bc
 	ld d, [hl]
 	ld a, e
@@ -1386,17 +1386,17 @@ Jump_07_4a0e:
 	ld a, d
 	sbc a, $00
 	ld d, a
-	ld hl, wD11D
+	ld hl, wObjectVarE
 	add hl, bc
 	ld [hl], e
-	ld hl, wD12C
+	ld hl, wObjectVarF
 	add hl, bc
 	ld [hl], d
 	ld a, e
 	or d
 	and a
 	jr nz, Jump_07_4a3e
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	inc [hl]
 Jump_07_4a3e:
@@ -1490,7 +1490,7 @@ Jump_07_4aaf:
 	add hl, bc
 	ld a, [hl]
 	add a, $80
-	ld hl, wD1D1
+	ld hl, wObjectHomeY
 	add hl, bc
 	ld [hl], a
 	ret
@@ -1516,12 +1516,12 @@ UpdateGoalFlag:
 	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
-	ld [wD2E5], a
+	ld [wObjectTemp5], a
 	push hl
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
-	ld [wD2E4], a
+	ld [wObjectTemp4], a
 	add a, $ef
 	ld [hl], a
 	pop hl
@@ -1532,11 +1532,11 @@ UpdateGoalFlag:
 	call DrawObjectSpritePair
 	ld hl, wObjectXLo
 	add hl, bc
-	ld a, [wD2E4]
+	ld a, [wObjectTemp4]
 	ld [hl], a
 	ld hl, wObjectXHi
 	add hl, bc
-	ld a, [wD2E5]
+	ld a, [wObjectTemp5]
 	ld [hl], a
 	ld a, [wGameMode]
 	cp $07
@@ -1562,15 +1562,15 @@ Jump_07_4b7a:
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
-	ld [wD2E2], a
+	ld [wObjectTemp2], a
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
-	ld [wD2E0], a
+	ld [wObjectTemp0], a
 	ld hl, wObjectXHi
 	add hl, bc
 	ld a, [hl]
-	ld [wD2E1], a
+	ld [wObjectTemp1], a
 	ld d, a
 	push hl
 	ld hl, wObjectXLo
@@ -1582,7 +1582,7 @@ Jump_07_4b7a:
 	adc a, d
 	pop hl
 	ld [hl], a
-	ld hl, wD1D1
+	ld hl, wObjectHomeY
 	add hl, bc
 	ld a, [hl]
 	ld hl, wObjectYLo
@@ -1606,22 +1606,22 @@ Jump_07_4b7a:
 	call DrawObjectSpritePair
 	ld hl, wObjectXLo
 	add hl, bc
-	ld a, [wD2E0]
+	ld a, [wObjectTemp0]
 	ld [hl], a
 	ld hl, wObjectXHi
 	add hl, bc
-	ld a, [wD2E1]
+	ld a, [wObjectTemp1]
 	ld [hl], a
 	ld hl, wObjectYLo
 	add hl, bc
-	ld a, [wD2E2]
+	ld a, [wObjectTemp2]
 	ld [hl], a
 	pop af
 	ldh [hOAMIndex], a
 	ret
 
 RunGoalFlagState:
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	ld a, [hl]
 	rst $00
@@ -1639,13 +1639,13 @@ BlockLoserAtGoalFlag:
 	jp z, Jump_07_4c66
 	cp $02
 	ret nz
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	ld a, [hl]
 	and a
 	ret z
 	push bc
-	ld hl, wD12C
+	ld hl, wObjectVarF
 	add hl, bc
 	ld a, [hl]
 	xor $80
@@ -1700,7 +1700,7 @@ Jump_07_4c64:
 	pop bc
 	ret
 Jump_07_4c66:
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -1774,7 +1774,7 @@ Jump_07_4ccc:
 	sbc a, [hl]
 	bit 7, a
 	ret z
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	inc [hl]
 	ld a, $05
@@ -1811,7 +1811,7 @@ Jump_07_4d27:
 	xor a
 	ldh [hPlayerYHi], a
 Jump_07_4d2e:
-	ld hl, wD11D
+	ld hl, wObjectVarE
 	add hl, bc
 	ldh a, [hPlayerY]
 	ld [hl], a
@@ -1893,13 +1893,13 @@ Jump_07_4d52:
 	ld a, $20
 Jump_07_4dbb:
 	ld [hl], a
-	ld hl, wD11D
+	ld hl, wObjectVarE
 	add hl, bc
 	ld [hl], a
-	ld hl, wD12C
+	ld hl, wObjectVarF
 	add hl, bc
 	ld [hl], e
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	inc [hl]
 Jump_07_4dcb:
@@ -1913,7 +1913,7 @@ Jump_07_4dcc:
 	cp $05
 	jr nz, Jump_07_4de4
 	ld a, $02
-	ld [wD186], a
+	ld [wObjectSubState], a
 	jr Jump_07_4e40
 Jump_07_4de4:
 	ld hl, wObjectXHi
@@ -1936,7 +1936,7 @@ Jump_07_4de4:
 	sbc a, [hl]
 	bit 7, a
 	jr z, Jump_07_4e40
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	inc [hl]
 	ld a, e
@@ -1955,14 +1955,14 @@ Jump_07_4de4:
 	ld a, $20
 	ld [wObjectYLo], a
 Jump_07_4e30:
-	ld hl, wD11D
+	ld hl, wObjectVarE
 	add hl, bc
 	ld a, [wObjectYLo]
 	ld [hl], a
 	xor a
 	ld [wVsOutcome], a
 	inc a
-	ld [wD186], a
+	ld [wObjectSubState], a
 Jump_07_4e40:
 	ret
 
@@ -2016,7 +2016,7 @@ Jump_07_4e7c:
 	cp $09
 	jr z, Jump_07_4e94
 	xor a
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, de
 	ld [hl], a
 	ld hl, wObjectType
@@ -2104,17 +2104,17 @@ Jump_07_4f06:
 	ld a, e
 	cp $02
 	jr nz, Jump_07_4f75
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	inc [hl]
-	ld hl, wD0A5
+	ld hl, wObjectTimer2
 	add hl, bc
 	ld [hl], $30
 	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_07_4f76
 	ld de, $0000
-	ld hl, wD11D
+	ld hl, wObjectVarE
 	add hl, bc
 	ld a, [hl]
 	cp $48
@@ -2182,17 +2182,17 @@ Jump_07_4f9f:
 	ld a, e
 	cp $02
 	jr nz, Jump_07_4fb2
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	inc [hl]
-	ld hl, wD0A5
+	ld hl, wObjectTimer2
 	add hl, bc
 	ld [hl], $30
 Jump_07_4fb2:
 	ret
 Jump_07_4fb3:
 	push hl
-	ld hl, wD12C
+	ld hl, wObjectVarF
 	add hl, bc
 	ld c, [hl]
 	ld b, $00
@@ -2293,7 +2293,7 @@ Jump_07_5050:
 	ld b, $00
 	ret
 Jump_07_5057:
-	ld hl, wD0A5
+	ld hl, wObjectTimer2
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -2328,7 +2328,7 @@ Jump_07_5083:
 	ldh a, [hPlayerXHi]
 	adc a, $00
 	ldh [hPlayerXHi], a
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	inc [hl]
 	ld hl, wPlayerSubState
@@ -2367,13 +2367,13 @@ Jump_07_50d2:
 	ld hl, wObjectYLo
 	add hl, de
 	ld [hl], a
-	ld hl, wD13B
+	ld hl, wObjectVarG
 	add hl, de
 	ld [hl], a
-	ld hl, wD0B4
+	ld hl, wObjectTimer3
 	add hl, de
 	ld [hl], $a0
-	ld hl, wD0C3
+	ld hl, wObjectTimer4
 	add hl, de
 	ld [hl], $00
 	xor a
@@ -2384,17 +2384,17 @@ Jump_07_50d2:
 	ld [hl], a
 	ld hl, wObjectYHi
 	ld [hl], a
-	ld hl, wD11D
+	ld hl, wObjectVarE
 	add hl, de
 	ld [hl], a
 	inc a
 	ld hl, wObjectFacing
 	add hl, de
 	ld [hl], a
-	ld hl, wD14A
+	ld hl, wObjectVarH
 	add hl, de
 	ld [hl], a
-	ld hl, wD177
+	ld hl, wObjectAnimFrame
 	add hl, de
 	ld [hl], a
 	ld a, $07
@@ -2415,7 +2415,7 @@ UpdateBooRacer:
 	and a
 	jr z, Jump_07_513a
 	xor a
-	ld hl, wD177
+	ld hl, wObjectAnimFrame
 	add hl, bc
 	ld [hl], a
 	call RunBooRacerState
@@ -2424,7 +2424,7 @@ Jump_07_513a:
 	ret
 
 RunBooRacerState:
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	ld a, [hl]
 	rst $00
@@ -2469,7 +2469,7 @@ Jump_07_5165:
 	sbc a, [hl]
 	bit 7, a
 	jr z, Jump_07_51a0
-	ld hl, wD186
+	ld hl, wObjectSubState
 	add hl, bc
 	ld [hl], $01
 	xor a
@@ -2482,7 +2482,7 @@ Jump_07_51a0:
 	ldh a, [hFrameCounter]
 	bit 0, a
 	jp nz, Jump_07_51f2
-	ld hl, wD14A
+	ld hl, wObjectVarH
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -2496,12 +2496,12 @@ Jump_07_51af:
 	jr nz, Jump_07_51d2
 	cp $07
 	jr c, Jump_07_51d2
-	ld hl, wD14A
+	ld hl, wObjectVarH
 	add hl, bc
 	ld a, [hl]
 	xor $01
 	ld [hl], a
-	ld hl, wD13B
+	ld hl, wObjectVarG
 	add hl, bc
 	ld a, [hl]
 	ld hl, wObjectYLo
@@ -2519,7 +2519,7 @@ Jump_07_51d4:
 	jr z, Jump_07_51ed
 	cp $fa
 	jr nc, Jump_07_51ed
-	ld hl, wD14A
+	ld hl, wObjectVarH
 	add hl, bc
 	ld a, [hl]
 	xor $01
@@ -2534,11 +2534,11 @@ Jump_07_51f2:
 	ldh [hTemp0], a
 	ld a, [wBooSpeedHi]
 	ldh [hTemp1], a
-	ld hl, wD0F0
+	ld hl, wObjectVarB
 	add hl, bc
 	ld e, [hl]
 	push hl
-	ld hl, wD0FF
+	ld hl, wObjectVarC
 	add hl, bc
 	ld d, [hl]
 	inc de
@@ -2657,15 +2657,15 @@ TickBooToggleTimer:
 	ld a, [wVsCourseFlags]
 	bit 0, a
 	ret nz
-	ld hl, wD0B4
+	ld hl, wObjectTimer3
 	add hl, bc
 	ld e, [hl]
-	ld hl, wD0C3
+	ld hl, wObjectTimer4
 	add hl, bc
 	ld d, [hl]
 	dec de
 	ld [hl], d
-	ld hl, wD0B4
+	ld hl, wObjectTimer3
 	add hl, bc
 	ld [hl], e
 	ld a, d
@@ -2682,10 +2682,10 @@ TickBooToggleTimer:
 Jump_07_52e2:
 	bit 7, d
 	jr z, Jump_07_5303
-	ld hl, wD0B4
+	ld hl, wObjectTimer3
 	add hl, bc
 	ld [hl], $f0
-	ld hl, wD0C3
+	ld hl, wObjectTimer4
 	add hl, bc
 	ld [hl], $00
 	ld a, [wToggleBlockState]
@@ -2699,7 +2699,7 @@ Jump_07_52e2:
 Jump_07_5303:
 	ret
 Jump_07_5304:
-	ld hl, wD177
+	ld hl, wObjectAnimFrame
 	add hl, bc
 	ld [hl], $01
 Jump_07_530a:
@@ -2713,7 +2713,7 @@ DrawBooRacer:
 	sla e
 	ld d, $00
 	push de
-	ld hl, wD177
+	ld hl, wObjectAnimFrame
 	add hl, bc
 	ld a, [hl]
 	sla a
@@ -3431,7 +3431,7 @@ LoadRankingTable:
 Jump_07_5899:
 	ld a, $07
 	ldh [rSVBK], a
-	ld hl, wD800
+	ld hl, wRankingNames
 	ld de, sRankingNames
 	ld b, $aa
 Jump_07_58a5:
@@ -3545,7 +3545,7 @@ SaveRankingTable:
 	ld [hl], $0a
 	ld a, $07
 	ldh [rSVBK], a
-	ld hl, wD800
+	ld hl, wRankingNames
 	ld de, sRankingNames
 	ld b, $aa
 Jump_07_59fb:
@@ -3617,7 +3617,7 @@ Jump_07_5a39:
 	add a, c
 	ld c, a
 	ld b, $00
-	ld hl, wD800
+	ld hl, wRankingNames
 	add hl, bc
 	ld e, l
 	ld d, h
@@ -3648,7 +3648,7 @@ Jump_07_5a8f:
 	add a, c
 	ld c, a
 	ld b, $00
-	ld hl, wD878
+	ld hl, wRankingScores
 	add hl, bc
 	ld e, l
 	ld d, h
@@ -3676,7 +3676,7 @@ Jump_07_5abb:
 	ld a, [wRankingPlace]
 	ld c, a
 	ld b, $00
-	ld hl, wD896
+	ld hl, wRankingCourses
 	add hl, bc
 	ld e, l
 	ld d, h
@@ -3698,7 +3698,7 @@ Jump_07_5adb:
 	ld a, [wRankingPlace]
 	ld c, a
 	ld b, $00
-	ld hl, wD8A0
+	ld hl, wRankingSecondQuest
 	add hl, bc
 	ld e, l
 	ld d, h
@@ -4102,7 +4102,7 @@ Jump_07_5d64:
 LoadAlbumMessage:
 	ld hl, $0000
 	ld [hl], $0a
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	cp $03
 	jr c, Jump_07_5db7
 	sub $03
@@ -4123,7 +4123,7 @@ LoadAlbumMessage:
 	jr Jump_07_5ded
 Jump_07_5db7:
 	ld b, $00
-	ld a, [wD90F]
+	ld a, [wAlbumPicture]
 	ld e, a
 	sla a
 	rl b
@@ -4167,7 +4167,7 @@ Jump_07_5ded:
 StoreAlbumMessage:
 	ld hl, $0000
 	ld [hl], $0a
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	cp $03
 	jr c, Jump_07_5e24
 	sub $03
@@ -4189,7 +4189,7 @@ StoreAlbumMessage:
 	jr Jump_07_5e5e
 Jump_07_5e24:
 	ld b, $00
-	ld a, [wD90F]
+	ld a, [wAlbumPicture]
 	ld e, a
 	sla a
 	rl b

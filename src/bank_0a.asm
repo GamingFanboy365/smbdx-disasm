@@ -41,7 +41,7 @@ Jump_0a_4ec6:
 	xor a
 	ldh [rIE], a
 	ldh [hIECopy], a
-	ld hl, wD900
+	ld hl, wAlbumPage
 	ld bc, $0077
 	call ClearMemory
 	ld a, $0a
@@ -84,7 +84,7 @@ Jump_0a_4f18:
 	ldh [hIECopy], a
 Jump_0a_4f20:
 	call AlbumBuildPageTilemap
-	ld hl, wD000
+	ld hl, wObjectState
 	ld de, $9800
 	ld bc, $0240
 	call CopyBytes
@@ -95,7 +95,7 @@ Jump_0a_4f20:
 	call CopyBytes
 	xor a
 	ldh [rVBK], a
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	add a, $9a
 	ld l, a
@@ -123,7 +123,7 @@ Jump_0a_4f20:
 	ld a, $02
 	ldh [rSVBK], a
 	ld hl, $9000
-	ld de, wD000
+	ld de, wObjectState
 	ld bc, $0800
 	call CopyBytes
 	ld hl, $8800
@@ -152,7 +152,7 @@ Jump_0a_4f20:
 	ldh [hCameraYHi], a
 	ld [wWindowX], a
 	ld a, $08
-	ld [wD90C], a
+	ld [wSubMenuTimer], a
 	ld a, $02
 	ld [wVBlankMode], a
 	ld a, $6d
@@ -165,7 +165,7 @@ Jump_0a_4f20:
 	jp AlbumNextSubState
 
 AlbumBuildPageTilemap:
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld b, $00
@@ -178,7 +178,7 @@ AlbumBuildPageTilemap:
 	ld [wCopyBank], a
 	ld a, $0a
 	call ExpandScreenTilemap
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	rst $00
 JumpTable_0a_4fff:
 	dw Jump_0a_5013
@@ -193,13 +193,13 @@ Jump_0a_5013:
 	and $01
 	jr z, Jump_0a_5030
 	ld a, $d4
-	ld [wD062], a
-	ld [wD102], a
-	ld [wD1A2], a
+	ld [wScreenTileRow3Col2], a
+	ld [wScreenTileRow8Col2], a
+	ld [wScreenTileRow13Col2], a
 	ld a, $26
-	ld [wD2A2], a
-	ld [wD342], a
-	ld [wD3E2], a
+	ld [wScreenAttrRow3Col2], a
+	ld [wScreenAttrRow8Col2], a
+	ld [wScreenAttrRow13Col2], a
 Jump_0a_5030:
 	xor a
 	ldh [hTemp0], a
@@ -276,7 +276,7 @@ Data_0a_5097:
 	db $44, $00, $49, $00, $4e, $00, $e4, $00, $e9, $00, $ee, $00, $84, $01, $89, $01
 	db $8e, $01
 Jump_0a_50a9:
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld b, $00
@@ -364,7 +364,7 @@ Jump_0a_5118:
 Data_0a_5127:
 	db $64, $00, $24, $01, $6b, $00, $2b, $01
 Jump_0a_512f:
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld b, $00
@@ -456,7 +456,7 @@ Jump_0a_51a1:
 AlbumLoadPagePictureTiles:
 	ld a, $17
 	ld [wCopyBank], a
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	rst $00
 JumpTable_0a_51b9:
 	dw Jump_0a_51c3
@@ -526,7 +526,7 @@ Jump_0a_521e:
 	jr nz, Jump_0a_51c6
 	ret
 Jump_0a_5228:
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld b, $00
@@ -606,7 +606,7 @@ Jump_0a_529b:
 Data_0a_52aa:
 	db $00, $90, $a0, $92, $40, $95, $00, $88
 Jump_0a_52b2:
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld b, $00
@@ -680,7 +680,7 @@ Jump_0a_5313:
 	srl a
 	rr e
 	ld d, a
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld b, $00
@@ -735,10 +735,10 @@ Jump_0a_53f8:
 Jump_0a_540b:
 	bit 0, a
 	jp z, Jump_0a_549f
-	ld a, [wD927]
+	ld a, [wAlbumPictureState]
 	cp $03
 	jr z, Jump_0a_5442
-	ld a, [wD90F]
+	ld a, [wAlbumPicture]
 	srl a
 	srl a
 	srl a
@@ -747,7 +747,7 @@ Jump_0a_540b:
 	ld a, $c4
 	adc a, $00
 	ld d, a
-	ld a, [wD90F]
+	ld a, [wAlbumPicture]
 	and $07
 	ld c, a
 	ld b, $00
@@ -762,10 +762,10 @@ Jump_0a_540b:
 	ldh [hSFX2Request], a
 	jp Jump_0a_5c31
 Jump_0a_5442:
-	ld a, [wD90D]
+	ld a, [wSubMenuCursorX]
 	sla a
 	ld e, a
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld b, $00
@@ -798,7 +798,7 @@ Jump_0a_5442:
 	ld a, c
 	jr Jump_0a_547d
 Jump_0a_5479:
-	ld a, [wD90F]
+	ld a, [wAlbumPicture]
 	ld c, a
 Jump_0a_547d:
 	srl a
@@ -822,17 +822,17 @@ Jump_0a_547d:
 	ldh [hGameSubState], a
 	jp PlaySelectSound
 Jump_0a_549f:
-	ld a, [wD927]
+	ld a, [wAlbumPictureState]
 	cp $03
 	jr z, Jump_0a_54f2
 	ldh a, [hJoypadPressed]
 	and $c0
 	jr nz, Jump_0a_54c0
-	ld a, [wD90C]
+	ld a, [wSubMenuTimer]
 	and a
 	jr z, Jump_0a_54b9
 	dec a
-	ld [wD90C], a
+	ld [wSubMenuTimer], a
 	jp Jump_0a_5c31
 Jump_0a_54b9:
 	ldh a, [hJoypadHeld]
@@ -843,13 +843,13 @@ Jump_0a_54c0:
 	rlca
 	ld c, a
 	ld b, $00
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld e, a
 	ld d, b
 	ld hl, Data_0a_565c
 	add hl, bc
-	ld a, [wD90E]
+	ld a, [wSubMenuCursorY]
 	add a, [hl]
 	ld hl, Data_0a_5668
 	add hl, de
@@ -861,21 +861,21 @@ Jump_0a_54c0:
 	add hl, bc
 	ld a, [hl]
 Jump_0a_54e3:
-	ld [wD90E], a
+	ld [wSubMenuCursorY], a
 	ld a, $47
 	ldh [hSFX1Request], a
 	ld a, $08
-	ld [wD90C], a
+	ld [wSubMenuTimer], a
 	jp Jump_0a_5c31
 Jump_0a_54f2:
 	ldh a, [hJoypadPressed]
 	and $30
 	jr nz, Jump_0a_550c
-	ld a, [wD90C]
+	ld a, [wSubMenuTimer]
 	and a
 	jr z, Jump_0a_5505
 	dec a
-	ld [wD90C], a
+	ld [wSubMenuTimer], a
 	jp Jump_0a_5c31
 Jump_0a_5505:
 	ldh a, [hJoypadHeld]
@@ -887,14 +887,14 @@ Jump_0a_550c:
 	ld c, a
 	ld b, $00
 	ld a, $08
-	ld [wD90C], a
-	ld a, [wD900]
+	ld [wSubMenuTimer], a
+	ld a, [wAlbumPage]
 	sla a
 	ld e, a
 	ld d, b
 	ld hl, Data_0a_565c
 	add hl, bc
-	ld a, [wD90D]
+	ld a, [wSubMenuCursorX]
 	add a, [hl]
 	ld hl, Data_0a_565e
 	add hl, de
@@ -902,10 +902,10 @@ Jump_0a_550c:
 	cp [hl]
 	jr nz, Jump_0a_558f
 	ld a, c
-	ld [wD904], a
+	ld [wAlbumSlideDir], a
 	ld hl, Data_0a_5364
 	add hl, bc
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	cp [hl]
 	jr nz, Jump_0a_555c
 	cp $00
@@ -914,7 +914,7 @@ Jump_0a_550c:
 	and $01
 	jr z, Jump_0a_5552
 	ld a, $05
-	ld [wD900], a
+	ld [wAlbumPage], a
 	ld a, $0b
 	ldh [hGameSubState], a
 	ret
@@ -928,41 +928,41 @@ Jump_0a_555c:
 	ld hl, Data_0a_5362
 	add hl, bc
 	add a, [hl]
-	ld [wD900], a
+	ld [wAlbumPage], a
 	sla a
 	ld e, a
 	ld c, $01
 	ld hl, Data_0a_5668
 	add hl, de
 	add hl, bc
-	ld a, [wD90E]
+	ld a, [wSubMenuCursorY]
 	cp [hl]
 	jr z, Jump_0a_5576
 	jr c, Jump_0a_557b
 Jump_0a_5576:
 	ld a, [hl]
 	dec a
-	ld [wD90E], a
+	ld [wSubMenuCursorY], a
 Jump_0a_557b:
-	ld a, [wD904]
+	ld a, [wAlbumSlideDir]
 	ld c, a
 	ld hl, Data_0a_5672
 	add hl, bc
 	add hl, de
 	ld a, [hl]
-	ld [wD90D], a
+	ld [wSubMenuCursorX], a
 	ld a, $46
 	ldh [hSFX3Request], a
 	jp Jump_0a_5599
 Jump_0a_558f:
-	ld [wD90D], a
+	ld [wSubMenuCursorX], a
 	ld a, $47
 	ldh [hSFX1Request], a
 Jump_0a_5596:
 	jp Jump_0a_5c31
 Jump_0a_5599:
-	ld hl, wD000
-	ld de, wD240
+	ld hl, wObjectState
+	ld de, wScreenAttrBuffer
 	ld bc, $0240
 Jump_0a_55a2:
 	ld a, [hl]
@@ -979,12 +979,12 @@ Jump_0a_55ac:
 	ld a, b
 	or c
 	jr nz, Jump_0a_55a2
-	ld a, [wD904]
+	ld a, [wAlbumSlideDir]
 	ld c, a
 	ld hl, Data_0a_5366
 	add hl, bc
 	ld c, [hl]
-	ld hl, wD000
+	ld hl, wObjectState
 	add hl, bc
 	ld de, Data_0a_5370
 	ld b, $11
@@ -1009,12 +1009,12 @@ Jump_0a_55c5:
 	ld h, a
 	dec b
 	jr nz, Jump_0a_55c5
-	ld a, [wD904]
+	ld a, [wAlbumSlideDir]
 	ld c, a
 	ld hl, Data_0a_5366
 	add hl, bc
 	ld c, [hl]
-	ld hl, wD240
+	ld hl, wScreenAttrBuffer
 	add hl, bc
 	ld de, Data_0a_53b4
 	ld b, $11
@@ -1050,8 +1050,8 @@ Jump_0a_55ee:
 	ld a, $d2
 	ld [wBGAttrHDMASrcHi], a
 	xor a
-	ld [wD902], a
-	ld [wD903], a
+	ld [wAlbumDMAPicture], a
+	ld [wAlbumSlideFrame], a
 	jp AlbumNextSubState
 	INCBIN "data/bank_0a_5628.bin", $0, $20
 Data_0a_5648:
@@ -1083,7 +1083,7 @@ Data_0a_5bda:
 Data_0a_5c21:
 	INCBIN "data/bank_0a_5628.bin", $5f9, $10
 Jump_0a_5c31:
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	ld c, a
 	ld b, $00
 	ld hl, Data_0a_5bb6
@@ -1093,7 +1093,7 @@ Jump_0a_5c31:
 	ld hl, Data_0a_5652
 	add hl, bc
 	ld e, [hl]
-	ld a, [wD90E]
+	ld a, [wSubMenuCursorY]
 	ld c, a
 	ld d, $08
 	xor a
@@ -1107,10 +1107,10 @@ Jump_0a_5c4f:
 	jr nz, Jump_0a_5c4a
 	srl a
 	ld c, a
-	ld a, [wD90D]
+	ld a, [wSubMenuCursorX]
 	add a, c
 	ld e, a
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld b, $00
@@ -1125,22 +1125,22 @@ Jump_0a_5c4f:
 	ld a, [de]
 	ld c, a
 	ld b, $00
-	ld [wD90F], a
-	ld a, [wD900]
+	ld [wAlbumPicture], a
+	ld a, [wAlbumPage]
 	cp $03
 	jr c, Jump_0a_5c83
 	call AlbumGetCursorSprite
 	jp Jump_0a_5caf
 Jump_0a_5c83:
 	xor a
-	ld [wD927], a
+	ld [wAlbumPictureState], a
 	ld hl, Data_0a_5bbb
 	add hl, bc
 	ld e, [hl]
 	ld hl, Data_0a_5bda
 	add hl, bc
 	ld d, [hl]
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	sla a
 	ld c, a
@@ -1195,7 +1195,7 @@ Jump_0a_5cc4:
 	ret
 
 AlbumGetCursorSprite:
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld b, $00
@@ -1206,7 +1206,7 @@ AlbumGetCursorSprite:
 	ld l, a
 	ld a, [hl]
 	ld c, a
-	ld a, [wD90D]
+	ld a, [wSubMenuCursorX]
 	sla a
 	add a, c
 	ld c, a
@@ -1253,7 +1253,7 @@ Jump_0a_5d18:
 	inc b
 Jump_0a_5d38:
 	ld a, b
-	ld [wD927], a
+	ld [wAlbumPictureState], a
 	cp $03
 	jr nz, Jump_0a_5d68
 	ld a, $1c
@@ -1272,7 +1272,7 @@ Jump_0a_5d38:
 	ld l, a
 	ld e, $10
 	ld d, $18
-	ld a, [wD90D]
+	ld a, [wSubMenuCursorX]
 	and a
 	jr z, Jump_0a_5d64
 	ld d, $50
@@ -1280,7 +1280,7 @@ Jump_0a_5d64:
 	ld bc, wShadowOAM
 	ret
 Jump_0a_5d68:
-	ld a, [wD90F]
+	ld a, [wAlbumPicture]
 	ld c, a
 	ld b, $00
 	ld hl, Data_0a_5bbb
@@ -1289,7 +1289,7 @@ Jump_0a_5d68:
 	ld hl, Data_0a_5bda
 	add hl, bc
 	ld d, [hl]
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	sla a
 	ld c, a
@@ -1309,13 +1309,13 @@ Jump_0a_5d68:
 	ret
 Jump_0a_5d97:
 	call AlbumQueuePictureDMA
-	ld a, [wD904]
+	ld a, [wAlbumSlideDir]
 	and a
 	jr z, Jump_0a_5db2
 	call AlbumSlidePageLeftStep
-	ld a, [wD903]
+	ld a, [wAlbumSlideFrame]
 	inc a
-	ld [wD903], a
+	ld [wAlbumSlideFrame], a
 	cp $14
 	ret nz
 	ld a, $02
@@ -1323,9 +1323,9 @@ Jump_0a_5d97:
 	ret
 Jump_0a_5db2:
 	call AlbumSlidePageRightStep
-	ld a, [wD903]
+	ld a, [wAlbumSlideFrame]
 	inc a
-	ld [wD903], a
+	ld [wAlbumSlideFrame], a
 	cp $14
 	ret nz
 	ld a, $02
@@ -1333,7 +1333,7 @@ Jump_0a_5db2:
 	ret
 
 AlbumQueuePictureDMA:
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	rst $00
 JumpTable_0a_5dc8:
 	dw Jump_0a_5df0
@@ -1347,10 +1347,10 @@ Data_0a_5dd2:
 Data_0a_5de6:
 	db $0f, $0f, $0f, $0f, $0f, $0f, $0f, $0f, $0f, $07
 Jump_0a_5df0:
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	cp $0a
 	ret z
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld b, $00
@@ -1359,7 +1359,7 @@ Jump_0a_5df0:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	srl a
 	add a, [hl]
 	ldh [hTemp0], a
@@ -1382,7 +1382,7 @@ Jump_0a_5df0:
 	jr nz, Jump_0a_5e3e
 	ld a, $00
 	ld [wHDMASrc], a
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	and $01
 	add a, $70
 	ld [wHDMASrcHi], a
@@ -1411,7 +1411,7 @@ Jump_0a_5e3e:
 	jr nz, Jump_0a_5e75
 	ld a, $00
 	ld [wHDMASrc], a
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	and $01
 	inc a
 	inc a
@@ -1421,7 +1421,7 @@ Jump_0a_5e3e:
 	ld [wHDMASrcBank], a
 	jr Jump_0a_5e9f
 Jump_0a_5e75:
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	srl a
 	ld b, a
 	sla a
@@ -1432,7 +1432,7 @@ Jump_0a_5e75:
 	rr c
 	ld hl, Data_0a_4000
 	add hl, bc
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	and $01
 	ld b, a
 	ld c, $00
@@ -1444,7 +1444,7 @@ Jump_0a_5e75:
 	ld a, $21
 	ld [wHDMASrcBank], a
 Jump_0a_5e9f:
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	ld c, a
 	ld b, $00
 	ld hl, Data_0a_5de6
@@ -1458,9 +1458,9 @@ Jump_0a_5e9f:
 	ld [wHDMADest], a
 	ld a, [hl]
 	ld [wHDMADestHi], a
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	inc a
-	ld [wD902], a
+	ld [wAlbumDMAPicture], a
 	ld a, $01
 	ld [wHDMARequest], a
 	xor a
@@ -1472,10 +1472,10 @@ Data_0a_5ecc:
 Data_0a_5ede:
 	db $0b, $0b, $0b, $0b, $0b, $0b, $0b, $0b, $0b
 Jump_0a_5ee7:
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	cp $09
 	ret z
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld b, $00
@@ -1484,7 +1484,7 @@ Jump_0a_5ee7:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	add a, [hl]
 	ldh [hTemp0], a
 	ld c, a
@@ -1541,7 +1541,7 @@ Jump_0a_5f30:
 	ld [wHDMASrcBank], a
 	jr Jump_0a_5f92
 Jump_0a_5f62:
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	ld b, a
 	ld c, $00
 	sla a
@@ -1551,7 +1551,7 @@ Jump_0a_5f62:
 	srl a
 	rr c
 	ld b, a
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld e, a
 	ld d, $00
@@ -1569,7 +1569,7 @@ Jump_0a_5f62:
 	adc a, d
 	ld [wHDMASrcHi], a
 Jump_0a_5f92:
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	ld c, a
 	ld b, $00
 	ld hl, Data_0a_5ede
@@ -1583,9 +1583,9 @@ Jump_0a_5f92:
 	ld [wHDMADest], a
 	ld a, [hl]
 	ld [wHDMADestHi], a
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	inc a
-	ld [wD902], a
+	ld [wAlbumDMAPicture], a
 	ld a, $01
 	ld [wHDMARequest], a
 	xor a
@@ -1597,17 +1597,17 @@ Data_0a_5fbf:
 Data_0a_5fdd:
 	db $0f, $0f, $09, $00, $0f, $0f, $09, $00, $0f, $0f, $09, $00, $0f, $0f, $09
 Jump_0a_5fec:
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	cp $0f
 	ret z
 	and $03
 	cp $03
 	jr nz, Jump_0a_5fff
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	inc a
-	ld [wD902], a
+	ld [wAlbumDMAPicture], a
 Jump_0a_5fff:
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld b, $00
@@ -1616,7 +1616,7 @@ Jump_0a_5fff:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	srl a
 	srl a
 	add a, [hl]
@@ -1640,7 +1640,7 @@ Jump_0a_5fff:
 	jr nz, Jump_0a_604c
 	ld a, $00
 	ld [wHDMASrc], a
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	and $03
 	add a, $06
 	add a, $70
@@ -1663,7 +1663,7 @@ Jump_0a_604c:
 	jr nz, Jump_0a_6078
 	ld a, $00
 	ld [wHDMASrc], a
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	and $03
 	add a, $09
 	add a, $70
@@ -1672,7 +1672,7 @@ Jump_0a_604c:
 	ld [wHDMASrcBank], a
 	jr Jump_0a_60be
 Jump_0a_6078:
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	srl a
 	srl a
 	ld b, a
@@ -1690,7 +1690,7 @@ Jump_0a_6078:
 	srl a
 	rr c
 	ld b, a
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld e, a
 	ld d, $00
@@ -1701,7 +1701,7 @@ Jump_0a_6078:
 	ld d, [hl]
 	ld a, $21
 	ld [wHDMASrcBank], a
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	and $03
 	add a, d
 	ld d, a
@@ -1712,7 +1712,7 @@ Jump_0a_6078:
 	adc a, d
 	ld [wHDMASrcHi], a
 Jump_0a_60be:
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	ld c, a
 	ld b, $00
 	ld hl, Data_0a_5fdd
@@ -1726,9 +1726,9 @@ Jump_0a_60be:
 	ld [wHDMADest], a
 	ld a, [hl]
 	ld [wHDMADestHi], a
-	ld a, [wD902]
+	ld a, [wAlbumDMAPicture]
 	inc a
-	ld [wD902], a
+	ld [wAlbumDMAPicture], a
 	ld a, $01
 	ld [wHDMARequest], a
 	xor a
@@ -1744,7 +1744,7 @@ Data_0a_6103:
 	db $03, $02, $01, $00
 
 AlbumSlidePageLeftStep:
-	ld a, [wD903]
+	ld a, [wAlbumSlideFrame]
 	cp $13
 	jr nz, Jump_0a_6124
 	call AlbumBuildPageTilemap
@@ -1863,7 +1863,7 @@ Jump_0a_61a3:
 Jump_0a_61ae:
 	dec c
 	jr nz, Jump_0a_617d
-	ld a, [wD903]
+	ld a, [wAlbumSlideFrame]
 	ld c, a
 	ld hl, Data_0a_60eb
 	add hl, bc
@@ -1873,14 +1873,14 @@ Jump_0a_61ae:
 	ld a, $d0
 	adc a, $00
 	ld d, a
-	ld a, [wD903]
+	ld a, [wAlbumSlideFrame]
 	ld c, a
 	ld b, $00
 	ld hl, Data_0a_6103
 	add hl, bc
 	ld a, [hl]
 	ldh [hTemp0], a
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld hl, Data_0a_4e90
@@ -1967,7 +1967,7 @@ Data_0a_6259:
 	db $10, $11, $12, $13
 
 AlbumSlidePageRightStep:
-	ld a, [wD903]
+	ld a, [wAlbumSlideFrame]
 	cp $13
 	jr nz, Jump_0a_627a
 	call AlbumBuildPageTilemap
@@ -2054,7 +2054,7 @@ Jump_0a_62c3:
 	dec hl
 	dec c
 	jr nz, Jump_0a_62bf
-	ld a, [wD903]
+	ld a, [wAlbumSlideFrame]
 	ld c, a
 	ld hl, Data_0a_6241
 	add hl, bc
@@ -2064,14 +2064,14 @@ Jump_0a_62c3:
 	ld a, $d0
 	adc a, $00
 	ld d, a
-	ld a, [wD903]
+	ld a, [wAlbumSlideFrame]
 	ld c, a
 	ld b, $00
 	ld hl, Data_0a_6259
 	add hl, bc
 	ld a, [hl]
 	ldh [hTemp0], a
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld hl, Data_0a_4e90
@@ -2310,7 +2310,7 @@ Jump_0a_6c67:
 	ld a, $0a
 	rst $10
 	dwb LoadAlbumMessage
-	ld a, [wD90F]
+	ld a, [wAlbumPicture]
 	sla a
 	ld c, a
 	ld b, $00
@@ -2320,7 +2320,7 @@ Jump_0a_6c67:
 	ldh [hTemp2], a
 	ld a, [hl]
 	ldh [hTemp3], a
-	ld a, [wD90F]
+	ld a, [wAlbumPicture]
 	ld c, a
 	sla a
 	add a, c
@@ -2360,7 +2360,7 @@ Jump_0a_6c67:
 	call CopyScreenTilemap
 	call AlbumSetupPrint
 	ld hl, $9800
-	ld de, wD480
+	ld de, wScreenBuffer2
 	ld bc, $0240
 	call CopyBytes
 	ld a, $01
@@ -2368,7 +2368,7 @@ Jump_0a_6c67:
 	ld hl, $9800
 	ld bc, $0240
 	call CopyBytes
-	ld a, [wD90F]
+	ld a, [wAlbumPicture]
 	ld c, $00
 	srl a
 	rr c
@@ -2401,7 +2401,7 @@ Jump_0a_6c67:
 	ld [wPopupSkipPrintFlag], a
 	ld [wPopupChoice], a
 	ld a, $0f
-	ld [wD90C], a
+	ld [wSubMenuTimer], a
 	ld a, $ff
 	ld [wMusicRequest], a
 	ld a, $09
@@ -2430,12 +2430,12 @@ Data_0a_6e08:
 	db $02, $08, $03, $07, $03, $01, $03, $04, $03, $02
 
 AlbumSetupPrint:
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	ld c, a
 	ld b, $00
 	cp $00
 	jr nz, Jump_0a_6e31
-	ld a, [wD90F]
+	ld a, [wAlbumPicture]
 	sla a
 	ld e, a
 	ld d, b
@@ -2453,28 +2453,28 @@ Jump_0a_6e31:
 	ld [wPrintPageCount], a
 Jump_0a_6e39:
 	ld a, $00
-	ld [wD913], a
+	ld [wPrintMapPtr], a
 	ld a, $d0
-	ld [wD914], a
+	ld [wPrintMapPtrHi], a
 	ld a, $02
-	ld [wD915], a
-	ld a, [wD90F]
+	ld [wPrintTileBank], a
+	ld a, [wAlbumPicture]
 	ldh [hTemp0], a
 	ld a, c
 	cp $03
 	jr c, Jump_0a_6e7f
 	call AlbumBlankMissingQuarters
-	ld a, [wD927]
+	ld a, [wAlbumPictureState]
 	cp $03
 	jr nz, Jump_0a_6e7f
 	ld a, $02
 	ld [wPrintPageCount], a
 	ld a, $09
 	ld [wPrintLastPageBands], a
-	ld a, [wD90D]
+	ld a, [wSubMenuCursorX]
 	sla a
 	ld e, a
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld b, $00
@@ -2511,11 +2511,11 @@ Jump_0a_6e7f:
 	ld h, d
 	ld a, $02
 	ldh [rSVBK], a
-	ld de, wD800
+	ld de, wRankingNames
 	ld bc, $0800
 	ld a, $0a
 	call CopyBytesFromBank
-	ld de, wD000
+	ld de, wObjectState
 	ld bc, $0800
 	ld a, $0a
 	call CopyBytesFromBank
@@ -2549,7 +2549,7 @@ Data_0a_6ee8:
 	db $00, $98, $20, $99, $0a, $98, $2a, $99
 
 AlbumBlankMissingQuarters:
-	ld a, [wD900]
+	ld a, [wAlbumPage]
 	sla a
 	ld c, a
 	ld b, $00
@@ -2832,7 +2832,7 @@ Jump_0a_7175:
 	ld a, $02
 	ldh [rSVBK], a
 	ld hl, $9000
-	ld de, wD000
+	ld de, wObjectState
 	ld bc, $0800
 	call CopyBytes
 	ld hl, $8800
@@ -2840,8 +2840,8 @@ Jump_0a_7175:
 	call CopyBytes
 	ld a, $00
 	ldh [rSVBK], a
-	ld hl, wD000
-	ld de, wD240
+	ld hl, wObjectState
+	ld de, wScreenAttrBuffer
 	ld bc, $0240
 Jump_0a_71c6:
 	ld a, $0b
@@ -2856,16 +2856,16 @@ Jump_0a_71c6:
 	ld a, $24
 	ld [wCopyBank], a
 	ld hl, Data_0a_5800
-	ld de, wD0A0
+	ld de, wScreenTileRow5Col0
 	ld bc, $0100
 	ld a, $0a
 	call CopyBytesFromBank
-	ld de, wD2E0
+	ld de, wObjectTemp0
 	ld bc, $0100
 	ld a, $0a
 	call CopyBytesFromBank
 	call AlbumLoadOverlayMap
-	ld hl, wD000
+	ld hl, wObjectState
 	ld de, $9800
 	ld bc, $0240
 	call CopyBytes
@@ -2895,11 +2895,11 @@ Jump_0a_71c6:
 	ld a, $01
 	ld [wPrintPageCount], a
 	ld a, $80
-	ld [wD913], a
+	ld [wPrintMapPtr], a
 	ld a, $d0
-	ld [wD914], a
+	ld [wPrintMapPtrHi], a
 	ld a, $02
-	ld [wD915], a
+	ld [wPrintTileBank], a
 	ld a, $05
 	ld [wPrintBandCount], a
 	ld a, $01
@@ -2929,17 +2929,17 @@ AlbumLoadOverlayMap:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ld de, wD0A0
+	ld de, wScreenTileRow5Col0
 	ld bc, $0100
 	ld a, $0a
 	call CopyBytesFromBank
-	ld de, wD2E0
+	ld de, wObjectTemp0
 	ld bc, $0100
 	ld a, $0a
 	jp CopyBytesFromBank
 Jump_0a_7296:
-	ld hl, wD0A0
-	ld de, wD2E0
+	ld hl, wScreenTileRow5Col0
+	ld de, wObjectTemp0
 	ld bc, $0100
 Jump_0a_729f:
 	ld a, [hl]
@@ -3040,11 +3040,11 @@ Jump_0a_7396:
 	ld bc, $0400
 	ld a, $0a
 	call CopyBytesFromBank
-	call AlbumDrawC471Tiles
+	call AlbumDrawMessageTiles
 	ld a, $02
 	ldh [rSVBK], a
 	ld hl, $9000
-	ld de, wD000
+	ld de, wObjectState
 	ld bc, $0800
 	call CopyBytes
 	ld hl, $8800
@@ -3057,7 +3057,7 @@ Jump_0a_7396:
 	ld hl, Data_0a_7c40
 	ld a, $0a
 	call ExpandScreenTilemap
-	ld hl, wD000
+	ld hl, wObjectState
 	ld de, $9800
 	ld bc, $0240
 	call CopyBytes
@@ -3086,11 +3086,11 @@ Jump_0a_7396:
 	ld a, $01
 	ld [wPrintPageCount], a
 	ld a, $00
-	ld [wD913], a
+	ld [wPrintMapPtr], a
 	ld a, $d0
-	ld [wD914], a
+	ld [wPrintMapPtrHi], a
 	ld a, $02
-	ld [wD915], a
+	ld [wPrintTileBank], a
 	ld a, $09
 	ld [wPrintBandCount], a
 	ld a, $6d
@@ -3104,7 +3104,7 @@ Jump_0a_7396:
 	ldh [rLCDC], a
 	jp AlbumNextSubState
 
-AlbumDrawC471Tiles:
+AlbumDrawMessageTiles:
 	ld hl, wMessageText
 	ld de, $9100
 	ld a, $6c
@@ -3172,7 +3172,7 @@ Jump_0a_74d1:
 	ret
 Jump_0a_74dd:
 	xor a
-	ld [wD900], a
+	ld [wAlbumPage], a
 	ld a, $01
 	ldh [hGameSubState], a
 	ld a, $46
