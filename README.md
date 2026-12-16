@@ -39,7 +39,7 @@ lives in `tools/`:
 * **Analysis:** `tools/disasm.py` holds jump-table idioms, bank tracking and the decision of
   what is code.
 * **Traces:** `tools/trace/` holds emulator traces of executed code, graphics locations, tile
-  palettes and sprite layouts (see below).
+  palettes, sprite and screen layouts, and which code reads each ROM byte (see below).
 * **Layout:** `layout.txt` and `layout.mk` list the regions `make extract` pulls from your ROM.
   The generator writes both.
 
@@ -58,7 +58,7 @@ hand edits to `src/` are lost unless they are carried back into the tools.
 | `gfx/`, `data/` | *Extracted from your ROM, not committed:* graphics (PNG) and bulk data (binary) |
 | `include/hardware.inc` | Hardware register names (`rLCDC`, `rROMB`, …) |
 | `include/macros.inc` | `dwb` (a 3-byte far pointer: `dw addr` + `db BANK(addr)`) |
-| `tools/` | The disassembler, extractor, graphics, sprite and level-map exporters, level, text, music and palette readers, emulator tracer and probe, and save forger |
+| `tools/` | The disassembler, extractor, graphics, sprite, level-map and screen exporters, level, text, music and palette readers, emulator tracer and probe, and save forger |
 | `docs/levels.md` | The level format: areas, warps, objects, Challenge overlays, enemy lists |
 | `docs/text.md` | The fonts, text formats and where every piece of text is |
 | `docs/music.md` | The music format, the sound engine and the sound effects |
@@ -87,10 +87,10 @@ Most other banks hold graphics (2bpp tiles), level data, palettes and text.
 
 | Measure | Progress | | Detail |
 | --- | --- | ---: | --- |
-| Labelled | `##############......` | 68.0% | 713,196 of 1,048,576 ROM bytes have a known role |
+| Labelled | `##############......` | 68.8% | 721,227 of 1,048,576 ROM bytes have a known role |
 | Named | `####################` | 100.0% | 1,160 of 1,160 routines have real names |
 | RAM named | `####################` | 100.0% | 1,217 of 1,217 RAM addresses the code uses have real names |
-| Decoded | `##########..........` | 51.4% | 359,116 of 698,640 data bytes are in a documented format |
+| Decoded | `###########.........` | 52.6% | 367,147 of 698,640 data bytes are in a documented format |
 
 <!-- progress:end -->
 
@@ -191,12 +191,17 @@ the game:
 trace files after the output directory. Set `TRACER_SHOTS=dir` to save a screenshot each time new
 code is found.
 
-To record sprites as well, set `TRACER_SPRITES=new_sprites.txt`. `TRACER_STATES=list.txt` adds
+To record sprites as well, set `TRACER_SPRITES=new_sprites.txt`; for screens,
+`TRACER_SCREENS=new_screens.txt`. `TRACER_READS=reads.bin` records, for every ROM byte read as
+data, which instruction read it (`tools/trace/reads.bin.gz`); `tools/gaps.py` uses it to show
+which routine uses each part of the ROM not yet labelled or decoded. `TRACER_STATES=list.txt` adds
 starting points: a list of save-state files, one per line. Save states made with
 `tools/tracer/probe` (for example one at the start of every level) work. Then merge:
 
 ```bash
 python3 tools/trace/merge.py spr tools/trace/sprites.txt.gz tools/trace/sprites.txt.gz new_sprites.txt
+python3 tools/trace/merge.py scr tools/trace/screens.txt.gz tools/trace/screens.txt.gz new_screens.txt
+python3 tools/trace/merge.py rd tools/trace/reads.bin.gz tools/trace/reads.bin.gz reads.bin
 ```
 
 ## Graphics
@@ -228,6 +233,11 @@ for the sheets and sprites, the traces in `tools/trace/`). Neither is committed.
   block layout comes from `tools/levels.py`, the tiles from the level tileset in bank $01
   and the colours from the area's palette set (see [docs/palettes.md](docs/palettes.md)).
   Enemies are sprites, so they aren't drawn on the maps.
+* **`graphics/screens/`:** the title, menus, world map, file select, Toy Box, Album, ranking,
+  VS and other screens, one folder per game state (`tools/screens.py`). Each screen comes as
+  what was on the display (`NNN.png`, 160x144), the whole background map (`NNN_map.png`)
+  and, when one was shown, the whole window map (`NNN_win.png`). Sprites aren't drawn on
+  them (they are in `sprites/screens/`).
 
 **How the colours and frames are found:**
 * **Which bytes are graphics:** `tools/trace/gfx.map.gz` records the ROM bytes that were seen
@@ -244,6 +254,11 @@ for the sheets and sprites, the traces in `tools/trace/`). Neither is committed.
   your ROM. A piece is only recorded when the exact 16 bytes in VRAM are found in the ROM, so
   frames never show stale or half-loaded tiles. Frames that are part of a bigger frame of the
   same owner (an object half off screen) are left out.
+
+* **Screens:** `tools/trace/screens.txt.gz` records, per game state, the background and window
+  maps: each cell's attribute and the ROM offset of its tile (checked byte for byte like sprite
+  tiles), plus the BG palettes and the scroll and window positions (`TRACER_SCREENS=...`).
+  It holds no pixels either. The 24 most frequent screens per game state are kept.
 
 **Coverage:** the export only shows what the traces have seen. More tracing, and more
 decoding (the remaining tilemaps and the graphics the tracer never saw loaded), will fill it

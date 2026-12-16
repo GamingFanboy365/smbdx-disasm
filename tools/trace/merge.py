@@ -5,6 +5,10 @@ usage: merge.py KIND OUT.gz IN...
   KIND = cdl | gfx   byte maps, OR-ed together
   KIND = pal         palette observations, counts summed
   KIND = spr         sprite groups (TRACER_SPRITES text), counts summed
+  KIND = scr         screens (TRACER_SCREENS text), counts summed, the 24 most
+                     frequent per game state kept
+  KIND = rd          data-read map (TRACER_READS: reader and caller, int32
+                     each, per ROM byte): the first input with a reader wins
 """
 import gzip
 import struct
@@ -45,6 +49,37 @@ def main():
                     continue
                 c[(' '.join(parts[:3]), body)] += int(parts[3])
         data = ''.join('{} {}|{}\n'.format(h, n, b) for (h, b), n in sorted(c.items())).encode()
+    elif kind == 'scr':
+        c, scroll = Counter(), {}
+        for p in ins:
+            for line in read(p).decode().splitlines():
+                parts = line.split(' ', 4)
+                if len(parts) != 5:
+                    continue
+                key = (int(parts[0], 16), parts[4])
+                c[key] += int(parts[1])
+                scroll.setdefault(key, (parts[2], parts[3]))
+        by_state = {}
+        for (st, body), n in c.items():
+            by_state.setdefault(st, []).append((n, body))
+        lines = []
+        for st in sorted(by_state):
+            for n, body in sorted(by_state[st], key=lambda t: (-t[0], t[1]))[:24]:
+                x, y = scroll[(st, body)]
+                lines.append('{:02x} {} {} {} {}\n'.format(st, n, x, y, body))
+        data = ''.join(lines).encode()
+    elif kind == 'rd':
+        acc = None
+        for p in ins:
+            d = read(p)
+            v = struct.unpack('<%di' % (len(d) // 4), d)
+            if acc is None:
+                acc = list(v)
+            else:
+                for i in range(0, len(v), 2):
+                    if v[i] and not acc[i]:
+                        acc[i], acc[i + 1] = v[i], v[i + 1]
+        data = struct.pack('<%di' % len(acc), *acc)
     else:
         sys.exit('unknown kind ' + kind)
     with gzip.GzipFile(out, 'wb', mtime=0) as g:

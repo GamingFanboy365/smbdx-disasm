@@ -8,9 +8,9 @@ Data_38_4000:
 Data_38_4520:
 	INCBIN "gfx/bank_38_4000.2bpp", $520, $630
 Data_38_4b50:
-	INCBIN "data/bank_38_4b50.bin", $0, $580
+	INCBIN "gfx/bank_38_4000.2bpp", $b50, $580
 Data_38_50d0:
-	INCBIN "data/bank_38_4b50.bin", $580, $5e0
+	INCBIN "data/bank_38_50d0.bin"
 Data_38_56b0:
 	INCBIN "gfx/bank_38_56b0.2bpp"
 	ds 9008, $00

@@ -9,7 +9,7 @@ SECTION "ROM Bank $3c", ROMX[$4000], BANK[$3c]
 	INCBIN "data/bank_3c_58e0.bin"
 	ds 64, $00
 Data_3c_59d0:
-	INCBIN "gfx/bank_3c_59d0.2bpp"
+	INCBIN "gfx/bank_3c_59d0.2bpp", $0, $1a60
 Data_3c_7430:
-	INCBIN "data/bank_3c_7430.bin"
-	ds 545, $00
+	INCBIN "gfx/bank_3c_59d0.2bpp", $1a60, $9b0
+	ds 544, $00

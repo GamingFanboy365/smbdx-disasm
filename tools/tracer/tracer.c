@@ -20,6 +20,12 @@
  *   TRACER_SPRITES=file  record assembled sprites (needs TRACER_GFX): each
  *                     group of OAM entries one owner drew in a frame, with
  *                     the ROM origin of its tiles and its colours (see below)
+ *   TRACER_SCREENS=file  record whole screens (needs TRACER_GFX): per game
+ *                     state, the background and window maps with the ROM
+ *                     origin of every tile, attributes and BG palettes
+ *   TRACER_READS=file  for every ROM byte read as data, two int32: the ROM
+ *                     offset + 1 of the instruction that read it and of the
+ *                     call site that led there (0 = never / unknown)
  *   TRACER_STATES=file   a list of save-state files (one per line) to start
  *                     from as well, e.g. one per level
  */
@@ -152,6 +158,56 @@ static void savePals(const char* path) {
 	fclose(f);
 }
 
+static uint16_t gCurPC;     /* PC of the instruction being run */
+static int gCurBank;        /* ROM bank mapped while it runs */
+static int32_t* gReadBy;    /* TRACER_READS: per ROM byte, reader + 1 and caller + 1 */
+static struct SM83Core* gCpu;
+static int32_t readerId(void) {
+	if (gCurPC < 0x4000) return gCurPC + 1;
+	if (gCurPC < 0x8000) return gCurBank * 0x4000 + (gCurPC - 0x4000) + 1;
+	return 0x7F000000 | gCurPC; /* code in RAM (e.g. the OAM DMA routine in HRAM) */
+}
+/* The call site that led here: the first word on the stack that is a ROM
+ * return address right after a CALL (or RST) the trace has seen executed.
+ * Shared helpers such as CopyBytes read most data, so the caller says more
+ * about whose data it is than the reader does. */
+static int32_t callerId(void) {
+	if (!gCpu) return 0;
+	uint16_t sp = gCpu->sp;
+	for (int k = 0; k < 12; ++k, sp += 2) {
+		if (sp < 0xC000 || sp >= 0xFFFE) break;
+		uint16_t r;
+		if (sp >= 0xFF80) r = gGB->memory.hram[sp - 0xFF80] | gGB->memory.hram[sp + 1 - 0xFF80] << 8;
+		else {
+			int w = sp < 0xD000 ? sp - 0xC000 : (gGB->memory.wramCurrentBank ? gGB->memory.wramCurrentBank : 1) * 0x1000 + (sp - 0xD000);
+			int w1 = (sp + 1) < 0xD000 ? sp + 1 - 0xC000 : (gGB->memory.wramCurrentBank ? gGB->memory.wramCurrentBank : 1) * 0x1000 + (sp + 1 - 0xD000);
+			if (sp >= 0xE000) break;
+			r = gGB->memory.wram[w] | gGB->memory.wram[w1] << 8;
+		}
+		if (r < 3 || r >= 0x8000) continue;
+		for (int b = -1; b < 512; ++b) {
+			/* try the current bank first, then any bank with an executed call there */
+			int bank = b < 0 ? gCurBank : b;
+			if (b >= 0 && bank == gCurBank) continue;
+			size_t base = r < 0x4000 ? 0 : (size_t) bank * 0x4000 - 0x4000;
+			if (r < 0x4000 && b >= 0) break;
+			size_t o3 = base + r - 3, o1 = base + r - 1;
+			if (o1 >= gRomSize) break;
+			const uint8_t* rom = gGB->memory.rom;
+			uint8_t op3 = rom[o3], op1 = rom[o1];
+			if (gCdl[o3] && (op3 == 0xCD || op3 == 0xC4 || op3 == 0xCC || op3 == 0xD4 || op3 == 0xDC)) return (int32_t) o3 + 1;
+			if (gCdl[o1] && (op1 & 0xC7) == 0xC7) return (int32_t) o1 + 1;
+		}
+	}
+	return 0;
+}
+static void noteRead(int32_t romOff) {
+	if (gReadBy && romOff >= 0 && (size_t) romOff < gRomSize && !gReadBy[2 * romOff]) {
+		gReadBy[2 * romOff] = readerId();
+		gReadBy[2 * romOff + 1] = callerId();
+	}
+}
+
 static uint8_t (*origLoad8)(struct SM83Core*, uint16_t);
 static void (*origStore8)(struct SM83Core*, uint16_t, int8_t);
 
@@ -175,6 +231,7 @@ static uint8_t gfxLoad8(struct SM83Core* cpu, uint16_t a) {
 	}
 	gLastProv = prov;
 	gLastLoadInsn = gInsn;
+	if (a < 0x8000) noteRead(prov);
 	return origLoad8(cpu, a);
 }
 
@@ -195,6 +252,7 @@ static void gfxStore8(struct SM83Core* cpu, uint16_t a, int8_t v) {
 			int32_t p = -1;
 			if (s < 0x4000) p = s;
 			else if (s < 0x8000) p = gGB->memory.currentBank * 0x4000 + (s - 0x4000);
+			if (s < 0x8000) noteRead(p);
 			else { int sw = wramIndex(s); if (sw >= 0) p = gWramProv[sw]; }
 			gVramProv[vbank * 0x2000 + (dst + i - 0x8000)] = p;
 			if (p >= 0 && (size_t) p < gRomSize) {
@@ -228,7 +286,6 @@ enum { RUN_OBJECTS = 0x1831, DRAW_PLAYER_BANK = 0x03, DRAW_PLAYER = 0x7384,
        W_CURRENT_OBJECT = 0xc414, W_OBJECT_TYPE = 0xd00f, W_PLAYER_SPRITE_SET = 0xc363,
        H_GAME_STATE = 0xffb5 };
 static int gObjScopeSP = -1, gPlayerScopeSP = -1;
-static uint16_t gCurPC;     /* PC of the instruction being run */
 #define SPR_SLOTS (1 << 18)
 struct SprEntry { uint64_t hash; char* text; uint32_t count; int32_t iter; int dead; };
 static struct SprEntry* gSpr;
@@ -354,6 +411,122 @@ static void observeSprites(void) {
 	}
 }
 
+/* Screen recorder (TRACER_SCREENS=out.txt).  Every 4th frame, outside level
+ * play, the whole background map (32x32) and, when shown, the window map are
+ * recorded for the current game state: per cell the ROM offset of its tile
+ * (checked against VRAM like sprite tiles; "-" when the bytes are nowhere in
+ * the ROM) and its attribute, plus the 8 BG palettes and the scroll and window
+ * positions.  Only the layout is recorded; the pixels are read from the ROM
+ * when drawing (tools/screens.py).  Line format:
+ *   state count scx scy lcdc wx wy|pal0,...,pal7|bg cells|window cells
+ * with cells "offset.attr" separated by spaces. */
+#define SCR_SLOTS (1 << 14)
+#define SCR_PER_STATE 128
+#define SCR_KEEP 24          /* most frequent screens kept per state */
+struct ScrEntry { uint64_t hash; char* text; uint32_t count; int32_t iter; int dead; int state, scx, scy; };
+static struct ScrEntry* gScr;
+static int gScrPerState[256];
+static long gFrameNo;
+
+static int skipScreenState(int st) {
+	/* level play and demos are covered by the level maps */
+	return st == 0x0b || st == 0x0d || st == 0x36 || st == 0x3c || st == 0x3e;
+}
+
+static void scrRecord(int state, int scx, int scy, const char* text, uint32_t count) {
+	uint64_t h = fnv(text) ^ ((uint64_t) state * 0x9E3779B97F4A7C15ULL);
+	size_t i = h & (SCR_SLOTS - 1);
+	while (gScr[i].text) {
+		if (gScr[i].hash == h && gScr[i].state == state && !strcmp(gScr[i].text, text)) {
+			if (gScr[i].dead) { gScr[i].dead = 0; gScr[i].iter = gIter; gScr[i].count = count; ++gNew; }
+			else gScr[i].count += count;
+			return;
+		}
+		i = (i + 1) & (SCR_SLOTS - 1);
+	}
+	if (gScrPerState[state & 255] >= SCR_PER_STATE) return;
+	++gScrPerState[state & 255];
+	gScr[i].hash = h; gScr[i].text = strdup(text); gScr[i].count = count;
+	gScr[i].iter = gIter; gScr[i].dead = 0; gScr[i].state = state; gScr[i].scx = scx; gScr[i].scy = scy;
+	++gNew;
+}
+
+static int mapCells(char* out, size_t room, uint16_t map, uint8_t lcdc, int32_t cache[2][384]) {
+	const uint8_t* vram = (const uint8_t*) gGB->video.vram;
+	int len = 0;
+	for (int c = 0; c < 1024; ++c) {
+		uint8_t idx = vram[map - 0x8000 + c], attr = vram[0x2000 + map - 0x8000 + c];
+		int bank = (attr >> 3) & 1;
+		int t = (lcdc & 0x10) ? idx : (idx < 0x80 ? 0x100 + idx : idx);
+		if (cache[bank][t] == -2) cache[bank][t] = spriteTile(bank, (uint16_t) (0x8000 + t * 16));
+		int32_t o = cache[bank][t];
+		if (o >= 0) len += snprintf(out + len, room - len, "%x.%02x ", (unsigned) o, attr & 0xF7);
+		else len += snprintf(out + len, room - len, "-.%02x ", attr & 0xF7);
+	}
+	return len;
+}
+
+static void observeScreen(void) {
+	if ((++gFrameNo & 3) != 0) return;
+	const uint8_t* io = gGB->memory.io;
+	uint8_t lcdc = io[0x40];
+	if (!(lcdc & 0x80)) return;
+	int state = gGB->memory.hram[H_GAME_STATE - 0xFF80];
+	if (skipScreenState(state)) return;
+	static char text[2 * 1024 * 16 + 512];
+	static int32_t cache[2][384];
+	for (int b = 0; b < 2; ++b) for (int t = 0; t < 384; ++t) cache[b][t] = -2;
+	int wy = io[0x4A], wx = io[0x4B];
+	int win = (lcdc & 0x20) && wy < 144 && wx < 167;
+	int len = snprintf(text, sizeof(text), "%02x %d %d|", lcdc & 0x21, win ? wx : 0, win ? wy : 0);
+	for (int p = 0; p < 8; ++p)
+		len += snprintf(text + len, sizeof(text) - len, "%016llx%s", (unsigned long long) cgbPalette(p), p < 7 ? "," : "|");
+	len += mapCells(text + len, sizeof(text) - len, (lcdc & 0x08) ? 0x9C00 : 0x9800, lcdc, cache);
+	text[len++] = '|';
+	if (win) len += mapCells(text + len, sizeof(text) - len, (lcdc & 0x40) ? 0x9C00 : 0x9800, lcdc, cache);
+	text[len] = 0;
+	scrRecord(state, io[0x43], io[0x42], text, 1);
+}
+
+static int scrCmp(const void* a, const void* b) {
+	const struct ScrEntry* x = *(const struct ScrEntry* const*) a;
+	const struct ScrEntry* y = *(const struct ScrEntry* const*) b;
+	if (x->state != y->state) return x->state - y->state;
+	return x->count < y->count ? 1 : x->count > y->count ? -1 : 0;
+}
+
+static void saveScreens(const char* path) {
+	FILE* f = fopen(path, "w");
+	if (!f) return;
+	static struct ScrEntry* list[SCR_SLOTS];
+	int n = 0;
+	for (size_t i = 0; i < SCR_SLOTS; ++i) if (gScr[i].text && !gScr[i].dead) list[n++] = &gScr[i];
+	qsort(list, n, sizeof(list[0]), scrCmp);
+	int last = -1, kept = 0;
+	for (int i = 0; i < n; ++i) {
+		if (list[i]->state != last) { last = list[i]->state; kept = 0; }
+		if (kept++ >= SCR_KEEP) continue;
+		fprintf(f, "%02x %u %d %d %s\n", list[i]->state, list[i]->count, list[i]->scx, list[i]->scy, list[i]->text);
+	}
+	fclose(f);
+}
+
+static void loadScreens(const char* path) {
+	FILE* f = fopen(path, "r");
+	if (!f) return;
+	static char line[2 * 1024 * 16 + 1024];
+	long saved = gNew;
+	while (fgets(line, sizeof(line), f)) {
+		line[strcspn(line, "\n")] = 0;
+		int state, scx, scy, used = 0;
+		unsigned count;
+		if (sscanf(line, "%x %u %d %d %n", &state, &count, &scx, &scy, &used) != 4 || !used) continue;
+		scrRecord(state, scx, scy, line + used, count);
+	}
+	gNew = saved;
+	fclose(f);
+}
+
 static void loadSprites(const char* path) {
 	FILE* f = fopen(path, "r");
 	if (!f) return;
@@ -427,8 +600,10 @@ static int markInterior(size_t off) {
 static void hook(struct SM83Core* cpu, uint16_t pc) {
 	(void) cpu;
 	++gInsn;
+	gCurPC = pc;
+	gCpu = cpu;
+	gCurBank = gGB->memory.currentBank;
 	if (gSprites) {
-		gCurPC = pc;
 		if (pc == RUN_OBJECTS) gObjScopeSP = cpu->sp;
 		else if (pc == DRAW_PLAYER && gGB->memory.currentBank == DRAW_PLAYER_BANK) gPlayerScopeSP = cpu->sp;
 		if (gObjScopeSP >= 0 && cpu->sp > gObjScopeSP) gObjScopeSP = -1;
@@ -564,6 +739,19 @@ int main(int argc, char** argv) {
 		gSpr = calloc(SPR_SLOTS, sizeof(*gSpr));
 		loadSprites(sprPath);
 	}
+	const char* scrPath = getenv("TRACER_SCREENS");
+	if (scrPath && gfxPath) {
+		gScr = calloc(SCR_SLOTS, sizeof(*gScr));
+		loadScreens(scrPath);
+	}
+	const char* readsPath = getenv("TRACER_READS");
+	int32_t* readsSnap = 0;
+	if (readsPath && gfxPath) {
+		gReadBy = calloc(2 * gRomSize, sizeof(int32_t));
+		readsSnap = malloc(2 * gRomSize * sizeof(int32_t));
+		FILE* rf = fopen(readsPath, "rb");
+		if (rf) { if (fread(gReadBy, sizeof(int32_t), 2 * gRomSize, rf)) {} fclose(rf); }
+	}
 	size_t ssize = core->stateSize(core);
 	/* room for every listed starting state, plus 256 found while exploring */
 	int maxStates = 256;
@@ -621,6 +809,7 @@ int main(int argc, char** argv) {
 		memcpy(cdlSnap, gCdl, gRomSize);
 		memcpy(interiorSnap, gInterior, gRomSize);
 		if (gGfx) memcpy(gfxSnap, gGfx, gRomSize);
+		if (gReadBy) memcpy(readsSnap, gReadBy, 2 * gRomSize * sizeof(int32_t));
 		if (gfxPath) { gGB->cpu->memory.load8 = gfxLoad8; gGB->cpu->memory.store8 = gfxStore8; }
 		gNew = 0;
 		uint32_t keys = 0;
@@ -632,6 +821,7 @@ int main(int argc, char** argv) {
 			if (gPals && gGfx) observeFrame();
 			if (gCrash) break;
 			if (gSprites) observeSprites();
+			if (gScr) observeScreen();
 		}
 		if (gCrash) {
 			/* throw away everything this iteration recorded */
@@ -644,6 +834,10 @@ int main(int argc, char** argv) {
 			if (gSprites)
 				for (size_t i = 0; i < SPR_SLOTS; ++i)
 					if (gSpr[i].text && gSpr[i].iter == it) gSpr[i].dead = 1;
+			if (gScr)
+				for (size_t i = 0; i < SCR_SLOTS; ++i)
+					if (gScr[i].text && gScr[i].iter == it) gScr[i].dead = 1;
+			if (gReadBy) memcpy(gReadBy, readsSnap, 2 * gRomSize * sizeof(int32_t));
 			++crashes;
 			gNew = 0;
 		}
@@ -689,6 +883,8 @@ int main(int argc, char** argv) {
 			}
 			if (gPals) savePals(palPath);
 			if (gSprites) saveSprites(sprPath);
+			if (gScr) saveScreens(scrPath);
+			if (gReadBy) { FILE* rf = fopen(readsPath, "wb"); if (rf) { fwrite(gReadBy, sizeof(int32_t), 2 * gRomSize, rf); fclose(rf); } }
 		}
 	}
 	FILE* out = fopen(argv[2], "wb");
@@ -701,6 +897,8 @@ int main(int argc, char** argv) {
 	}
 	if (gPals) savePals(palPath);
 	if (gSprites) saveSprites(sprPath);
+	if (gScr) saveScreens(scrPath);
+	if (gReadBy) { FILE* rf = fopen(readsPath, "wb"); if (rf) { fwrite(gReadBy, sizeof(int32_t), 2 * gRomSize, rf); fclose(rf); } }
 	fprintf(stderr, "done: %ld executed opcode addresses, %d crashed iterations discarded\n", total, crashes);
 	core->deinit(core);
 	return 0;

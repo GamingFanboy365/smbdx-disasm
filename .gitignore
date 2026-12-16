@@ -8,6 +8,7 @@
 __pycache__/
 tools/tracer/tracer
 tools/tracer/probe
+tools/tracer/tracer2
 
 # The game's graphics and bulk data, extracted from your ROM by `make`;
 # never committed
