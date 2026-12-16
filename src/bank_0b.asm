@@ -715,7 +715,7 @@ Call_0b_575e:
 	jr z, Jump_0b_57ea
 	call Call_0b_5834
 	ld a, $0b
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 	ld hl, wC168
 	inc [hl]
 	xor a
@@ -736,14 +736,14 @@ Jump_0b_57ea:
 	dwb Call_0b_421e
 	call Call_0b_58ad
 	ld a, $0b
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 	call Call_0b_5fa3
 	xor a
 	ld [wD087], a
 	ld [wObjectYHi], a
 	ld [wObjectXHi], a
 	ld [wD177], a
-	ld [wD195], a
+	ld [wObjectFacing], a
 	inc a
 	ld [wD11D], a
 	ld a, $07
@@ -765,7 +765,7 @@ Jump_0b_57ea:
 	ret
 
 Call_0b_5834:
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld de, $0000
 Jump_0b_583a:
 	push hl
@@ -779,7 +779,7 @@ Jump_0b_583a:
 	cp $20
 	jr nz, Jump_0b_583a
 	dec a
-	ld [wDF00], a
+	ld [wVRAMBufferSize], a
 	ld a, [wC38F]
 	call Call_0b_5906
 	ld a, d
@@ -828,7 +828,7 @@ Jump_0b_58a1:
 	ret
 
 Call_0b_58ad:
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld de, $0000
 Jump_0b_58b3:
 	push hl
@@ -842,7 +842,7 @@ Jump_0b_58b3:
 	cp $1c
 	jr nz, Jump_0b_58b3
 	dec a
-	ld [wDF00], a
+	ld [wVRAMBufferSize], a
 	ld a, [wC38F]
 	call Call_0b_5906
 	ld a, d
@@ -1461,9 +1461,9 @@ Jump_0b_5e19:
 	ld a, [wObjectYHi]
 	ldh [hFF9B], a
 	ld a, $28
-	ldh [hFFC1], a
+	ldh [hOAMIndex], a
 	ld hl, Data_0b_5d95
-	ld a, [wD195]
+	ld a, [wObjectFacing]
 	and a
 	jr z, Jump_0b_5e43
 	ld hl, Data_0b_5db1
@@ -1474,7 +1474,7 @@ Jump_0b_5e43:
 	ld e, a
 	ld d, $00
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ret
 Data_0b_5e52:
 	db $9a, $22, $0f, $01, $c0, $06, $eb, $06, $e0, $06, $e1, $06, $e2, $06, $eb, $01
@@ -1494,7 +1494,7 @@ JumpTable_0b_5eae:
 	dw Jump_0b_5f51
 Jump_0b_5eb4:
 	ld hl, Data_0b_5e52
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld bc, $0055
 	call CopyBytes
 	xor a
@@ -1511,7 +1511,7 @@ Jump_0b_5edc:
 	ld a, $47
 	ldh [hSFX1Request], a
 	ld hl, Data_0b_5e9c
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld bc, $000b
 	call CopyBytes
 	ld a, [wC361]
@@ -1713,7 +1713,7 @@ Call_0b_6074:
 	call ClearBGMaps
 	ld b, $a0
 	ld a, $00
-	ld hl, wC000
+	ld hl, wShadowOAM
 Jump_0b_6084:
 	ld [hli], a
 	dec b
@@ -1827,7 +1827,7 @@ Call_0b_6176:
 	ld hl, hFF97
 	ld bc, $0030
 	call ClearMemory
-	ld hl, wC100
+	ld hl, wHUDTiles
 	ld bc, $0e7f
 	call ClearMemory
 	ld hl, wD000

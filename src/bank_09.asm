@@ -42,7 +42,7 @@ Jump_09_401d:
 	ldh [hCameraX], a
 	ld a, $70
 	ldh [hCameraY], a
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], $99
 	inc hl
 	ld [hl], $d4
@@ -55,7 +55,7 @@ Jump_09_401d:
 	inc hl
 	ld [hl], $00
 	ld a, $09
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 	jr Jump_09_4096
 Jump_09_406c:
 	ld a, $07
@@ -352,7 +352,7 @@ Jump_09_43ed:
 	ld h, $00
 	ld l, a
 	ld c, $06
-	call Call_1802
+	call ShiftHLLeftToDE
 	ld hl, Data_09_7750
 	add hl, de
 	ld de, wBGPalettes
@@ -447,7 +447,7 @@ Jump_09_4497:
 	add hl, de
 	ld d, h
 	ld e, l
-	ld hl, wC000
+	ld hl, wShadowOAM
 	call Call_09_45bb
 	ld hl, wC401
 	dec [hl]
@@ -714,9 +714,9 @@ Call_09_465d:
 	ld a, $70
 	ldh [hCameraY], a
 	ld a, $01
-	ld [wC171], a
+	ld [wVRAMStripList], a
 	ld a, $09
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 	xor a
 	ld hl, wBGPalettes
 	ld [hli], a
@@ -910,12 +910,12 @@ Call_09_47ce:
 	ldh [hFFBB], a
 	ld a, $70
 	ldh [hCameraY], a
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_09_47bc
 	ld bc, $0012
 	call CopyBytes
 	ld a, $09
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 	ld a, $00
 	ld hl, wBGPalettes
 	ld [hli], a
@@ -1166,7 +1166,7 @@ Call_09_4c60:
 	add hl, bc
 	push hl
 	pop de
-	call Call_3dfb
+	call FormatNumber
 	ld hl, Data_09_507f
 	ldh a, [hFFA0]
 	sla a
@@ -1184,7 +1184,7 @@ Jump_09_4c8f:
 	inc de
 	dec b
 	jr nz, Jump_09_4c8f
-	ld de, wC34F
+	ld de, wNumberString
 	ld b, $06
 Jump_09_4c9a:
 	ld a, $04
@@ -1283,7 +1283,7 @@ Call_09_4d0c:
 	add hl, bc
 	ld c, l
 	ld b, h
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], b
 	inc hl
 	ld [hl], c
@@ -1312,7 +1312,7 @@ Call_09_4d3e:
 	add hl, bc
 	ld c, l
 	ld b, h
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], b
 	inc hl
 	ld [hl], c
@@ -1449,7 +1449,7 @@ Jump_09_514a:
 	ld [wSecondQuest], a
 Jump_09_516a:
 	ld de, wScore
-	call Call_3dfb
+	call FormatNumber
 	ld a, [wSecondQuest]
 	and a
 	jr nz, Jump_09_517a
@@ -1468,7 +1468,7 @@ Jump_09_517c:
 	add a, $d1
 	ld e, a
 	ld a, $04
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], $9a
 	inc hl
 	ld [hl], $41
@@ -1487,7 +1487,7 @@ Jump_09_517c:
 	ld [hli], a
 	ld [hl], $f4
 	inc hl
-	ld de, wC34F
+	ld de, wNumberString
 	ld b, $06
 Jump_09_51ae:
 	ld a, $04
@@ -1503,7 +1503,7 @@ Jump_09_51ae:
 	inc hl
 	ld [hl], $00
 	ld a, $09
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 	call Call_09_521a
 	ld a, $77
 	ld [wMusicRequest], a
@@ -1631,7 +1631,7 @@ Jump_09_539b:
 	ld hl, Data_09_535e
 	add hl, bc
 	ld c, [hl]
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld [hl], d
 	inc hl
 	ld [hl], e
@@ -1785,7 +1785,7 @@ Jump_09_54b8:
 	ld [wC290], a
 	ret
 Jump_09_54c7:
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], $9a
 	inc hl
 	ld [hl], $4d
@@ -2299,7 +2299,7 @@ Call_09_5cfe:
 	ld a, [wC16F]
 	ldh [hFFA3], a
 	ld hl, hFF97
-	call Call_3d54
+	call NumberToDigits
 	ld de, $9a2f
 	ld c, $06
 Jump_09_5d1d:

@@ -1459,7 +1459,7 @@ Jump_03_4aaa:
 	jr nz, Jump_03_4ab2
 	ld [wC182], a
 Jump_03_4ab2:
-	ldh [hFFC4], a
+	ldh [hLastCameraColumn], a
 	ldh [hFFB9], a
 	ldh [hFFA8], a
 	ld [wC1EE], a
@@ -2405,7 +2405,7 @@ Jump_03_5384:
 Jump_03_539f:
 	ld a, [hli]
 	push hl
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	add hl, de
 	ld [hl], a
 	pop hl

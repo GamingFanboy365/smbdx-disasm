@@ -365,7 +365,7 @@ Jump_06_422a:
 	add hl, de
 	ld de, Data_06_421a
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ret
 	db $c9
 
@@ -510,7 +510,7 @@ Jump_06_4339:
 	add hl, de
 	ld de, Data_06_4314
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ret
 Jump_06_434b:
 	ret
@@ -704,7 +704,7 @@ Call_06_4475:
 	and a
 	jr z, Jump_06_44b5
 	ld hl, Data_06_4471
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -733,7 +733,7 @@ Call_06_4475:
 Jump_06_44ab:
 	ld hl, Data_06_4461
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	pop af
 	pop hl
 	ld [hl], a
@@ -847,7 +847,7 @@ Jump_06_458e:
 	push de
 	ld hl, Data_06_4541
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	pop de
 	ld hl, wObjectYLo
 	add hl, bc
@@ -869,15 +869,15 @@ Jump_06_458e:
 	ld e, a
 	ld hl, Data_06_4541
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ret
 Jump_06_45be:
-	ldh a, [hFFC1]
+	ldh a, [hOAMIndex]
 	push af
 	xor a
-	ldh [hFFC1], a
+	ldh [hOAMIndex], a
 	ld hl, Data_06_4559
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -896,7 +896,7 @@ Jump_06_45be:
 	ld de, $0004
 	ld hl, Data_06_4559
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -915,9 +915,9 @@ Jump_06_45be:
 	ld de, $0008
 	ld hl, Data_06_4559
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	pop af
-	ldh [hFFC1], a
+	ldh [hOAMIndex], a
 	ret
 
 Call_06_4618:
@@ -1196,7 +1196,7 @@ Call_06_47ba:
 	push de
 	ld hl, Data_06_476a
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ld a, [wD2E4]
 	add a, $10
 	ldh [hFF97], a
@@ -1213,7 +1213,7 @@ Call_06_47ba:
 	pop de
 	ld hl, Data_06_478a
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ret
 Data_06_482a:
 	db $d4, $cc
@@ -1341,7 +1341,7 @@ Call_06_48d8:
 	ld a, [hl]
 	ldh [hFF99], a
 	ld hl, Data_06_48d6
-	call Call_2861
+	call DrawSpriteAt
 	ret
 
 SpawnEnemyGroup:
@@ -1498,7 +1498,7 @@ Data_06_49dc:
 Func_06_49e0:
 	call Call_06_49ea
 	ld hl, Data_06_49dc
-	call Call_27bd
+	call DrawObjectSpritePair
 	ret
 
 Call_06_49ea:
@@ -1589,7 +1589,7 @@ Jump_06_4a66:
 	sla e
 	ld hl, Data_06_4a38
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ret
 Data_06_4a79:
 	db $9a, $a8, $05, $00, $de, $00, $eb, $00, $eb, $00, $e8, $00, $eb, $9a, $ea, $02
@@ -1628,7 +1628,7 @@ Call_06_4ad1:
 	ld [hl], a
 	inc a
 	ldh [hPalettesDirty], a
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_06_4a79
 	ld bc, $0027
 	call CopyBytes
@@ -1665,7 +1665,7 @@ Jump_06_4af8:
 	inc hl
 	ld [hl], a
 	ld a, $06
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 	ret
 
 ErrorScreen:
@@ -3120,7 +3120,7 @@ Data_06_5623:
 	db $0a, $dd, $0a, $a4, $0a, $e1, $0a, $d4, $0a, $d0, $0a, $d3, $0a, $e8, $0a, $a4
 	db $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $00
 Jump_06_5672:
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_06_5623
 	ld bc, $004f
 	call CopyBytes
@@ -3168,7 +3168,7 @@ Jump_06_5713:
 	call Call_06_5382
 	ld a, $00
 	ldh [rSVBK], a
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_06_5697
 	ld bc, $004f
 	call CopyBytes
@@ -3182,7 +3182,7 @@ Jump_06_572e:
 	ld [wDA0C], a
 	ld a, $00
 	ldh [rSVBK], a
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_06_5697
 	ld bc, $004f
 	call CopyBytes
@@ -3333,7 +3333,7 @@ Jump_06_5879:
 	ld a, b
 	and a
 	jp z, Jump_06_589f
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld de, Data_06_5859
 	ld b, $20
 Jump_06_5896:
@@ -3367,7 +3367,7 @@ Jump_06_58ce:
 	ld a, b
 	and a
 	jp z, Jump_06_58f3
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld de, Data_06_58ae
 	ld b, $20
 Jump_06_58eb:
@@ -3653,7 +3653,7 @@ Jump_06_5afb:
 	and $f8
 	ldh [hFFC5], a
 	ld a, $be
-	ldh [hFFC4], a
+	ldh [hLastCameraColumn], a
 	ld hl, hFFB6
 	inc [hl]
 	ret
@@ -3672,13 +3672,13 @@ Jump_06_5b1f:
 	cp b
 	jr z, Jump_06_5b4f
 	ldh [hFFC5], a
-	ld hl, wDF01
-	ldh a, [hFFC4]
+	ld hl, wVRAMBuffer
+	ldh a, [hLastCameraColumn]
 	and $f0
 	swap a
 	or $90
 	ld [hli], a
-	ldh a, [hFFC4]
+	ldh a, [hLastCameraColumn]
 	and $0f
 	swap a
 	ld [hli], a
@@ -3689,9 +3689,9 @@ Jump_06_5b1f:
 	ld [hl], $80
 	inc hl
 	ld [hl], $00
-	ldh a, [hFFC4]
+	ldh a, [hLastCameraColumn]
 	sub $02
-	ldh [hFFC4], a
+	ldh [hLastCameraColumn], a
 Jump_06_5b4f:
 	ldh a, [hCameraY]
 	cp $d8
@@ -3814,7 +3814,7 @@ Call_06_5c52:
 Jump_06_5c5d:
 	ld de, Data_06_5c15
 Jump_06_5c60:
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld b, $00
 Jump_06_5c65:
 	ld a, [de]
@@ -3828,7 +3828,7 @@ Jump_06_5c6f:
 	ldh a, [hCameraY]
 	ld c, a
 	ld de, $0004
-	ld hl, wC000
+	ld hl, wShadowOAM
 	srl b
 	srl b
 Jump_06_5c7c:

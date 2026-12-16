@@ -46,9 +46,9 @@ Jump_11_4032:
 	inc a
 	ldh [hPalettesDirty], a
 	ld a, $0a
-	ld [wC171], a
+	ld [wVRAMStripList], a
 	ld a, $11
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 	ld a, $01
 	ldh [rIE], a
 	ld a, $87
@@ -88,7 +88,7 @@ Jump_11_409c:
 	add hl, bc
 	ld e, l
 	ld d, h
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], $9a
 	inc hl
 	ld [hl], $e8
@@ -150,7 +150,7 @@ Data_11_410c:
 	db $9b, $28, $03, $00, $f4, $00, $e7, $00, $e8, $00
 Jump_11_4136:
 	ld de, Data_11_410c
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld b, $2a
 Jump_11_413e:
 	ld a, [de]
@@ -184,7 +184,7 @@ Jump_11_4161:
 	add hl, bc
 	ld e, l
 	ld d, h
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], $9a
 	inc hl
 	ld [hl], $e8
@@ -210,7 +210,7 @@ Jump_11_417f:
 	ld [wC35B], a
 	ld a, $00
 	ldh [hFFB6], a
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Call_11_4000
 	ld bc, $0026
 	call CopyBytes
@@ -330,13 +330,13 @@ Jump_11_428b:
 	cp $03
 	jr nz, Jump_11_428b
 	ld a, $11
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 	xor a
 	ld [wC16B], a
 	ld a, $04
-	ld [wC171], a
+	ld [wVRAMStripList], a
 	ld a, $11
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 	ld a, $11
 	rst $10
 	dwb Call_07_56d9
@@ -762,7 +762,7 @@ Jump_11_45b8:
 	ld hl, Data_11_45a3
 	add hl, de
 	ld a, [hl]
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	add hl, de
 	ld [hl], a
 	inc e
@@ -778,11 +778,11 @@ Jump_11_45b8:
 	ld b, [hl]
 	inc hl
 	ld c, [hl]
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], b
 	inc hl
 	ld [hl], c
-	ld hl, wDF00
+	ld hl, wVRAMBufferSize
 	ld a, [hl]
 	add a, $0b
 	ld [hl], a
@@ -806,14 +806,14 @@ Call_11_45fd:
 	ld h, b
 	ld e, $00
 	push hl
-	ld hl, wDF00
+	ld hl, wVRAMBufferSize
 	ld c, [hl]
 	ld b, $00
 	pop hl
 Jump_11_4618:
 	ld a, [hli]
 	push hl
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	add hl, bc
 	ld [hl], a
 	pop hl
@@ -822,7 +822,7 @@ Jump_11_4618:
 	ld a, e
 	cp $06
 	jr nz, Jump_11_4618
-	ld hl, wDF00
+	ld hl, wVRAMBufferSize
 	ld a, [hl]
 	add a, $05
 	ld [hl], a
@@ -853,7 +853,7 @@ Call_11_464e:
 	add a, c
 	add a, $62
 	ld c, a
-	ld hl, wDF00
+	ld hl, wVRAMBufferSize
 	ld e, [hl]
 	inc e
 	ld d, $00
@@ -875,7 +875,7 @@ Jump_11_466f:
 	dec b
 	jr nz, Jump_11_466f
 	ld [hl], $00
-	ld hl, wDF00
+	ld hl, wVRAMBufferSize
 	ld a, [hl]
 	add a, $0b
 	ld [hl], a
@@ -917,7 +917,7 @@ Jump_11_469c:
 	add a, $62
 	ld c, a
 	push de
-	ld hl, wDF00
+	ld hl, wVRAMBufferSize
 	ld e, [hl]
 	inc e
 	ld d, $00
@@ -943,7 +943,7 @@ Jump_11_469c:
 	ld [hl], e
 	inc hl
 	ld [hl], $00
-	ld hl, wDF00
+	ld hl, wVRAMBufferSize
 	ld a, [hl]
 	add a, $0b
 	ld [hl], a
@@ -982,7 +982,7 @@ Jump_11_478c:
 	ld a, $44
 	ldh [hSFX1Request], a
 	ld a, $08
-	ld [wC171], a
+	ld [wVRAMStripList], a
 	xor a
 	ld [wC1B6], a
 	ld a, $08
@@ -1063,13 +1063,13 @@ Jump_11_4824:
 	and a
 	jr nz, Jump_11_4841
 	ld a, $05
-	ld [wC171], a
+	ld [wVRAMStripList], a
 	ld a, $02
 	ldh [hFFB6], a
 	ret
 Jump_11_4841:
 	ld a, $06
-	ld [wC171], a
+	ld [wVRAMStripList], a
 	ld a, $06
 	ldh [hFFB6], a
 	ret
@@ -1107,7 +1107,7 @@ Jump_11_485e:
 	jr Jump_11_4890
 Jump_11_4887:
 	ld a, $07
-	ld [wC171], a
+	ld [wVRAMStripList], a
 	xor a
 	ld [wC1B6], a
 Jump_11_4890:
@@ -1126,7 +1126,7 @@ Jump_11_48a2:
 	ret z
 	ld a, $63
 	ldh [hSFX1Request], a
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_11_46ea
 	ld bc, $0020
 	call CopyBytes
@@ -1206,7 +1206,7 @@ Jump_11_492b:
 	ld a, $44
 	ldh [hSFX1Request], a
 	ld a, $07
-	ld [wC171], a
+	ld [wVRAMStripList], a
 	ld a, $a0
 	ldh [hPlayerY], a
 	ld a, $04
@@ -1275,7 +1275,7 @@ Jump_11_49bc:
 	ld a, $04
 	ldh [hFFB6], a
 	ld a, $05
-	ld [wC171], a
+	ld [wVRAMStripList], a
 Jump_11_49c9:
 	ld a, $00
 	ld [wC1C2], a
@@ -1318,7 +1318,7 @@ Jump_11_4a10:
 	ld a, $06
 	ldh [hFFB6], a
 	ld a, $06
-	ld [wC171], a
+	ld [wVRAMStripList], a
 Jump_11_4a1d:
 	ld a, $00
 	ld [wC1C2], a
@@ -1354,7 +1354,7 @@ Jump_11_4a27:
 Jump_11_4a5a:
 	ld a, $63
 	ldh [hSFX1Request], a
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_11_46e5
 	ld bc, $0025
 	call CopyBytes
@@ -1386,7 +1386,7 @@ Call_11_4a92:
 	jr z, Jump_11_4abc
 	ld a, $47
 	ldh [hSFX1Request], a
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_11_4702
 	ld bc, $0008
 	call CopyBytes
@@ -1407,7 +1407,7 @@ Call_11_4abd:
 	jr z, Jump_11_4ae7
 	ld a, $47
 	ldh [hSFX1Request], a
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_11_4702
 	ld bc, $0008
 	call CopyBytes
@@ -1480,7 +1480,7 @@ Jump_11_4b3f:
 	ldh [hCameraY], a
 	cp $71
 	jr nc, Jump_11_4b5f
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_11_46ea
 	ld bc, $0020
 	call CopyBytes
@@ -1532,7 +1532,7 @@ Jump_11_4bb0:
 	and a
 	jr z, Jump_11_4bbb
 	ld a, $11
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 Jump_11_4bbb:
 	xor a
 	ld [wC410], a
@@ -1593,7 +1593,7 @@ Call_11_4c39:
 	inc hl
 	ld e, [hl]
 	push de
-	ld hl, wDF00
+	ld hl, wVRAMBufferSize
 	ld e, [hl]
 	inc e
 	ld d, $00
@@ -1649,7 +1649,7 @@ Jump_11_4c67:
 	ldh [hFF99], a
 	jr nz, Jump_11_4c4f
 	ld [hl], $00
-	ld hl, wDF00
+	ld hl, wVRAMBufferSize
 	ld a, [hl]
 	add a, $1b
 	ld [hl], a
@@ -1818,14 +1818,14 @@ Call_11_4dcc:
 	ld b, a
 	ld a, $0f
 	add a, b
-	ld [wC171], a
+	ld [wVRAMStripList], a
 	ld a, [wGameMode]
 	ld c, a
 	ld b, $00
 	ld hl, Data_11_4cb1
 	add hl, bc
 	ld a, [hl]
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld [hli], a
 	ld [hl], $11
 	inc hl
@@ -1846,7 +1846,7 @@ Call_11_4dcc:
 	ld b, a
 	ld a, $0c
 	add a, b
-	ld [wC171], a
+	ld [wVRAMStripList], a
 	ld a, $47
 	ldh [hSFX1Request], a
 	ldh a, [hJoypadPressed]
@@ -1887,7 +1887,7 @@ Call_11_4e3e:
 	ld hl, Data_11_4cb4
 	add hl, bc
 	ld a, [hl]
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld [hl], $6a
 	inc hl
 	ld [hli], a
@@ -1976,7 +1976,7 @@ Call_11_4ecf:
 	ld hl, Data_11_4cb7
 	add hl, bc
 	ld a, [hl]
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld [hl], $55
 	inc hl
 	ld [hli], a
@@ -2054,7 +2054,7 @@ Jump_11_4f60:
 	jr Jump_11_4f87
 Jump_11_4f65:
 	ld hl, Data_11_4ca1
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld bc, $0010
 	call CopyBytes
 	ld a, [wGameMode]
@@ -2241,11 +2241,11 @@ Jump_11_533d:
 	jr z, Jump_11_535f
 	call Call_11_5470
 	ld a, $11
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 Jump_11_535f:
 	call Call_11_5412
 	ld a, $11
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 	ld a, [wC35D]
 	cp $88
 	jr nc, Jump_11_5383
@@ -2263,7 +2263,7 @@ Jump_11_537c:
 Jump_11_5383:
 	ld de, Data_11_580d
 	call Call_11_54b6
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], $9b
 	inc hl
 	ld [hl], $f2
@@ -2336,15 +2336,15 @@ Jump_11_5411:
 
 Call_11_5412:
 	ld de, wC1A4
-	call Call_3dfb
-	ld hl, wDF01
+	call FormatNumber
+	ld hl, wVRAMBuffer
 	ld [hl], $9b
 	inc hl
 	ld [hl], $cc
 	inc hl
 	ld [hl], $07
 	inc hl
-	ld de, wC34F
+	ld de, wNumberString
 	ld b, $06
 Jump_11_5429:
 	xor a
@@ -2418,7 +2418,7 @@ Call_11_5470:
 	xor a
 	ldh [hFF97], a
 Jump_11_5485:
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], $9b
 	inc hl
 	ld [hl], $e1
@@ -2660,7 +2660,7 @@ Call_11_55fd:
 	add hl, de
 	ld e, l
 	ld d, h
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], d
 	inc hl
 	ld [hl], e
@@ -3332,7 +3332,7 @@ Jump_11_5aef:
 	add hl, bc
 	ld c, l
 	ld b, h
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld a, $02
 	ldh [hFF98], a
 Jump_11_5b21:
@@ -3527,7 +3527,7 @@ Jump_11_5dc7:
 Jump_11_5dcc:
 	ld hl, Data_11_5ccb
 Jump_11_5dcf:
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld bc, $000b
 	call CopyBytes
 Jump_11_5dd8:
@@ -3578,7 +3578,7 @@ Jump_11_5e1d:
 	jr z, Jump_11_5e3b
 	ld d, $fd
 Jump_11_5e3b:
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], $9a
 	inc hl
 	ld [hl], $03
@@ -3637,9 +3637,9 @@ Jump_11_5e87:
 	ld a, [hl]
 	ld [wC1A0], a
 	ld de, wC18A
-	call Call_3dfb
+	call FormatNumber
 	ld hl, wDF1B
-	ld de, wC34F
+	ld de, wNumberString
 	ld b, $06
 Jump_11_5eaf:
 	ld a, [de]
@@ -3649,7 +3649,7 @@ Jump_11_5eaf:
 	dec b
 	jr nz, Jump_11_5eaf
 	ld de, wC19E
-	call Call_3dfb
+	call FormatNumber
 	ld hl, wDF2B
 	ld de, wC351
 	ld b, $04
@@ -3664,7 +3664,7 @@ Jump_11_5ec4:
 	inc [hl]
 	ret
 Jump_11_5ed0:
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld de, Data_11_5bb4
 	ld b, $1f
 Jump_11_5ed8:
@@ -3724,14 +3724,14 @@ Jump_11_5f2e:
 	ld a, [wC1B7]
 	cp $01
 	jp nz, Jump_11_5f45
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_11_5c00
 	ld bc, $0010
 	call CopyBytes
 	jp Jump_11_5fda
 Jump_11_5f45:
 	ld hl, Data_11_5bd3
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld bc, $002d
 	call CopyBytes
 	ld de, wC1A9
@@ -3743,7 +3743,7 @@ Jump_11_5f5c:
 	ldh a, [hObjectScreen]
 	ld c, a
 	ld b, $00
-	ld hl, wDF00
+	ld hl, wVRAMBufferSize
 	add hl, bc
 	ld a, [de]
 	ld c, a
@@ -3843,7 +3843,7 @@ Jump_11_5fdf:
 	ld a, [wLevel]
 	and $03
 	ld b, a
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 Jump_11_5ffb:
 	ld a, b
 	and a
@@ -4621,7 +4621,7 @@ Call_11_6673:
 	ld a, [hl]
 	ld e, a
 	ld c, $28
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld b, $02
 Jump_11_668b:
 	ld [hl], d
@@ -4833,7 +4833,7 @@ JumpTable_11_6915:
 	dw Jump_11_6c94
 Jump_11_6951:
 	ld hl, Data_11_6702
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld bc, $003c
 	call CopyBytes
 	ld a, [wLevel]
@@ -4851,7 +4851,7 @@ Jump_11_6969:
 	ret
 Jump_11_6977:
 	ld hl, Data_11_673e
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld bc, $003c
 	call CopyBytes
 	ld a, [wLevel]
@@ -4869,7 +4869,7 @@ Jump_11_698f:
 	ret
 Jump_11_699d:
 	ld hl, Data_11_677a
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld bc, $000e
 	call CopyBytes
 	ld a, [wC188]
@@ -4922,7 +4922,7 @@ Jump_11_69e2:
 	or $80
 	ld [wC197], a
 Jump_11_6a00:
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], $9b
 	inc hl
 	ld [hl], $69
@@ -4959,7 +4959,7 @@ Jump_11_6a34:
 	ld a, [wC188]
 	cp $05
 	jr c, Jump_11_6a5d
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_11_66d5
 	ld bc, $000f
 	call CopyBytes
@@ -4979,7 +4979,7 @@ Jump_11_6a5d:
 	ret
 Jump_11_6a63:
 	ld hl, Data_11_6788
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld bc, $003c
 	call CopyBytes
 	ld a, [wLevel]
@@ -4997,13 +4997,13 @@ Jump_11_6a7b:
 	ret
 Jump_11_6a89:
 	ld hl, Data_11_67c4
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld bc, $0012
 	call CopyBytes
 	ld de, wScore
-	call Call_3dfb
+	call FormatNumber
 	ld hl, wDF04
-	ld de, wC34F
+	ld de, wNumberString
 	ld b, $06
 Jump_11_6aa3:
 	ld [hl], $01
@@ -5042,14 +5042,14 @@ Jump_11_6ad0:
 	ld [wC18B], a
 	ld a, [wC17C]
 	ld [wC18C], a
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], $9b
 	inc hl
 	ld [hl], $a7
 	inc hl
 	ld [hl], $06
 	inc hl
-	ld de, wC34F
+	ld de, wNumberString
 	ld b, $06
 Jump_11_6af3:
 	ld [hl], $00
@@ -5116,7 +5116,7 @@ Jump_11_6b58:
 	ld [wC168], a
 	ret
 Jump_11_6b63:
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_11_66e4
 	ld bc, $000f
 	call CopyBytes
@@ -5246,7 +5246,7 @@ Jump_11_6c3a:
 	ldh [hGameState], a
 	ret
 Jump_11_6c47:
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_11_66f3
 	ld bc, $000f
 	call CopyBytes
@@ -5308,7 +5308,7 @@ Jump_11_6cb0:
 Jump_11_6cbe:
 	ld hl, Data_11_67d6
 Jump_11_6cc1:
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld bc, $003c
 	call CopyBytes
 	ld a, $30
@@ -5505,7 +5505,7 @@ Jump_11_6e11:
 	inc hl
 	ld h, [hl]
 	ld l, c
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld bc, $000f
 	call CopyBytes
 Jump_11_6e27:
@@ -5610,12 +5610,12 @@ LoadLevelSelect:
 	ldh [hFFA6], a
 	ld a, $70
 	ldh [hCameraY], a
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_11_6ea0
 	ld bc, $001b
 	call CopyBytes
 	ld a, $11
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 	ld a, $03
 	ldh [rIE], a
 	ld a, $87
@@ -5659,7 +5659,7 @@ Jump_11_6f4f:
 	ld a, $33
 	ld [wArea], a
 Jump_11_6f5f:
-	ld de, wDF01
+	ld de, wVRAMBuffer
 	ld hl, Data_11_6eb1
 	ld bc, $000a
 	call CopyBytes

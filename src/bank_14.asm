@@ -116,7 +116,7 @@ Jump_14_4118:
 	ld [wCopyBank], a
 	ld hl, Data_14_5800
 	ld a, $14
-	call Call_1570
+	call ExpandScreenTilemap
 	ld a, $14
 	ld b, $14
 	ld de, Data_14_4037
@@ -267,7 +267,7 @@ Jump_14_4282:
 	ld a, $47
 	ldh [hSFX1Request], a
 Jump_14_4286:
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld a, [wC41D]
 	ld c, a
 	sla a
@@ -630,7 +630,7 @@ Jump_14_464e:
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
-	ld de, wC000
+	ld de, wShadowOAM
 	ld c, $0c
 Jump_14_467c:
 	ldh a, [hFF97]
@@ -840,7 +840,7 @@ Jump_14_4921:
 	ld d, a
 	ld hl, wD1A1
 	ld a, $14
-	call Call_1596
+	call CopyTileBlock18x4
 	pop de
 	pop bc
 	ld hl, Data_14_48b8
@@ -853,7 +853,7 @@ Jump_14_4921:
 	ld d, a
 	ld hl, wD3E1
 	ld a, $14
-	call Call_1596
+	call CopyTileBlock18x4
 	ld a, $01
 	ldh [rVBK], a
 	ld hl, wD240
@@ -992,7 +992,7 @@ Jump_14_4b37:
 	ld [wC4E8], a
 	call Call_14_4189
 Jump_14_4b4f:
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld de, Data_14_4b13
 	ld c, $09
 	ld a, [wC4E6]
@@ -1098,7 +1098,7 @@ Jump_14_50c7:
 	call Call_10a9
 	call Call_14_4189
 Jump_14_50d8:
-	ld de, wC000
+	ld de, wShadowOAM
 	ld a, $28
 	ld [de], a
 	inc de
@@ -1260,7 +1260,7 @@ Jump_14_5262:
 	ld l, c
 	ld h, b
 	ld a, $14
-	call Call_1570
+	call ExpandScreenTilemap
 	ld a, $01
 	ld [wC423], a
 	ld a, $00
@@ -1323,7 +1323,7 @@ Jump_14_52ed:
 
 Call_14_5306:
 	ld hl, Data_14_504d
-	ld de, wC000
+	ld de, wShadowOAM
 	ld b, $1a
 	jp Jump_14_5100
 
@@ -1384,7 +1384,7 @@ Jump_14_5667:
 	ld a, $14
 	ld [wCopyBank], a
 	ld a, $14
-	call Call_1570
+	call ExpandScreenTilemap
 	ld a, $01
 	ldh [rVBK], a
 	ld de, $9800
@@ -1907,7 +1907,7 @@ Jump_14_5ae1:
 	swap a
 	add a, $3a
 	sub e
-	ld [wC000], a
+	ld [wShadowOAM], a
 	ld [wC004], a
 	ld [wC008], a
 	ld [wC00C], a
@@ -2906,14 +2906,14 @@ Call_14_614d:
 	ld a, [wD905]
 	ldh [hFFA5], a
 	ld hl, hFF97
-	call Call_3d54
+	call NumberToDigits
 	ld c, $00
 	ldh a, [hFF99]
 	and $0f
 	jr nz, Jump_14_616e
 	inc c
 Jump_14_616e:
-	ld de, wDF00
+	ld de, wVRAMBufferSize
 	call Call_14_6129
 	ldh a, [hFF9A]
 	and $0f
@@ -2941,7 +2941,7 @@ Jump_14_618a:
 	inc a
 	ldh [hFFA5], a
 	ld hl, hFF97
-	call Call_3d54
+	call NumberToDigits
 	ld c, $00
 	ldh a, [hFF9B]
 	and $0f
@@ -2962,7 +2962,7 @@ Data_14_61c0:
 	ld a, [wD908]
 	ldh [hFFA5], a
 	ld hl, hFF97
-	call Call_3d54
+	call NumberToDigits
 	ld c, $00
 	ldh a, [hFF9B]
 	and $0f
@@ -3413,7 +3413,7 @@ Jump_14_67eb:
 	cp $13
 	jr c, Jump_14_6818
 	ld a, $34
-	ld [wC000], a
+	ld [wShadowOAM], a
 	ld [wC004], a
 	ld a, $3e
 	ld [wC001], a
@@ -3429,7 +3429,7 @@ Jump_14_67eb:
 	ret
 Jump_14_6818:
 	ld a, $30
-	ld [wC000], a
+	ld [wShadowOAM], a
 	ld [wC004], a
 	ld a, $10
 	ld [wC001], a
@@ -4336,7 +4336,7 @@ Jump_14_6fa9:
 	push de
 	call Call_14_7053
 	ld de, wD922
-	call Call_3dfb
+	call FormatNumber
 	pop de
 	pop hl
 	call Call_14_70d3
@@ -4494,7 +4494,7 @@ Call_14_7053:
 Call_14_70d3:
 	ld a, $06
 	ldh [hFF9F], a
-	ld bc, wC34F
+	ld bc, wNumberString
 Jump_14_70da:
 	ld a, [bc]
 	ld [hli], a
@@ -4530,7 +4530,7 @@ Jump_14_7103:
 	ld a, [wD92A]
 	and a
 	ret nz
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld a, $18
 	ld [hli], a
 	ld b, $23
@@ -4677,7 +4677,7 @@ Jump_14_71e0:
 	ret
 
 Call_14_71fa:
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld a, [wD928]
 	sla a
 	sla a
@@ -4767,7 +4767,7 @@ Jump_14_724f:
 	ld [wCopyBank], a
 	ld hl, Data_14_5800
 	ld a, $14
-	call Call_1570
+	call ExpandScreenTilemap
 	ld hl, wD014
 	ld b, $12
 	ld a, $f4
@@ -4948,9 +4948,9 @@ Jump_14_73ff:
 Call_14_741a:
 	call Call_14_7457
 	ld de, wC1A1
-	call Call_3dfb
+	call FormatNumber
 	ld hl, wD20C
-	ld de, wC34F
+	ld de, wNumberString
 	ld b, $06
 Jump_14_742b:
 	ld a, [de]

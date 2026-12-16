@@ -100,7 +100,7 @@
 00:c1a8 wGameMode             ; main-menu mode picked (2 = VS Game, 7 = You vs Boo; VS courses have an extra header byte)
 00:c283 wChallengeMode
 00:d2fa wWarpRecords          ; 4 records x 4 bytes from the area header
-00:ffa2 hObjectScreen         ; screen being drawn
+00:ffa2 hObjectScreen         ; screen being drawn (level loader); other code reuses it as scratch
 00:ffc2 hAreaFlags            ; area header byte 2: start row << 4 | area type
 00:c1c1 wPlayerState          ; 0 on ground, 1 in the air, 2 free movement (unused debug mode)
 00:c1ca wPlayerX              ; 16-bit, pixels from the left edge of the area
@@ -339,3 +339,54 @@
 00:0ff6 CheckSaveFile         ; a = file: compare its sum with the stored checksum at +$19
 1d:4006 SoundEngineFrame      ; start new music/sound requests, then update the channels
 00:de68 wMusicRequest         ; music id to start; checked with the sound-effect queues
+
+; --- sprites ------------------------------------------------------------------
+00:c000 wShadowOAM            ; copied to OAM by DMA
+00:ffc1 hOAMIndex             ; offset of the next free entry in wShadowOAM
+00:28fd NextOAMSlot           ; advance hOAMIndex (wraps past the entries kept for the player)
+00:27bd DrawObjectSpritePair  ; bc = slot, hl = tile, attr, tile, attr: two sprites side by side
+00:2769 DrawSpritePairAt      ; like DrawObjectSpritePair, at an area position the caller puts in HRAM
+00:2893 DrawObjectSprite      ; bc = slot, hl = tile, attr: one sprite
+00:2861 DrawSpriteAt          ; hl = tile, attr, at an area position the caller puts in HRAM
+00:2879 DrawSpriteAtScreenY   ; DrawSpriteAt with the Y position already on screen
+
+; --- tile strips (VRAM update lists) -------------------------------------------
+; A strip list is records of: VRAM address (high, low), mode << 6 | length, data;
+; a high byte of 0 ends it. Modes: 0 = row of (attribute, tile) pairs, 1 = row of
+; one (attribute, tile), 2 = column of pairs, 3 = column of one pair. Rows wrap
+; within the 32-tile line.
+00:144a VRAMStripLists        ; pointer, bank per list; list 0 is wVRAMBuffer
+00:c171 wVRAMStripList        ; which list DrawVRAMStrips draws
+00:df00 wVRAMBufferSize       ; bytes queued in wVRAMBuffer
+00:df01 wVRAMBuffer           ; strip list built at run time
+00:14aa DrawVRAMStrips        ; draw list wVRAMStripList; empties wVRAMBuffer when it was list 0
+00:1480 DrawVRAMStripsThenBankswitch ; DrawVRAMStrips, then switch to bank a
+00:14cd DrawVRAMStrip         ; hl = VRAM, a = mode << 6 | length, de = data
+00:1570 ExpandScreenTilemap   ; copy 36 rows of 20 bytes from wCopyBank:hl to 32-byte rows at wD000
+00:1596 CopyTileBlock18x4     ; copy 4 rows of 18 bytes from wCopyBank:de to 32-byte rows at hl
+
+; --- object vs. blocks ---------------------------------------------------------
+00:1ab3 BlockCollisionTypes   ; collision class per block id
+00:1cc0 GetBlockCollision     ; a = y, hFF9B = column, hFF9C = screen: look up the area block map (WRAM 6/7)
+00:1bcf CheckObjectFloor      ; test two points under object bc; on landing snap it to the block and stop its fall
+00:1c71 CheckObjectPoint      ; carry if the block at object bc + (hFFA3, hFFA4) is solid
+00:d1ef wObjectOnGround       ; per slot: 0 in the air, 1 just landed, 2 still standing (CheckObjectFloor)
+
+; --- numbers -----------------------------------------------------------------
+00:3d54 NumberToDigits        ; 24-bit number in hFFA3..hFFA5 -> 6 digit tiles ($d0 = 0) at hl
+00:3dfb FormatNumber          ; 3-byte number at de -> wNumberString, leading zeros blank
+00:c34f wNumberString         ; 6 digit tiles
+
+; --- more home helpers ----------------------------------------------------------
+00:2fef ComparePlayerXToObject ; carry if the player is left of object bc
+00:3000 TurnObjectTowardPlayer ; set object bc's facing and X speed sign toward the player
+00:d195 wObjectFacing         ; per slot: 1 = right
+00:1802 ShiftHLLeftToDE       ; de = hl << c (bits leaving h are lost)
+00:036b LoadAreaTypeTiles     ; 3 tiles at $8800: one set underground and in castles, another elsewhere
+00:3643 CheckCameraColumn     ; when the camera reaches a new 8-pixel column, pick the block column to draw
+00:ffc4 hLastCameraColumn     ; 16-bit (high byte first): camera X & $fff8 when last checked
+00:3a80 InitHUD               ; copy the status-bar row for normal, Challenge or VS play to wHUDTiles
+00:3a20 HUDTilesNormal
+00:3a40 HUDTilesChallenge
+00:3a60 HUDTilesVS
+00:c100 wHUDTiles             ; 32 tiles: the status-bar row

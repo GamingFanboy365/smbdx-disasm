@@ -144,7 +144,7 @@ Jump_13_65cc:
 	jr nz, Jump_13_661b
 	call Call_13_6a67
 	ld a, $13
-	call Call_1480
+	call DrawVRAMStripsThenBankswitch
 	jr Jump_13_661b
 Jump_13_65e4:
 	ld a, [wC36A]
@@ -220,7 +220,7 @@ Jump_13_665a:
 	ld [wObjectXHi], a
 	ld [wD177], a
 	ld [wD0D2], a
-	ld [wD195], a
+	ld [wObjectFacing], a
 	ld [wD096], a
 	inc a
 	ld [wD11D], a
@@ -407,12 +407,12 @@ Jump_13_67bb:
 	ret
 
 Call_13_67d0:
-	ld a, [wDF00]
+	ld a, [wVRAMBufferSize]
 	ld e, a
 	ld d, $00
 	ld c, e
 	ld b, d
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	add hl, de
 	ld e, $00
 Jump_13_67de:
@@ -429,12 +429,12 @@ Jump_13_67de:
 	jr Jump_13_680a
 
 Call_13_67ee:
-	ld a, [wDF00]
+	ld a, [wVRAMBufferSize]
 	ld e, a
 	ld d, $00
 	ld c, e
 	ld b, d
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	add hl, de
 	ld e, $00
 Jump_13_67fc:
@@ -450,7 +450,7 @@ Jump_13_67fc:
 	jr nz, Jump_13_67fc
 Jump_13_680a:
 	dec a
-	ld [wDF00], a
+	ld [wVRAMBufferSize], a
 	ld a, [wC38B]
 	call Call_13_6829
 	ld a, d
@@ -712,7 +712,7 @@ Jump_13_69c0:
 	ld a, $10
 	ld [wObjectXSpeed], a
 	ld a, $01
-	ld [wD195], a
+	ld [wObjectFacing], a
 	ld bc, $0000
 	call ApplyObjectXSpeed
 	ld hl, wObjectXLo
@@ -721,7 +721,7 @@ Jump_13_69c0:
 	jr c, Jump_13_69f8
 	ld [hl], $c0
 	xor a
-	ld [wD195], a
+	ld [wObjectFacing], a
 	ld a, $06
 	ld [wD177], a
 	ld a, $e0
@@ -758,7 +758,7 @@ Jump_13_6a18:
 	ld a, $10
 	ld [wObjectXSpeed], a
 	ld a, $01
-	ld [wD195], a
+	ld [wObjectFacing], a
 	ld bc, $0000
 	call ApplyObjectXSpeed
 	ld hl, wObjectXHi
@@ -785,7 +785,7 @@ Jump_13_6a6a:
 	ld hl, Data_13_6a40
 	add hl, de
 	ld a, [hl]
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	add hl, de
 	ld [hl], a
 	inc de

@@ -106,7 +106,7 @@ Jump_15_426e:
 	inc hl
 	ld d, [hl]
 Jump_15_427d:
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld a, [wC178]
 	ld c, a
 	ld b, $10
@@ -644,7 +644,7 @@ Jump_15_50db:
 	ld a, [wC419]
 	swap a
 	add a, $48
-	ld [wC000], a
+	ld [wShadowOAM], a
 	add a, $10
 	ld [wC004], a
 	ld a, [wC41A]
@@ -1411,7 +1411,7 @@ Jump_15_572b:
 	ld a, [wC435]
 	ld [wCopyBank], a
 	ld a, $15
-	call Call_1570
+	call ExpandScreenTilemap
 	ld a, l
 	ld [wC433], a
 	ld a, h
@@ -1437,7 +1437,7 @@ Jump_15_5759:
 	ld a, [wC435]
 	ld [wCopyBank], a
 	ld a, $15
-	call Call_1570
+	call ExpandScreenTilemap
 	ld a, l
 	ld [wC433], a
 	ld a, h
@@ -1456,7 +1456,7 @@ Call_15_5779:
 	ld a, [wC435]
 	ld [wCopyBank], a
 	ld a, $15
-	call Call_1570
+	call ExpandScreenTilemap
 	ld a, l
 	ld [wC433], a
 	ld a, h
@@ -2000,7 +2000,7 @@ Call_15_5bb5:
 	ld [wC40D], a
 Jump_15_5bbf:
 	ld de, Data_15_5ba0
-	ld hl, wC000
+	ld hl, wShadowOAM
 Jump_15_5bc5:
 	ld a, [de]
 	cp $ff
@@ -2045,7 +2045,7 @@ Jump_15_5bfb:
 	ret
 Jump_15_5c1c:
 	ld de, Data_15_5bd6
-	ld hl, wC000
+	ld hl, wShadowOAM
 Jump_15_5c22:
 	ld a, [de]
 	cp $ff
@@ -2123,7 +2123,7 @@ Jump_15_5ce9:
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-	ld hl, wC000
+	ld hl, wShadowOAM
 Jump_15_5cfc:
 	ld a, [de]
 	cp $ff
@@ -3392,7 +3392,7 @@ Jump_15_6937:
 	ld a, $02
 	ldh [hFF97], a
 	ld bc, Data_15_67ed
-	ld hl, wC000
+	ld hl, wShadowOAM
 Jump_15_6954:
 	ld a, [bc]
 	add a, e
@@ -4327,7 +4327,7 @@ Jump_15_7191:
 	ld l, e
 	ld h, d
 	ld a, $15
-	call Call_1570
+	call ExpandScreenTilemap
 	ld a, l
 	ld [wC433], a
 	ld a, h
@@ -4360,7 +4360,7 @@ Jump_15_7201:
 	ld h, [hl]
 	ld l, a
 	ld a, $15
-	jp Call_1570
+	jp ExpandScreenTilemap
 Data_15_721a:
 	db $00, $40, $37, $d0, $42, $37, $a0, $45, $37, $70, $48, $37, $40, $4b, $37, $10
 	db $4e, $37, $e0, $50, $37, $b0, $53, $37, $80, $56, $37, $50, $59, $37
@@ -4392,7 +4392,7 @@ Jump_15_7238:
 	ld l, e
 	ld h, d
 	ld a, $15
-	jp Call_1570
+	jp ExpandScreenTilemap
 Data_15_726e:
 	db $90, $64, $3f, $60, $67, $3f, $30, $6a, $3f, $00, $6d, $3f, $d0, $6f, $3f, $a0
 	db $72, $3f, $70, $75, $3f, $40, $78, $3f
@@ -4424,7 +4424,7 @@ Jump_15_7286:
 	ld l, e
 	ld h, d
 	ld a, $15
-	jp Call_1570
+	jp ExpandScreenTilemap
 Data_15_72bc:
 	db $60, $67, $37, $a0, $72, $37, $00, $52, $35, $a0, $57, $35
 Data_15_72c8:
@@ -4466,7 +4466,7 @@ Jump_15_72d0:
 	ld l, e
 	ld h, d
 	ld a, $15
-	call Call_1570
+	call ExpandScreenTilemap
 	ld a, l
 	ld [wC433], a
 	ld a, h
@@ -4505,7 +4505,7 @@ Jump_15_7367:
 	ld l, e
 	ld h, d
 	ld a, $15
-	jp Call_1570
+	jp ExpandScreenTilemap
 Data_15_7384:
 	db $20, $5c, $37, $f0, $5e, $37, $c0, $61, $37, $90, $64, $37
 Jump_15_7390:
@@ -4528,7 +4528,7 @@ Jump_15_7390:
 	ld l, e
 	ld h, d
 	ld a, $15
-	jp Call_1570
+	jp ExpandScreenTilemap
 
 Call_15_73b2:
 	ld a, [wC500]
@@ -4650,7 +4650,7 @@ Jump_15_74a0:
 	and $20
 	ret nz
 	ld hl, Data_15_747b
-	ld de, wC000
+	ld de, wShadowOAM
 	ld c, $02
 Jump_15_74b2:
 	ld a, [hli]

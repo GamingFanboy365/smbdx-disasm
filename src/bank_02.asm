@@ -136,7 +136,7 @@ Jump_02_40d5:
 	ret
 
 Call_02_40d6:
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, de
 	ld a, [hl]
 	jr nz, Jump_02_4127
@@ -442,7 +442,7 @@ Jump_02_42d6:
 	ldh [hFFA3], a
 	ld a, $04
 	ldh [hFFA4], a
-	call Call_1c71
+	call CheckObjectPoint
 	jr nc, Jump_02_432a
 Jump_02_42ec:
 	ld a, $01
@@ -485,7 +485,7 @@ Jump_02_431c:
 	ldh [hSFX1Request], a
 	ret
 Jump_02_432a:
-	call Call_1bcf
+	call CheckObjectFloor
 	ldh a, [hFFA5]
 	and $01
 	jr z, Jump_02_434a
@@ -595,7 +595,7 @@ Jump_02_43c0:
 	ret nz
 	ld hl, Data_02_437b
 	add hl, de
-	call Call_2861
+	call DrawSpriteAt
 	ret
 Data_02_43e3:
 	db $20, $06, $20, $26, $1e, $06, $1e, $26, $1c, $06, $1c, $26
@@ -612,7 +612,7 @@ Call_02_43ef:
 	ld d, $00
 	ld hl, Data_02_43e3
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 Jump_02_4406:
 	ret
 Data_02_4407:
@@ -680,7 +680,7 @@ Jump_02_444e:
 	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $e0
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, de
 	ld a, [wC366]
 	ld [hl], a
@@ -866,7 +866,7 @@ Jump_02_45d4:
 Jump_02_45d7:
 	ld hl, Data_02_44e7
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ret
 
 Call_02_45df:
@@ -1291,7 +1291,7 @@ Jump_02_487f:
 	add hl, de
 	ld de, Data_02_47f7
 	add hl, de
-	call Call_2893
+	call DrawObjectSprite
 	ret
 	db $cd, $6b, $48, $df
 Data_02_48a3:
@@ -1307,7 +1307,7 @@ Call_02_48b5:
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF9C], a
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF9D], a
@@ -1522,7 +1522,7 @@ Jump_02_4a3d:
 Jump_02_4a61:
 	ld hl, Data_02_49e5
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 Jump_02_4a68:
 	ret
 
@@ -1564,7 +1564,7 @@ Jump_02_4acd:
 	sla a
 	ld e, a
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ret
 Data_02_4adb:
 	db $f0, $10, $00, $00, $ef, $11, $f0, $10, $f0, $10, $f0, $10, $00, $00
@@ -1728,7 +1728,7 @@ Jump_02_4bde:
 	ld a, [hl]
 	bit 7, a
 	jr nz, Jump_02_4bf6
-	call Call_1bcf
+	call CheckObjectFloor
 	ldh a, [hFFA5]
 	and $03
 	jr z, Jump_02_4bf6
@@ -1758,7 +1758,7 @@ Jump_02_4c15:
 	ldh [hFFA3], a
 	ld a, $0c
 	ldh [hFFA4], a
-	call Call_1c71
+	call CheckObjectPoint
 	jr nc, Jump_02_4c2a
 	ld hl, wObjectXSpeed
 	add hl, bc
@@ -1807,7 +1807,7 @@ Jump_02_4c62:
 	ldh [hFFA3], a
 	ld a, $08
 	ldh [hFFA4], a
-	call Call_1c71
+	call CheckObjectPoint
 	jr nc, Jump_02_4c77
 	ld hl, wObjectXSpeed
 	add hl, bc
@@ -1816,7 +1816,7 @@ Jump_02_4c62:
 	inc a
 	ld [hl], a
 Jump_02_4c77:
-	call Call_1bcf
+	call CheckObjectFloor
 	ldh a, [hFFA5]
 	and $03
 	jr z, Jump_02_4c86
@@ -2308,7 +2308,7 @@ Jump_02_4fca:
 	ld a, $02
 	rst $10
 	dwb Call_0b_4074
-	call Call_3000
+	call TurnObjectTowardPlayer
 	jr Jump_02_4ff4
 Jump_02_4fd5:
 	ld hl, wD000
@@ -2400,7 +2400,7 @@ Jump_02_505e:
 	ldh [hFFA3], a
 	ld a, $08
 	ldh [hFFA4], a
-	call Call_1c71
+	call CheckObjectPoint
 	jr nc, Jump_02_5073
 	ld hl, wObjectXSpeed
 	add hl, bc
@@ -2409,18 +2409,18 @@ Jump_02_505e:
 	inc a
 	ld [hl], a
 Jump_02_5073:
-	call Call_1bcf
+	call CheckObjectFloor
 	ld hl, wD186
 	add hl, bc
 	ld a, [hl]
 	cp $01
 	ret z
-	ld hl, wD1EF
+	ld hl, wObjectOnGround
 	add hl, bc
 	ld a, [hl]
 	cp $01
 	jr nz, Jump_02_50a5
-	call Call_2fef
+	call ComparePlayerXToObject
 	push af
 	ld a, [wSecondQuest]
 	sla a
@@ -2575,7 +2575,7 @@ Jump_02_517c:
 	jp nz, Jump_02_521a
 	call Call_2189
 	jp nc, Jump_02_521a
-	ld hl, wD1EF
+	ld hl, wObjectOnGround
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -2664,7 +2664,7 @@ Jump_02_520a:
 Jump_02_5219:
 	ld [hl], a
 Jump_02_521a:
-	call Call_1bcf
+	call CheckObjectFloor
 	ld hl, wD0B4
 	add hl, bc
 	ld a, [hl]
@@ -3008,7 +3008,7 @@ Jump_02_5453:
 	ldh [hFFA3], a
 	ld a, $08
 	ldh [hFFA4], a
-	call Call_1c71
+	call CheckObjectPoint
 	jr nc, Jump_02_546b
 	ld a, $43
 	ldh [hSFX1Request], a
@@ -3019,7 +3019,7 @@ Jump_02_5453:
 	inc a
 	ld [hl], a
 Jump_02_546b:
-	call Call_1bcf
+	call CheckObjectFloor
 	ret
 Jump_02_546f:
 	call CheckPlayerCollision
@@ -3081,7 +3081,7 @@ Jump_02_54cd:
 	ldh [hFFA3], a
 	ld a, $08
 	ldh [hFFA4], a
-	call Call_1c71
+	call CheckObjectPoint
 	jr nc, Jump_02_54e2
 	ld hl, wObjectXSpeed
 	add hl, bc
@@ -3090,7 +3090,7 @@ Jump_02_54cd:
 	inc a
 	ld [hl], a
 Jump_02_54e2:
-	call Call_1bcf
+	call CheckObjectFloor
 	ldh a, [hFFA5]
 	and $03
 	jr z, Jump_02_550c
@@ -3210,7 +3210,7 @@ Jump_02_55d1:
 	add hl, de
 	ld de, Data_02_5573
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wD0E1
 	add hl, bc
 	ld a, [hl]
@@ -3287,8 +3287,8 @@ Jump_02_55f4:
 	ld a, $00
 	adc a, [hl]
 	ld [hl], a
-	ld hl, wC000
-	ldh a, [hFFC1]
+	ld hl, wShadowOAM
+	ldh a, [hOAMIndex]
 	ld e, a
 	ld d, $00
 	add hl, de
@@ -3300,7 +3300,7 @@ Jump_02_55f4:
 	ld [hli], a
 	ldh a, [hFFA0]
 	ld [hl], a
-	call Call_28fd
+	call NextOAMSlot
 Jump_02_567f:
 	ret
 	db $44, $46, $44, $66, $44, $06, $44, $26, $46, $46, $46, $66, $46, $06, $46, $26
@@ -3373,7 +3373,7 @@ Jump_02_56e7:
 	ld h, d
 	pop de
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ret
 Jump_02_5721:
 	push de
@@ -3409,7 +3409,7 @@ Jump_02_574d:
 Jump_02_574e:
 	pop de
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ret
 
 Call_02_5754:
@@ -3424,7 +3424,7 @@ InitGoomba:
 	ld hl, wD186
 	add hl, bc
 	ld [hl], a
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld [hl], a
 	ld a, $02
@@ -3513,7 +3513,7 @@ Jump_02_57f1:
 	ld a, $02
 	rst $10
 	dwb Call_0b_4074
-	call Call_3000
+	call TurnObjectTowardPlayer
 	jr Jump_02_5812
 Jump_02_5802:
 	ld hl, wD000
@@ -3547,7 +3547,7 @@ Jump_02_582d:
 	ldh [hFFA3], a
 	ld a, $08
 	ldh [hFFA4], a
-	call Call_1c71
+	call CheckObjectPoint
 	jr nc, Jump_02_5842
 	ld hl, wObjectXSpeed
 	add hl, bc
@@ -3556,7 +3556,7 @@ Jump_02_582d:
 	inc a
 	ld [hl], a
 Jump_02_5842:
-	call Call_1bcf
+	call CheckObjectFloor
 	ld hl, wD096
 	add hl, bc
 	ld a, [hl]
@@ -3580,7 +3580,7 @@ Jump_02_585c:
 	and a
 	jr z, Jump_02_5869
 	dec [hl]
-	call Call_1bcf
+	call CheckObjectFloor
 	ret
 Jump_02_5869:
 	call DeleteObject
@@ -3597,13 +3597,13 @@ Jump_02_5875:
 	sla e
 	ld hl, Data_02_586d
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ret
 Data_02_5889:
 	db $48, $41, $48, $61
 Jump_02_588d:
 	ld hl, Data_02_5889
-	call Call_27bd
+	call DrawObjectSpritePair
 	ret
 
 Call_02_5894:
@@ -3820,7 +3820,7 @@ Jump_02_59dd:
 	ld hl, Data_02_58fd
 	add hl, de
 	push hl
-	call Call_2893
+	call DrawObjectSprite
 	ld hl, wD1B3
 	add hl, bc
 	ld a, [hl]
@@ -3865,7 +3865,7 @@ Jump_02_59dd:
 	ldh [hFFA6], a
 	pop hl
 	push hl
-	call Call_2861
+	call DrawSpriteAt
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
@@ -3884,7 +3884,7 @@ Jump_02_59dd:
 	ldh [hFFA6], a
 	pop hl
 	push hl
-	call Call_2861
+	call DrawSpriteAt
 	ld a, [wD2E4]
 	ldh [hFF98], a
 	ld a, [wD2E5]
@@ -3898,7 +3898,7 @@ Jump_02_59dd:
 	ld a, [hl]
 	ldh [hFFA6], a
 	pop hl
-	call Call_2861
+	call DrawSpriteAt
 	ret
 Data_02_5a76:
 	db $80, $0a, $90, $06
@@ -4062,7 +4062,7 @@ Jump_02_5b77:
 	add hl, bc
 	ld [hl], e
 	ld e, $01
-	call Call_2fef
+	call ComparePlayerXToObject
 	jr nc, Jump_02_5b93
 	dec e
 	ld hl, wD186
@@ -4074,7 +4074,7 @@ Jump_02_5b77:
 	add hl, bc
 	ld [hl], $f8
 Jump_02_5b93:
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld [hl], e
 	call CheckPlayerCollision
@@ -4104,7 +4104,7 @@ Jump_02_5b93:
 	ld hl, wD186
 	add hl, bc
 	ld [hl], $01
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	xor $01
@@ -4168,7 +4168,7 @@ Jump_02_5c01:
 	xor a
 	ld [hli], a
 	ld [hl], $08
-	call Call_1c71
+	call CheckObjectPoint
 	jr nc, Jump_02_5c3d
 	ld hl, wD0B4
 	add hl, bc
@@ -4191,7 +4191,7 @@ Jump_02_5c49:
 	dec [hl]
 	jp Jump_02_5d2e
 Jump_02_5c55:
-	call Call_1bcf
+	call CheckObjectFloor
 	ldh a, [hFFA5]
 	and $03
 	jr z, Jump_02_5c64
@@ -4256,7 +4256,7 @@ Jump_02_5cad:
 	jr Jump_02_5d2e
 	db $18, $6c
 Jump_02_5cc2:
-	ld hl, wD1EF
+	ld hl, wObjectOnGround
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -4395,7 +4395,7 @@ Jump_02_5dab:
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	ld e, a
@@ -4411,7 +4411,7 @@ Jump_02_5dab:
 	sla e
 	ld hl, Data_02_5d99
 	add hl, de
-	call Call_2861
+	call DrawSpriteAt
 Jump_02_5df3:
 	ld hl, wObjectYSpeed
 	add hl, bc
@@ -4423,7 +4423,7 @@ Jump_02_5df3:
 	ld a, [hl]
 	and a
 	jr nz, Jump_02_5e43
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	swap a
@@ -4431,7 +4431,7 @@ Jump_02_5df3:
 	ld d, $00
 	ld hl, Data_02_5d5b
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -4447,7 +4447,7 @@ Jump_02_5df3:
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	sla a
@@ -4465,7 +4465,7 @@ Jump_02_5e43:
 	sla a
 	sla a
 	ld e, a
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	swap a
@@ -4480,7 +4480,7 @@ Jump_02_5e43:
 	ld e, a
 	ld hl, Data_02_5d57
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -4496,7 +4496,7 @@ Jump_02_5e43:
 	add hl, bc
 	ld a, [hl]
 	ldh [hFF99], a
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	sla a
@@ -4514,7 +4514,7 @@ Jump_02_5e96:
 	ld d, $00
 	ld hl, Data_02_5d77
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ret
 
 Call_02_5ea0:
@@ -4534,7 +4534,7 @@ Call_02_5ea0:
 	ld a, [hl]
 	ldh [hFF99], a
 	ld d, $00
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	sla a
@@ -4542,7 +4542,7 @@ Call_02_5ea0:
 	ld e, a
 	ld hl, Data_02_5d87
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -4550,7 +4550,7 @@ Call_02_5ea0:
 	add a, $08
 	ld [hl], a
 	ld d, $00
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	sla a
@@ -4558,7 +4558,7 @@ Call_02_5ea0:
 	ld e, a
 	ld hl, Data_02_5d8f
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	pop af
 	ld hl, wObjectYLo
 	add hl, bc
@@ -4576,10 +4576,10 @@ Call_02_5ef4:
 	jr c, Jump_02_5f64
 	pop bc
 	push de
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, de
 	ld [hl], a
 	ld e, a
@@ -4613,7 +4613,7 @@ Jump_02_5f21:
 	add hl, de
 	ld [hl], a
 	push de
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	ld e, a
@@ -4755,7 +4755,7 @@ Call_02_5ffd:
 	and $02
 	ld e, a
 	ld d, $00
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	sla a
@@ -4764,7 +4764,7 @@ Call_02_5ffd:
 	ld e, a
 	ld hl, Data_02_5fdd
 	add hl, de
-	call Call_2861
+	call DrawSpriteAt
 	ret
 Jump_02_6045:
 	ld hl, wObjectYHi
@@ -4783,7 +4783,7 @@ Jump_02_6045:
 	and $fe
 	ld e, a
 	ld d, $00
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	sla a
@@ -4811,7 +4811,7 @@ Jump_02_6045:
 	sla e
 	ld hl, Data_02_5fe5
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	pop hl
 	ld a, [wD2E4]
 	ld [hl], a
@@ -5299,7 +5299,7 @@ Call_02_63b9:
 	ld d, $00
 	ld hl, Data_02_63a1
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -5313,7 +5313,7 @@ Call_02_63b9:
 	ld d, $00
 	ld hl, Data_02_63b1
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	pop af
 	pop hl
 	ld [hl], a
@@ -5441,7 +5441,7 @@ Jump_02_64bd:
 	ld a, $20
 Jump_02_64d6:
 	ld [hl], a
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -5496,7 +5496,7 @@ Data_02_6524:
 	db $21, $41, $11, $31
 Jump_02_6528:
 	call Call_02_682f
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -5651,7 +5651,7 @@ Jump_02_6614:
 	jr nz, Jump_02_6626
 	call Call_02_68fd
 Jump_02_6626:
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -5691,7 +5691,7 @@ Jump_02_6657:
 	add hl, bc
 	ld a, [hl]
 	push af
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -5781,7 +5781,7 @@ Jump_02_66ed:
 	ld a, [hl]
 	cp $a0
 	jr c, Jump_02_6777
-	call Call_1bcf
+	call CheckObjectFloor
 	ldh a, [hFFA5]
 	and $03
 	jr z, Jump_02_6777
@@ -5809,7 +5809,7 @@ Jump_02_66ed:
 	ld a, $01
 	call Call_10b2
 Jump_02_6734:
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -5869,7 +5869,7 @@ Jump_02_6788:
 	ret nz
 	ld [hl], $20
 	push hl
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	pop hl
@@ -5904,7 +5904,7 @@ Call_02_67b8:
 	add hl, bc
 	ld a, [hl]
 	push af
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld e, [hl]
 	sla e
@@ -5976,7 +5976,7 @@ Call_02_682f:
 	cp $02
 	ret z
 	ld d, $00
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -6007,7 +6007,7 @@ Jump_02_6841:
 	add hl, bc
 	ld [hl], $01
 Jump_02_6867:
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	cp e
@@ -6296,7 +6296,7 @@ Data_02_6a65:
 Data_02_6a67:
 	db $10, $00
 Jump_02_6a69:
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	swap a
@@ -6316,7 +6316,7 @@ Jump_02_6a69:
 	push de
 	ld hl, Data_02_6a31
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -6342,13 +6342,13 @@ Jump_02_6a69:
 	ld d, h
 	ld hl, Data_02_6a31
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	add a, $10
 	ldh [hFF97], a
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	ld e, a
@@ -6367,7 +6367,7 @@ Jump_02_6a69:
 	ld a, [hl]
 	add a, $00
 	ldh [hFF99], a
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	sla a
@@ -6375,7 +6375,7 @@ Jump_02_6a69:
 	ld d, $00
 	ld hl, Data_02_6a51
 	add hl, de
-	call Call_2861
+	call DrawSpriteAt
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -6383,7 +6383,7 @@ Jump_02_6a69:
 	ldh [hFF97], a
 	xor a
 	ldh [hFF9B], a
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	ld e, a
@@ -6402,7 +6402,7 @@ Jump_02_6a69:
 	ld a, [hl]
 	add a, $00
 	ldh [hFF99], a
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	sla a
@@ -6420,7 +6420,7 @@ Jump_02_6a69:
 	add hl, de
 	ld de, Data_02_6a55
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ret
 Data_02_6b3f:
 	db $36, $61, $34, $61, $44, $07, $44, $27, $3e, $09, $3e, $29, $4a, $6e, $48, $6e
@@ -6465,11 +6465,11 @@ Jump_02_6bb5:
 	ld d, $00
 	ld hl, Data_02_6b3f
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ret
 Jump_02_6bbf:
 	ld hl, Data_02_6b67
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
@@ -6491,10 +6491,10 @@ Jump_02_6bbf:
 	adc a, $00
 	ldh [hFF9B], a
 	ld hl, Data_02_6b6b
-	call Call_2769
+	call DrawSpritePairAt
 	ret
 Jump_02_6bee:
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld [hl], $01
 	call Call_02_5ea0
@@ -6516,7 +6516,7 @@ Jump_02_6bf8:
 	add hl, bc
 	ld a, [hl]
 	ld [wD2E7], a
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld e, [hl]
 	ld d, $00
@@ -6536,7 +6536,7 @@ Jump_02_6bf8:
 	sla e
 	ld hl, Data_02_6b6f
 	add hl, de
-	call Call_2861
+	call DrawSpriteAt
 	pop de
 	ld hl, Data_02_6a67
 	add hl, de
@@ -6555,7 +6555,7 @@ Jump_02_6bf8:
 	push de
 	ld hl, Data_02_6b73
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ld a, [wD2E4]
 	ldh [hFF98], a
 	ld a, [wD2E5]
@@ -6570,7 +6570,7 @@ Jump_02_6bf8:
 	push de
 	ld hl, Data_02_6b7b
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ld a, [wD2E4]
 	add a, $10
 	ldh [hFF98], a
@@ -6586,7 +6586,7 @@ Jump_02_6bf8:
 	pop de
 	ld hl, Data_02_6b83
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ret
 Data_02_6cb2:
 	db $14, $00, $f0, $14, $00, $f0, $14, $00
@@ -6868,7 +6868,7 @@ Call_02_6e55:
 	ldh [hFFA6], a
 	ld [wD2E3], a
 	ld d, $00
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	swap a
@@ -6885,7 +6885,7 @@ Call_02_6e55:
 	ld de, Data_02_6e31
 	add hl, de
 	push hl
-	call Call_2861
+	call DrawSpriteAt
 	ld a, [wD2E0]
 	add a, $08
 	ldh [hFF98], a
@@ -6902,7 +6902,7 @@ Call_02_6e55:
 	inc hl
 	inc hl
 	push hl
-	call Call_2861
+	call DrawSpriteAt
 	ld a, [wD2E0]
 	add a, $08
 	ldh [hFF98], a
@@ -6916,7 +6916,7 @@ Call_02_6e55:
 	pop hl
 	inc hl
 	inc hl
-	call Call_2861
+	call DrawSpriteAt
 	ret
 Data_02_6efb:
 	db $70, $80
@@ -7286,7 +7286,7 @@ Call_02_7181:
 	push de
 	ld hl, Data_02_716e
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -7315,7 +7315,7 @@ Call_02_7181:
 	push de
 	ld hl, Data_02_716e
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ld a, [wD2E2]
 	ldh [hFF97], a
 	ld a, [wD2E3]
@@ -7329,7 +7329,7 @@ Call_02_7181:
 	pop de
 	ld hl, Data_02_716e
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ret
 
 Call_02_71ef:
@@ -7343,7 +7343,7 @@ Call_02_71ef:
 	push de
 	ld hl, Data_02_716e
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -7367,11 +7367,11 @@ Call_02_71ef:
 	pop de
 	ld hl, Data_02_716e
 	add hl, de
-	call Call_2769
+	call DrawSpritePairAt
 	ret
 Jump_02_722e:
 	ld hl, Data_02_716e
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
@@ -7389,7 +7389,7 @@ Jump_02_722e:
 	ld a, h
 	ldh [hFF99], a
 	ld hl, Data_02_716e
-	call Call_2861
+	call DrawSpriteAt
 	ret
 Jump_02_7256:
 	ld hl, wObjectYHi
@@ -7453,7 +7453,7 @@ Call_02_7290:
 Jump_02_72b9:
 	ret
 Jump_02_72ba:
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	ld hl, wObjectYSpeed
@@ -7478,7 +7478,7 @@ Jump_02_72d9:
 	ld a, [hl]
 	cp $d0
 	jr c, Jump_02_72e9
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, $01
 	ld [hl], a
@@ -7503,7 +7503,7 @@ Jump_02_72ff:
 	ld a, [hl]
 	cp $a0
 	jr nc, Jump_02_730e
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	xor a
 	ld [hl], a
@@ -8037,7 +8037,7 @@ Jump_02_7696:
 Jump_02_76a7:
 	ld hl, Data_02_75d2
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ret
 
 Call_02_76af:
@@ -8129,7 +8129,7 @@ Jump_02_7759:
 	ld d, $00
 	ld hl, Data_02_76fa
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	pop af
 	cp $0b
 	jr nz, Jump_02_7798
@@ -8152,7 +8152,7 @@ Jump_02_7759:
 	add hl, bc
 	ld [hl], a
 	ld hl, Data_02_772a
-	call Call_2893
+	call DrawObjectSprite
 	pop af
 	pop hl
 	ld [hl], a
@@ -8260,7 +8260,7 @@ Func_02_7835:
 	call Call_02_78ac
 Jump_02_783e:
 	ld hl, Data_02_782d
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wD1E0
 	add hl, bc
 	ld a, [hl]
@@ -8310,7 +8310,7 @@ Jump_02_786d:
 	ld a, [hl]
 	ldh [hFF99], a
 	ld hl, Data_02_7831
-	call Call_2769
+	call DrawSpritePairAt
 	jr Jump_02_786d
 Jump_02_78ab:
 	ret
@@ -8717,7 +8717,7 @@ Jump_02_7b69:
 	ld d, $00
 	ld hl, Data_02_7af9
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ret
 
 Call_02_7b7c:
@@ -8806,7 +8806,7 @@ Jump_02_7be3:
 Jump_02_7bff:
 	ld hl, Data_02_49e5
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 Jump_02_7c06:
 	ret
 
@@ -8971,7 +8971,7 @@ UpdateBalanceLift:
 Jump_02_7d25:
 	call ApplyObjectYSpeed
 	call Call_02_7e03
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	and a
@@ -9100,7 +9100,7 @@ Jump_02_7dff:
 	ret
 
 Call_02_7e03:
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld a, [hl]
 	rst $00
@@ -9198,10 +9198,10 @@ Jump_02_7e84:
 	cp $02
 	jr c, Jump_02_7ebb
 	ld [hl], $00
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld [hl], $01
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, de
 	ld [hl], $01
 	ld a, $05
@@ -9326,7 +9326,7 @@ Jump_02_7f51:
 	add hl, bc
 	ld b, h
 	ld c, l
-	ld hl, wDF00
+	ld hl, wVRAMBufferSize
 	ld a, [hl]
 	inc a
 	ld e, a
@@ -9347,7 +9347,7 @@ Jump_02_7f51:
 	ldh a, [hFF9D]
 	ld [hli], a
 	ld [hl], $00
-	ld hl, wDF00
+	ld hl, wVRAMBufferSize
 	ld a, $07
 	add a, [hl]
 	ld [hl], a

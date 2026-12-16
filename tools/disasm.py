@@ -485,6 +485,11 @@ class Disassembler:
     def compute_emittable(self):
         """Offsets where a line (and therefore a label) can start."""
         em = set()
+        # a ROM symbol inside unlabelled data still gets its label
+        for off in self.symbols:
+            if isinstance(off, int) and off not in self.labels and \
+                    self.kind[off] == UNKNOWN:
+                self.labels[off] = 'Data'
         for off in self.labels:
             k = self.kind[off]
             if k == CODE or k == UNKNOWN:
@@ -536,6 +541,13 @@ class Disassembler:
                 s = self.ref(self.ptr_refs[off], num)
             elif op in (0x01, 0x11, 0x21, 0x31):
                 s = self.ram_name(v) if v >= 0xa000 else None
+                if s is None and v < 0x8000:
+                    # a named ROM table in the home bank or this bank
+                    t = v if v < BANK_SIZE else off_bank(off) * BANK_SIZE + v - BANK_SIZE
+                    if t in self.symbols and t in self.emittable and \
+                            self.kind[t] != CODE and v >= 0x150 and \
+                            (v < BANK_SIZE or off >= BANK_SIZE):
+                        s = self.label_name(t)
                 s = s or num
             return text.replace('{n16}', s)
         if ln == 2:

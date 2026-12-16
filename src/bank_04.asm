@@ -230,7 +230,7 @@ Jump_04_4912:
 Call_04_492a:
 	ld b, $28
 	ld a, $f4
-	ld hl, wC000
+	ld hl, wShadowOAM
 Jump_04_4931:
 	ld [hli], a
 	inc hl
@@ -449,7 +449,7 @@ Jump_04_4b71:
 	ld hl, Data_04_4ab3
 	add hl, de
 	ld a, [hl]
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	add hl, bc
 	ld [hl], a
 	inc e
@@ -564,7 +564,7 @@ Jump_04_4c4e:
 	ld hl, Data_04_4c2a
 	add hl, de
 	ld a, [hl]
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	add hl, bc
 	ld [hl], a
 	inc e
@@ -680,7 +680,7 @@ Jump_04_4d0c:
 	ld [wC326], a
 	ld a, $44
 	ldh [hSFX1Request], a
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld [hl], $9d
 	inc hl
 	ld [hl], $86
@@ -739,7 +739,7 @@ Jump_04_4d94:
 	ld hl, Data_04_4c38
 	add hl, de
 	ld a, [hl]
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	add hl, bc
 	ld [hl], a
 	inc e
@@ -810,7 +810,7 @@ Data_04_4e10:
 	db $0d, $4d, $0d, $4c, $0d, $4d, $0d, $4c, $0d, $4d, $0d, $4c, $0d, $4d, $9d, $87
 	db $04, $0e, $5d, $0e, $6a, $0e, $5c, $06, $f4, $9d, $c7, $43, $06, $f4, $00
 Jump_04_4e4f:
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	ld de, Data_04_4e10
 	ld b, $3f
 Jump_04_4e57:
@@ -867,7 +867,7 @@ Jump_04_4eaa:
 	ld hl, Data_04_4c38
 	add hl, de
 	ld a, [hl]
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	add hl, bc
 	ld [hl], a
 	inc e
@@ -947,7 +947,7 @@ Jump_04_4f6d:
 	ld hl, Data_04_4f2f
 	add hl, de
 	ld a, [hl]
-	ld hl, wDF01
+	ld hl, wVRAMBuffer
 	add hl, bc
 	ld [hl], a
 	inc c
@@ -996,7 +996,7 @@ Call_04_4fb5:
 	cp $90
 	jr nc, Jump_04_4fde
 	add a, $04
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld [hl], a
 	inc hl
 	ld [hl], $80
@@ -1075,7 +1075,7 @@ Jump_04_50a2:
 Jump_04_50a8:
 	ld a, [hli]
 	push hl
-	ld hl, wC000
+	ld hl, wShadowOAM
 	add hl, de
 	ld [hl], a
 	pop hl
@@ -1132,21 +1132,21 @@ Jump_04_50f1:
 	ret
 
 Call_04_5103:
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld de, $0040
 	add hl, de
 	ld a, [hl]
 	add a, $10
 	ld [hl], a
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld e, $44
 	add hl, de
 	ld [hl], a
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld e, $48
 	add hl, de
 	ld [hl], $f4
-	ld hl, wC000
+	ld hl, wShadowOAM
 	ld e, $4c
 	add hl, de
 	ld [hl], $f4
@@ -1167,7 +1167,7 @@ Jump_04_5137:
 	ldh [hFF97], a
 	ld a, [hl]
 	ldh [hFF98], a
-	ld hl, wC000
+	ld hl, wShadowOAM
 	add hl, bc
 	ldh a, [hFF97]
 	ld [hli], a
@@ -1737,10 +1737,10 @@ Call_04_69d9:
 	ld l, a
 	push hl
 	ld c, $02
-	call Call_1802
+	call ShiftHLLeftToDE
 	pop hl
 	add hl, de
-	call Call_1802
+	call ShiftHLLeftToDE
 	ld hl, Data_04_5ae2
 	add hl, de
 	ld d, h
@@ -1758,7 +1758,7 @@ Call_04_6a02:
 	ld h, $00
 	ld l, a
 	ld c, $05
-	call Call_1802
+	call ShiftHLLeftToDE
 	ld hl, $9800
 	add hl, de
 	ld a, l

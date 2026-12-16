@@ -111,7 +111,7 @@ sB6C5:: ; b6c5
 
 SECTION "WRAM0", WRAM0[$c000]
 
-wC000:: ; c000
+wShadowOAM:: ; c000
 	ds 1
 wC001:: ; c001
 	ds 1
@@ -247,7 +247,7 @@ wC0C3:: ; c0c3
 	ds 1
 wC0C4:: ; c0c4
 	ds 60
-wC100:: ; c100
+wHUDTiles:: ; c100
 	ds 1
 wC101:: ; c101
 	ds 6
@@ -299,7 +299,7 @@ wC16F:: ; c16f
 	ds 1
 wC170:: ; c170
 	ds 1
-wC171:: ; c171
+wVRAMStripList:: ; c171
 	ds 1
 wC172:: ; c172
 	ds 2
@@ -777,7 +777,7 @@ wC327:: ; c327
 	ds 37
 wC34C:: ; c34c
 	ds 3
-wC34F:: ; c34f
+wNumberString:: ; c34f
 	ds 2
 wC351:: ; c351
 	ds 5
@@ -1545,7 +1545,7 @@ wD177:: ; d177
 	ds 15
 wD186:: ; d186
 	ds 15
-wD195:: ; d195
+wObjectFacing:: ; d195
 	ds 11
 wD1A0:: ; d1a0
 	ds 1
@@ -1565,7 +1565,7 @@ wD1D1:: ; d1d1
 	ds 15
 wD1E0:: ; d1e0
 	ds 15
-wD1EF:: ; d1ef
+wObjectOnGround:: ; d1ef
 	ds 15
 wD1FE:: ; d1fe
 	ds 2
@@ -2197,9 +2197,9 @@ wDEE5:: ; dee5
 	ds 2
 wDEE7:: ; dee7
 	ds 25
-wDF00:: ; df00
+wVRAMBufferSize:: ; df00
 	ds 1
-wDF01:: ; df01
+wVRAMBuffer:: ; df01
 	ds 1
 wDF02:: ; df02
 	ds 2
@@ -2422,13 +2422,13 @@ hFarCallReturnBank:: ; ffbf
 	ds 1
 hPalettesDirty:: ; ffc0
 	ds 1
-hFFC1:: ; ffc1
+hOAMIndex:: ; ffc1
 	ds 1
 hAreaFlags:: ; ffc2
 	ds 1
 hFFC3:: ; ffc3
 	ds 1
-hFFC4:: ; ffc4
+hLastCameraColumn:: ; ffc4
 	ds 1
 hFFC5:: ; ffc5
 	ds 2

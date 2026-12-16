@@ -480,7 +480,7 @@ Jump_07_432f:
 	ld hl, Data_07_42b8
 	add hl, de
 	push hl
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wD0D2
 	add hl, bc
 	ld a, [hl]
@@ -511,7 +511,7 @@ Jump_07_432f:
 	inc hl
 	inc hl
 	inc hl
-	call Call_2769
+	call DrawSpritePairAt
 Jump_07_437b:
 	ret
 Jump_07_437c:
@@ -656,7 +656,7 @@ Func_07_444e:
 	call Call_07_445d
 Jump_07_4456:
 	ld hl, Data_07_444a
-	call Call_27bd
+	call DrawObjectSpritePair
 	ret
 
 Call_07_445d:
@@ -1309,8 +1309,8 @@ Jump_07_49b2:
 	ldh [hFFA5], a
 	pop de
 Jump_07_49be:
-	ld hl, wC000
-	ldh a, [hFFC1]
+	ld hl, wShadowOAM
+	ldh a, [hOAMIndex]
 	ld c, a
 	ld b, $00
 	add hl, bc
@@ -1323,7 +1323,7 @@ Jump_07_49be:
 	ldh a, [hFFA6]
 	ld [hli], a
 	push de
-	call Call_28fd
+	call NextOAMSlot
 	pop de
 	inc de
 	inc de
@@ -1526,7 +1526,7 @@ UpdateGoalFlag:
 	adc a, [hl]
 	ld [hl], a
 	ld hl, Data_07_4ad0
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [wD2E4]
@@ -1540,10 +1540,10 @@ UpdateGoalFlag:
 	ret z
 	cp $02
 	ret z
-	ldh a, [hFFC1]
+	ldh a, [hOAMIndex]
 	push af
 	ld a, $00
-	ldh [hFFC1], a
+	ldh [hOAMIndex], a
 	ld a, [wLevel]
 	ld e, a
 	ld d, $00
@@ -1586,21 +1586,21 @@ Jump_07_4b7a:
 	add hl, bc
 	ld [hl], a
 	ld hl, Data_07_4ad4
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	add a, $10
 	ld [hl], a
 	ld hl, Data_07_4ad4
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wObjectYLo
 	add hl, bc
 	ld a, [hl]
 	add a, $10
 	ld [hl], a
 	ld hl, Data_07_4ad8
-	call Call_27bd
+	call DrawObjectSpritePair
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [wD2E0]
@@ -1614,7 +1614,7 @@ Jump_07_4b7a:
 	ld a, [wD2E2]
 	ld [hl], a
 	pop af
-	ldh [hFFC1], a
+	ldh [hOAMIndex], a
 	ret
 
 Call_07_4bed:
@@ -2385,7 +2385,7 @@ Jump_07_50d2:
 	add hl, de
 	ld [hl], a
 	inc a
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, de
 	ld [hl], a
 	ld hl, wD14A
@@ -2703,7 +2703,7 @@ Jump_07_530a:
 	ret
 
 Call_07_530b:
-	ld hl, wD195
+	ld hl, wObjectFacing
 	add hl, bc
 	ld e, [hl]
 	sla e
@@ -2722,7 +2722,7 @@ Call_07_530b:
 	add hl, de
 	pop de
 	add hl, de
-	call Call_27bd
+	call DrawObjectSpritePair
 	ret
 
 Call_07_532f:
