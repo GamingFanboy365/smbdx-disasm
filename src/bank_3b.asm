@@ -3,8 +3,23 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $3b", ROMX[$4000], BANK[$3b]
 
+Data_3b_4000:
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
-	INCBIN "data/bank_3b_400a.bin", $0, $1946
+	INCBIN "data/bank_3b_400a.bin", $0, $2c6
+Data_3b_42d0:
+	INCBIN "data/bank_3b_400a.bin", $2c6, $2d0
+Data_3b_45a0:
+	INCBIN "data/bank_3b_400a.bin", $596, $2d0
+Data_3b_4870:
+	INCBIN "data/bank_3b_400a.bin", $866, $2d0
+Data_3b_4b40:
+	INCBIN "data/bank_3b_400a.bin", $b36, $2d0
+Data_3b_4e10:
+	INCBIN "data/bank_3b_400a.bin", $e06, $2d0
+Data_3b_50e0:
+	INCBIN "data/bank_3b_400a.bin", $10d6, $2d0
+Data_3b_53b0:
+	INCBIN "data/bank_3b_400a.bin", $13a6, $5a0
 Data_3b_5950:
 	INCBIN "data/bank_3b_400a.bin", $1946, $168
 	ds 360, $00

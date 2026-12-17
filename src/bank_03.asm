@@ -6528,6 +6528,7 @@ PlacePlayerAtAreaStart:
 	ld hl, hPlayerX
 	ld a, [wGameMode]
 	cp $02
+Data_03_7180:
 	jr z, Jump_03_719b
 	ld a, [wArea]
 	cp $20
@@ -6641,27 +6642,91 @@ ResetPlayerState:
 	ld [wBalanceLiftCounter], a
 	ld [wCameraNoScrollUp], a
 	ld [wPlayerSkidding], a
+Data_03_7280:
 	ld [wSkidDirection], a
 	ld [wPlayerAnimIndex], a
 	ld [wAirBubbleTimer], a
 	ld [wVsP1CameraMaxX], a
 	ld [wVsP1CameraMaxXHi], a
 	ret
-	INCBIN "data/bank_03_7290.bin", $0, $48
+Data_03_7290:
+	dw Data_03_7c00
+	dw Data_03_7f00
+	dw Data_03_7dc0
+	dw Data_03_7c40
+	dw Data_03_7c80
+	dw Data_03_7e00
+	dw Data_03_7d80
+	dw Data_03_7e40
+	dw Data_03_7cc0
+	dw Data_03_7d00
+	dw Data_03_7d40
+	dw Data_03_7c00
+	dw Data_03_7e80
+	db $00, $82
+	dw Data_03_7ec0
+	dw Data_03_7700
+	dw Data_03_7f40
+	dw Data_03_7d40
+Data_03_72b4:
+	db $00, $70
+	dw Data_03_7400
+	dw Data_03_7380
+	db $80, $70, $00, $71
+	dw Data_03_7a00
+	dw Data_03_7300
+	dw Data_03_7500
+	dw Data_03_7180
+	db $00, $72
+	dw Data_03_7280
+	db $80, $74
+	dw Data_03_7580
+	db $00, $76
+	dw Data_03_7680
+	dw Data_03_7700
+	dw Data_03_7a00
+	dw Data_03_7a80
 Data_03_72d8:
-	INCBIN "data/bank_03_7290.bin", $48, $24
+	db $00, $76, $00, $76
+	dw Data_03_7900
+	dw Data_03_7780
+	db $00, $78
+	dw Data_03_7a00
+	db $80, $78
+	dw Data_03_7500
+	db $00, $76
+	dw Data_03_7980
+	dw Data_03_7980
+	db $80, $74
+	dw Data_03_7580
+	db $00, $76
+	dw Data_03_7980
+	dw Data_03_7700
+	db $00, $76, $00, $76
 Data_03_72fc:
-	INCBIN "data/bank_03_7290.bin", $6c, $64
+	dw Data_03_7290
+	dw Data_03_72b4
+Data_03_7300:
+	db $10, $08, $00, $2c, $10, $00, $02, $2c, $10, $00, $00, $0c, $10, $08, $02, $0c
+	db $10, $08, $08, $2b, $10, $00, $0a, $2b, $10, $00, $08, $0b, $10, $08, $0a, $0b
+Data_03_7320:
+	db $00, $08, $00, $2c, $00, $00, $02, $2c, $10, $08, $04, $2c, $10, $00, $06, $2c
+	db $00, $00, $00, $0c, $00, $08, $02, $0c, $10, $00, $04, $0c, $10, $08, $06, $0c
+	db $00, $08, $08, $2b, $00, $00, $0a, $2b, $10, $08, $0c, $2b, $10, $00, $0e, $2b
+	db $00, $00, $08, $0b, $00, $08, $0a, $0b, $10, $00, $0c, $0b, $10, $08, $0e, $0b
 Data_03_7360:
-	INCBIN "data/bank_03_7290.bin", $d0, $4
+	dw Data_03_7300
+	dw Data_03_7320
 Data_03_7364:
-	INCBIN "data/bank_03_7290.bin", $d4, $2
+	db $08, $10
 Data_03_7366:
-	INCBIN "data/bank_03_7290.bin", $d6, $2
+	db $02, $04
 Data_03_7368:
-	INCBIN "data/bank_03_7290.bin", $d8, $4
+	dw wShadowOAM6
+	dw wShadowOAM10
 Data_03_736c:
-	INCBIN "data/bank_03_7290.bin", $dc, $4
+	db $af, $ff
+	dw wBank1TileDMASrc
 
 FarDrawPlayerSprites:
 	ldh a, [hTemp0]
@@ -6676,6 +6741,7 @@ DrawPlayer:
 DrawPlayerSpritesVs:
 	push af
 	ld a, [wPlayerBehindBG]
+Data_03_7380:
 	ld [wPlayerSpriteSlot], a
 	pop af
 
@@ -6745,6 +6811,7 @@ Jump_03_73b5:
 Jump_03_73fd:
 	ld l, e
 	ld h, $00
+Data_03_7400:
 	add hl, bc
 	push hl
 	ld hl, Data_03_7364
@@ -6907,6 +6974,7 @@ Jump_03_74d7:
 	cp [hl]
 	jr nz, Jump_03_7553
 	ld hl, wPipeTargetPos
+Data_03_7500:
 	ldh a, [hPlayerX]
 	cp [hl]
 	jr c, Jump_03_7553
@@ -6977,6 +7045,7 @@ Jump_03_7576:
 	ldh [hPlayerYSpeed], a
 	call ApplyPlayerYSpeed
 	call StorePlayerMovement
+Data_03_7580:
 	ld hl, wPipeTargetPos
 	ldh a, [hPlayerY]
 	cp [hl]
@@ -7103,6 +7172,7 @@ Jump_03_766d:
 	xor a
 	ld [wLostLifeFlag], a
 	ld [wWorldMapCastleCleared], a
+Data_03_7680:
 	ld [wFurthestScreen], a
 	ld a, $ff
 	ld [wMusicRequest], a
@@ -7178,6 +7248,7 @@ Jump_03_76f0:
 	ldh [hCameraXHi], a
 	ldh [hPlayerXHi], a
 	ld [wCameraMaxXHi], a
+Data_03_7700:
 	xor a
 	ldh [hCameraX], a
 	ldh [hPlayerYHi], a
@@ -7247,6 +7318,7 @@ Jump_03_7773:
 	and a
 	jr z, Jump_03_7783
 	ld a, e
+Data_03_7780:
 	add a, $20
 	ld e, a
 Jump_03_7783:
@@ -7461,6 +7533,7 @@ UpdateVsFlipTimer:
 	ret z
 	ld hl, wRaceStarted
 	ld a, [hl]
+Data_03_7900:
 	cp $01
 	jr z, Jump_03_7906
 	jr Jump_03_790d
@@ -7540,6 +7613,7 @@ Jump_03_7972:
 	ld a, $03
 	rst $10
 	dwb SpawnBlockTogglerFar
+Data_03_7980:
 	ret
 
 InitVsFlipTimer:
@@ -7590,4 +7664,36 @@ Jump_03_79cb:
 FarApplyPlayerYSpeed:
 	call ApplyPlayerYSpeed
 	rst $18
-	ds 1584, $00
+	ds 48, $00
+Data_03_7a00:
+	ds 128, $00
+Data_03_7a80:
+	ds 384, $00
+Data_03_7c00:
+	ds 64, $00
+Data_03_7c40:
+	ds 64, $00
+Data_03_7c80:
+	ds 64, $00
+Data_03_7cc0:
+	ds 64, $00
+Data_03_7d00:
+	ds 64, $00
+Data_03_7d40:
+	ds 64, $00
+Data_03_7d80:
+	ds 64, $00
+Data_03_7dc0:
+	ds 64, $00
+Data_03_7e00:
+	ds 64, $00
+Data_03_7e40:
+	ds 64, $00
+Data_03_7e80:
+	ds 64, $00
+Data_03_7ec0:
+	ds 64, $00
+Data_03_7f00:
+	ds 64, $00
+Data_03_7f40:
+	ds 192, $00

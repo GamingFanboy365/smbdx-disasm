@@ -980,6 +980,15 @@ class Disassembler:
             return CB[rom[off + 1]]
         text, ln, flow = OPS[op]
         ln2, target, ctx = self.insn[off]
+        ov = getattr(self, 'operands', {}).get(off)
+        if ov is not None:
+            kind, t = ov
+            name = self.label_name(t)
+            expr = {'lo': 'LOW({})', 'hi': 'HIGH({})', 'addr': '{}'}[kind].format(name)
+            for f in ('{n8}', '{n16}', '{a16}'):
+                if f in text:
+                    return text.replace(f, expr)
+            raise SystemExit('operands.txt: no address operand at %02x:%04x' % (off_bank(off), off_addr(off)))
         if ln == 3:
             v = rom[off + 1] | rom[off + 2] << 8
             num = '${:04x}'.format(v)
@@ -1040,6 +1049,12 @@ class Disassembler:
         code_banks = {off_bank(o) for o in self.insn}
         taken = bytearray(n)
         regions = []
+
+        # pointer tables in code banks stay in the sources as dw lines, so
+        # the code and data they point at can move (other releases)
+        for s, e in getattr(self, 'keep_in_source', ()):
+            if off_bank(s) in code_banks:
+                taken[s:e] = b'\x01' * (e - s)
 
         def free(i):
             return self.kind[i] == UNKNOWN and not taken[i] and not (0x100 <= i < 0x150)
@@ -1164,12 +1179,20 @@ class Disassembler:
         out = []
         rom = self.rom
         off = start
+        patches = getattr(self, 'patches', {})
+        bounds = {p['start'] for p in patches.values()} | {p['end'] for p in patches.values()}
+        open_end = None
         if b == 0:
             out.append('SECTION "ROM0", ROM0[$0000]')
         else:
             out.append('SECTION "ROM Bank ${:02x}", ROMX[$4000], BANK[${:02x}]'.format(b, b))
         out.append('')
         while off < end:
+            if open_end is not None and off >= open_end:
+                if off != open_end:
+                    raise SystemExit('patch ending at %s is not on an instruction boundary' % hex(open_end))
+                out.append('ENDC')
+                open_end = None
             if b == 0 and off == 0x104:
                 out.append('')
                 out.append('\t; Cartridge header')
@@ -1184,6 +1207,17 @@ class Disassembler:
                         off in self.symbols:
                     out.append('')
                 out.append(self.label_name(off) + ':')
+            p = patches.get(off)
+            if p and open_end is None and not out[-1].startswith('IF DEF'):
+                out.append('IF DEF(_{})'.format(p['key']))
+                out.extend(p['lines'])
+                if p['end'] == off:
+                    out.append('ENDC')
+                    if off >= end:
+                        break
+                else:
+                    out.append('ELSE')
+                    open_end = p['end']
             k = self.kind[off]
             if k == CODE:
                 ln = self.insn[off][0]
@@ -1211,10 +1245,12 @@ class Disassembler:
                 e = off + 1
                 while e < end and self.kind[e] in (UNKNOWN, CODE_CONT) and \
                         not (e in self.labels and e in self.emittable) and \
-                        not (b == 0 and e == 0x104):
+                        not (b == 0 and e == 0x104) and e not in bounds:
                     e += 1
                 self.emit_span(out, off, e)
                 off = e
+        if open_end is not None:
+            out.append('ENDC')
         return out
 
     def emit_ram(self):
@@ -1238,6 +1274,72 @@ class Disassembler:
                 cur = v
             out.append('')
         return out
+
+
+def load_patches(here):
+    """Version patches, tools/versions/KEY.asm: blocks of the form
+        PATCH BB:SSSS BB:EEEE ; what changed
+        <that version's source for base ROM range [SSSS, EEEE)>
+        ENDPATCH
+    The range is in the base ROM (USA, Europe); an empty range is an
+    insertion.  The source is wrapped in IF DEF(_KEY) ... ELSE <base> ENDC."""
+    patches = {}
+    vdir = os.path.join(here, 'versions')
+    if not os.path.isdir(vdir):
+        return patches
+    for fn in sorted(os.listdir(vdir)):
+        if not fn.endswith('.asm'):
+            continue
+        key = fn[:-4].upper()
+        cur = None
+        for n, line in enumerate(open(os.path.join(vdir, fn)), 1):
+            t = line.rstrip('\n')
+            if t.startswith('PATCH '):
+                a, b = t.split(';')[0].split()[1:3]
+                start = rom_off(int(a[:2], 16), int(a[3:], 16))
+                end = rom_off(int(b[:2], 16), int(b[3:], 16))
+                if b[3:] == '8000':
+                    end = rom_off(int(b[:2], 16), 0x7fff) + 1
+                cur = {'start': start, 'end': end, 'key': key, 'lines': [], 'where': '%s:%d' % (fn, n)}
+            elif t.startswith('ENDPATCH'):
+                if cur['start'] in patches:
+                    raise SystemExit('%s: a patch already starts at that address' % cur['where'])
+                patches[cur['start']] = cur
+                cur = None
+            elif cur is not None:
+                cur['lines'].append(t)
+    return patches
+
+
+def load_operands(here, d):
+    """tools/operands.txt: instruction operands and data words that hold a
+    ROM address the disassembler can't see as one, written as a label so the
+    source still assembles when that address moves (the other versions):
+        BB:AAAA lo BB:TTTT    ; the n8 operand at BB:AAAA is LOW(label at BB:TTTT)
+        BB:AAAA hi BB:TTTT    ;                              HIGH(...)
+        BB:AAAA addr BB:TTTT  ; the n16/a16 operand is the label
+        BB:AAAA ptr           ; the data word at BB:AAAA is a pointer (dw label)
+    """
+    path = os.path.join(here, 'operands.txt')
+    ops, ptrs = {}, []
+    if not os.path.exists(path):
+        return ops, ptrs
+    for n, line in enumerate(open(path), 1):
+        f = line.split(';')[0].split()
+        if not f:
+            continue
+        a = rom_off(int(f[0][:2], 16), int(f[0][3:], 16))
+        if f[1] == 'ptr':
+            ptrs.append((a, 'near'))
+            continue
+        if f[1] not in ('lo', 'hi', 'addr'):
+            raise SystemExit('operands.txt:%d: unknown kind %s' % (n, f[1]))
+        t = rom_off(int(f[2][:2], 16), int(f[2][3:], 16))
+        if a not in d.insn:
+            raise SystemExit('operands.txt:%d: no instruction at %s' % (n, f[0]))
+        ops[a] = (f[1], t)
+        d.add_label(t, 'Data')
+    return ops, ptrs
 
 
 def load_symbols(path):
@@ -1285,6 +1387,7 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     syms = load_symbols(os.path.join(here, 'symbols.txt'))
     d = Disassembler(rom, syms)
+    d.patches = load_patches(here)
     args = sys.argv[3:]
     gfx_path = None
     if '--gfx' in args:
@@ -1315,6 +1418,9 @@ def main():
         import datamap
         add_datamap_tiles(rom, gmap)
         d.not_gfx = [(s, e) for s, e, _ in palettes.regions(rom)] + datamap_not_tiles()
+        d.keep_in_source = [(rom_off(b, a), rom_off(b, a) + n * (3 if t == 'far' else 2))
+                            for b, a, n, t in DATA_POINTER_TABLES]
+        d.keep_in_source += [(s, e) for s, e, _ in datamap.pointer_tables(rom)]
         regions = d.compute_external(gmap)
     # pointers inside data: tables read by the code, and the decoders' formats
     for bank, addr, n, typ in DATA_POINTER_TABLES:
@@ -1331,7 +1437,13 @@ def main():
             for off, n in mod.pointer_labels(rom).items():
                 if off in d.labels and off not in d.symbols and n not in taken:
                     d.auto_names[off] = n
+    d.operands, op_ptrs = load_operands(here, d)
+    if d.add_data_pointers(op_ptrs) != len(op_ptrs):
+        raise SystemExit('operands.txt: a ptr entry is not a pointer in unclaimed data')
     d.compute_emittable()
+    for a, (kind, t) in d.operands.items():
+        if t not in d.emittable:
+            raise SystemExit('operands.txt: %02x:%04x points into the middle of a line' % (off_bank(t), off_addr(t)))
     if regions is not None:
         write_layout(outdir, d, regions)
         readme = os.path.join(outdir, 'README.md')

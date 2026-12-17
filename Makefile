@@ -55,6 +55,35 @@ $(ROM): main.o
 compare: $(ROM)
 	@echo "$(SHA1)  $(ROM)" | sha1sum -c -
 
+# ---- other releases (see docs/versions.md) -------------------------------
+# The same sources build the other releases: tools/versions/KEY.asm holds
+# what differs, assembled with -D _KEY.  Each needs its own ROM as
+# baserom-KEY.gbc only to check the result (graphics and data still come
+# from baserom.gbc).  `make us1` builds smbdx_us1.gbc and compares it.
+SHA1_us1 := 07295cd60ae44183ebecb013930727e0404169d5
+VERSION_us1 := 1
+
+main_%.o: $(SOURCES) $(GFX) $(DATA)
+	$(RGBASM) -D _$(shell echo $* | tr a-z A-Z) -o $@ main.asm
+
+smbdx_%.gbc: main_%.o
+	$(RGBLINK) -n $(@:.gbc=.sym) -m $(@:.gbc=.map) -o $@ $<
+	$(RGBFIX) -v -C -k 01 -l 0x33 -m 0x1b -r 0x02 -n $(VERSION_$*) -t "MARIO DELUXAHYE" $@
+
+.PHONY: us1 versions
+us1: smbdx_us1.gbc
+	@echo "$(SHA1_us1)  $<" | sha1sum -c -
+
+# Build every version that has patches and whose ROM is present, then
+# refresh the per-version table in README.md.
+VERSION_KEYS := $(basename $(notdir $(wildcard tools/versions/*.asm)))
+versions:
+	@for k in $(VERSION_KEYS); do \
+		if [ -f baserom-$$k.gbc ]; then $(MAKE) --no-print-directory $$k || exit 1; \
+		else echo "baserom-$$k.gbc not present, skipping $$k"; fi; \
+	done
+	$(PYTHON) tools/versions.py progress --readme README.md
+
 # ---- colour graphics export (view only; never committed) -----------------
 # Tile sheets in the palettes the game was seen using, every sprite frame
 # assembled from its pieces, every level area drawn whole, and the title,
@@ -75,6 +104,7 @@ graphics: $(BASEROM)
 # ---- housekeeping --------------------------------------------------------
 clean:
 	rm -f main.o $(ROM) $(ROM:.gbc=.sym) $(ROM:.gbc=.map) $(GFX)
+	rm -f main_*.o smbdx_*.gbc smbdx_*.sym smbdx_*.map
 
 # also removes the extracted files (and any edits you made to them)
 tidy: clean

@@ -3,39 +3,60 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $37", ROMX[$4000], BANK[$37]
 
+Data_37_4000:
 	INCBIN "data/bank_37_4000.bin"
 	ds 99, $00
 	INCBIN "data/bank_37_41cb.bin"
 	ds 120, $00
+Data_37_42d0:
 	INCBIN "data/bank_37_42d0.bin"
 	ds 360, $00
+Data_37_45a0:
 	INCBIN "data/bank_37_45a0.bin"
 	ds 281, $00
 	INCBIN "data/bank_37_4821.bin"
 	ds 78, $00
+Data_37_4870:
 	INCBIN "data/bank_37_4870.bin"
 	ds 72, $00
+Data_37_4b40:
 	INCBIN "data/bank_37_4b40.bin"
 	ds 360, $00
+Data_37_4e10:
 	INCBIN "data/bank_37_4e10.bin"
 	ds 298, $00
-	INCBIN "data/bank_37_50a2.bin"
+	INCBIN "data/bank_37_50a2.bin", $0, $3e
+Data_37_50e0:
+	INCBIN "data/bank_37_50a2.bin", $3e, $168
 	ds 360, $00
+Data_37_53b0:
 	INCBIN "data/bank_37_53b0.bin"
 	ds 358, $00
-	INCBIN "data/bank_37_567e.bin"
+	INCBIN "data/bank_37_567e.bin", $0, $2
+Data_37_5680:
+	INCBIN "data/bank_37_567e.bin", $2, $168
 	ds 360, $00
+Data_37_5950:
 	INCBIN "data/bank_37_5950.bin"
 	ds 249, $00
 	INCBIN "data/bank_37_5bb1.bin"
 	ds 110, $00
-	INCBIN "data/bank_37_5c20.bin"
+Data_37_5c20:
+	INCBIN "data/bank_37_5c20.bin", $0, $2d0
+Data_37_5ef0:
+	INCBIN "data/bank_37_5c20.bin", $2d0, $2d0
+Data_37_61c0:
+	INCBIN "data/bank_37_5c20.bin", $5a0, $256
 	ds 122, $00
+Data_37_6490:
 	INCBIN "data/bank_37_6490.bin"
 	ds 79, $00
 	INCBIN "data/bank_37_6647.bin"
 	ds 120, $00
-	INCBIN "data/bank_37_6760.bin"
+Data_37_6760:
+	INCBIN "data/bank_37_6760.bin", $0, $b40
+Data_37_72a0:
+	INCBIN "data/bank_37_6760.bin", $b40, $17a
 	ds 322, $00
 	INCBIN "data/bank_37_755c.bin"
 	ds 2006, $00

@@ -5,26 +5,59 @@ SECTION "ROM Bank $13", ROMX[$4000], BANK[$13]
 
 
 VsResultMusic:
-	INCBIN "data/bank_13_4000.bin", $0, $4
+	db $79, $7b, $7a, $7a
 
 VsResultTilePtrs:
-	INCBIN "data/bank_13_4000.bin", $4, $18
+	dwb Data_16_6000
+	dwb Data_16_4000
+	dwb Data_17_5000
+	dwb Data_17_5000
+	dwb Data_16_7000
+	dwb Data_16_5000
+	dwb Data_17_5000
+	dwb Data_17_5000
 
 VsResultTilemapPtrs:
-	INCBIN "data/bank_13_4000.bin", $1c, $10
+	dw Data_13_403c
+	dw Data_13_430c
+	dw Data_13_45dc
+	dw Data_13_4e4c
+	dw Data_13_48ac
+	dw Data_13_4b7c
+	dw Data_13_45dc
+	dw Data_13_4e4c
 
 VsResultPalettePtrs:
-	INCBIN "data/bank_13_4000.bin", $2c, $178
+	dw VsMarioLosesPalettes
+	dw VsMarioWinsPalettes
+	dw VsDrawPalettes
+	dw VsDrawPalettes
+	dw VsLuigiLosesPalettes
+	dw VsLuigiWinsPalettes
+	dw VsDrawPalettes
+	dw VsDrawPalettes
+Data_13_403c:
+	INCBIN "data/bank_13_403c.bin"
 	ds 91, $00
-	INCBIN "data/bank_13_41ff.bin"
+	INCBIN "data/bank_13_41ff.bin", $0, $10d
+Data_13_430c:
+	INCBIN "data/bank_13_41ff.bin", $10d, $168
 	ds 112, $00
-	INCBIN "data/bank_13_44e4.bin"
+	INCBIN "data/bank_13_44e4.bin", $0, $f8
+Data_13_45dc:
+	INCBIN "data/bank_13_44e4.bin", $f8, $168
 	ds 330, $00
-	INCBIN "data/bank_13_488e.bin"
+	INCBIN "data/bank_13_488e.bin", $0, $1e
+Data_13_48ac:
+	INCBIN "data/bank_13_488e.bin", $1e, $161
 	ds 93, $00
-	INCBIN "data/bank_13_4a6a.bin"
+	INCBIN "data/bank_13_4a6a.bin", $0, $112
+Data_13_4b7c:
+	INCBIN "data/bank_13_4a6a.bin", $112, $168
 	ds 107, $00
-	INCBIN "data/bank_13_4d4f.bin"
+	INCBIN "data/bank_13_4d4f.bin", $0, $fd
+Data_13_4e4c:
+	INCBIN "data/bank_13_4d4f.bin", $fd, $168
 	ds 70, $00
 	INCBIN "data/bank_13_4ffa.bin", $0, $122
 
@@ -506,7 +539,10 @@ Jump_13_6834:
 	ret
 
 VsTallyPointers:
-	db $90, $c3, $8f, $c3, $91, $c3, $91, $c3
+	dw wVsWinsP2
+	dw wVsWinsP1
+	dw wVsDraws
+	dw wVsDraws
 
 VsAddResultTally:
 	ld a, [wVsOutcome]

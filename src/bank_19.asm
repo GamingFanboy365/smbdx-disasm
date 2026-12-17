@@ -14,14 +14,18 @@ MainMenuPalettes:
 	INCBIN "data/bank_19_7000.bin", $5a0, $80
 
 FileSelectPalettes:
-	INCBIN "data/bank_19_7000.bin", $620, $1a8
+	INCBIN "data/bank_19_7000.bin", $620, $40
+Data_19_7660:
+	INCBIN "data/bank_19_7000.bin", $660, $168
 	ds 98, $00
 	INCBIN "data/bank_19_782a.bin"
 	ds 89, $00
+Data_19_7930:
 	INCBIN "data/bank_19_7930.bin"
 	ds 98, $00
 	INCBIN "data/bank_19_7afa.bin"
 	ds 89, $00
+Data_19_7c00:
 	INCBIN "data/bank_19_7c00.bin"
 	ds 98, $00
 	INCBIN "data/bank_19_7dca.bin"

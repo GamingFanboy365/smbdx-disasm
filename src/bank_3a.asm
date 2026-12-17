@@ -15,6 +15,7 @@ Data_3a_5870:
 	INCBIN "gfx/bank_3a_5870.2bpp", $0, $630
 Data_3a_5ea0:
 	INCBIN "gfx/bank_3a_5870.2bpp", $630, $1d0
+Data_3a_6070:
 	INCBIN "data/bank_3a_6070.bin"
 	ds 90, $00
 	INCBIN "data/bank_3a_6232.bin"

@@ -4,21 +4,30 @@
 SECTION "ROM Bank $3d", ROMX[$4000], BANK[$3d]
 
 Data_3d_4000:
-	INCBIN "gfx/bank_3d_4000.2bpp", $0, $15b0
+	INCBIN "gfx/bank_3d_4000.2bpp", $0, $5e0
+Data_3d_45e0:
+	INCBIN "gfx/bank_3d_4000.2bpp", $5e0, $8b0
+Data_3d_4e90:
+	INCBIN "gfx/bank_3d_4000.2bpp", $e90, $720
 Data_3d_55b0:
 	INCBIN "gfx/bank_3d_4000.2bpp", $15b0, $950
+Data_3d_5f00:
 	INCBIN "data/bank_3d_5f00.bin"
 	ds 112, $00
-	INCBIN "data/bank_3d_60d8.bin"
+	INCBIN "data/bank_3d_60d8.bin", $0, $f8
+Data_3d_61d0:
+	INCBIN "data/bank_3d_60d8.bin", $f8, $168
 	ds 98, $00
 	INCBIN "data/bank_3d_639a.bin"
 	ds 92, $00
 	INCBIN "data/bank_3d_6438.bin"
 	ds 103, $00
+Data_3d_64a0:
 	INCBIN "data/bank_3d_64a0.bin"
 	ds 98, $00
 	INCBIN "data/bank_3d_666a.bin"
 	ds 196, $00
+Data_3d_6770:
 	INCBIN "data/bank_3d_6770.bin"
 	ds 112, $00
 	INCBIN "data/bank_3d_6948.bin"

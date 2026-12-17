@@ -8,9 +8,12 @@ Data_35_4000:
 Data_35_4a60:
 	INCBIN "gfx/bank_35_4000.2bpp", $a60, $690
 	ds 272, $00
+Data_35_5200:
 	INCBIN "data/bank_35_5200.bin"
 	ds 84, $00
 	INCBIN "data/bank_35_5416.bin"
 	ds 77, $00
-	INCBIN "data/bank_35_5466.bin"
+	INCBIN "data/bank_35_5466.bin", $0, $33a
+Data_35_57a0:
+	INCBIN "data/bank_35_5466.bin", $33a, $10df
 	ds 6017, $00

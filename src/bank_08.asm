@@ -2921,13 +2921,396 @@ Jump_08_5370:
 	ret
 
 CameraTriggerAreas:
-	INCBIN "data/bank_08_5371.bin", $0, $1e0
+	INCBIN "data/bank_08_5371.bin", $0, $3f
+Data_08_53b0:
+	INCBIN "data/bank_08_5371.bin", $3f, $4
+Data_08_53b4:
+	INCBIN "data/bank_08_5371.bin", $43, $4
+Data_08_53b8:
+	INCBIN "data/bank_08_5371.bin", $47, $4
+Data_08_53bc:
+	INCBIN "data/bank_08_5371.bin", $4b, $6
+Data_08_53c2:
+	INCBIN "data/bank_08_5371.bin", $51, $2
+Data_08_53c4:
+	INCBIN "data/bank_08_5371.bin", $53, $2
+Data_08_53c6:
+	INCBIN "data/bank_08_5371.bin", $55, $4
+Data_08_53ca:
+	INCBIN "data/bank_08_5371.bin", $59, $2
+Data_08_53cc:
+	INCBIN "data/bank_08_5371.bin", $5b, $8
+Data_08_53d4:
+	INCBIN "data/bank_08_5371.bin", $63, $2
+Data_08_53d6:
+	INCBIN "data/bank_08_5371.bin", $65, $4
+Data_08_53da:
+	INCBIN "data/bank_08_5371.bin", $69, $2
+Data_08_53dc:
+	INCBIN "data/bank_08_5371.bin", $6b, $12
+Data_08_53ee:
+	INCBIN "data/bank_08_5371.bin", $7d, $4
+Data_08_53f2:
+	INCBIN "data/bank_08_5371.bin", $81, $6
+Data_08_53f8:
+	INCBIN "data/bank_08_5371.bin", $87, $a
+Data_08_5402:
+	INCBIN "data/bank_08_5371.bin", $91, $a
+Data_08_540c:
+	INCBIN "data/bank_08_5371.bin", $9b, $a
+Data_08_5416:
+	INCBIN "data/bank_08_5371.bin", $a5, $4
+Data_08_541a:
+	INCBIN "data/bank_08_5371.bin", $a9, $8
+Data_08_5422:
+	INCBIN "data/bank_08_5371.bin", $b1, $8
+Data_08_542a:
+	INCBIN "data/bank_08_5371.bin", $b9, $6
+Data_08_5430:
+	INCBIN "data/bank_08_5371.bin", $bf, $2
+Data_08_5432:
+	INCBIN "data/bank_08_5371.bin", $c1, $4
+Data_08_5436:
+	INCBIN "data/bank_08_5371.bin", $c5, $2
+Data_08_5438:
+	INCBIN "data/bank_08_5371.bin", $c7, $4
+Data_08_543c:
+	INCBIN "data/bank_08_5371.bin", $cb, $2
+Data_08_543e:
+	INCBIN "data/bank_08_5371.bin", $cd, $2
+Data_08_5440:
+	INCBIN "data/bank_08_5371.bin", $cf, $2
+Data_08_5442:
+	INCBIN "data/bank_08_5371.bin", $d1, $2
+Data_08_5444:
+	INCBIN "data/bank_08_5371.bin", $d3, $8
+Data_08_544c:
+	INCBIN "data/bank_08_5371.bin", $db, $2
+Data_08_544e:
+	INCBIN "data/bank_08_5371.bin", $dd, $4
+Data_08_5452:
+	INCBIN "data/bank_08_5371.bin", $e1, $4
+Data_08_5456:
+	INCBIN "data/bank_08_5371.bin", $e5, $4
+Data_08_545a:
+	INCBIN "data/bank_08_5371.bin", $e9, $4
+Data_08_545e:
+	INCBIN "data/bank_08_5371.bin", $ed, $4
+Data_08_5462:
+	INCBIN "data/bank_08_5371.bin", $f1, $4
+Data_08_5466:
+	INCBIN "data/bank_08_5371.bin", $f5, $2
+Data_08_5468:
+	INCBIN "data/bank_08_5371.bin", $f7, $2
+Data_08_546a:
+	INCBIN "data/bank_08_5371.bin", $f9, $6
+Data_08_5470:
+	INCBIN "data/bank_08_5371.bin", $ff, $6
+Data_08_5476:
+	INCBIN "data/bank_08_5371.bin", $105, $6
+Data_08_547c:
+	INCBIN "data/bank_08_5371.bin", $10b, $2
+Data_08_547e:
+	INCBIN "data/bank_08_5371.bin", $10d, $2
+Data_08_5480:
+	INCBIN "data/bank_08_5371.bin", $10f, $2
+Data_08_5482:
+	INCBIN "data/bank_08_5371.bin", $111, $4
+Data_08_5486:
+	INCBIN "data/bank_08_5371.bin", $115, $2
+Data_08_5488:
+	INCBIN "data/bank_08_5371.bin", $117, $4
+Data_08_548c:
+	INCBIN "data/bank_08_5371.bin", $11b, $8
+Data_08_5494:
+	INCBIN "data/bank_08_5371.bin", $123, $2
+Data_08_5496:
+	INCBIN "data/bank_08_5371.bin", $125, $8
+Data_08_549e:
+	INCBIN "data/bank_08_5371.bin", $12d, $6
+Data_08_54a4:
+	INCBIN "data/bank_08_5371.bin", $133, $8
+Data_08_54ac:
+	INCBIN "data/bank_08_5371.bin", $13b, $8
+Data_08_54b4:
+	INCBIN "data/bank_08_5371.bin", $143, $4
+Data_08_54b8:
+	INCBIN "data/bank_08_5371.bin", $147, $2
+Data_08_54ba:
+	INCBIN "data/bank_08_5371.bin", $149, $2
+Data_08_54bc:
+	INCBIN "data/bank_08_5371.bin", $14b, $2
+Data_08_54be:
+	INCBIN "data/bank_08_5371.bin", $14d, $2
+Data_08_54c0:
+	INCBIN "data/bank_08_5371.bin", $14f, $2
+Data_08_54c2:
+	INCBIN "data/bank_08_5371.bin", $151, $2
+Data_08_54c4:
+	INCBIN "data/bank_08_5371.bin", $153, $2
+Data_08_54c6:
+	INCBIN "data/bank_08_5371.bin", $155, $2
+Data_08_54c8:
+	INCBIN "data/bank_08_5371.bin", $157, $2
+Data_08_54ca:
+	INCBIN "data/bank_08_5371.bin", $159, $2
+Data_08_54cc:
+	INCBIN "data/bank_08_5371.bin", $15b, $3
+Data_08_54cf:
+	INCBIN "data/bank_08_5371.bin", $15e, $1
+Data_08_54d0:
+	INCBIN "data/bank_08_5371.bin", $15f, $1
+Data_08_54d1:
+	INCBIN "data/bank_08_5371.bin", $160, $2
+Data_08_54d3:
+	INCBIN "data/bank_08_5371.bin", $162, $1
+Data_08_54d4:
+	INCBIN "data/bank_08_5371.bin", $163, $4
+Data_08_54d8:
+	INCBIN "data/bank_08_5371.bin", $167, $1
+Data_08_54d9:
+	INCBIN "data/bank_08_5371.bin", $168, $2
+Data_08_54db:
+	INCBIN "data/bank_08_5371.bin", $16a, $1
+Data_08_54dc:
+	INCBIN "data/bank_08_5371.bin", $16b, $9
+Data_08_54e5:
+	INCBIN "data/bank_08_5371.bin", $174, $2
+Data_08_54e7:
+	INCBIN "data/bank_08_5371.bin", $176, $3
+Data_08_54ea:
+	INCBIN "data/bank_08_5371.bin", $179, $5
+Data_08_54ef:
+	INCBIN "data/bank_08_5371.bin", $17e, $5
+Data_08_54f4:
+	INCBIN "data/bank_08_5371.bin", $183, $5
+Data_08_54f9:
+	INCBIN "data/bank_08_5371.bin", $188, $2
+Data_08_54fb:
+	INCBIN "data/bank_08_5371.bin", $18a, $4
+Data_08_54ff:
+	INCBIN "data/bank_08_5371.bin", $18e, $4
+Data_08_5503:
+	INCBIN "data/bank_08_5371.bin", $192, $3
+Data_08_5506:
+	INCBIN "data/bank_08_5371.bin", $195, $1
+Data_08_5507:
+	INCBIN "data/bank_08_5371.bin", $196, $2
+Data_08_5509:
+	INCBIN "data/bank_08_5371.bin", $198, $1
+Data_08_550a:
+	INCBIN "data/bank_08_5371.bin", $199, $2
+Data_08_550c:
+	INCBIN "data/bank_08_5371.bin", $19b, $1
+Data_08_550d:
+	INCBIN "data/bank_08_5371.bin", $19c, $1
+Data_08_550e:
+	INCBIN "data/bank_08_5371.bin", $19d, $1
+Data_08_550f:
+	INCBIN "data/bank_08_5371.bin", $19e, $1
+Data_08_5510:
+	INCBIN "data/bank_08_5371.bin", $19f, $4
+Data_08_5514:
+	INCBIN "data/bank_08_5371.bin", $1a3, $1
+Data_08_5515:
+	INCBIN "data/bank_08_5371.bin", $1a4, $2
+Data_08_5517:
+	INCBIN "data/bank_08_5371.bin", $1a6, $2
+Data_08_5519:
+	INCBIN "data/bank_08_5371.bin", $1a8, $2
+Data_08_551b:
+	INCBIN "data/bank_08_5371.bin", $1aa, $2
+Data_08_551d:
+	INCBIN "data/bank_08_5371.bin", $1ac, $2
+Data_08_551f:
+	INCBIN "data/bank_08_5371.bin", $1ae, $2
+Data_08_5521:
+	INCBIN "data/bank_08_5371.bin", $1b0, $1
+Data_08_5522:
+	INCBIN "data/bank_08_5371.bin", $1b1, $1
+Data_08_5523:
+	INCBIN "data/bank_08_5371.bin", $1b2, $3
+Data_08_5526:
+	INCBIN "data/bank_08_5371.bin", $1b5, $3
+Data_08_5529:
+	INCBIN "data/bank_08_5371.bin", $1b8, $3
+Data_08_552c:
+	INCBIN "data/bank_08_5371.bin", $1bb, $1
+Data_08_552d:
+	INCBIN "data/bank_08_5371.bin", $1bc, $1
+Data_08_552e:
+	INCBIN "data/bank_08_5371.bin", $1bd, $1
+Data_08_552f:
+	INCBIN "data/bank_08_5371.bin", $1be, $2
+Data_08_5531:
+	INCBIN "data/bank_08_5371.bin", $1c0, $1
+Data_08_5532:
+	INCBIN "data/bank_08_5371.bin", $1c1, $2
+Data_08_5534:
+	INCBIN "data/bank_08_5371.bin", $1c3, $4
+Data_08_5538:
+	INCBIN "data/bank_08_5371.bin", $1c7, $1
+Data_08_5539:
+	INCBIN "data/bank_08_5371.bin", $1c8, $4
+Data_08_553d:
+	INCBIN "data/bank_08_5371.bin", $1cc, $3
+Data_08_5540:
+	INCBIN "data/bank_08_5371.bin", $1cf, $4
+Data_08_5544:
+	INCBIN "data/bank_08_5371.bin", $1d3, $4
+Data_08_5548:
+	INCBIN "data/bank_08_5371.bin", $1d7, $2
+Data_08_554a:
+	INCBIN "data/bank_08_5371.bin", $1d9, $1
+Data_08_554b:
+	INCBIN "data/bank_08_5371.bin", $1da, $1
+Data_08_554c:
+	INCBIN "data/bank_08_5371.bin", $1db, $1
+Data_08_554d:
+	INCBIN "data/bank_08_5371.bin", $1dc, $1
+Data_08_554e:
+	INCBIN "data/bank_08_5371.bin", $1dd, $1
+Data_08_554f:
+	INCBIN "data/bank_08_5371.bin", $1de, $1
+Data_08_5550:
+	INCBIN "data/bank_08_5371.bin", $1df, $1
 Data_08_5551:
-	INCBIN "data/bank_08_5371.bin", $1e0, $7e
+	dw Data_08_53b0
+	dw Data_08_53b4
+	dw Data_08_53b8
+	dw Data_08_53bc
+	dw Data_08_53c2
+	dw Data_08_53c4
+	dw Data_08_53c6
+	dw Data_08_53ca
+	dw Data_08_53cc
+	dw Data_08_53d4
+	dw Data_08_53d6
+	dw Data_08_53da
+	dw Data_08_53dc
+	dw Data_08_53ee
+	dw Data_08_53f2
+	dw Data_08_53f8
+	dw Data_08_5402
+	dw Data_08_540c
+	dw Data_08_5416
+	dw Data_08_541a
+	dw Data_08_5422
+	dw Data_08_542a
+	dw Data_08_5430
+	dw Data_08_5432
+	dw Data_08_5436
+	dw Data_08_5438
+	dw Data_08_543c
+	dw Data_08_543e
+	dw Data_08_5440
+	dw Data_08_5442
+	dw Data_08_5444
+	dw Data_08_544c
+	dw Data_08_544e
+	dw Data_08_5452
+	dw Data_08_5456
+	dw Data_08_545a
+	dw Data_08_545e
+	dw Data_08_5462
+	dw Data_08_5466
+	dw Data_08_5468
+	dw Data_08_546a
+	dw Data_08_5470
+	dw Data_08_5476
+	dw Data_08_547c
+	dw Data_08_547e
+	dw Data_08_5480
+	dw Data_08_5482
+	dw Data_08_5486
+	dw Data_08_5488
+	dw Data_08_548c
+	dw Data_08_5494
+	dw Data_08_5496
+	dw Data_08_549e
+	dw Data_08_54a4
+	dw Data_08_54ac
+	dw Data_08_54b4
+	dw Data_08_54b8
+	dw Data_08_54ba
+	dw Data_08_54bc
+	dw Data_08_54be
+	dw Data_08_54c0
+	dw Data_08_54c2
+	dw Data_08_54c4
 Data_08_55cf:
-	INCBIN "data/bank_08_5371.bin", $25e, $7e
+	db $04, $00, $04, $00, $04, $00, $06, $00, $02, $00, $02, $00, $04, $00, $02, $00
+	db $08, $00, $02, $00, $04, $00, $02, $00, $12, $00, $04, $00, $06, $00, $0a, $00
+	db $0a, $00, $0a, $00, $04, $00, $08, $00, $08, $00, $06, $00, $02, $00, $04, $00
+	db $02, $00, $04, $00, $02, $00, $02, $00, $02, $00, $02, $00, $08, $00, $02, $00
+	db $04, $00, $04, $00, $04, $00, $04, $00, $04, $00, $04, $00, $02, $00, $02, $00
+	db $06, $00, $06, $00, $06, $00, $02, $00, $02, $00, $02, $00, $04, $00, $02, $00
+	db $04, $00, $08, $00, $02, $00, $08, $00, $06, $00, $08, $00, $08, $00, $04, $00
+	db $02, $00, $02, $00, $02, $00, $02, $00, $02, $00, $02, $00, $02, $00
 Data_08_564d:
-	INCBIN "data/bank_08_5371.bin", $2dc, $7e
+	dw Data_08_54c6
+	dw Data_08_54c8
+	dw Data_08_54ca
+	dw Data_08_54cc
+	dw Data_08_54cf
+	dw Data_08_54d0
+	dw Data_08_54d1
+	dw Data_08_54d3
+	dw Data_08_54d4
+	dw Data_08_54d8
+	dw Data_08_54d9
+	dw Data_08_54db
+	dw Data_08_54dc
+	dw Data_08_54e5
+	dw Data_08_54e7
+	dw Data_08_54ea
+	dw Data_08_54ef
+	dw Data_08_54f4
+	dw Data_08_54f9
+	dw Data_08_54fb
+	dw Data_08_54ff
+	dw Data_08_5503
+	dw Data_08_5506
+	dw Data_08_5507
+	dw Data_08_5509
+	dw Data_08_550a
+	dw Data_08_550c
+	dw Data_08_550d
+	dw Data_08_550e
+	dw Data_08_550f
+	dw Data_08_5510
+	dw Data_08_5514
+	dw Data_08_5515
+	dw Data_08_5517
+	dw Data_08_5519
+	dw Data_08_551b
+	dw Data_08_551d
+	dw Data_08_551f
+	dw Data_08_5521
+	dw Data_08_5522
+	dw Data_08_5523
+	dw Data_08_5526
+	dw Data_08_5529
+	dw Data_08_552c
+	dw Data_08_552d
+	dw Data_08_552e
+	dw Data_08_552f
+	dw Data_08_5531
+	dw Data_08_5532
+	dw Data_08_5534
+	dw Data_08_5538
+	dw Data_08_5539
+	dw Data_08_553d
+	dw Data_08_5540
+	dw Data_08_5544
+	dw Data_08_5548
+	dw Data_08_554a
+	dw Data_08_554b
+	dw Data_08_554c
+	dw Data_08_554d
+	dw Data_08_554e
+	dw Data_08_554f
+	dw Data_08_5550
 
 InitCameraTrigger:
 	ld a, [wArea]
@@ -4611,7 +4994,9 @@ Jump_08_62b7:
 	ret
 
 WarpZoneTextStrips:
-	INCBIN "data/bank_08_62be.bin", $0, $5e
+	INCBIN "data/bank_08_62be.bin", $0, $2f
+Data_08_62ed:
+	INCBIN "data/bank_08_62be.bin", $2f, $2f
 
 WarpZonePipeNumberStrips:
 	INCBIN "data/bank_08_62be.bin", $5e, $56
@@ -4625,12 +5010,13 @@ Data_08_638e:
 	INCBIN "data/bank_08_62be.bin", $d0, $10
 
 WarpZoneTextPointers:
-	INCBIN "data/bank_08_62be.bin", $e0, $4
+	dw WarpZoneTextStrips
+	dw Data_08_62ed
 
 WarpZoneTextChoice:
-	INCBIN "data/bank_08_62be.bin", $e4, $3
+	db $00, $00, $00
 Data_08_63a5:
-	INCBIN "data/bank_08_62be.bin", $e7, $8
+	db $01, $00, $00, $00, $00, $00, $00, $00
 
 QueueWarpZoneTextStrips:
 	ld a, [wLostLevels]

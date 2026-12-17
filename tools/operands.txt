@@ -1,0 +1,38 @@
+; ROM addresses the disassembler can't recognise as addresses by itself:
+; low/high bytes built in registers, absolute loads from ROM, and pointers
+; inside data.  Each is written as a label so the source still assembles
+; when the address moves in another version.  Format (see load_operands in
+; disasm.py):
+;   BB:AAAA lo|hi|addr BB:TTTT   operand of the instruction at BB:AAAA
+;   BB:AAAA ptr                  data word at BB:AAAA is a pointer
+
+; Bank $15: game boy printer, Mystery Room, melody easter egg
+15:5cc4 ptr                     ; sprite lists for the print-progress animation
+15:5cc6 ptr
+15:5cc8 ptr
+15:5cca ptr
+15:5cee lo 15:5cc4
+15:5cf1 hi 15:5cc4
+15:6074 addr 15:5fda            ; printer packet header byte
+15:60de addr 15:5fcc            ; PrinterMagicBytes
+15:68b0 lo 15:67e5
+15:68b3 hi 15:67e5
+15:6907 lo 15:67e5
+15:690a hi 15:67e5
+15:6c10 lo 15:6be4
+15:6c13 hi 15:6be4
+15:6d12 lo 15:6ce0
+15:6d15 hi 15:6ce0
+15:6d67 lo 15:6d33
+15:6d6a hi 15:6d33
+15:6dd7 lo 15:6da3
+15:6dda hi 15:6da3
+15:6e53 lo 15:6e2c
+15:6e56 hi 15:6e2c
+15:720e addr 15:71ce            ; read from bank $15 before the copy-bank switch
+15:7a97 lo 15:7a1c              ; melody note lengths
+15:7a9b hi 15:7a1c
+15:7ad2 lo 15:7a27
+15:7ad6 hi 15:7a27
+15:7af5 lo 15:7a35
+15:7af9 hi 15:7a35

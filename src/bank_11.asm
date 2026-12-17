@@ -2330,6 +2330,11 @@ SumChallengeTotalScore:
 	ld [wChallengeTotalScore], a
 	ld [wChallengeTotalScoreMid], a
 	ld [wChallengeTotalScoreHi], a
+IF DEF(_US1)
+	ld [wChallengeRedCoinLevels], a
+	ld [wChallengeScoreLevels], a
+	ld [wChallengeEggLevels], a
+ENDC
 	ldh [hTemp15], a
 Jump_11_53af:
 	ldh a, [hTemp15]
@@ -2352,6 +2357,24 @@ Jump_11_53af:
 	ld a, [wChallengeTotalScoreHi]
 	adc a, b
 	ld [wChallengeTotalScoreHi], a
+IF DEF(_US1)
+	ld a, [wChallengeScoreGoalMet]
+	ld b, a
+	ld a, [wChallengeScoreLevels]
+	add a, b
+	ld [wChallengeScoreLevels], a
+	ld a, [wChallengeHasEgg]
+	ld b, a
+	ld a, [wChallengeEggLevels]
+	add a, b
+	ld [wChallengeEggLevels], a
+	ld a, [wChallengeRedCoins]
+	cp $05
+	jr c, .notAllRedCoins
+	ld hl, wChallengeRedCoinLevels
+	inc [hl]
+.notAllRedCoins:
+ENDC
 	ldh a, [hTemp15]
 	inc a
 	ldh [hTemp15], a
@@ -3949,16 +3972,206 @@ WorldMapLevelY:
 	INCBIN "data/bank_11_6018.bin", $0, $20
 
 WorldMapLevelX:
-	INCBIN "data/bank_11_6018.bin", $20, $f2
+	INCBIN "data/bank_11_6018.bin", $20, $20
+Data_11_6058:
+	INCBIN "data/bank_11_6018.bin", $40, $2
+Data_11_605a:
+	INCBIN "data/bank_11_6018.bin", $42, $4
+Data_11_605e:
+	INCBIN "data/bank_11_6018.bin", $46, $2
+Data_11_6060:
+	INCBIN "data/bank_11_6018.bin", $48, $4
+Data_11_6064:
+	INCBIN "data/bank_11_6018.bin", $4c, $4
+Data_11_6068:
+	INCBIN "data/bank_11_6018.bin", $50, $2
+Data_11_606a:
+	INCBIN "data/bank_11_6018.bin", $52, $2
+Data_11_606c:
+	INCBIN "data/bank_11_6018.bin", $54, $2
+Data_11_606e:
+	INCBIN "data/bank_11_6018.bin", $56, $2
+Data_11_6070:
+	INCBIN "data/bank_11_6018.bin", $58, $4
+Data_11_6074:
+	INCBIN "data/bank_11_6018.bin", $5c, $4
+Data_11_6078:
+	INCBIN "data/bank_11_6018.bin", $60, $2
+Data_11_607a:
+	INCBIN "data/bank_11_6018.bin", $62, $3
+Data_11_607d:
+	INCBIN "data/bank_11_6018.bin", $65, $4
+Data_11_6081:
+	INCBIN "data/bank_11_6018.bin", $69, $3
+Data_11_6084:
+	INCBIN "data/bank_11_6018.bin", $6c, $4
+Data_11_6088:
+	INCBIN "data/bank_11_6018.bin", $70, $4
+Data_11_608c:
+	INCBIN "data/bank_11_6018.bin", $74, $7
+Data_11_6093:
+	INCBIN "data/bank_11_6018.bin", $7b, $2
+Data_11_6095:
+	INCBIN "data/bank_11_6018.bin", $7d, $7
+Data_11_609c:
+	INCBIN "data/bank_11_6018.bin", $84, $2
+Data_11_609e:
+	INCBIN "data/bank_11_6018.bin", $86, $4
+Data_11_60a2:
+	INCBIN "data/bank_11_6018.bin", $8a, $2
+Data_11_60a4:
+	INCBIN "data/bank_11_6018.bin", $8c, $2
+Data_11_60a6:
+	INCBIN "data/bank_11_6018.bin", $8e, $2
+Data_11_60a8:
+	INCBIN "data/bank_11_6018.bin", $90, $3
+Data_11_60ab:
+	INCBIN "data/bank_11_6018.bin", $93, $2
+Data_11_60ad:
+	INCBIN "data/bank_11_6018.bin", $95, $4
+Data_11_60b1:
+	INCBIN "data/bank_11_6018.bin", $99, $4
+Data_11_60b5:
+	INCBIN "data/bank_11_6018.bin", $9d, $5
+Data_11_60ba:
+	INCBIN "data/bank_11_6018.bin", $a2, $5
+Data_11_60bf:
+	INCBIN "data/bank_11_6018.bin", $a7, $2
+Data_11_60c1:
+	INCBIN "data/bank_11_6018.bin", $a9, $2
+Data_11_60c3:
+	INCBIN "data/bank_11_6018.bin", $ab, $4
+Data_11_60c7:
+	INCBIN "data/bank_11_6018.bin", $af, $2
+Data_11_60c9:
+	INCBIN "data/bank_11_6018.bin", $b1, $4
+Data_11_60cd:
+	INCBIN "data/bank_11_6018.bin", $b5, $4
+Data_11_60d1:
+	INCBIN "data/bank_11_6018.bin", $b9, $2
+Data_11_60d3:
+	INCBIN "data/bank_11_6018.bin", $bb, $2
+Data_11_60d5:
+	INCBIN "data/bank_11_6018.bin", $bd, $2
+Data_11_60d7:
+	INCBIN "data/bank_11_6018.bin", $bf, $2
+Data_11_60d9:
+	INCBIN "data/bank_11_6018.bin", $c1, $4
+Data_11_60dd:
+	INCBIN "data/bank_11_6018.bin", $c5, $4
+Data_11_60e1:
+	INCBIN "data/bank_11_6018.bin", $c9, $2
+Data_11_60e3:
+	INCBIN "data/bank_11_6018.bin", $cb, $3
+Data_11_60e6:
+	INCBIN "data/bank_11_6018.bin", $ce, $4
+Data_11_60ea:
+	INCBIN "data/bank_11_6018.bin", $d2, $3
+Data_11_60ed:
+	INCBIN "data/bank_11_6018.bin", $d5, $4
+Data_11_60f1:
+	INCBIN "data/bank_11_6018.bin", $d9, $4
+Data_11_60f5:
+	INCBIN "data/bank_11_6018.bin", $dd, $7
+Data_11_60fc:
+	INCBIN "data/bank_11_6018.bin", $e4, $2
+Data_11_60fe:
+	INCBIN "data/bank_11_6018.bin", $e6, $7
+Data_11_6105:
+	INCBIN "data/bank_11_6018.bin", $ed, $2
+Data_11_6107:
+	INCBIN "data/bank_11_6018.bin", $ef, $4
+Data_11_610b:
+	INCBIN "data/bank_11_6018.bin", $f3, $2
+Data_11_610d:
+	INCBIN "data/bank_11_6018.bin", $f5, $2
+Data_11_610f:
+	INCBIN "data/bank_11_6018.bin", $f7, $2
+Data_11_6111:
+	INCBIN "data/bank_11_6018.bin", $f9, $3
+Data_11_6114:
+	INCBIN "data/bank_11_6018.bin", $fc, $2
+Data_11_6116:
+	INCBIN "data/bank_11_6018.bin", $fe, $4
+Data_11_611a:
+	INCBIN "data/bank_11_6018.bin", $102, $4
+Data_11_611e:
+	INCBIN "data/bank_11_6018.bin", $106, $5
+Data_11_6123:
+	INCBIN "data/bank_11_6018.bin", $10b, $5
+Data_11_6128:
+	INCBIN "data/bank_11_6018.bin", $110, $2
 
 WorldMapPathYPointers:
-	INCBIN "data/bank_11_6018.bin", $112, $40
+	dw Data_11_6058
+	dw Data_11_605a
+	dw Data_11_605e
+	dw Data_11_6060
+	dw Data_11_6064
+	dw Data_11_6068
+	dw Data_11_606a
+	dw Data_11_606c
+	dw Data_11_606e
+	dw Data_11_6070
+	dw Data_11_6074
+	dw Data_11_6078
+	dw Data_11_607a
+	dw Data_11_607d
+	dw Data_11_6081
+	dw Data_11_6084
+	dw Data_11_6088
+	dw Data_11_608c
+	dw Data_11_6093
+	dw Data_11_6095
+	dw Data_11_609c
+	dw Data_11_609e
+	dw Data_11_60a2
+	dw Data_11_60a4
+	dw Data_11_60a6
+	dw Data_11_60a8
+	dw Data_11_60ab
+	dw Data_11_60ad
+	dw Data_11_60b1
+	dw Data_11_60b5
+	dw Data_11_60ba
+	dw Data_11_60bf
 
 WorldMapPathXPointers:
-	INCBIN "data/bank_11_6018.bin", $152, $40
+	dw Data_11_60c1
+	dw Data_11_60c3
+	dw Data_11_60c7
+	dw Data_11_60c9
+	dw Data_11_60cd
+	dw Data_11_60d1
+	dw Data_11_60d3
+	dw Data_11_60d5
+	dw Data_11_60d7
+	dw Data_11_60d9
+	dw Data_11_60dd
+	dw Data_11_60e1
+	dw Data_11_60e3
+	dw Data_11_60e6
+	dw Data_11_60ea
+	dw Data_11_60ed
+	dw Data_11_60f1
+	dw Data_11_60f5
+	dw Data_11_60fc
+	dw Data_11_60fe
+	dw Data_11_6105
+	dw Data_11_6107
+	dw Data_11_610b
+	dw Data_11_610d
+	dw Data_11_610f
+	dw Data_11_6111
+	dw Data_11_6114
+	dw Data_11_6116
+	dw Data_11_611a
+	dw Data_11_611e
+	dw Data_11_6123
+	dw Data_11_6128
 
 WorldMapMarkerTiles:
-	INCBIN "data/bank_11_6018.bin", $192, $3
+	db $44, $40, $48
 
 UpdateWorldMapScreen:
 	ld a, [wWorldMapCastleCleared]
@@ -5386,6 +5599,29 @@ Jump_11_6c94:
 	rst $10
 	dwb SaveLevelChallengeRecord
 	call SumChallengeTotalScore
+IF DEF(_US1)
+	ld a, [wChallengeRedCoinLevels]
+	cp $20
+	jr c, .notAllRedCoins
+	ld a, [wAlbumUnlocked2]
+	or $10
+	ld [wAlbumUnlocked2], a
+.notAllRedCoins:
+	ld a, [wChallengeScoreLevels]
+	cp $20
+	jr c, .notAllScores
+	ld a, [wAlbumUnlocked2]
+	or $08
+	ld [wAlbumUnlocked2], a
+.notAllScores:
+	ld a, [wChallengeEggLevels]
+	cp $20
+	jr c, .notAllEggs
+	ld a, [wAlbumUnlocked2]
+	or $04
+	ld [wAlbumUnlocked2], a
+.notAllEggs:
+ENDC
 	ld a, $11
 	rst $10
 	dwb SaveGlobalSaveData
@@ -5790,4 +6026,8 @@ ChallengeScoreTargets:
 	db $0b, $00, $34, $08, $00, $b0, $04, $00, $80, $0c, $00, $60, $09, $00, $f0, $0a
 	db $00, $40, $06, $00, $a0, $0f, $00, $f0, $0a, $00, $f0, $0a, $00, $08, $07, $00
 	db $c9
-	ds 4123, $00
+	ds 4036, $00
+IF DEF(_US1)
+ELSE
+	ds 87, $00
+ENDC

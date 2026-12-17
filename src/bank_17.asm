@@ -4,7 +4,9 @@
 SECTION "ROM Bank $17", ROMX[$4000], BANK[$17]
 
 Data_17_4000:
-	INCBIN "gfx/bank_17_4000.2bpp", $0, $2000
+	INCBIN "gfx/bank_17_4000.2bpp", $0, $1000
+Data_17_5000:
+	INCBIN "gfx/bank_17_4000.2bpp", $1000, $1000
 Data_17_6000:
 	INCBIN "gfx/bank_17_4000.2bpp", $2000, $1000
 Data_17_7000:

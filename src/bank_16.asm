@@ -3,4 +3,11 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $16", ROMX[$4000], BANK[$16]
 
-	INCBIN "gfx/bank_16_4000.2bpp"
+Data_16_4000:
+	INCBIN "gfx/bank_16_4000.2bpp", $0, $1000
+Data_16_5000:
+	INCBIN "gfx/bank_16_4000.2bpp", $1000, $1000
+Data_16_6000:
+	INCBIN "gfx/bank_16_4000.2bpp", $2000, $1000
+Data_16_7000:
+	INCBIN "gfx/bank_16_4000.2bpp", $3000, $1000

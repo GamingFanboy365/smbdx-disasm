@@ -19,10 +19,13 @@ TitlePaletteSets:
 	INCBIN "data/bank_18_7281.bin", $4cf, $100
 
 OpeningLogoPalettes:
-	INCBIN "data/bank_18_7281.bin", $5cf, $1a8
+	INCBIN "data/bank_18_7281.bin", $5cf, $40
+Data_18_7890:
+	INCBIN "data/bank_18_7281.bin", $60f, $168
 	ds 98, $00
 	INCBIN "data/bank_18_7a5a.bin"
 	ds 89, $00
+Data_18_7b60:
 	INCBIN "data/bank_18_7b60.bin"
 	ds 98, $00
 	INCBIN "data/bank_18_7d2a.bin"

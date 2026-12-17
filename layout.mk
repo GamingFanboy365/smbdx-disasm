@@ -58,7 +58,6 @@ DATA := \
 	data/bank_03_513e.bin \
 	data/bank_03_5e29.bin \
 	data/bank_03_6d16.bin \
-	data/bank_03_7290.bin \
 	data/bank_04_4939.bin \
 	data/bank_04_5ae2.bin \
 	data/bank_04_611e.bin \
@@ -76,7 +75,7 @@ DATA := \
 	data/bank_09_59ef.bin \
 	data/bank_0a_4000.bin \
 	data/bank_0a_5362.bin \
-	data/bank_0a_5628.bin \
+	data/bank_0a_5652.bin \
 	data/bank_0b_419a.bin \
 	data/bank_0b_438f.bin \
 	data/bank_0b_453c.bin \
@@ -111,7 +110,7 @@ DATA := \
 	data/bank_11_6018.bin \
 	data/bank_11_66d5.bin \
 	data/bank_12_4000.bin \
-	data/bank_13_4000.bin \
+	data/bank_13_403c.bin \
 	data/bank_13_41ff.bin \
 	data/bank_13_44e4.bin \
 	data/bank_13_488e.bin \
@@ -124,7 +123,7 @@ DATA := \
 	data/bank_13_611e.bin \
 	data/bank_14_4037.bin \
 	data/bank_14_4494.bin \
-	data/bank_14_4694.bin \
+	data/bank_14_4746.bin \
 	data/bank_14_4bbf.bin \
 	data/bank_14_5317.bin \
 	data/bank_14_633c.bin \

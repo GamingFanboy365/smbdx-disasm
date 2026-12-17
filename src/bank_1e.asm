@@ -3,6 +3,25 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $1e", ROMX[$4000], BANK[$1e]
 
-	INCBIN "gfx/bank_1e_4000.2bpp", $0, $3540
+Data_1e_4000:
+	INCBIN "gfx/bank_1e_4000.2bpp", $0, $e0
+Data_1e_40e0:
+	INCBIN "gfx/bank_1e_4000.2bpp", $e0, $600
+Data_1e_46e0:
+	INCBIN "gfx/bank_1e_4000.2bpp", $6e0, $7e0
+Data_1e_4ec0:
+	INCBIN "gfx/bank_1e_4000.2bpp", $ec0, $6a0
+Data_1e_5560:
+	INCBIN "gfx/bank_1e_4000.2bpp", $1560, $590
+Data_1e_5af0:
+	INCBIN "gfx/bank_1e_4000.2bpp", $1af0, $630
+Data_1e_6120:
+	INCBIN "gfx/bank_1e_4000.2bpp", $2120, $760
+Data_1e_6880:
+	INCBIN "gfx/bank_1e_4000.2bpp", $2880, $430
+Data_1e_6cb0:
+	INCBIN "gfx/bank_1e_4000.2bpp", $2cb0, $390
+Data_1e_7040:
+	INCBIN "gfx/bank_1e_4000.2bpp", $3040, $500
 Data_1e_7540:
 	INCBIN "gfx/bank_1e_4000.2bpp", $3540, $ac0

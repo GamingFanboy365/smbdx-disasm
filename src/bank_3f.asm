@@ -30,11 +30,15 @@ Data_3f_5c20:
 Data_3f_5ef0:
 	INCBIN "data/bank_3f_5ced.bin", $203, $2d0
 Data_3f_61c0:
-	INCBIN "data/bank_3f_5ced.bin", $4d3, $438
+	INCBIN "data/bank_3f_5ced.bin", $4d3, $2d0
+Data_3f_6490:
+	INCBIN "data/bank_3f_5ced.bin", $7a3, $168
 	ds 81, $00
 	INCBIN "data/bank_3f_6649.bin"
 	ds 127, $00
-	INCBIN "data/bank_3f_671f.bin"
+	INCBIN "data/bank_3f_671f.bin", $0, $41
+Data_3f_6760:
+	INCBIN "data/bank_3f_671f.bin", $41, $168
 	ds 65, $00
 	INCBIN "data/bank_3f_6909.bin"
 	ds 102, $00
@@ -42,17 +46,23 @@ Data_3f_61c0:
 	ds 83, $00
 	INCBIN "data/bank_3f_69c4.bin"
 	ds 67, $00
+Data_3f_6a30:
 	INCBIN "data/bank_3f_6a30.bin"
 	ds 87, $00
+Data_3f_6d00:
 	INCBIN "data/bank_3f_6d00.bin"
 	ds 84, $00
+Data_3f_6fd0:
 	INCBIN "data/bank_3f_6fd0.bin"
 	ds 95, $00
 Data_3f_71ce:
 	ds 210, $00
+Data_3f_72a0:
 	INCBIN "data/bank_3f_72a0.bin"
 	ds 65, $00
+Data_3f_7570:
 	INCBIN "data/bank_3f_7570.bin"
 	ds 84, $00
+Data_3f_7840:
 	INCBIN "data/bank_3f_7840.bin"
 	ds 1348, $00

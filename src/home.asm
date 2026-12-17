@@ -9068,7 +9068,9 @@ Jump_3e14:
 	jr nz, Jump_3e14
 Jump_3e1f:
 	ret
-	db $b0, $7b, $22, $20, $5c, $27, $f0, $5e, $27, $c0, $61, $27, $90, $64, $27
+	db $b0, $7b, $22, $20, $5c, $27, $f0, $5e
+	dw wShadowOAM9Attr
+	db $61, $27, $90, $64, $27
 
 VBlankDrawEndingPictureRow:
 	ld a, $01

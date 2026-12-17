@@ -2589,7 +2589,7 @@ UpdateSFX77RisingSlide:
 	jp SetSquare1Regs
 SFX77RisingSlideSteps:
 	dw SFX77RisingSlideStep1
-	db $79, $56
+	dw Data_1f_5679
 Jump_1f_5664:
 	ld a, [bc]
 	and a
@@ -2599,7 +2599,9 @@ Jump_1f_5664:
 Data_1f_566d:
 	db $08, $a4, $59, $06, $c7, $05
 SFX77RisingSlideStep1:
-	db $08, $80, $92, $06, $87, $0c, $08, $80, $27, $83, $87, $04
+	db $08, $80, $92, $06, $87, $0c
+Data_1f_5679:
+	db $08, $80, $27, $83, $87, $04
 
 StartSFX78Melody:
 	ld hl, SFX78MelodyStep5
@@ -3621,17 +3623,25 @@ StartSFX2ANoteSequence:
 	call SoundTablePointer
 	jp StartSquare2SFX
 Data_1f_60f5:
-	db $0c, $61
+	dw Data_1f_610c
 	dw SFX2ANoteSequenceStep1
-	db $0c, $61, $11, $61, $0c, $61, $11, $61, $16, $61, $11, $61
+	dw Data_1f_610c
+	dw SFX2ANoteSequenceStep1
+	dw Data_1f_610c
+	dw SFX2ANoteSequenceStep1
+	dw Data_1f_6116
+	dw SFX2ANoteSequenceStep1
 
 UpdateSFX2ANoteSequence:
 	call SoundDecrementDE
 	ret nz
 	jp ClearSquare2SFX
+Data_1f_610c:
 	db $b8, $52, $b2, $c6, $03
 SFX2ANoteSequenceStep1:
-	db $b8, $52, $72, $c6, $03, $b8, $52, $0a, $c6, $03
+	db $b8, $52, $72, $c6, $03
+Data_1f_6116:
+	db $b8, $52, $0a, $c6, $03
 
 StartSFX2BBlip:
 	ld hl, Data_1f_613f
@@ -4377,14 +4387,45 @@ Jump_1f_6756:
 	jp StartNoiseSFX
 Noise47SteppedSFXSteps:
 	dw Noise47SteppedSFXStep1
-	db $8a, $67, $8f, $67, $8f, $67, $94, $67, $94, $67, $99, $67, $99, $67, $9e, $67
-	db $9e, $67, $a8, $67, $a8, $67, $a3, $67, $a3, $67, $ad, $67, $ad, $67, $b2, $67
-	db $b2, $67, $b7, $67, $b7, $67
+	dw Noise47SteppedSFXStep1
+	dw Data_1f_678f
+	dw Data_1f_678f
+	dw Data_1f_6794
+	dw Data_1f_6794
+	dw Data_1f_6799
+	dw Data_1f_6799
+	dw Data_1f_679e
+	dw Data_1f_679e
+	dw Data_1f_67a8
+	dw Data_1f_67a8
+	dw Data_1f_67a3
+	dw Data_1f_67a3
+	dw Data_1f_67ad
+	dw Data_1f_67ad
+	dw Data_1f_67b2
+	dw Data_1f_67b2
+	dw Data_1f_67b7
+	dw Data_1f_67b7
 Noise47SteppedSFXStep1:
-	db $34, $f8, $55, $c0, $08, $34, $f8, $47, $c0, $08, $38, $f8, $45, $c0, $08, $38
-	db $f8, $37, $c0, $08, $3c, $f8, $34, $c0, $08, $3c, $f8, $27, $c0, $08, $3c, $f8
-	db $26, $c0, $08, $3c, $f8, $24, $c0, $08, $3c, $f8, $17, $c0, $08, $3c, $f8, $15
-	db $c0, $08
+	db $34, $f8, $55, $c0, $08
+Data_1f_678f:
+	db $34, $f8, $47, $c0, $08
+Data_1f_6794:
+	db $38, $f8, $45, $c0, $08
+Data_1f_6799:
+	db $38, $f8, $37, $c0, $08
+Data_1f_679e:
+	db $3c, $f8, $34, $c0, $08
+Data_1f_67a3:
+	db $3c, $f8, $27, $c0, $08
+Data_1f_67a8:
+	db $3c, $f8, $26, $c0, $08
+Data_1f_67ad:
+	db $3c, $f8, $24, $c0, $08
+Data_1f_67b2:
+	db $3c, $f8, $17, $c0, $08
+Data_1f_67b7:
+	db $3c, $f8, $15, $c0, $08
 
 UpdateNoise47Stepped:
 	call SoundDecrementDE

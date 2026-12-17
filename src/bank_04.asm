@@ -1269,10 +1269,14 @@ CheckPipeIntro:
 	ld [wArea], a
 Jump_04_5172:
 	ret
-	db $01, $05, $0d, $19, $01, $09, $11, $15
+Data_04_5173:
+	db $01, $05, $0d, $19
+Data_04_5177:
+	db $01, $09, $11, $15
 
 PipeIntroLevelLists:
-	db $73, $51, $77, $51
+	dw Data_04_5173
+	dw Data_04_5177
 
 CheckPipeIntroLevel:
 	ld a, [wLostLevels]

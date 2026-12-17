@@ -5,11 +5,29 @@ SECTION "ROM Bank $0a", ROMX[$4000], BANK[$0a]
 
 
 AlbumPalettes:
-	INCBIN "data/bank_0a_4000.bin", $0, $e90
+	INCBIN "data/bank_0a_4000.bin", $0, $80
+Data_0a_4080:
+	INCBIN "data/bank_0a_4000.bin", $80, $2d0
+Data_0a_4350:
+	INCBIN "data/bank_0a_4000.bin", $350, $2d0
+Data_0a_4620:
+	INCBIN "data/bank_0a_4000.bin", $620, $2d0
+Data_0a_48f0:
+	INCBIN "data/bank_0a_4000.bin", $8f0, $2d0
+Data_0a_4bc0:
+	INCBIN "data/bank_0a_4000.bin", $bc0, $2d0
 Data_0a_4e90:
-	INCBIN "data/bank_0a_4000.bin", $e90, $a
+	dw Data_0a_4080
+	dw Data_0a_4350
+	dw Data_0a_4620
+	dw Data_0a_48f0
+	dw Data_0a_4bc0
 Data_0a_4e9a:
-	INCBIN "data/bank_0a_4000.bin", $e9a, $a
+	dw Data_21_4000
+	dw Data_21_5000
+	dw Data_21_5b00
+	dw Data_21_6600
+	dw Data_21_7100
 
 AlbumScreen:
 	ldh a, [hGameSubState]
@@ -1061,43 +1079,127 @@ Jump_0a_55ee:
 	ld [wAlbumDMAPicture], a
 	ld [wAlbumSlideFrame], a
 	jp AlbumNextSubState
-	INCBIN "data/bank_0a_5628.bin", $0, $20
+Data_0a_5628:
+	db $00, $01, $02, $03, $01, $04
+Data_0a_562e:
+	db $05, $06, $07, $08, $09, $0a, $0b, $0c, $0d
+Data_0a_5637:
+	db $0e, $0f, $10, $11, $12, $13, $14, $15, $16
+Data_0a_5640:
+	db $17, $19, $18, $1a
+Data_0a_5644:
+	db $1b, $1d, $1c, $1e
 Data_0a_5648:
-	INCBIN "data/bank_0a_5628.bin", $20, $a
+	dw Data_0a_5628
+	dw Data_0a_562e
+	dw Data_0a_5637
+	dw Data_0a_5640
+	dw Data_0a_5644
 Data_0a_5652:
-	INCBIN "data/bank_0a_5628.bin", $2a, $a
+	INCBIN "data/bank_0a_5652.bin", $0, $a
 Data_0a_565c:
-	INCBIN "data/bank_0a_5628.bin", $34, $2
+	INCBIN "data/bank_0a_5652.bin", $a, $2
 Data_0a_565e:
-	INCBIN "data/bank_0a_5628.bin", $36, $a
+	INCBIN "data/bank_0a_5652.bin", $c, $a
 Data_0a_5668:
-	INCBIN "data/bank_0a_5628.bin", $40, $a
+	INCBIN "data/bank_0a_5652.bin", $16, $a
 Data_0a_5672:
-	INCBIN "data/bank_0a_5628.bin", $4a, $a
+	INCBIN "data/bank_0a_5652.bin", $20, $a
 Data_0a_567c:
-	INCBIN "data/bank_0a_5628.bin", $54, $184
+	INCBIN "data/bank_0a_5652.bin", $2a, $a
+Data_0a_5686:
+	INCBIN "data/bank_0a_5652.bin", $34, $40
+Data_0a_56c6:
+	INCBIN "data/bank_0a_5652.bin", $74, $40
+Data_0a_5706:
+	INCBIN "data/bank_0a_5652.bin", $b4, $40
+Data_0a_5746:
+	INCBIN "data/bank_0a_5652.bin", $f4, $40
+Data_0a_5786:
+	INCBIN "data/bank_0a_5652.bin", $134, $38
+Data_0a_57be:
+	INCBIN "data/bank_0a_5652.bin", $16c, $38
+Data_0a_57f6:
+	INCBIN "data/bank_0a_5652.bin", $1a4, $a
 Data_0a_5800:
-	INCBIN "data/bank_0a_5628.bin", $1d8, $200
+	INCBIN "data/bank_0a_5652.bin", $1ae, $2e
+Data_0a_582e:
+	INCBIN "data/bank_0a_5652.bin", $1dc, $38
+Data_0a_5866:
+	INCBIN "data/bank_0a_5652.bin", $214, $58
+Data_0a_58be:
+	INCBIN "data/bank_0a_5652.bin", $26c, $58
+Data_0a_5916:
+	INCBIN "data/bank_0a_5652.bin", $2c4, $58
+Data_0a_596e:
+	INCBIN "data/bank_0a_5652.bin", $31c, $58
+Data_0a_59c6:
+	INCBIN "data/bank_0a_5652.bin", $374, $3a
 Data_0a_5a00:
-	INCBIN "data/bank_0a_5628.bin", $3d8, $186
+	INCBIN "data/bank_0a_5652.bin", $3ae, $36
+Data_0a_5a36:
+	INCBIN "data/bank_0a_5652.bin", $3e4, $70
+Data_0a_5aa6:
+	INCBIN "data/bank_0a_5652.bin", $454, $70
+Data_0a_5b16:
+	INCBIN "data/bank_0a_5652.bin", $4c4, $70
 Data_0a_5b86:
-	INCBIN "data/bank_0a_5628.bin", $55e, $28
+	dw Data_0a_5686
+	dw Data_0a_56c6
+	dw Data_0a_5706
+	dw Data_0a_5746
+	dw Data_0a_5786
+	dw Data_0a_57be
+	dw Data_0a_57f6
+	dw Data_0a_582e
+	dw Data_0a_5786
+	dw Data_0a_57be
+	dw Data_0a_57f6
+	dw Data_0a_582e
+	dw Data_0a_5866
+	dw Data_0a_58be
+	dw Data_0a_5916
+	dw Data_0a_596e
+	dw Data_0a_5866
+	dw Data_0a_58be
+	dw Data_0a_5916
+	dw Data_0a_596e
 Data_0a_5bae:
-	INCBIN "data/bank_0a_5628.bin", $586, $8
+	dw Data_0a_59c6
+	dw Data_0a_5a36
+	dw Data_0a_5aa6
+	dw Data_0a_5b16
 Data_0a_5bb6:
-	INCBIN "data/bank_0a_5628.bin", $58e, $5
+	db $10, $0e, $0e, $16, $16
 Data_0a_5bbb:
-	INCBIN "data/bank_0a_5628.bin", $593, $1f
+	db $08, $28, $08, $48, $48, $08, $08, $08, $30, $30, $30, $58, $58, $58, $08, $08
+	db $08, $30, $30, $30, $58, $58, $58, $10, $40, $10, $40, $10, $40, $10, $40
 Data_0a_5bda:
-	INCBIN "data/bank_0a_5628.bin", $5b2, $1f
+	db $18, $40, $68, $18, $68, $18, $40, $68, $18, $40, $68, $18, $40, $68, $18, $40
+	db $68, $18, $40, $68, $18, $40, $68, $18, $18, $50, $50, $18, $18, $50, $50
 
 AlbumCursorPalettes:
-	INCBIN "data/bank_0a_5628.bin", $5d1, $7
+	db $e0, $7d, $ff, $7f, $2d, $7d, $00
 Data_0a_5c00:
-	INCBIN "data/bank_0a_5628.bin", $5d8, $21
+	db $00
+Data_0a_5c01:
+	db $e0, $7d, $5f, $02, $1f, $00, $00, $00
+Data_0a_5c09:
+	db $e0, $7d, $ff, $7f, $bc, $02, $19, $00
+Data_0a_5c11:
+	db $e0, $7d, $ff, $7f, $a6, $02, $1d, $00
+Data_0a_5c19:
+	db $e0, $7d, $ff, $7f, $a6, $02, $20, $01
 
 AlbumCursorPalettePtrs:
-	INCBIN "data/bank_0a_5628.bin", $5f9, $10
+	dw AlbumCursorPalettes
+	dw AlbumCursorPalettes
+	dw Data_0a_5c01
+	dw Data_0a_5c01
+	dw Data_0a_5c09
+	dw Data_0a_5c09
+	dw Data_0a_5c11
+	dw Data_0a_5c19
 
 AlbumDrawCursor:
 	ld a, [wAlbumPage]

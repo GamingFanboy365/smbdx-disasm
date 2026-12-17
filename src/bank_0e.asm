@@ -16,24 +16,30 @@ ChallengeMenuPalettes:
 	INCBIN "data/bank_0e_5800.bin", $2d0, $80
 
 WorldMapTilemaps:
-	INCBIN "data/bank_0e_5800.bin", $350, $17e8
+	INCBIN "data/bank_0e_5800.bin", $350, $1680
+Data_0e_71d0:
+	INCBIN "data/bank_0e_5800.bin", $19d0, $168
 	ds 98, $00
 	INCBIN "data/bank_0e_739a.bin"
 	ds 102, $00
+Data_0e_74a0:
 	INCBIN "data/bank_0e_74a0.bin"
 	ds 98, $00
 	INCBIN "data/bank_0e_766a.bin"
 	ds 222, $00
+Data_0e_7770:
 	INCBIN "data/bank_0e_7770.bin"
 	ds 98, $00
 	INCBIN "data/bank_0e_793a.bin"
 	ds 65, $00
 	INCBIN "data/bank_0e_79a3.bin"
 	ds 155, $00
+Data_0e_7a40:
 	INCBIN "data/bank_0e_7a40.bin"
 	ds 98, $00
 	INCBIN "data/bank_0e_7c0a.bin"
 	ds 125, $00
+Data_0e_7d10:
 	INCBIN "data/bank_0e_7d10.bin"
 	ds 98, $00
 	INCBIN "data/bank_0e_7eda.bin"

@@ -3,6 +3,7 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $39", ROMX[$4000], BANK[$39]
 
+Data_39_4000:
 	INCBIN "data/bank_39_4000.bin"
 	ds 113, $00
 	INCBIN "data/bank_39_41d9.bin"
@@ -21,9 +22,12 @@ SECTION "ROM Bank $39", ROMX[$4000], BANK[$39]
 	ds 82, $00
 	INCBIN "data/bank_39_4a2a.bin"
 	ds 198, $00
+Data_39_4b40:
 	INCBIN "data/bank_39_4b40.bin"
 	ds 99, $00
-	INCBIN "data/bank_39_6135.bin"
+	INCBIN "data/bank_39_6135.bin", $0, $8b
+Data_39_61c0:
+	INCBIN "data/bank_39_6135.bin", $8b, $168
 	ds 103, $00
 	INCBIN "data/bank_39_638f.bin"
 	ds 184, $00
@@ -33,11 +37,24 @@ SECTION "ROM Bank $39", ROMX[$4000], BANK[$39]
 	ds 102, $00
 	INCBIN "data/bank_39_6754.bin"
 	ds 323, $00
-	INCBIN "data/bank_39_6a0b.bin"
+	INCBIN "data/bank_39_6a0b.bin", $0, $25
+Data_39_6a30:
+	INCBIN "data/bank_39_6a0b.bin", $25, $168
 	ds 130, $00
-	INCBIN "data/bank_39_6c1a.bin"
+	INCBIN "data/bank_39_6c1a.bin", $0, $e6
+Data_39_6d00:
+	INCBIN "data/bank_39_6c1a.bin", $e6, $114
 	ds 84, $00
 	INCBIN "data/bank_39_6e68.bin"
+Data_39_6fd0:
 	ds 200, $00
-	INCBIN "data/bank_39_7098.bin"
+	INCBIN "data/bank_39_7098.bin", $0, $208
+Data_39_72a0:
+	INCBIN "data/bank_39_7098.bin", $208, $2d0
+Data_39_7570:
+	INCBIN "data/bank_39_7098.bin", $4d8, $2d0
+Data_39_7840:
+	INCBIN "data/bank_39_7098.bin", $7a8, $2d0
+Data_39_7b10:
+	INCBIN "data/bank_39_7098.bin", $a78, $2d0
 	ds 544, $00

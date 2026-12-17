@@ -1524,6 +1524,9 @@ PrintLoadNextPage:
 Jump_15_57cf:
 	ld a, $00
 	ld [wPrinterState], a
+IF DEF(_US1)
+	call PrinterSetErrorCode
+ENDC
 	ld a, $0c
 	ld [wPrintNextSubState], a
 	ld hl, wScreenCounter
@@ -1587,6 +1590,11 @@ Jump_15_5848:
 	jr z, Jump_15_5870
 	cp $ff
 	jr z, Jump_15_5886
+IF DEF(_US1)
+	ld a, [wPrinterKeepAlive]
+	cp $81
+	jr nz, PrinterNotConnected
+ENDC
 	ld a, [wScreenTimer]
 	and a
 	jr nz, Jump_15_5862
@@ -1616,7 +1624,15 @@ Jump_15_587c:
 	ld [wScreenTimer2], a
 	ld a, $12
 	ldh [hGameSubState], a
+IF DEF(_US1)
 	ret
+
+PrinterNotConnected:
+	ld a, $01 ; error code 1: no printer
+	ld [wPrinterErrorCode], a
+ELSE
+	ret
+ENDC
 Jump_15_5886:
 	ld a, $0c
 	ldh [hGameSubState], a
@@ -2127,13 +2143,23 @@ Jump_15_5c4e:
 	ld [hli], a
 	inc de
 	jr Jump_15_5c22
+Data_15_5c60:
 	db $50, $40, $ec, $0e, $50, $48, $ee, $0e, $50, $50, $f0, $0e, $50, $58, $f2, $0e
-	db $50, $60, $f4, $0e, $50, $68, $f6, $0e, $ff, $50, $40, $ec, $0e, $50, $48, $ee
-	db $0e, $50, $50, $f0, $0e, $50, $58, $f2, $0e, $50, $60, $f4, $0e, $50, $68, $f8
-	db $0e, $ff, $50, $40, $ec, $0e, $50, $48, $ee, $0e, $50, $50, $f0, $0e, $50, $58
-	db $f2, $0e, $50, $60, $f4, $0e, $50, $68, $fa, $0e, $ff, $50, $40, $ec, $0e, $50
-	db $48, $ee, $0e, $50, $50, $f0, $0e, $50, $58, $f2, $0e, $50, $60, $f4, $0e, $50
-	db $68, $fc, $0e, $ff, $60, $5c, $79, $5c, $92, $5c, $ab, $5c
+	db $50, $60, $f4, $0e, $50, $68, $f6, $0e, $ff
+Data_15_5c79:
+	db $50, $40, $ec, $0e, $50, $48, $ee, $0e, $50, $50, $f0, $0e, $50, $58, $f2, $0e
+	db $50, $60, $f4, $0e, $50, $68, $f8, $0e, $ff
+Data_15_5c92:
+	db $50, $40, $ec, $0e, $50, $48, $ee, $0e, $50, $50, $f0, $0e, $50, $58, $f2, $0e
+	db $50, $60, $f4, $0e, $50, $68, $fa, $0e, $ff
+Data_15_5cab:
+	db $50, $40, $ec, $0e, $50, $48, $ee, $0e, $50, $50, $f0, $0e, $50, $58, $f2, $0e
+	db $50, $60, $f4, $0e, $50, $68, $fc, $0e, $ff
+Data_15_5cc4:
+	dw Data_15_5c60
+	dw Data_15_5c79
+	dw Data_15_5c92
+	dw Data_15_5cab
 
 PrintShowError:
 	ldh a, [hJoypadPressed]
@@ -2155,9 +2181,9 @@ Jump_15_5cd6:
 Jump_15_5ce9:
 	ld a, [wPrinterErrorCode]
 	sla a
-	add a, $c4
+	add a, LOW(Data_15_5cc4)
 	ld l, a
-	ld a, $5c
+	ld a, HIGH(Data_15_5cc4)
 	adc a, $00
 	ld h, a
 	ld e, [hl]
@@ -2651,7 +2677,7 @@ PrinterSetupDataPacket:
 	ld hl, wPrinterPacket
 	ld bc, $0004
 	call PrinterSetupPacket
-	ld a, [$5fda]
+	ld a, [Data_15_5fda]
 	ld [wPrinterPacket], a
 	ld a, [wPrinterDataCompress]
 	ld [wPrinterPacketCompress], a
@@ -2710,7 +2736,7 @@ Jump_15_60cf:
 	ld a, $01
 	ld [wPrinterByteIndex], a
 	ld [wPrinterBusy], a
-	ld a, [$5fcc]
+	ld a, [PrinterMagicBytes]
 	ldh [rSB], a
 	ld a, $01
 	ldh [rSC], a
@@ -3180,17 +3206,62 @@ MysteryRoomNextSubState:
 	ld hl, hGameSubState
 	inc [hl]
 	ret
-	INCBIN "data/bank_15_6482.bin", $0, $184
+Data_15_6482:
+	INCBIN "data/bank_15_6482.bin", $0, $14
+Data_15_6496:
+	INCBIN "data/bank_15_6482.bin", $14, $14
+Data_15_64aa:
+	INCBIN "data/bank_15_6482.bin", $28, $14
+Data_15_64be:
+	INCBIN "data/bank_15_6482.bin", $3c, $14
+Data_15_64d2:
+	INCBIN "data/bank_15_6482.bin", $50, $14
+Data_15_64e6:
+	INCBIN "data/bank_15_6482.bin", $64, $14
+Data_15_64fa:
+	INCBIN "data/bank_15_6482.bin", $78, $14
+Data_15_650e:
+	INCBIN "data/bank_15_6482.bin", $8c, $36
+Data_15_6544:
+	INCBIN "data/bank_15_6482.bin", $c2, $14
+Data_15_6558:
+	INCBIN "data/bank_15_6482.bin", $d6, $14
+Data_15_656c:
+	INCBIN "data/bank_15_6482.bin", $ea, $14
+Data_15_6580:
+	INCBIN "data/bank_15_6482.bin", $fe, $14
+Data_15_6594:
+	INCBIN "data/bank_15_6482.bin", $112, $14
+Data_15_65a8:
+	INCBIN "data/bank_15_6482.bin", $126, $14
+Data_15_65bc:
+	INCBIN "data/bank_15_6482.bin", $13a, $14
+Data_15_65d0:
+	INCBIN "data/bank_15_6482.bin", $14e, $36
 Data_15_6606:
-	INCBIN "data/bank_15_6482.bin", $184, $10
+	dw Data_15_6482
+	dw Data_15_6496
+	dw Data_15_64aa
+	dw Data_15_64be
+	dw Data_15_64d2
+	dw Data_15_64e6
+	dw Data_15_64fa
+	dw Data_15_650e
 Data_15_6616:
-	INCBIN "data/bank_15_6482.bin", $194, $10
+	dw Data_15_6544
+	dw Data_15_6558
+	dw Data_15_656c
+	dw Data_15_6580
+	dw Data_15_6594
+	dw Data_15_65a8
+	dw Data_15_65bc
+	dw Data_15_65d0
 Data_15_6626:
-	INCBIN "data/bank_15_6482.bin", $1a4, $10
+	db $00, $99, $48, $99, $44, $99, $cc, $98, $10, $99, $c4, $98, $4c, $99, $27, $98
 Data_15_6636:
-	INCBIN "data/bank_15_6482.bin", $1b4, $8
+	db $05, $05, $05, $05, $05, $05, $05, $09
 Data_15_663e:
-	INCBIN "data/bank_15_6482.bin", $1bc, $8
+	db $04, $04, $04, $04, $04, $04, $04, $06
 
 MysteryRoomDrawUnlockedItems:
 	ld a, $01
@@ -3311,7 +3382,9 @@ Data_15_6725:
 Data_15_6765:
 	INCBIN "data/bank_15_66dd.bin", $88, $40
 Data_15_67a5:
-	INCBIN "data/bank_15_66dd.bin", $c8, $48
+	INCBIN "data/bank_15_66dd.bin", $c8, $40
+Data_15_67e5:
+	INCBIN "data/bank_15_66dd.bin", $108, $8
 Data_15_67ed:
 	INCBIN "data/bank_15_66dd.bin", $110, $8
 Data_15_67f5:
@@ -3369,9 +3442,9 @@ Jump_15_689c:
 	add hl, bc
 	ld a, [hl]
 	ld [wMysteryRoomItem], a
-	add a, $e5
+	add a, LOW(Data_15_67e5)
 	ld e, a
-	ld a, $67
+	ld a, HIGH(Data_15_67e5)
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -3416,9 +3489,9 @@ Jump_15_6901:
 	ld a, [hl]
 	cp $ff
 	jp z, MysteryRoomDrawCursor
-	add a, $e5
+	add a, LOW(Data_15_67e5)
 	ld e, a
-	ld a, $67
+	ld a, HIGH(Data_15_67e5)
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -3654,6 +3727,7 @@ Data_15_6bd5:
 	dwb Data_3c_7430
 	dwb Data_22_5f80
 	dwb Data_22_6e80
+Data_15_6be4:
 	db $d0, $0b, $40, $0e, $b0, $09, $00, $0f, $30, $0d
 Jump_15_6bee:
 	ld a, $01
@@ -3676,9 +3750,9 @@ Jump_15_6bee:
 	ld h, d
 	ld a, [wMysteryRoomDesign]
 	sla a
-	add a, $e4
+	add a, LOW(Data_15_6be4)
 	ld e, a
-	ld a, $6b
+	ld a, HIGH(Data_15_6be4)
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -3700,8 +3774,16 @@ Jump_15_6c25:
 	ld a, $15
 	jp CopyBytesFromBank
 Data_15_6c3d:
-	db $00, $40, $1e, $e0, $40, $1e, $e0, $46, $1e, $c0, $4e, $1e, $60, $55, $1e, $f0
-	db $5a, $1e, $20, $61, $1e, $80, $68, $1e, $b0, $6c, $1e, $40, $70, $1e
+	dwb Data_1e_4000
+	dwb Data_1e_40e0
+	dwb Data_1e_46e0
+	dwb Data_1e_4ec0
+	dwb Data_1e_5560
+	dwb Data_1e_5af0
+	dwb Data_1e_6120
+	dwb Data_1e_6880
+	dwb Data_1e_6cb0
+	dwb Data_1e_7040
 Jump_15_6c5b:
 	xor a
 	ld [wPopupWindowVariant], a
@@ -3764,9 +3846,16 @@ Jump_15_6c9c:
 	jr nz, Jump_15_6c9c
 	ret
 Data_15_6cc8:
-	db $00, $40, $34, $e0, $46, $34, $f0, $4c, $34, $b0, $54, $34, $40, $5b, $34, $10
-	db $63, $34, $40, $68, $34, $e0, $6e, $34, $e0, $06, $10, $06, $c0, $07, $90, $06
-	db $d0, $07, $30, $05, $a0, $06, $80, $05
+	dwb Data_34_4000
+	dwb Data_34_46e0
+	dwb Data_34_4cf0
+	dwb Data_34_54b0
+	dwb Data_34_5b40
+	dwb Data_34_6310
+	dwb Data_34_6840
+	dwb Data_34_6ee0
+Data_15_6ce0:
+	db $e0, $06, $10, $06, $c0, $07, $90, $06, $d0, $07, $30, $05, $a0, $06, $80, $05
 Jump_15_6cf0:
 	ld a, $01
 	ld [wPopupWindowVariant], a
@@ -3788,9 +3877,9 @@ Jump_15_6cf0:
 	ld h, d
 	ld a, [wMysteryRoomDesign]
 	sla a
-	add a, $e0
+	add a, LOW(Data_15_6ce0)
 	ld e, a
-	ld a, $6c
+	ld a, HIGH(Data_15_6ce0)
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -3802,8 +3891,12 @@ Jump_15_6cf0:
 	ld a, $15
 	jp CopyBytesFromBank
 Data_15_6d27:
-	db $e0, $45, $3d, $90, $4e, $3d, $90, $4e, $3d, $90, $4e, $3d, $b0, $08, $20, $07
-	db $20, $07, $20, $07
+	dwb Data_3d_45e0
+	dwb Data_3d_4e90
+	dwb Data_3d_4e90
+	dwb Data_3d_4e90
+Data_15_6d33:
+	db $b0, $08, $20, $07, $20, $07, $20, $07
 Jump_15_6d3b:
 	xor a
 	ld [wPopupWindowVariant], a
@@ -3830,9 +3923,9 @@ Jump_15_6d3b:
 	ld h, d
 	ld a, [wMysteryRoomDesign]
 	sla a
-	add a, $33
+	add a, LOW(Data_15_6d33)
 	ld e, a
-	ld a, $6d
+	ld a, HIGH(Data_15_6d33)
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -3855,8 +3948,12 @@ Jump_15_6d7f:
 	ld a, $15
 	jp CopyBytesFromBank
 Data_15_6d97:
-	db $30, $49, $36, $00, $4f, $36, $20, $56, $36, $c0, $5d, $36, $d0, $05, $20, $07
-	db $a0, $07, $60, $08
+	dwb Data_36_4930
+	dwb Data_36_4f00
+	dwb Data_36_5620
+	dwb Data_36_5dc0
+Data_15_6da3:
+	db $d0, $05, $20, $07, $a0, $07, $60, $08
 Jump_15_6dab:
 	xor a
 	ld [wPopupWindowVariant], a
@@ -3883,9 +3980,9 @@ Jump_15_6dab:
 	ld h, d
 	ld a, [wMysteryRoomDesign]
 	sla a
-	add a, $a3
+	add a, LOW(Data_15_6da3)
 	ld e, a
-	ld a, $6d
+	ld a, HIGH(Data_15_6da3)
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -3927,6 +4024,7 @@ Data_15_6e1d:
 	dwb Data_38_4b50
 	dwb Data_38_50d0
 	dwb Data_38_56b0
+Data_15_6e2c:
 	db $20, $05, $30, $06, $80, $05, $e0, $05, $20, $06
 Jump_15_6e36:
 	ld a, [wMysteryRoomDesign]
@@ -3947,9 +4045,9 @@ Jump_15_6e36:
 	ld h, d
 	ld a, [wMysteryRoomDesign]
 	sla a
-	add a, $2c
+	add a, LOW(Data_15_6e2c)
 	ld e, a
-	ld a, $6e
+	ld a, HIGH(Data_15_6e2c)
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -4393,7 +4491,11 @@ Jump_15_7158:
 	jr nz, Jump_15_7158
 	ret
 Data_15_7178:
-	db $70, $60, $3a, $00, $40, $39, $a0, $6d, $0f, $40, $4b, $39, $c0, $61, $39
+	dwb Data_3a_6070
+	dwb Data_39_4000
+	dwb Data_0f_6da0
+	dwb Data_39_4b40
+	dwb Data_39_61c0
 Data_15_7187:
 	db $85, $01, $84, $02, $85, $03, $88, $04, $83, $04
 
@@ -4432,6 +4534,7 @@ LoadItem1FirstPage:
 	ld a, h
 	ld [wPrintTilemapPtrHi], a
 	ret
+Data_15_71ce:
 	dw Data_3f_4000
 	dw Data_3f_42d0
 	dw Data_3f_45a0
@@ -4464,7 +4567,7 @@ LoadItem2Tilemap:
 	ld b, $00
 	ld a, $3f
 	ld [wCopyBank], a
-	ld hl, Data_3f_71ce
+	ld hl, Data_15_71ce
 	add hl, bc
 	ld a, [hli]
 	ld h, [hl]
@@ -4472,8 +4575,16 @@ LoadItem2Tilemap:
 	ld a, $15
 	jp ExpandScreenTilemap
 Data_15_721a:
-	db $00, $40, $37, $d0, $42, $37, $a0, $45, $37, $70, $48, $37, $40, $4b, $37, $10
-	db $4e, $37, $e0, $50, $37, $b0, $53, $37, $80, $56, $37, $50, $59, $37
+	dwb Data_37_4000
+	dwb Data_37_42d0
+	dwb Data_37_45a0
+	dwb Data_37_4870
+	dwb Data_37_4b40
+	dwb Data_37_4e10
+	dwb Data_37_50e0
+	dwb Data_37_53b0
+	dwb Data_37_5680
+	dwb Data_37_5950
 Jump_15_7238:
 	ld a, $01
 	ld [wPrintPageCount], a
@@ -4504,8 +4615,14 @@ Jump_15_7238:
 	ld a, $15
 	jp ExpandScreenTilemap
 Data_15_726e:
-	db $90, $64, $3f, $60, $67, $3f, $30, $6a, $3f, $00, $6d, $3f, $d0, $6f, $3f, $a0
-	db $72, $3f, $70, $75, $3f, $40, $78, $3f
+	dwb Data_3f_6490
+	dwb Data_3f_6760
+	dwb Data_3f_6a30
+	dwb Data_3f_6d00
+	dwb Data_3f_6fd0
+	dwb Data_3f_72a0
+	dwb Data_3f_7570
+	dwb Data_3f_7840
 Jump_15_7286:
 	ld a, $01
 	ld [wPrintPageCount], a
@@ -4536,7 +4653,10 @@ Jump_15_7286:
 	ld a, $15
 	jp ExpandScreenTilemap
 Data_15_72bc:
-	db $60, $67, $37, $a0, $72, $37, $00, $52, $35, $a0, $57, $35
+	dwb Data_37_6760
+	dwb Data_37_72a0
+	dwb Data_35_5200
+	dwb Data_35_57a0
 Data_15_72c8:
 	db $04, $03, $82, $09, $82, $09, $06, $09
 
@@ -4584,9 +4704,21 @@ LoadItem5FirstPage:
 	ld [wPrintTilemapPtrHi], a
 	ret
 Data_15_7321:
-	db $30, $6a, $39, $00, $6d, $39, $d0, $6f, $39, $a0, $72, $39, $70, $75, $39, $40
-	db $78, $39, $10, $7b, $39, $00, $40, $3b, $d0, $42, $3b, $a0, $45, $3b, $70, $48
-	db $3b, $40, $4b, $3b, $10, $4e, $3b, $e0, $50, $3b, $b0, $53, $3b
+	dwb Data_39_6a30
+	dwb Data_39_6d00
+	dwb Data_39_6fd0
+	dwb Data_39_72a0
+	dwb Data_39_7570
+	dwb Data_39_7840
+	dwb Data_39_7b10
+	dwb Data_3b_4000
+	dwb Data_3b_42d0
+	dwb Data_3b_45a0
+	dwb Data_3b_4870
+	dwb Data_3b_4b40
+	dwb Data_3b_4e10
+	dwb Data_3b_50e0
+	dwb Data_3b_53b0
 Jump_15_734e:
 	ld a, $01
 	ld [wPrintPageCount], a
@@ -4619,7 +4751,10 @@ LoadItem6Tilemap:
 	ld a, $15
 	jp ExpandScreenTilemap
 Data_15_7384:
-	db $20, $5c, $37, $f0, $5e, $37, $c0, $61, $37, $90, $64, $37
+	dwb Data_37_5c20
+	dwb Data_37_5ef0
+	dwb Data_37_61c0
+	dwb Data_37_6490
 Jump_15_7390:
 	ld a, $01
 	ld [wPrintPageCount], a
@@ -4655,7 +4790,11 @@ JumpTable_15_73b6:
 	dw Jump_15_744e
 	dw Jump_15_744e
 Data_15_73c6:
-	db $90, $78, $18, $60, $7b, $18, $60, $76, $19, $30, $79, $19, $00, $7c, $19
+	dwb Data_18_7890
+	dwb Data_18_7b60
+	dwb Data_19_7660
+	dwb Data_19_7930
+	dwb Data_19_7c00
 Jump_15_73d5:
 	ld a, [wMysteryRoomDesign]
 	ld c, a
@@ -4693,7 +4832,11 @@ Jump_15_73d5:
 	ld bc, $0240
 	jp CopyBytes
 Data_15_741f:
-	db $d0, $71, $0e, $a0, $74, $0e, $70, $77, $0e, $40, $7a, $0e, $10, $7d, $0e
+	dwb Data_0e_71d0
+	dwb Data_0e_74a0
+	dwb Data_0e_7770
+	dwb Data_0e_7a40
+	dwb Data_0e_7d10
 Jump_15_742e:
 	ld a, [wMysteryRoomDesign]
 	ld c, a
@@ -4717,7 +4860,10 @@ Jump_15_742e:
 Jump_15_744e:
 	ret
 Data_15_744f:
-	db $00, $5f, $3d, $d0, $61, $3d, $a0, $64, $3d, $70, $67, $3d
+	dwb Data_3d_5f00
+	dwb Data_3d_61d0
+	dwb Data_3d_64a0
+	dwb Data_3d_6770
 Jump_15_745b:
 	ld a, [wMysteryRoomDesign]
 	ld c, a
@@ -5594,13 +5740,19 @@ Jump_15_7a14:
 	ld [wBannerColumnOffset], a
 	ret
 Data_15_7a19:
-	db $c0, $db, $dc, $0c, $18, $06
+	db $c0, $db, $dc
+Data_15_7a1c:
+	db $0c, $18, $06
 
 MelodyNoteChars:
-	db $0d, $0e, $0f, $10, $11, $0b, $0c, $cf, $82, $84, $86, $87, $89, $8b, $8d, $81
+	db $0d, $0e, $0f, $10, $11, $0b, $0c, $cf
+Data_15_7a27:
+	db $82, $84, $86, $87, $89, $8b, $8d, $81
 
 MelodyAccidentalChars:
-	db $f5, $f6, $f7, $f8, $f9, $00, $0d, $18, $00, $19, $01, $0c
+	db $f5, $f6, $f7, $f8, $f9, $00
+Data_15_7a35:
+	db $0d, $18, $00, $19, $01, $0c
 
 PlayMessageAsMelody:
 	ld a, [wChallengeOpenLevels4]
@@ -5659,10 +5811,10 @@ Jump_15_7a84:
 	jr z, Jump_15_7a50
 	jr Jump_15_7aad
 Jump_15_7a97:
-	ld a, $1c
+	ld a, LOW(Data_15_7a1c)
 	add a, c
 	ld e, a
-	ld a, $7a
+	ld a, HIGH(Data_15_7a1c)
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -5695,10 +5847,10 @@ Jump_15_7ac0:
 	ld [wMelodyCharIndex], a
 	ret
 Jump_15_7ad2:
-	ld a, $27
+	ld a, LOW(Data_15_7a27)
 	add a, c
 	ld e, a
-	ld a, $7a
+	ld a, HIGH(Data_15_7a27)
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -5719,10 +5871,10 @@ Jump_15_7ae8:
 	jr nz, Jump_15_7ae8
 	jr Jump_15_7ac0
 Jump_15_7af5:
-	ld a, $35
+	ld a, LOW(Data_15_7a35)
 	add a, c
 	ld e, a
-	ld a, $7a
+	ld a, HIGH(Data_15_7a35)
 	adc a, $00
 	ld d, a
 	ldh a, [hSFX1Request]
@@ -5800,4 +5952,8 @@ LoadCustomOpeningScreen:
 	ldh [hCameraY], a
 	ldh [hCameraYHi], a
 	rst $18
-	ds 1151, $00
+	ds 1136, $00
+IF DEF(_US1)
+ELSE
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+ENDC

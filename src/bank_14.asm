@@ -400,17 +400,29 @@ Data_14_43e6:
 	dw Data_14_79c0
 	dw Data_14_79c0
 Data_14_43ec:
-	db $20, $7a, $40, $7b, $a0, $7b, $e0, $7a, $a0, $7b, $a0, $7b, $00, $7c
+	dw Data_14_7a20
+	dw Data_14_7b40
+	dw Data_14_7ba0
+	dw Data_14_7ae0
+	dw Data_14_7ba0
+	dw Data_14_7ba0
+	dw Data_14_7c00
 Data_14_43fa:
-	db $60, $7c
+	dw Data_14_7c60
 Data_14_43fc:
 	dw Data_14_7d80
 	dw Data_14_7cc0
 	dw Data_14_7cc0
 Data_14_4402:
-	db $20, $7d, $40, $7e, $a0, $7e, $e0, $7d, $a0, $7e, $a0, $7e, $00, $7f
+	dw Data_14_7d20
+	dw Data_14_7e40
+	dw Data_14_7ea0
+	dw Data_14_7de0
+	dw Data_14_7ea0
+	dw Data_14_7ea0
+	dw Data_14_7f00
 Data_14_4410:
-	db $60, $7f
+	dw Data_14_7f60
 
 LoadPopupWindowGfx:
 	ld a, $01
@@ -482,15 +494,27 @@ Data_14_4494:
 Data_14_4496:
 	INCBIN "data/bank_14_4494.bin", $2, $4
 Data_14_449a:
-	INCBIN "data/bank_14_4494.bin", $6, $cc
+	INCBIN "data/bank_14_4494.bin", $6, $c
+Data_14_44a6:
+	INCBIN "data/bank_14_4494.bin", $12, $30
+Data_14_44d6:
+	INCBIN "data/bank_14_4494.bin", $42, $30
+Data_14_4506:
+	INCBIN "data/bank_14_4494.bin", $72, $30
+Data_14_4536:
+	INCBIN "data/bank_14_4494.bin", $a2, $30
 Data_14_4566:
-	INCBIN "data/bank_14_4494.bin", $d2, $e
+	dw Data_14_44a6
+	dw Data_14_44d6
+	dw Data_14_4506
+	dw Data_14_4536
+	db $bf, $3c, $bc, $02, $d3, $04
 Data_14_4574:
-	INCBIN "data/bank_14_4494.bin", $e0, $5
+	db $00, $01, $02, $02, $01
 Data_14_4579:
-	INCBIN "data/bank_14_4494.bin", $e5, $5
+	db $00, $01, $01, $00, $00
 Data_14_457e:
-	INCBIN "data/bank_14_4494.bin", $ea, $6
+	db $00, $00, $04, $01, $03, $02
 
 FortuneSelectInput:
 	ldh a, [hJoypadPressed]
@@ -651,22 +675,47 @@ Jump_14_467c:
 	jp Jump_161d
 
 FortuneResultPalettes:
-	INCBIN "data/bank_14_4694.bin", $0, $a8
+	db $ff, $7f, $ff, $03, $1f, $0b, $00, $00, $ff, $7b, $cc, $7d, $1f, $0b, $00, $00
+	db $cc, $7d, $ff, $03, $1f, $0b, $00, $00, $ff, $7f, $13, $00, $bf, $02, $00, $00
+	db $ff, $7b, $ff, $1c, $ff, $03, $00, $00, $ff, $7b, $00, $7c, $ff, $03, $00, $00
+	db $ff, $7b, $ff, $1c, $1f, $0b, $00, $00
+Data_14_46cc:
+	db $ff, $7f, $ff, $1c, $bf, $02, $00, $00, $ff, $7f, $20, $12, $9f, $01, $00, $00
+	db $20, $12, $ff, $7f, $9f, $01, $00, $00, $ff, $7f, $13, $00, $9f, $01, $00, $00
+	db $ff, $7f, $20, $12, $9f, $01, $00, $00, $ff, $7f, $ff, $03, $9f, $01, $00, $00
+	db $ff, $7f, $20, $12, $bf, $02, $00, $00
+Data_14_4704:
+	db $ff, $7f, $ff, $1c, $bf, $02, $00, $00, $ff, $7f, $0e, $00, $bf, $02, $00, $00
+	db $ff, $7f, $a1, $7c, $bf, $02, $00, $00, $ff, $7f, $13, $00, $bf, $02, $00, $00
+	db $ff, $7f, $20, $12, $bf, $02, $00, $00, $ff, $7f, $0e, $00, $16, $44, $00, $00
+	db $ff, $7f, $00, $00, $00, $00, $00, $00
 
 FortunePalettePtrs:
-	INCBIN "data/bank_14_4694.bin", $a8, $a
+	dw FortuneResultPalettes
+	dw Data_14_4704
+	dw Data_14_4704
+	dw Data_14_4704
+	dw Data_14_46cc
 Data_14_4746:
-	INCBIN "data/bank_14_4694.bin", $b2, $ba
+	INCBIN "data/bank_14_4746.bin", $0, $ba
 Data_14_4800:
-	INCBIN "data/bank_14_4694.bin", $16c, $ae
+	INCBIN "data/bank_14_4746.bin", $ba, $ae
 
 FortuneTextPointers:
-	INCBIN "data/bank_14_4694.bin", $21a, $a
+	dw Data_14_5800
+	dw Jump_14_5ec0
+	dw Data_14_6580
+	db $40, $6c, $00, $73
 
 FortuneAttrPointers:
-	INCBIN "data/bank_14_4694.bin", $224, $e
+	db $60, $5b
+	dw Data_14_6220
+	db $e0, $68
+	dw Data_14_6fa0
+	dw Data_14_7660
+	db $00, $20, $60, $a0
 Data_14_48c6:
-	INCBIN "data/bank_14_4694.bin", $232, $1
+	db $e0
 
 FortuneShuffle:
 	ld a, [wFortuneShuffleTimer]
@@ -3106,6 +3155,7 @@ Jump_14_6217:
 	sla a
 	ld e, a
 	ld hl, Data_14_61f4
+Data_14_6220:
 	add hl, de
 	ld a, [hli]
 	ldh [hTemp0], a
@@ -3300,7 +3350,9 @@ CalendarMemoTitleRow:
 Data_14_63e5:
 	INCBIN "data/bank_14_633c.bin", $a9, $13f
 Data_14_6524:
-	INCBIN "data/bank_14_633c.bin", $1e8, $168
+	INCBIN "data/bank_14_633c.bin", $1e8, $5c
+Data_14_6580:
+	INCBIN "data/bank_14_633c.bin", $244, $10c
 
 CalendarMemoInit:
 	call DisableLCD
@@ -4384,6 +4436,7 @@ Jump_14_6f92:
 	ld [hli], a
 	inc a
 	ld [hli], a
+Data_14_6fa0:
 	ldh a, [hTemp4]
 	cp $03
 	ld a, $00
@@ -5159,14 +5212,38 @@ Jump_14_74f5:
 	ld a, $01
 	ldh [hPalettesDirty], a
 	ret
-	ds 1222, $00
+	ds 358, $00
+Data_14_7660:
+	ds 864, $00
 Data_14_79c0:
-	ds 192, $00
+	ds 96, $00
+Data_14_7a20:
+	ds 96, $00
 Data_14_7a80:
-	ds 384, $00
+	ds 96, $00
+Data_14_7ae0:
+	ds 96, $00
+Data_14_7b40:
+	ds 96, $00
+Data_14_7ba0:
+	ds 96, $00
 Data_14_7c00:
-	ds 192, $00
+	ds 96, $00
+Data_14_7c60:
+	ds 96, $00
 Data_14_7cc0:
-	ds 192, $00
+	ds 96, $00
+Data_14_7d20:
+	ds 96, $00
 Data_14_7d80:
-	ds 640, $00
+	ds 96, $00
+Data_14_7de0:
+	ds 96, $00
+Data_14_7e40:
+	ds 96, $00
+Data_14_7ea0:
+	ds 96, $00
+Data_14_7f00:
+	ds 96, $00
+Data_14_7f60:
+	ds 160, $00

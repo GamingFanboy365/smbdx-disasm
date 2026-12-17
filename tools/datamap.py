@@ -86,6 +86,31 @@ def regions(rom=None):
     return sorted((r['start'], r['end'], r['name']) for r in load())
 
 
+def pointer_tables(rom=None):
+    """(start, end, typ) of every ptrs / farptrs region: typ is 'near',
+    ('near', bank) for ptrs:BB, or 'far'."""
+    out = []
+    for r in load():
+        f = r['format']
+        if f == 'farptrs':
+            out.append((r['start'], r['end'], 'far'))
+        elif f == 'ptrs':
+            out.append((r['start'], r['end'], 'near'))
+        elif f.startswith('ptrs:'):
+            out.append((r['start'], r['end'], ('near', int(f[5:], 16))))
+    return out
+
+
+def pointers(rom=None):
+    """Every pointer in the pointer tables: (file offset, typ), as
+    tools/disasm.py add_data_pointers takes them."""
+    out = []
+    for s, e, typ in pointer_tables(rom):
+        n = 3 if typ == 'far' else 2
+        out += [(p, typ) for p in range(s, e - n + 1, n)]
+    return out
+
+
 def tile_regions(rom=None):
     return sorted((r['start'], r['end'], r['name']) for r in load()
                   if r['format'] == 'tiles')
