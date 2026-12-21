@@ -3,8 +3,44 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $0d", ROMX[$4000], BANK[$0d]
 
-	INCBIN "data/bank_0d_4000.bin", $0, $3bb7
+	INCBIN "data/bank_0d_4000.bin", $0, $3747
+IF DEF(_JP) || DEF(_JP1)
+	db $9e
+ELSE
+	INCBIN "data/bank_0d_4000.bin", $3747, $1
+ENDC
+	INCBIN "data/bank_0d_4000.bin", $3748, $2e
+IF DEF(_JP) || DEF(_JP1)
+	db $9e
+ELSE
+	INCBIN "data/bank_0d_4000.bin", $3776, $1
+ENDC
+	INCBIN "data/bank_0d_4000.bin", $3777, $18
+IF DEF(_JP) || DEF(_JP1)
+	db $9e, $10, $80, $9e, $10, $90, $9e, $10, $a0, $9e, $10, $b0, $9e
+ELSE
+	INCBIN "data/bank_0d_4000.bin", $378f, $d
+ENDC
+	INCBIN "data/bank_0d_4000.bin", $379c, $1e
+IF DEF(_JP) || DEF(_JP1)
+	db $9e
+ELSE
+	INCBIN "data/bank_0d_4000.bin", $37ba, $1
+ENDC
+	INCBIN "data/bank_0d_4000.bin", $37bb, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $9e, $4b, $4e, $9e, $4b, $4f, $9e
+ELSE
+	INCBIN "data/bank_0d_4000.bin", $37c3, $7
+ENDC
+	INCBIN "data/bank_0d_4000.bin", $37ca, $3ed
 
 LostAreaPointers:
-	INCBIN "data/bank_0d_4000.bin", $3bb7, $12c
+	INCBIN "data/bank_0d_4000.bin", $3bb7, $126
+IF DEF(_JP) || DEF(_JP1)
+	db $c6
+ELSE
+	INCBIN "data/bank_0d_4000.bin", $3cdd, $1
+ENDC
+	INCBIN "data/bank_0d_4000.bin", $3cde, $5
 	ds 797, $00

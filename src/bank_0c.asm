@@ -3,5 +3,33 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $0c", ROMX[$4000], BANK[$0c]
 
-	INCBIN "data/bank_0c_4000.bin"
-	ds 6083, $00
+	INCBIN "data/bank_0c_4000.bin", $0, $9ae
+IF DEF(_JP) || DEF(_JP1)
+	db $18, $06, $c0, $18, $01, $c6, $84, $01, $c7, $18
+ELSE
+	INCBIN "data/bank_0c_4000.bin", $9ae, $1
+ENDC
+	INCBIN "data/bank_0c_4000.bin", $9af, $12b5
+IF DEF(_JP) || DEF(_JP1)
+	db $b2, $27, $01, $b6, $27, $01, $bc, $2f, $03, $c3
+ELSE
+	INCBIN "data/bank_0c_4000.bin", $1c64, $a
+ENDC
+	INCBIN "data/bank_0c_4000.bin", $1c6e, $f4
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0c_5d6b.bin"
+ELSE
+	INCBIN "data/bank_0c_4000.bin", $1d62, $2f
+ENDC
+	INCBIN "data/bank_0c_4000.bin", $1d91, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $cc, $2e, $01, $d2, $2f, $01, $dc, $2e, $01, $e2, $2f, $03, $eb
+ELSE
+	INCBIN "data/bank_0c_4000.bin", $1d99, $d
+ENDC
+	INCBIN "data/bank_0c_4000.bin", $1da6, $a97
+	ds 6074, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00
+ENDC

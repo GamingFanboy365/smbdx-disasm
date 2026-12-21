@@ -3,8 +3,36 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $10", ROMX[$4000], BANK[$10]
 
-	INCBIN "data/bank_10_4000.bin", $0, $2d02
+	INCBIN "data/bank_10_4000.bin", $0, $1bba
+IF DEF(_JP) || DEF(_JP1)
+	db $d4
+ELSE
+	INCBIN "data/bank_10_4000.bin", $1bba, $1
+ENDC
+	INCBIN "data/bank_10_4000.bin", $1bbb, $4b9
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_10_4000.bin", $2074, $3
+ENDC
+	INCBIN "data/bank_10_4000.bin", $2077, $c8b
 
 AreaPointers:
-	INCBIN "data/bank_10_4000.bin", $2d02, $de
-	ds 4640, $00
+	INCBIN "data/bank_10_4000.bin", $2d02, $57
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_10_6d56.bin"
+ELSE
+	INCBIN "data/bank_10_4000.bin", $2d59, $55
+ENDC
+	INCBIN "data/bank_10_4000.bin", $2dae, $8
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_10_6db3.bin"
+ELSE
+	INCBIN "data/bank_10_4000.bin", $2db6, $28
+ENDC
+	INCBIN "data/bank_10_4000.bin", $2dde, $2
+	ds 4639, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00
+ELSE
+	db $00
+ENDC

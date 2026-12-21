@@ -58,6 +58,17 @@ AlbumInit:
 	ldh [rIE], a
 	ldh [hIECopy], a
 	ld hl, wAlbumPage
+IF DEF(_JP) || DEF(_JP1)
+	ld bc, $0199
+	call ClearMemory
+	ld a, $0a
+	rst $10
+	dwb LoadGlobalSaveData
+	ld a, [wAlbumUnlocked4]
+	and $01
+	jr nz, Jump_0a_4f08
+	ld hl, wAlbumUnlocked
+ELSE
 	ld bc, $0077
 	call ClearMemory
 	ld a, $0a
@@ -67,6 +78,7 @@ AlbumInit:
 	and $01
 	jr nz, Jump_0a_4f08
 	ld hl, wAlbumUnlocked
+ENDC
 	ld a, [hli]
 	and $07
 	cp $07
@@ -767,7 +779,11 @@ Jump_0a_540b:
 	srl a
 	srl a
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $3d
+ELSE
 	add a, $29
+ENDC
 	ld e, a
 	ld a, $c4
 	adc a, $00
@@ -811,7 +827,11 @@ Jump_0a_5442:
 	srl a
 	srl a
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $41
+ELSE
 	add a, $2d
+ENDC
 	ld e, a
 	ld a, $c4
 	adc a, $00
@@ -829,7 +849,11 @@ Jump_0a_547d:
 	srl a
 	srl a
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $41
+ELSE
 	add a, $2d
+ENDC
 	ld e, a
 	ld a, $c4
 	adc a, $00
@@ -1339,7 +1363,11 @@ AlbumGetCursorSprite:
 	srl a
 	srl a
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $3d
+ELSE
 	add a, $29
+ENDC
 	ld e, a
 	ld a, $c4
 	adc a, $00
@@ -1361,7 +1389,11 @@ Jump_0a_5d18:
 	srl a
 	srl a
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $3d
+ELSE
 	add a, $29
+ENDC
 	ld e, a
 	ld a, $c4
 	adc a, $00
@@ -1489,7 +1521,11 @@ AlbumQueueDMAPage0:
 	srl a
 	srl a
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $3d
+ELSE
 	add a, $29
+ENDC
 	ld e, a
 	ld a, $c4
 	adc a, $00
@@ -1517,7 +1553,11 @@ Jump_0a_5e3e:
 	srl a
 	srl a
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $41
+ELSE
 	add a, $2d
+ENDC
 	ld e, a
 	ld a, $c4
 	adc a, $00
@@ -1614,7 +1654,11 @@ AlbumQueueDMAPage12:
 	srl a
 	srl a
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $3d
+ELSE
 	add a, $29
+ENDC
 	ld e, a
 	ld a, $c4
 	adc a, $00
@@ -1641,7 +1685,11 @@ Jump_0a_5f30:
 	srl a
 	srl a
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $41
+ELSE
 	add a, $2d
+ENDC
 	ld e, a
 	ld a, $c4
 	adc a, $00
@@ -1749,7 +1797,11 @@ Jump_0a_5fff:
 	srl a
 	srl a
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $3d
+ELSE
 	add a, $29
+ENDC
 	ld e, a
 	ld a, $c4
 	adc a, $00
@@ -1777,7 +1829,11 @@ Jump_0a_604c:
 	srl a
 	srl a
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $41
+ELSE
 	add a, $2d
+ENDC
 	ld e, a
 	ld a, $c4
 	adc a, $00
@@ -2412,10 +2468,16 @@ Data_0a_64af:
 	db $ff, $7f, $23, $6d, $18, $00, $c6, $10, $ff, $7f, $23, $6d, $c0, $02, $c6, $10
 	db $ff, $7f, $5e, $03, $4f, $01, $c6, $10, $ff, $7f, $da, $25, $9f, $3f, $00, $00
 Data_0a_6b6f:
-	db $20, $04, $00, $05, $60, $05, $90, $05, $b0, $04, $00, $0b, $a0, $07, $50, $0b
-	db $00, $0b, $40, $0b, $40, $0b, $c0, $0c, $30, $09, $70, $0b, $50, $06, $40, $08
-	db $80, $07, $60, $06, $90, $09, $e0, $05, $40, $07, $a0, $08, $40, $06, $c0, $0a
-	db $c0, $0a, $c0, $0a, $c0, $0a, $60, $0d, $60, $0d, $60, $0d, $60, $0d
+	db $20, $04, $00, $05, $60, $05, $90, $05
+IF DEF(_JP) || DEF(_JP1)
+	db $c0
+ELSE
+	db $b0
+ENDC
+	db $04, $00, $0b, $a0, $07, $50, $0b, $00, $0b, $40, $0b, $40, $0b, $c0, $0c, $30
+	db $09, $70, $0b, $50, $06, $40, $08, $80, $07, $60, $06, $90, $09, $e0, $05, $40
+	db $07, $a0, $08, $40, $06, $c0, $0a, $c0, $0a, $c0, $0a, $c0, $0a, $60, $0d, $60
+	db $0d, $60, $0d, $60, $0d
 Data_0a_6bad:
 	dwb Data_29_4000
 	dwb Data_29_4420
@@ -2801,7 +2863,11 @@ Jump_0a_6f07:
 	srl a
 	srl a
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $3d
+ELSE
 	add a, $29
+ENDC
 	ld e, a
 	ld a, $c4
 	adc a, $00
@@ -2810,7 +2876,11 @@ Jump_0a_6f07:
 	srl a
 	srl a
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $41
+ELSE
 	add a, $2d
+ENDC
 	ld l, a
 	ld a, $c4
 	adc a, $00
@@ -2973,7 +3043,11 @@ Jump_0a_7071:
 	ld [wPrintBandCount], a
 	ld a, $2e
 	ldh [hGameState], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $06
+ELSE
 	ld a, $05
+ENDC
 	ldh [hGameSubState], a
 	ldh a, [rLCDC]
 	res 5, a

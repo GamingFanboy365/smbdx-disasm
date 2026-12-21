@@ -33,4 +33,12 @@ Data_3b_5ef0:
 	INCBIN "data/bank_3b_6186.bin", $0, $3a
 Data_3b_61c0:
 	INCBIN "data/bank_3b_6186.bin", $3a, $3c8
-	ds 6776, $00
+	ds 72, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_3b_65d0.bin"
+ENDC
+	ds 481, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 6223, $00
+ENDC

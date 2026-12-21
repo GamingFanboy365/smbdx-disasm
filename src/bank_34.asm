@@ -6,17 +6,150 @@ SECTION "ROM Bank $34", ROMX[$4000], BANK[$34]
 Data_34_4000:
 	INCBIN "gfx/bank_34_4000.2bpp", $0, $6e0
 Data_34_46e0:
-	INCBIN "gfx/bank_34_4000.2bpp", $6e0, $610
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $6e0, $3f
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $71f, $13
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_34_46f9.bin"
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $732, $e
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_34_475e.bin"
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $740, $74
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $7b4, $c
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_34_48fb.bin"
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $7c0, $3f
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $7ff, $9
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_34_49d8.bin"
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $808, $1d
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $825, $15
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_34_4a3c.bin"
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $83a, $6
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $840, $e
+IF DEF(_JP) || DEF(_JP1)
+	db $ff, $ff
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $84e, $26
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $874, $a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_34_4c80.bin"
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $87e, $8
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $886, $b
+IF DEF(_JP) || DEF(_JP1)
+	db $02, $06, $06, $fc, $fc
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $891, $3
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $894, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $11, $11, $11, $11, $1f, $1f
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $89e, $d2
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $970, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $08, $08, $08, $08, $0f, $0f
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $97a, $6
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $980, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $12, $12, $12, $12, $f3, $f3
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $98a, $b6
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $a40, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $28, $28, $28, $28, $ef, $ef
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $a4a, $8
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $a52, $a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_34_4d60.bin"
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $a5c, $293
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $cef, $1
 Data_34_4cf0:
-	INCBIN "gfx/bank_34_4000.2bpp", $cf0, $7c0
+	INCBIN "gfx/bank_34_4000.2bpp", $cf0, $10
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_34_4d97.bin"
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $d00, $1e
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $d1e, $712
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_34_54d0.bin"
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $1430, $7e
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $14ae, $2
 Data_34_54b0:
-	INCBIN "gfx/bank_34_4000.2bpp", $14b0, $690
+	INCBIN "gfx/bank_34_4000.2bpp", $14b0, $5f0
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_34_5b40.bin"
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $1aa0, $9c
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $1b3c, $4
 Data_34_5b40:
-	INCBIN "gfx/bank_34_4000.2bpp", $1b40, $7d0
+	INCBIN "gfx/bank_34_4000.2bpp", $1b40, $730
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_34_6310.bin"
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $2270, $5c
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $22cc, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $c0, $e0, $c0, $c0, $80, $c0, $00, $80
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $22d4, $38
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $230c, $4
 Data_34_6310:
-	INCBIN "gfx/bank_34_4000.2bpp", $2310, $530
+	INCBIN "gfx/bank_34_4000.2bpp", $2310, $4a0
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_34_6850.bin"
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $27b0, $8c
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $283c, $4
 Data_34_6840:
-	INCBIN "gfx/bank_34_4000.2bpp", $2840, $6a0
+	INCBIN "gfx/bank_34_4000.2bpp", $2840, $600
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_34_6ef0.bin"
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $2e40, $9c
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $2edc, $4
 Data_34_6ee0:
-	INCBIN "gfx/bank_34_4000.2bpp", $2ee0, $580
-	ds 2976, $00
+	INCBIN "gfx/bank_34_4000.2bpp", $2ee0, $4c0
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_34_7450.bin"
+ELSE
+	INCBIN "gfx/bank_34_4000.2bpp", $33a0, $bc
+ENDC
+	INCBIN "gfx/bank_34_4000.2bpp", $345c, $4
+	ds 876, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 2100, $00
+ENDC

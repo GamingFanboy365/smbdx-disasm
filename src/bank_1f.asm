@@ -18,6 +18,13 @@ Jump_1f_400c:
 	ld [hl], $00
 	inc l
 	jr nz, Jump_1f_400c
+IF DEF(_JP) || DEF(_JP1)
+	ldh a, [$ff26]
+	and $80
+	jr z, VJp_1f_401a
+	jp StopMusicAndSFX
+VJp_1f_401a:
+ENDC
 	ld a, $80
 	ldh [rNR52], a
 	xor a
@@ -59,7 +66,11 @@ Jump_1f_4060:
 	ld [wSFXQueue2], a
 	ld [wSFXQueue3], a
 	ret
-	ds 138, $00
+	ds 129, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00
+ENDC
 	INCBIN "data/bank_1f_4101.bin", $0, $31
 
 SFXNoteFreqs:
@@ -103,6 +114,11 @@ Jump_1f_41bb:
 	ret
 
 SFX1StartPointers:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_1f_41c2.bin"
+SFX1UpdatePointers:
+	INCBIN "data/{VDATA}/bank_1f_42b2.bin"
+ELSE
 	dw StartSmallJumpSFX
 	dw StartSmallJumpSFX
 	dw StartSmallJumpSFX
@@ -345,6 +361,7 @@ SFX1UpdatePointers:
 	dw UpdateSFX76Arpeggio
 	dw UpdateSFX77RisingSlide
 	dw UpdateSFX78Melody
+ENDC
 
 UpdateSquare1SFX:
 	ld hl, wSFXQueue1
@@ -352,7 +369,11 @@ UpdateSquare1SFX:
 	and a
 	jr z, RunSquare1SFXUpdate
 	cp $80
+IF DEF(_JP) || DEF(_JP1)
 	jp nc, PlaySFXNoteRequest
+ELSE
+	jp nc, PlaySFXNoteRequest
+ENDC
 	cp $42
 	jp c, DropSquare1Request
 	cp $79
@@ -695,6 +716,11 @@ DropSquare2Request:
 	jp UpdateSquare2SFX
 
 SFX3StartPointers:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_1f_4617.bin"
+SFX3UpdatePointers:
+	INCBIN "data/{VDATA}/bank_1f_46ab.bin"
+ELSE
 	dw RunSFX3Update
 	dw RunSFX3Update
 	dw RunSFX3Update
@@ -841,12 +867,25 @@ SFX3UpdatePointers:
 	dw UpdateNoise46Sweep
 	dw UpdateNoise47Stepped
 	dw UpdateNoise48Burst
+ENDC
 
 UpdateNoiseWaveSFX:
 	ld hl, wSFXQueue3
 	ld a, [hl]
 	and a
 	jr z, RunSFX3UpdateEntry
+IF DEF(_JP) || DEF(_JP1)
+	cp $3d
+	jp c, DropSFX3Request
+	cp $4b
+	jp nc, DropSFX3Request
+	ld a, [wSFX3Priority]
+	and a
+	jp z, Jump_1f_4755
+	ld a, [hl]
+	cp $45
+	jp nz, DropSFX3Request
+ELSE
 	cp $3e
 	jp c, DropSFX3Request
 	cp $49
@@ -857,6 +896,7 @@ UpdateNoiseWaveSFX:
 	ld a, [hl]
 	cp $45
 	jp nz, DropSFX3Request
+ENDC
 Jump_1f_4755:
 	ld a, [hl]
 	ld hl, SFX3StartPointers
@@ -2573,6 +2613,39 @@ StartSFX77RisingSlide:
 	ld a, [wSFXQueue2]
 	cp $25
 	jp z, ClearSquare1SFX
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $3d
+	ld [wSFXQueue3], a
+	ret
+	ld hl, $567d
+	call LoadSFXSlideFreq
+	jp StartSquare1SFX
+	call SoundDecrementDE
+	jr nz, VJp_1f_5672
+	call SoundIncrementBC
+	cp $02
+	jp z, StopSquare1SFX
+	ld hl, $566e
+	call SoundTablePointer
+	call LoadSFXSlideFreq
+	jp SetSquare1Regs
+	add a, e
+	ld d, [hl]
+	adc a, c
+	ld d, [hl]
+VJp_1f_5672:
+	ld a, [bc]
+	and a
+	jr nz, VJp_1f_5677
+	ret
+VJp_1f_5677:
+	ld hl, $0007
+	jp Jump_1f_4abc
+	ld [$49a4], sp
+	ld b, $c7
+	dec b
+	ld [$7280], sp
+ELSE
 	ld hl, Data_1f_566d
 	call LoadSFXSlideFreq
 	jp StartSquare1SFX
@@ -2599,11 +2672,16 @@ Jump_1f_5664:
 Data_1f_566d:
 	db $08, $a4, $59, $06, $c7, $05
 SFX77RisingSlideStep1:
-	db $08, $80, $92, $06, $87, $0c
+	db $08, $80, $92
+ENDC
+	db $06, $87, $0c
 Data_1f_5679:
 	db $08, $80, $27, $83, $87, $04
 
 StartSFX78Melody:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_1f_568f.bin"
+ELSE
 	ld hl, SFX78MelodyStep5
 	jp StartSquare1SFX
 
@@ -2618,6 +2696,7 @@ UpdateSFX78Melody:
 	jp SetSquare1RegsSkipZero
 SFX78MelodySteps:
 	INCBIN "data/bank_1f_569a.bin", $0, $38
+ENDC
 SFX78MelodyStep5:
 	INCBIN "data/bank_1f_569a.bin", $38, $90
 
@@ -4453,7 +4532,12 @@ Data_1f_67e2:
 Noise48BurstSFXStep1:
 	db $3c, $f1, $27, $c0, $06
 Noise48BurstSFXStep2:
-	db $3c, $a9, $02, $c0, $02
+	db $3c, $a9, $02, $c0
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_1f_6897.bin"
+ELSE
+	db $02
+ENDC
 
 PlaySFXNoteRequest:
 	cp $a7
@@ -4737,4 +4821,8 @@ StopMusicAndSFX:
 	xor a
 	ldh [rNR30], a
 	ret
-	ds 5728, $00
+	ds 5265, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 463, $00
+ENDC

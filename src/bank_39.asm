@@ -27,21 +27,134 @@ Data_39_4b40:
 	ds 99, $00
 	INCBIN "data/bank_39_6135.bin", $0, $8b
 Data_39_61c0:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_39_61c0.bin"
+ELSE
 	INCBIN "data/bank_39_6135.bin", $8b, $168
 	ds 103, $00
 	INCBIN "data/bank_39_638f.bin"
+ENDC
 	ds 184, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_39_63e0.bin"
+ELSE
 	INCBIN "data/bank_39_648d.bin"
-	ds 99, $00
-	INCBIN "data/bank_39_6676.bin"
-	ds 102, $00
-	INCBIN "data/bank_39_6754.bin"
-	ds 323, $00
-	INCBIN "data/bank_39_6a0b.bin", $0, $25
+	ds 67, $00
+ENDC
+	ds 32, $00
+	INCBIN "data/bank_39_6676.bin", $0, $1
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $20, $20, $20, $20
+ELSE
+	INCBIN "data/bank_39_6676.bin", $1, $19
+ENDC
+	INCBIN "data/bank_39_6676.bin", $1a, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $20, $20, $20, $20
+ELSE
+	INCBIN "data/bank_39_6676.bin", $29, $18
+ENDC
+	INCBIN "data/bank_39_6676.bin", $41, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $20, $20, $20, $20
+ELSE
+	INCBIN "data/bank_39_6676.bin", $50, $5
+ENDC
+	INCBIN "data/bank_39_6676.bin", $55, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $20, $20, $20, $20
+ELSE
+	INCBIN "data/bank_39_6676.bin", $64, $5
+ENDC
+	INCBIN "data/bank_39_6676.bin", $69, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $20, $20, $20, $20
+ELSE
+	ds 88, $00
+ENDC
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+	INCBIN "data/bank_39_6754.bin", $0, $1
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_39_667d.bin"
+ELSE
+	INCBIN "data/bank_39_6754.bin", $1, $16c
+ENDC
+	INCBIN "data/bank_39_6754.bin", $16d, $7
+	db $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_39_6842.bin"
+ENDC
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $00, $20, $20, $20, $00, $00, $20, $20, $20
+ENDC
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $00, $20, $20, $20, $00, $00, $20, $20, $20, $00, $00, $00, $00, $00, $20
+	db $20, $20, $20, $20, $20, $00, $00, $00, $00, $00, $00, $20, $20, $20
+ENDC
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $00, $20, $20, $20, $00, $00, $20, $20, $20
+ENDC
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_39_6a01.bin"
+ELSE
+	ds 265, $00
+ENDC
+	ds 17, $00
+	INCBIN "data/bank_39_6a0b.bin", $0, $1
+IF DEF(_JP) || DEF(_JP1)
+	db $20
+ELSE
+	INCBIN "data/bank_39_6a0b.bin", $1, $24
 Data_39_6a30:
 	INCBIN "data/bank_39_6a0b.bin", $25, $168
-	ds 130, $00
-	INCBIN "data/bank_39_6c1a.bin", $0, $e6
+	ds 112, $00
+ENDC
+	ds 18, $00
+	INCBIN "data/bank_39_6c1a.bin", $0, $10
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_39_6c1a.bin", $10, $d
+ENDC
+	INCBIN "data/bank_39_6c1a.bin", $1d, $8
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_39_6c1a.bin", $25, $6
+ENDC
+	INCBIN "data/bank_39_6c1a.bin", $2b, $10
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00
+ELSE
+	INCBIN "data/bank_39_6c1a.bin", $3b, $4
+ENDC
+	INCBIN "data/bank_39_6c1a.bin", $3f, $e
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $20, $20, $20, $00
+ELSE
+	INCBIN "data/bank_39_6c1a.bin", $4d, $6
+ENDC
+	INCBIN "data/bank_39_6c1a.bin", $53, $e
+IF DEF(_JP) || DEF(_JP1)
+	db $00
+ELSE
+	INCBIN "data/bank_39_6c1a.bin", $61, $15
+ENDC
+	INCBIN "data/bank_39_6c1a.bin", $76, $13
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $20
+ELSE
+	INCBIN "data/bank_39_6c1a.bin", $89, $3f
+ENDC
+	INCBIN "data/bank_39_6c1a.bin", $c8, $13
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_39_6c39.bin"
+ELSE
+	INCBIN "data/bank_39_6c1a.bin", $db, $5
+ENDC
+	INCBIN "data/bank_39_6c1a.bin", $e0, $6
 Data_39_6d00:
 	INCBIN "data/bank_39_6c1a.bin", $e6, $114
 	ds 84, $00

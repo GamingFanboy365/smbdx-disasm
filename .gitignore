@@ -20,3 +20,5 @@ data/
 *.zip
 preview/
 graphics/
+.extracted-*
+.draft/

@@ -1202,8 +1202,8 @@ class Disassembler:
         rom = self.rom
         off = start
         patches = getattr(self, 'patches', {})
-        bounds = {p[0]['start'] for p in patches.values()} | {p[0]['end'] for p in patches.values()}
-        open_end = None
+        bounds = {q[k] for alts in patches.values() for q in alts for k in ('start', 'end')}
+        open_ends = []
         done = set()
         if b == 0:
             out.append('SECTION "ROM0", ROM0[$0000]')
@@ -1211,17 +1211,27 @@ class Disassembler:
             out.append('SECTION "ROM Bank ${:02x}", ROMX[$4000], BANK[${:02x}]'.format(b, b))
         out.append('')
         while off < end:
-            if open_end is not None and off >= open_end:
-                if off != open_end:
-                    raise SystemExit('patch ending at %s is not on an instruction boundary' % hex(open_end))
+            while open_ends and off >= open_ends[-1]:
+                if off != open_ends[-1]:
+                    raise SystemExit('patch ending at %s is not on an instruction boundary' % hex(open_ends[-1]))
                 out.append('ENDC')
-                open_end = None
+                open_ends.pop()
             if b == 0 and off == 0x104:
                 out.append('')
                 out.append('\t; Cartridge header')
                 out.append('\tds $30, $00 ; Nintendo logo, written by rgbfix -v')
                 out.append('\t; title, flags and checksums (rgbfix -v recomputes the checksums)')
+                alts = patches.get(0x134)
+                if alts:
+                    for i, p in enumerate(alts):
+                        if p['end'] != 0x150:
+                            raise SystemExit('%s: a header patch must cover 00:0134-00:0150' % p['where'])
+                        out.append(('IF ' if i == 0 else 'ELIF ') + patch_cond(p))
+                        out.extend(p['lines'])
+                    out.append('ELSE')
                 self.emit_data(out, 0x134, 0x150)
+                if alts:
+                    out.append('ENDC')
                 out.append('')
                 off = 0x150
                 continue
@@ -1231,19 +1241,20 @@ class Disassembler:
                     out.append('')
                 out.append(self.label_name(off) + ':')
             alts = patches.get(off)
-            if alts and open_end is None and off not in done:
+            if alts and off not in done:
                 done.add(off)
-                for i, p in enumerate(alts):
-                    out.append(('IF ' if i == 0 else 'ELIF ') + patch_cond(p))
-                    out.extend(p['lines'])
-                p = alts[0]
-                if p['end'] == off:
-                    out.append('ENDC')
-                    if off >= end:
-                        break
-                else:
-                    out.append('ELSE')
-                    open_end = p['end']
+                # longest first, so a shorter one nests inside its base source
+                for pend in sorted({q['end'] for q in alts}, reverse=True):
+                    for i, p in enumerate(q for q in alts if q['end'] == pend):
+                        out.append(('IF ' if i == 0 else 'ELIF ') + patch_cond(p))
+                        out.extend(p['lines'])
+                    if pend == off:
+                        out.append('ENDC')
+                    else:
+                        out.append('ELSE')
+                        open_ends.append(pend)
+                if off >= end:
+                    break
             k = self.kind[off]
             if k == CODE:
                 ln = self.insn[off][0]
@@ -1275,8 +1286,7 @@ class Disassembler:
                     e += 1
                 self.emit_span(out, off, e)
                 off = e
-        if open_end is not None:
-            out.append('ENDC')
+        out.extend('ENDC' for _ in open_ends)
         return out
 
     def emit_ram(self):
@@ -1288,6 +1298,23 @@ class Disassembler:
         ]
         out = []
         refs = sorted(self.ram_refs | set(self.symbols.get('ram', {}).keys()))
+        # versions whose RAM is laid out differently get their addresses as
+        # constants; the others share the sections below
+        maps = {}
+        for key, m in sorted(RAM_MAPS.items()):
+            maps.setdefault(tuple(m), []).append(key)
+        for i, (m, keys) in enumerate(maps.items()):
+            out.append(('IF ' if i == 0 else 'ELIF ') +
+                       ' || '.join('DEF(_{})'.format(k) for k in keys))
+            out.append('; RAM as laid out in {} (tools/versions/{}.asm)'.format(
+                ', '.join(keys), keys[0].lower()))
+            for v in refs:
+                if v in hwregs.REGS or not (0xa000 <= v < 0xe000 or 0xff80 <= v < 0xffff):
+                    continue
+                shift = next((k for a, b, k in m if a <= v < b), 0)
+                out.append('DEF {} EQU ${:04x}'.format(self.ram_label(v), v + shift))
+        if maps:
+            out.append('ELSE')
         for name, spec, lo, hi in sections:
             vs = [v for v in refs if lo <= v < hi and v not in hwregs.REGS]
             out.append('SECTION "{}", {}'.format(name, spec))
@@ -1299,6 +1326,8 @@ class Disassembler:
                 out.append('{}:: ; {:04x}'.format(self.ram_label(v), v))
                 cur = v
             out.append('')
+        if maps:
+            out.append('ENDC')
         return out
 
 
@@ -1327,19 +1356,39 @@ def load_patches(here):
             t = line.rstrip('\n')
             if t.startswith('BASED_ON '):
                 based[key] = t.split()[1].upper()
+            elif t.startswith('RAM ') and cur is None:
+                # RAM $start $end shift: that version's RAM is moved by shift there
+                f = t.split(';')[0].split()
+                RAM_MAPS.setdefault(key, []).append((int(f[1][1:], 16), int(f[2][1:], 16), int(f[3])))
+            elif t.startswith('ROM ') and cur is None:
+                # ROM BB:SSSS BB:EEEE shift: bytes of the BASED_ON version's ROM
+                # there are shift bytes later in this one (for its VINCBINs)
+                f = t.split(';')[0].split()
+                a = rom_off(int(f[1][:2], 16), int(f[1][3:], 16))
+                b = rom_off(int(f[2][:2], 16), int(f[2][3:], 16) - 1) + 1
+                ROM_SHIFTS.setdefault(key, []).append((a, b, int(f[3])))
             elif t.startswith('PATCH '):
                 a, b = t.split(';')[0].split()[1:3]
                 start = rom_off(int(a[:2], 16), int(a[3:], 16))
                 ea = int(b[3:], 16)       # exclusive, so it may be $4000/$8000
                 end = start if b == a else rom_off(int(b[:2], 16), ea - 1) + 1
                 cur = {'start': start, 'end': end, 'keys': {key}, 'lines': [],
-                       'where': '%s:%d' % (fn, n)}
+                       'where': '%s:%d' % (fn, n), 'vdata': [], 'owner': key}
             elif t.startswith('ENDPATCH'):
                 if cur['start'] in mine:
                     raise SystemExit('%s: a patch already starts at that address' % cur['where'])
                 mine[cur['start']] = cur
                 cur = None
             elif cur is not None:
+                f = t.split(';')[0].split()
+                if f and f[0] == 'VINCBIN':
+                    # bytes of this version's own ROM, extracted at build time
+                    ra = rom_off(int(f[1][:2], 16), int(f[1][3:], 16))
+                    rb = rom_off(int(f[2][:2], 16), int(f[2][3:], 16) - 1) + 1
+                    # the build names the version's own directory (-D VDATA=key)
+                    name = 'bank_{}_{}'.format(f[1][:2], f[1][3:])
+                    cur['vdata'].append((name, ra, rb))
+                    t = '\tINCBIN "data/{{VDATA}}/{}.bin"'.format(name)
                 cur['lines'].append(t)
 
     def chain(key):
@@ -1352,19 +1401,55 @@ def load_patches(here):
         return seen
     for key in files:
         for parent in chain(key):
+            if key not in RAM_MAPS and parent in RAM_MAPS:
+                RAM_MAPS[key] = RAM_MAPS[parent]
+            nearer = [key] + chain(key)[:chain(key).index(parent)]
             for start, p in files[parent].items():
-                if start not in files[key] and not any(
-                        start in files[k] for k in chain(key)[:chain(key).index(parent)]):
+                if not any(q['start'] < max(p['end'], p['start'] + 1) and
+                           p['start'] < max(q['end'], q['start'] + 1)
+                           for k in nearer for q in files[k].values()):
                     p['keys'].add(key)
+    # what each version extracts from its own ROM: its own VINCBINs, and those
+    # of the patches it inherits, moved by its ROM lines
+    for key in files:
+        for owner in [key] + chain(key):
+            path = ([key] + chain(key))[:([key] + chain(key)).index(owner)]
+            for p in files[owner].values():
+                if key not in p['keys']:
+                    continue
+                for name, ra, rb in p['vdata']:
+                    for k in reversed(path):
+                        k_shift = next((n for a, b, n in ROM_SHIFTS.get(k, []) if a <= ra < b), 0)
+                        ra, rb = ra + k_shift, rb + k_shift
+                    VERSION_DATA.setdefault(key.lower(), {})['{}/{}'.format(key.lower(), name)] = (ra, rb)
     patches = {}
     for key in sorted(files):
         for start, p in files[key].items():
             alts = patches.setdefault(start, [])
-            if alts and alts[0]['end'] != p['end']:
-                raise SystemExit('%s: patches at one address must cover the same range (%s)'
-                                 % (p['where'], alts[0]['where']))
+            same = [q for q in alts if q['lines'] == p['lines'] and q['end'] == p['end']]
+            if same:
+                same[0]['keys'] |= p['keys']
+                continue
             alts.append(p)
+    # ranges at different addresses may nest (one inside the other's base
+    # source) but not partly overlap
+    stack = []
+    for p in sorted((q for alts in patches.values() for q in alts),
+                    key=lambda q: (q['start'], -q['end'])):
+        start = p['start']
+        while stack and start >= stack[-1]['end'] and not (
+                start == stack[-1]['end'] == stack[-1]['start']):
+            stack.pop()
+        if stack and p['end'] > stack[-1]['end']:
+            raise SystemExit('%s partly overlaps %s' % (p['where'], stack[-1]['where']))
+        if p['end'] > p['start']:
+            stack.append(p)
     return patches
+
+
+VERSION_DATA = {}   # key -> {name: (start, end) in that version's ROM}
+RAM_MAPS = {}       # key -> [(start, end, shift)]: where that version's RAM differs
+ROM_SHIFTS = {}     # key -> [(start, end, shift)]: where its parent's ROM bytes moved
 
 
 def patch_cond(p):
@@ -1421,6 +1506,15 @@ def load_symbols(path):
     return syms
 
 
+def write_version_layouts(outdir):
+    for key, files in sorted(VERSION_DATA.items()):
+        with open(os.path.join(outdir, 'layout-{}.txt'.format(key)), 'w') as f:
+            f.write('# Generated by tools/disasm.py from tools/versions/{}.asm: regions of\n'
+                    '# baserom-{}.gbc that version uses in place of the original\n'.format(key, key))
+            for name, (a, b) in sorted(VERSION_DATA[key].items()):
+                f.write('bin {} {:06x} {:06x}\n'.format(name, a, b))
+
+
 def write_layout(outdir, d, regions):
     """layout.txt: regions extract.py pulls from baserom.gbc.
     layout.mk: the files the build needs, and rgbgfx trim counts."""
@@ -1434,6 +1528,10 @@ def write_layout(outdir, d, regions):
         f.write('# Generated by tools/disasm.py\n')
         f.write('GFX := \\\n' + ''.join('\tgfx/{}.2bpp \\\n'.format(d.ext_name(r)) for r in gfx) + '\n')
         f.write('DATA := \\\n' + ''.join('\tdata/{}.bin \\\n'.format(d.ext_name(r)) for r in data) + '\n')
+        for key, files in sorted(VERSION_DATA.items()):
+            f.write('DATA_{} := \\\n'.format(key) + ''.join(
+                '\tdata/{}.bin \\\n'.format(n) for n in sorted(files)) + '\n')
+            f.write('$(DATA_{0}): | .extracted-{0}\n'.format(key))
         for r in gfx:
             tiles = (r[1] - r[0]) // 16
             pad = (-tiles) % 16
@@ -1507,11 +1605,27 @@ def main():
             raise SystemExit('operands.txt: %02x:%04x points into the middle of a line' % (off_bank(t), off_addr(t)))
     if regions is not None:
         write_layout(outdir, d, regions)
+        write_version_layouts(outdir)
         readme = os.path.join(outdir, 'README.md')
         if os.path.exists(readme):
             import progress
             stats = progress.compute(d, regions)
 
+    if os.environ.get('DISASM_DUMP'):
+        # for tools that compare versions: what each byte is, and the labels
+        import pickle
+        with open(os.environ['DISASM_DUMP'], 'wb') as f:
+            pickle.dump({'kind': bytes(d.kind), 'insn': {o: v[0] for o, v in d.insn.items()},
+                         'labels': {o: d.label_name(o) for o in d.labels if o in d.emittable},
+                         'units': dict(d.units),
+                         'ramnames': {v: d.ram_label(v) for v in d.ram_refs | set(d.symbols.get('ram', {}))},
+                         # (where, target, how) for every label use in the source
+                         'refs': [(o, v[1], 'insn') for o, v in d.insn.items()
+                                  if v[1] is not None and OPS[d.rom[o]][2] in
+                                  ('jp', 'jpc', 'call', 'callc', 'jr', 'jrc')] +
+                                 [(o, t, 'ptr') for o, t in d.ptr_refs.items()] +
+                                 [(o, u[2], 'unit') for o, u in d.units.items() if u[1] in ('ptr', 'far')] +
+                                 [(o, t, k) for o, (k, t) in d.operands.items()]}, f)
     os.makedirs(os.path.join(outdir, 'src'), exist_ok=True)
     bank_files = []
     for b in range(d.nbanks):

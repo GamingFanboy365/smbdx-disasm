@@ -18,31 +18,124 @@ ChallengeMenuPalettes:
 WorldMapTilemaps:
 	INCBIN "data/bank_0e_5800.bin", $350, $1680
 Data_0e_71d0:
-	INCBIN "data/bank_0e_5800.bin", $19d0, $168
+	INCBIN "data/bank_0e_5800.bin", $19d0, $2d
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0e_5800.bin", $19fd, $1
+ENDC
+	INCBIN "data/bank_0e_5800.bin", $19fe, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $a1, $a2
+ENDC
+	INCBIN "data/bank_0e_5800.bin", $1a06, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $a3, $a4, $a5, $a6, $a7, $a5, $d2, $d3, $d4, $d5
+ELSE
+	INCBIN "data/bank_0e_5800.bin", $1a10, $b
+ENDC
+	INCBIN "data/bank_0e_5800.bin", $1a1b, $11d
 	ds 98, $00
 	INCBIN "data/bank_0e_739a.bin"
 	ds 102, $00
 Data_0e_74a0:
-	INCBIN "data/bank_0e_74a0.bin"
+	INCBIN "data/bank_0e_74a0.bin", $0, $2d
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0e_74a0.bin", $2d, $1
+ENDC
+	INCBIN "data/bank_0e_74a0.bin", $2e, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $9d, $9e
+ENDC
+	INCBIN "data/bank_0e_74a0.bin", $36, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $9f, $a0, $a1, $a2, $a3, $a4, $e3, $e4, $e5, $e6
+ELSE
+	INCBIN "data/bank_0e_74a0.bin", $40, $b
+ENDC
+	INCBIN "data/bank_0e_74a0.bin", $4b, $11d
 	ds 98, $00
 	INCBIN "data/bank_0e_766a.bin"
 	ds 222, $00
 Data_0e_7770:
-	INCBIN "data/bank_0e_7770.bin"
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0e_7770.bin", $0, $f1
+ENDC
+	INCBIN "data/bank_0e_7770.bin", $f1, $12
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0e_7782.bin"
+ELSE
+	INCBIN "data/bank_0e_7770.bin", $103, $65
+ENDC
 	ds 98, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
 	INCBIN "data/bank_0e_793a.bin"
 	ds 65, $00
 	INCBIN "data/bank_0e_79a3.bin"
-	ds 155, $00
+ENDC
+	ds 74, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0e_7984.bin"
+ENDC
+	ds 81, $00
 Data_0e_7a40:
-	INCBIN "data/bank_0e_7a40.bin"
+	INCBIN "data/bank_0e_7a40.bin", $0, $2d
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0e_7a40.bin", $2d, $1
+ENDC
+	INCBIN "data/bank_0e_7a40.bin", $2e, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $9e, $9f
+ENDC
+	INCBIN "data/bank_0e_7a40.bin", $36, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $a0, $a1, $a2, $a3, $a4, $a5, $de, $df, $e0, $e1
+ELSE
+	INCBIN "data/bank_0e_7a40.bin", $40, $b
+ENDC
+	INCBIN "data/bank_0e_7a40.bin", $4b, $11d
 	ds 98, $00
 	INCBIN "data/bank_0e_7c0a.bin"
 	ds 125, $00
 Data_0e_7d10:
-	INCBIN "data/bank_0e_7d10.bin"
+	INCBIN "data/bank_0e_7d10.bin", $0, $2d
+IF DEF(_JP) || DEF(_JP1)
+	db $90, $91, $92, $93, $94, $95, $96, $97, $98, $99
+ELSE
+	INCBIN "data/bank_0e_7d10.bin", $2d, $9
+ENDC
+	INCBIN "data/bank_0e_7d10.bin", $36, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $9a, $9b, $9c, $9d, $9e, $9f, $fa, $fb, $fc, $fd
+ELSE
+	INCBIN "data/bank_0e_7d10.bin", $40, $a
+ENDC
+	INCBIN "data/bank_0e_7d10.bin", $4a, $15
+IF DEF(_JP) || DEF(_JP1)
+	db $85, $86, $87, $88
+ELSE
+	INCBIN "data/bank_0e_7d10.bin", $5f, $5
+ENDC
+	INCBIN "data/bank_0e_7d10.bin", $64, $10
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0e_7d84.bin"
+ELSE
+	INCBIN "data/bank_0e_7d10.bin", $74, $a4
+ENDC
+	INCBIN "data/bank_0e_7d10.bin", $118, $50
 	ds 98, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
 	INCBIN "data/bank_0e_7eda.bin"
 	ds 111, $00
 	INCBIN "data/bank_0e_7f77.bin"
-	ds 116, $00
+ENDC
+	ds 115, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0e_7f4d.bin"
+ELSE
+	db $00
+ENDC

@@ -278,6 +278,22 @@ PlayAreaMusic:
 	jr z, PlayAreaMusicFirstGame
 	ld a, [wArea]
 	cp $39
+IF DEF(_JP) || DEF(_JP1)
+	jr z, PlayMusic65
+	cp $3c
+	jr z, PlayMusic65
+	cp $3f
+	jr z, PlayMusic65
+	cp $42
+	jr z, PlayMusic65
+	cp $50
+	jr z, PlayMusic65
+	jr PlayAreaTypeMusic
+PlayAreaMusicFirstGame:
+	ld a, [wArea]
+	cp $16
+	jr z, VJp_04_4a68
+ELSE
 	jr z, PlayMusic65
 	cp $3c
 	jr z, PlayMusic65
@@ -291,6 +307,7 @@ PlayAreaMusic:
 
 PlayAreaMusicFirstGame:
 	ld a, [wArea]
+ENDC
 	cp $26
 	jr z, PlayMusic65
 	cp $27
@@ -335,7 +352,16 @@ StartPipeIntroTimeAndMusic:
 UnusedPlayMusic7E:
 	ld a, $7e
 	ld [wMusicRequest], a
+IF DEF(_JP) || DEF(_JP1)
 	ld [wAreaMusic], a
+	ret
+VJp_04_4a68:
+	ld a, $62
+	ld [wMusicRequest], a
+	ld [wAreaMusic], a
+ELSE
+	ld [wAreaMusic], a
+ENDC
 	ret
 
 SetLevelTime:
@@ -384,6 +410,10 @@ VsPauseCursorStrips:
 	db $9d, $06, $01, $0e, $7e, $9d, $46, $01, $06, $f7, $9d, $86, $01, $06, $f7, $00
 
 VsPauseMenu:
+IF DEF(_JP) || DEF(_JP1)
+	db $cd, $d4, $4a, $c9, $fa, $68, $c1, $3d, $c7, $e5, $4a, $f7, $4a, $0f, $4b, $ba
+	db $4b, $da, $4b, $fc, $4b
+ELSE
 	call RunVsPauseMenuState
 	ret
 
@@ -397,6 +427,7 @@ JumpTable_04_4acc:
 	dw Jump_04_4b00
 	dw Jump_04_4bb5
 	dw Jump_04_4bd5
+ENDC
 Jump_04_4ad6:
 	ld a, $90
 	ld [wWindowY], a
@@ -439,6 +470,12 @@ Jump_04_4b00:
 Jump_04_4b21:
 	ld a, $44
 	ldh [hSFX1Request], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $10
+	ld [wMenuScreenTimer], a
+	ld a, $06
+	ld [wScreenStep], a
+ELSE
 	xor a
 	ld [wScreenStep], a
 	ld a, [wGameMode]
@@ -450,6 +487,7 @@ Jump_04_4b21:
 Jump_04_4b35:
 	ld a, $35
 	ldh [hGameState], a
+ENDC
 	ret
 Jump_04_4b3a:
 	ld a, $31
@@ -561,10 +599,38 @@ Jump_04_4bee:
 	ret
 
 PauseScreen:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wMenuScreenTimer]
+	dec a
+	ld [wMenuScreenTimer], a
+	ret nz
+	xor a
+	ld [wScreenStep], a
+	ld a, [wGameMode]
+	cp $07
+	jr z, VJp_04_4c14
+	ld a, $23
+	ldh [hGameState], a
+	ret
+VJp_04_4c14:
+	ld a, $35
+	ldh [hGameState], a
+	ret
+	call VJp_04_4c32
+ELSE
 	call RunPauseScreenState
+ENDC
 	ld a, [wScreenStep]
 	and a
 	jr z, Jump_04_4c0f
+IF DEF(_JP) || DEF(_JP1)
+	db $fa, $84, $c2, $fe, $01, $20, $05, $cd, $71, $50, $18, $03, $cd, $3b, $50
+Jump_04_4c0f:
+	db $c9
+VJp_04_4c32:
+	db $fa, $68, $c1, $c7, $6c, $4c, $95, $4e, $d7, $4c, $fd, $4c, $fd, $4c, $b6, $4f
+	db $9b, $50, $fa, $50, $d7, $4e, $0f, $4e, $3c, $4e, $72, $4f
+ELSE
 	ld a, [wChallengeMode]
 	cp $01
 	jr nz, Jump_04_4c0c
@@ -590,6 +656,7 @@ JumpTable_04_4c14:
 	dw Jump_04_4e91
 	dw Jump_04_4dc6
 	dw Jump_04_4df3
+ENDC
 
 PauseWindowStrips:
 	db $9c, $8c, $03, $0e, $51, $0e, $7d, $0e, $51, $9d, $8c, $44, $06, $f7
@@ -689,8 +756,13 @@ Jump_04_4cd9:
 Jump_04_4ce9:
 	ldh a, [hJoypadPressed]
 	and $09
+IF DEF(_JP) || DEF(_JP1)
+	jp z, Jump_04_4d5a
+	ld a, [wPauseMenuCursor]
+ELSE
 	jr z, Jump_04_4d5a
 	ld a, [wPauseMenuCursor]
+ENDC
 	cp $01
 	jr z, Jump_04_4d0c
 	cp $02
@@ -705,6 +777,9 @@ Jump_04_4ce9:
 	ret
 Jump_04_4d0c:
 	ld a, [wPausedPlayerFire]
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_04_4d34.bin"
+ELSE
 	ld [wPlayerFire], a
 	ld a, $04
 	rst $10
@@ -714,6 +789,7 @@ Jump_04_4d0c:
 	ld a, $04
 	rst $10
 	dwb SaveGlobalSaveData
+ENDC
 	ld a, $0a
 	ld [wScreenStep], a
 	ld a, $20
@@ -736,9 +812,14 @@ Jump_04_4d0c:
 Jump_04_4d45:
 	ld a, $24
 	ldh [hSFX2Request], a
+IF DEF(_JP) || DEF(_JP1)
+	db $fa, $84, $c2, $a7, $20, $0c, $fa, $60, $c1, $a7, $20, $06, $3e, $04, $d7, $c5
+	db $46, $09, $3e, $04, $d7, $26, $58, $07
+ELSE
 	ld a, $04
 	rst $10
 	dwb SaveGlobalSaveData
+ENDC
 	ld a, $09
 	ld [wScreenStep], a
 	ld a, $10
@@ -850,10 +931,15 @@ ChallengePauseStrips:
 	db $9c, $c6, $0a, $0d, $3c, $0d, $3d, $0d, $3c, $0d, $3d, $0d, $3c, $0d, $3d, $0d
 	db $3c, $0d, $3d, $0d, $3c, $0d, $3d, $9c, $e6, $0a, $0d, $4c, $0d, $4d, $0d, $4c
 	db $0d, $4d, $0d, $4c, $0d, $4d, $0d, $4c, $0d, $4d, $0d, $4c, $0d, $4d, $9d, $87
+IF DEF(_JP) || DEF(_JP1)
+	db $05, $0e, $6c, $0e, $5d, $0e, $6e, $0e, $6c, $0e, $7c, $00, $21, $01, $df, $11
+	db $59, $4e
+ELSE
 	db $04, $0e, $5d, $0e, $6a, $0e, $5c, $06, $f4, $9d, $c7, $43, $06, $f4, $00
 Jump_04_4e4f:
 	ld hl, wVRAMBuffer
 	ld de, ChallengePauseStrips
+ENDC
 	ld b, $3f
 Jump_04_4e57:
 	ld a, [de]
@@ -896,6 +982,43 @@ Jump_04_4e86:
 Jump_04_4e91:
 	ldh a, [hJoypadPressed]
 	and $c0
+IF DEF(_JP) || DEF(_JP1)
+	jr z, Jump_04_4ecb
+	ld a, $47
+	ldh [hSFX1Request], a
+	ldh a, [hJoypadPressed]
+	and $80
+	jr nz, VJp_04_4ef3
+	ld a, [wPauseMenuCursor]
+	dec a
+	bit 7, a
+	jr z, VJp_04_4efc
+	ld a, $02
+	jr VJp_04_4efc
+VJp_04_4ef3:
+	ld a, [wPauseMenuCursor]
+	inc a
+	cp $03
+	jr c, VJp_04_4efc
+	xor a
+VJp_04_4efc:
+	ld [wPauseMenuCursor], a
+	ld hl, $4c5c
+	ld de, wVRAMBuffer
+	ld bc, $0010
+	call CopyBytes
+	ld a, [wPauseMenuCursor]
+	cp $00
+	jr z, Jump_04_4ecb
+	cp $01
+	jr z, VJp_04_4f22
+	ld hl, wVRAMBufferPlus1
+	ld [hl], $c6
+	ld hl, wVRAMBufferPlus11
+	ld [hl], $46
+	jr Jump_04_4ecb
+VJp_04_4f22:
+ELSE
 	jr z, Jump_04_4ecb
 	ld a, $47
 	ldh [hSFX1Request], a
@@ -921,6 +1044,7 @@ CopyPauseCursorStrips2:
 	ld a, [wPauseMenuCursor]
 	and a
 	jr z, Jump_04_4ecb
+ENDC
 	ld hl, wVRAMBufferPlus1
 	ld [hl], $86
 	ld hl, wVRAMBufferPlus6
@@ -928,6 +1052,32 @@ CopyPauseCursorStrips2:
 Jump_04_4ecb:
 	ldh a, [hJoypadPressed]
 	and $09
+IF DEF(_JP) || DEF(_JP1)
+	jr z, VJp_04_4f71
+	ldh a, [hJoypadPressed]
+	and $08
+	jr nz, VJp_04_4f43
+	ld a, [wPauseMenuCursor]
+	cp $02
+	jr z, Jump_04_4ee9
+	cp $01
+	jr z, VJp_04_4f54
+VJp_04_4f43:
+	xor a
+	ld [wObjectsFrozen], a
+	ld [wPauseMenuCursor], a
+	ld a, $31
+	ldh [hSFX2Request], a
+	ld a, $05
+	ld [wScreenStep], a
+	ret
+VJp_04_4f54:
+	ld a, $44
+	ldh [hSFX1Request], a
+	ld a, $10
+	ld [wMenuScreenTimer], a
+	ld a, $0b
+ELSE
 	jr z, Jump_04_4ef7
 	ld a, [wPauseMenuCursor]
 	and a
@@ -938,6 +1088,7 @@ Jump_04_4ecb:
 	ld a, $31
 	ldh [hSFX2Request], a
 	ld a, $05
+ENDC
 	ld [wScreenStep], a
 	ret
 Jump_04_4ee9:
@@ -946,7 +1097,38 @@ Jump_04_4ee9:
 	ld a, $09
 	ld [wScreenStep], a
 	ld a, $10
+IF DEF(_JP) || DEF(_JP1)
 	ld [wMenuScreenTimer], a
+VJp_04_4f71:
+	ret
+	ld a, [wMenuScreenTimer]
+	dec a
+	ld [wMenuScreenTimer], a
+	ret nz
+	ld a, [wLevel]
+	ld [wArea], a
+	xor a
+	ld [wHideMetatile3F], a
+	ld [wFurthestScreen], a
+	ld [wCarriedSpawners], a
+	ld [wScore], a
+	ld [wScoreMid], a
+	ld [wScoreHi], a
+	ld [wCoins], a
+	ld [wRedCoinCount], a
+	ld [wRedCoinsFound], a
+	ld [wRedCoinsShown], a
+	ld [wRedCoinFlashTimer], a
+	ld [wYoshiEggFound], a
+	ld [wPlayerFire], a
+	ld [wPlayerBig], a
+	ld [wLostLifeFlag], a
+	ld [wScreenStep], a
+	ld a, $0a
+	ldh [hGameState], a
+ELSE
+	ld [wMenuScreenTimer], a
+ENDC
 Jump_04_4ef7:
 	ret
 Jump_04_4ef8:
@@ -979,8 +1161,12 @@ Jump_04_4f2b:
 	ret
 
 PauseMenuAfterSaveStrips:
-	db $9d, $46, $01, $0e, $7e, $9d, $86, $01, $06, $f7, $9d, $8c, $04, $0e, $5c, $0e
-	db $6b, $0e, $6a, $0e, $5d
+	db $9d, $46, $01, $0e, $7e, $9d, $86, $01, $06, $f7, $9d, $8c
+IF DEF(_JP) || DEF(_JP1)
+	db $03, $0e, $6b, $0e, $66, $0e, $67
+ELSE
+	db $04, $0e, $5c, $0e, $6b, $0e, $6a, $0e, $5d
+ENDC
 Data_04_4f44:
 	db $9d, $cd, $43, $06, $f7, $9d, $ed, $44, $06, $f7, $00
 
@@ -1014,7 +1200,11 @@ Jump_04_4f6d:
 	inc c
 	inc e
 	ld a, e
+IF DEF(_JP) || DEF(_JP1)
+	cp $1e
+ELSE
 	cp $20
+ENDC
 	jr nz, Jump_04_4f6d
 	ret
 
@@ -1777,6 +1967,16 @@ Jump_04_69af:
 	xor a
 	ld [wScreenStep], a
 	ldh [hGameSubState], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $1c
+	ldh [hGameState], a
+	ret
+SetCongratsLineSource:
+	ld a, [wCongratsLineIndex]
+	ld b, $00
+	ld c, a
+	ld hl, $67de
+ELSE
 	ld a, $00
 	and a
 	jr z, Jump_04_69c1
@@ -1813,6 +2013,7 @@ SetCongratsLineSource:
 	ld b, $00
 	ld c, a
 	ld hl, CongratsLineOrder
+ENDC
 	add hl, bc
 	ld a, [hl]
 	ld h, $00
@@ -1916,4 +2117,8 @@ Jump_04_6a92:
 	dec c
 	jr nz, Jump_04_6a92
 	ret
-	ds 5476, $00
+	ds 5319, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 157, $00
+ENDC

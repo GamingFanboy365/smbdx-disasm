@@ -15,5 +15,148 @@ ChallengeMissPalettes:
 YoshiHatchPalettes:
 	INCBIN "data/bank_1c_7000.bin", $5e0, $40
 Data_1c_7620:
-	INCBIN "gfx/bank_1c_7620.2bpp"
+	INCBIN "gfx/bank_1c_7620.2bpp", $0, $194
+IF DEF(_JP) || DEF(_JP1)
+	db $ff, $ff, $fe, $fe, $fc, $fc
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $194, $66
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $1fa, $a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_1c_77c4.bin"
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $204, $8a
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $28e, $43
+IF DEF(_JP) || DEF(_JP1)
+	db $3f, $7f, $7f, $ff, $ff, $f8, $fc, $f8, $f8, $fc, $fc, $78, $fc, $30, $78, $fc
+	db $fc, $fe, $fe, $ff, $ff
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $2d1, $15
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $2e6, $a6
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $07
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $38c, $2
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $38e, $17
+IF DEF(_JP) || DEF(_JP1)
+	db $c0
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $3a5, $1
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $3a6, $16
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $07
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $3bc, $2
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $3be, $158
+IF DEF(_JP) || DEF(_JP1)
+	db $63, $3d, $16, $f0, $bc, $53, $bf, $df, $d0, $f0, $0e, $09, $0c, $19, $3d, $2b
+	db $15, $1b
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $516, $12
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $528, $1e
+IF DEF(_JP) || DEF(_JP1)
+	db $e5, $fd, $16, $03, $b0, $4c, $88
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $546, $7
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $54d, $9
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_1c_7b76.bin"
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $556, $20
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $576, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $84, $84, $cc, $44, $e0, $74, $70, $8e, $e7, $41, $eb, $f1, $12, $19, $04, $09
+	db $34, $39, $66, $49, $2f
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $580, $15
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $595, $b
+IF DEF(_JP) || DEF(_JP1)
+	db $04, $09, $14, $19, $29, $24, $11, $1c, $09, $0c, $09, $0c, $0a, $0d, $0e
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $5a0, $f
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $5af, $b
+IF DEF(_JP) || DEF(_JP1)
+	db $c0, $c0, $c0, $c0, $40, $40, $05, $05, $06, $04, $01, $06, $09, $0e, $1e, $14
+	db $38, $3e, $21, $26, $02
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $5ba, $15
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $5cf, $9
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $c0, $00, $80, $00, $80, $00
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $5d8, $7
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $5df, $c
+IF DEF(_JP) || DEF(_JP1)
+	db $39
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $5eb, $1
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $5ec, $14
+IF DEF(_JP) || DEF(_JP1)
+	db $a4, $98, $41, $41, $38
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $600, $5
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $605, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $e8, $78, $38
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $614, $3
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $617, $23
+IF DEF(_JP) || DEF(_JP1)
+	db $f7
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $63a, $1
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $63b, $20
+IF DEF(_JP) || DEF(_JP1)
+	db $38
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $65b, $1
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $65c, $12
+IF DEF(_JP) || DEF(_JP1)
+	db $02, $02
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $66e, $2
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $670, $c
+IF DEF(_JP) || DEF(_JP1)
+	db $c0, $c0, $c0, $40, $04, $09, $05, $08, $0a, $0c, $00, $07, $01, $02, $03, $03
+	db $00
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $67c, $11
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $68d, $8d
+IF DEF(_JP) || DEF(_JP1)
+	db $bf, $c0
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $71a, $2
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $71c, $46
+IF DEF(_JP) || DEF(_JP1)
+	db $93, $4a, $b7, $6e, $80, $7f, $82, $7d, $b1, $4e, $b9, $77, $b9, $77, $b8, $b8
+	db $38, $a8, $78, $e8, $08, $f8, $08, $f8, $88, $78
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $762, $1a
+ENDC
+	INCBIN "gfx/bank_1c_7620.2bpp", $77c, $24
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_1c_7dc0.bin"
+ELSE
+	INCBIN "gfx/bank_1c_7620.2bpp", $7a0, $40
+ENDC
 	ds 512, $00

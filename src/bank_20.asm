@@ -13,5 +13,49 @@ Data_20_75a0:
 EndingTargetPalettes:
 	INCBIN "data/bank_20_7000.bin", $b40, $100
 Data_20_7c40:
-	INCBIN "data/bank_20_7000.bin", $c40, $2d0
-	ds 240, $00
+	INCBIN "data/bank_20_7000.bin", $c40, $42
+IF DEF(_JP) || DEF(_JP1)
+	db $98
+ENDC
+	INCBIN "data/bank_20_7000.bin", $c82, $9
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_20_7000.bin", $c8b, $1
+ENDC
+	INCBIN "data/bank_20_7000.bin", $c8c, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $a8
+ENDC
+	INCBIN "data/bank_20_7000.bin", $c96, $9
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_20_7000.bin", $c9f, $1
+ENDC
+	INCBIN "data/bank_20_7000.bin", $ca0, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $b8
+ENDC
+	INCBIN "data/bank_20_7000.bin", $caa, $9
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_20_7000.bin", $cb3, $1
+ENDC
+	INCBIN "data/bank_20_7000.bin", $cb4, $f4
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+	db $00, $00, $00, $00
+ELSE
+	INCBIN "data/bank_20_7000.bin", $da8, $14
+ENDC
+	INCBIN "data/bank_20_7000.bin", $dbc, $140
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_20_7000.bin", $efc, $14
+ENDC
+	ds 239, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+	db $00, $00, $00, $00, $00
+ELSE
+	db $00
+ENDC

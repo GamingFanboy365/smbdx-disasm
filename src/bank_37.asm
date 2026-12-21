@@ -46,8 +46,50 @@ Data_37_5c20:
 Data_37_5ef0:
 	INCBIN "data/bank_37_5c20.bin", $2d0, $2d0
 Data_37_61c0:
-	INCBIN "data/bank_37_5c20.bin", $5a0, $256
-	ds 122, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_37_61c0.bin"
+ELSE
+	INCBIN "data/bank_37_5c20.bin", $5a0, $5
+ENDC
+	INCBIN "data/bank_37_5c20.bin", $5a5, $8
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_37_6242.bin"
+ELSE
+	INCBIN "data/bank_37_5c20.bin", $5ad, $16d
+ENDC
+	INCBIN "data/bank_37_5c20.bin", $71a, $c
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_37_5c20.bin", $726, $8
+ENDC
+	INCBIN "data/bank_37_5c20.bin", $72e, $c
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_37_5c20.bin", $73a, $58
+ENDC
+	INCBIN "data/bank_37_5c20.bin", $792, $c
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_37_5c20.bin", $79e, $8
+ENDC
+	INCBIN "data/bank_37_5c20.bin", $7a6, $b
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_37_5c20.bin", $7b1, $9
+ENDC
+	INCBIN "data/bank_37_5c20.bin", $7ba, $b
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00, $63, $00, $00, $00, $00, $00, $00, $02, $00
+	db $00, $00, $00, $02, $00, $00, $02
+ELSE
+	INCBIN "data/bank_37_5c20.bin", $7c5, $31
+ENDC
+	ds 121, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_37_63f2.bin"
+ELSE
+	db $00
+ENDC
 Data_37_6490:
 	INCBIN "data/bank_37_6490.bin"
 	ds 79, $00
@@ -56,7 +98,43 @@ Data_37_6490:
 Data_37_6760:
 	INCBIN "data/bank_37_6760.bin", $0, $b40
 Data_37_72a0:
-	INCBIN "data/bank_37_6760.bin", $b40, $17a
+	INCBIN "data/bank_37_6760.bin", $b40, $7a
+IF DEF(_JP) || DEF(_JP1)
+	db $b4, $b5, $b6, $80
+ELSE
+	INCBIN "data/bank_37_6760.bin", $bba, $4
+ENDC
+	INCBIN "data/bank_37_6760.bin", $bbe, $10
+IF DEF(_JP) || DEF(_JP1)
+	db $c4, $c5, $c6, $80
+ELSE
+	INCBIN "data/bank_37_6760.bin", $bce, $4
+ENDC
+	INCBIN "data/bank_37_6760.bin", $bd2, $38
+IF DEF(_JP) || DEF(_JP1)
+	db $b7, $b8, $b9, $ba, $f2, $f4, $80
+ELSE
+	INCBIN "data/bank_37_6760.bin", $c0a, $7
+ENDC
+	INCBIN "data/bank_37_6760.bin", $c11, $d
+IF DEF(_JP) || DEF(_JP1)
+	db $c7, $c8, $c9, $ca, $f3, $f5, $80
+ELSE
+	INCBIN "data/bank_37_6760.bin", $c1e, $7
+ENDC
+	INCBIN "data/bank_37_6760.bin", $c25, $36
+IF DEF(_JP) || DEF(_JP1)
+	db $f4, $b1, $b2, $b3, $80, $80, $80
+ELSE
+	INCBIN "data/bank_37_6760.bin", $c5b, $7
+ENDC
+	INCBIN "data/bank_37_6760.bin", $c62, $d
+IF DEF(_JP) || DEF(_JP1)
+	db $f5, $c1, $c2, $c3, $80, $80, $80
+ELSE
+	INCBIN "data/bank_37_6760.bin", $c6f, $7
+ENDC
+	INCBIN "data/bank_37_6760.bin", $c76, $44
 	ds 322, $00
 	INCBIN "data/bank_37_755c.bin"
 	ds 2006, $00

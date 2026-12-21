@@ -5,6 +5,9 @@ SECTION "ROM Bank $14", ROMX[$4000], BANK[$14]
 
 
 ToyBoxScreen:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_14_4000.bin"
+ELSE
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_14_4003:
@@ -34,6 +37,7 @@ JumpTable_14_4003:
 	dw RouletteSpin
 	dw RouletteShowCourse
 	dw RouletteCourseInput
+ENDC
 
 ToyBoxPalettes:
 	INCBIN "data/bank_14_4037.bin"
@@ -76,6 +80,11 @@ Jump_14_40ef:
 	ld [wCalendarLeapYear], a
 	ld a, $04
 	ld [wSubMenuCursorX], a
+IF DEF(_JP) || DEF(_JP1)
+	call NextSubState
+	jr ToyBoxLoadMenuScreen
+	call SilenceAndDisableLCD
+ELSE
 	xor a
 	ld [wToyBoxCursorRow], a
 	call NextSubState
@@ -83,6 +92,7 @@ Jump_14_40ef:
 
 ToyBoxReload:
 	call SilenceAndDisableLCD
+ENDC
 	xor a
 	ldh [rIE], a
 	ldh [hIECopy], a
@@ -141,7 +151,12 @@ NextSubState:
 	ret
 
 ToyBoxItemSubStates:
-	db $09, $03, $ff, $15
+	db $09, $03, $ff
+IF DEF(_JP) || DEF(_JP1)
+	db $17
+ELSE
+	db $15
+ENDC
 
 ToyBoxItemContexts:
 	db $03, $04, $05, $06, $01, $ff, $03, $ff, $00, $02
@@ -369,7 +384,11 @@ FortuneScreenInit:
 	call CopyBytesFromBank
 	xor a
 	ldh [rVBK], a
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $7000
+ELSE
 	ld hl, Data_14_7000
+ENDC
 	ld de, $9800
 	ld bc, $0400
 	ld a, $14
@@ -396,6 +415,17 @@ FortuneScreenInit:
 	ldh [rLCDC], a
 	jp NextSubState
 Data_14_43e6:
+IF DEF(_JP) || DEF(_JP1)
+	db $d0, $75, $10, $75, $10, $75
+Data_14_43ec:
+	db $70, $75, $90, $76, $f0, $76, $30, $76, $70, $78, $f0, $76, $50, $77, $b0, $77
+	db $10, $78
+Data_14_43fc:
+	db $90, $79, $d0, $78, $d0, $78
+Data_14_4402:
+	db $30, $79, $50, $7a, $b0, $7a, $f0, $79, $30, $7c, $b0, $7a, $10, $7b, $70, $7b
+	db $d0, $7b
+ELSE
 	dw Data_14_7a80
 	dw Data_14_79c0
 	dw Data_14_79c0
@@ -423,6 +453,7 @@ Data_14_4402:
 	dw Data_14_7f00
 Data_14_4410:
 	dw Data_14_7f60
+ENDC
 
 LoadPopupWindowGfx:
 	ld a, $01
@@ -434,7 +465,11 @@ LoadPopupWindowGfx:
 	ld l, $7f
 	call StartHDMA
 	ld a, $25
+IF DEF(_JP) || DEF(_JP1)
+	ld bc, $6000
+ELSE
 	ld bc, Data_25_6000
+ENDC
 	ld de, $8800
 	ld h, $14
 	ld l, $7f
@@ -444,12 +479,21 @@ LoadPopupWindowGfx:
 	ld de, $9000
 	ld h, $14
 	ld l, $7f
+IF DEF(_JP) || DEF(_JP1)
+	call StartHDMA
+	ld a, $34
+	ld [wCopyBank], a
+	ld a, $01
+	ldh [$ff4f], a
+	ld a, [wPopupWindowVariant]
+ELSE
 	call StartHDMA
 	ld a, $31
 	ld [wCopyBank], a
 	ld a, $01
 	ldh [rVBK], a
 	ld a, [wPopupWindowVariant]
+ENDC
 	and a
 	jr z, Jump_14_4459
 	dec a
@@ -556,7 +600,11 @@ Jump_14_45b4:
 	ld [wSubMenuCursorX], a
 	ld a, $47
 	ldh [hSFX1Request], a
+IF DEF(_JP) || DEF(_JP1)
+	jp FortuneDrawCursor
+ELSE
 	jr FortuneDrawCursor
+ENDC
 Jump_14_45d0:
 	ldh a, [hJoypadPressed]
 	and $30
@@ -604,9 +652,21 @@ Jump_14_4608:
 	jr nz, Jump_14_462a
 	ld a, $02
 	ld [wSubMenuCursorY], a
+IF DEF(_JP) || DEF(_JP1)
+	jr Jump_14_4635
+Jump_14_462a:
+	cp $02
+	jr nz, VJp_14_4639
+	xor a
+	ld [wSubMenuCursorY], a
+	jr Jump_14_4635
+VJp_14_4639:
+	ld hl, $4498
+ELSE
 	jr Jump_14_4635
 Jump_14_462a:
 	ld hl, Data_14_4494
+ENDC
 	add hl, bc
 	ld a, [wSubMenuCursorY]
 	add a, [hl]
@@ -691,15 +751,54 @@ Data_14_4704:
 	db $ff, $7f, $00, $00, $00, $00, $00, $00
 
 FortunePalettePtrs:
+IF DEF(_JP) || DEF(_JP1)
+	db $a3, $46, $13, $47, $13, $47, $13, $47, $db, $46
+Data_14_4746:
+	db $05, $05, $04, $04, $04, $04, $05, $05, $05, $05, $04, $04, $04, $04, $05, $05
+	db $00, $00, $00, $00, $00, $00, $00, $00
+ELSE
 	dw FortuneResultPalettes
 	dw Data_14_4704
 	dw Data_14_4704
 	dw Data_14_4704
 	dw Data_14_46cc
 Data_14_4746:
-	INCBIN "data/bank_14_4746.bin", $0, $ba
+	INCBIN "data/bank_14_4746.bin", $0, $10
+ENDC
+	INCBIN "data/bank_14_4746.bin", $10, $30
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_14_4746.bin", $40, $8
+ENDC
+	INCBIN "data/bank_14_4746.bin", $48, $2b
+IF DEF(_JP) || DEF(_JP1)
+	db $01, $01, $01
+ELSE
+	INCBIN "data/bank_14_4746.bin", $73, $3
+ENDC
+	INCBIN "data/bank_14_4746.bin", $76, $c
+IF DEF(_JP) || DEF(_JP1)
+	db $04, $04, $04, $04, $03, $03, $03, $03, $04, $04, $04, $04
+ELSE
+	INCBIN "data/bank_14_4746.bin", $82, $c
+ENDC
+	INCBIN "data/bank_14_4746.bin", $8e, $2c
 Data_14_4800:
-	INCBIN "data/bank_14_4746.bin", $ba, $ae
+	INCBIN "data/bank_14_4746.bin", $ba, $e
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_14_481d.bin"
+ELSE
+	INCBIN "data/bank_14_4746.bin", $c8, $20
+ENDC
+	INCBIN "data/bank_14_4746.bin", $e8, $38
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_14_4875.bin"
+FortuneTextPointers:
+	db $00, $52, $c0, $58, $80, $5f, $40, $66, $00, $6d
+FortuneAttrPointers:
+	db $60, $55, $20, $5c, $e0, $62, $a0, $69, $60, $70
+ELSE
+	INCBIN "data/bank_14_4746.bin", $120, $48
 
 FortuneTextPointers:
 	dw Data_14_5800
@@ -713,6 +812,7 @@ FortuneAttrPointers:
 	db $e0, $68
 	dw Data_14_6fa0
 	dw Data_14_7660
+ENDC
 	db $00, $20, $60, $a0
 Data_14_48c6:
 	db $e0
@@ -774,7 +874,11 @@ Jump_14_4921:
 	rr c
 	ld b, a
 	push bc
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $5800
+ELSE
 	ld hl, Data_14_5800
+ENDC
 	add hl, bc
 	ld de, $9300
 	ld bc, $0480
@@ -807,7 +911,11 @@ Jump_14_4921:
 	ld bc, $0240
 	ld a, $14
 	call CopyBytesFromBank
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $7c00
+ELSE
 	ld hl, Data_14_7c00
+ENDC
 	ld de, wScreenAttrBuffer
 	ld bc, $0240
 	ld a, $14
@@ -1105,6 +1213,16 @@ RouletteInit:
 	ld de, $8800
 	ld bc, $1000
 	ld a, $14
+IF DEF(_JP) || DEF(_JP1)
+	call CopyBytesFromBank
+	ld a, $14
+	ld b, $14
+	ld de, $4b8c
+	call LoadPalettes
+	xor a
+	ld [wRouletteSteps], a
+	ld a, [$5023]
+ELSE
 	call CopyBytesFromBank
 	ld a, $14
 	ld b, $14
@@ -1113,6 +1231,7 @@ RouletteInit:
 	xor a
 	ld [wRouletteSteps], a
 	ld a, [$5014]
+ENDC
 	ld [wSubMenuTimer], a
 	ld a, $7f
 	ld [wMusicRequest], a
@@ -1229,7 +1348,11 @@ Jump_14_5136:
 	ld a, b
 	ld [wRouletteLevel], a
 	ldh a, [hGameSubState]
+IF DEF(_JP) || DEF(_JP1)
+	cp $18
+ELSE
 	cp $16
+ENDC
 	jr z, Jump_14_5191
 	ld a, [wRouletteSteps]
 	inc a
@@ -1431,6 +1554,18 @@ Jump_14_52ed:
 	ldh [hPalettesDirty], a
 	xor a
 	ld [wRouletteSteps], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [$5023]
+	ld [wSubMenuTimer], a
+	call PlaySelectSound
+	ld a, $18
+	ldh [hGameSubState], a
+RouletteDrawFrameSprites:
+	ld hl, $505c
+	ld de, wShadowOAM
+	ld b, $1a
+	jp Jump_14_5100
+ELSE
 	ld a, [$5014]
 	ld [wSubMenuTimer], a
 	call PlaySelectSound
@@ -1447,6 +1582,7 @@ Bank14UpdateSound:
 	ld a, $14
 	call UpdateSoundThenSetBank
 	ret
+ENDC
 
 CalendarPalettes:
 	INCBIN "data/bank_14_5317.bin", $0, $80
@@ -1487,7 +1623,11 @@ CalendarInit:
 	ld bc, $0800
 	ld a, $14
 	call CopyBytesFromBank
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $4800
+ELSE
 	ld hl, Data_14_4800
+ENDC
 	ld bc, $0800
 	ld a, $14
 	call CopyBytesFromBank
@@ -1529,6 +1669,17 @@ CalendarInit:
 	ldh [hCameraY], a
 	ldh [hCameraYHi], a
 	ld [wCalendarClearedByte], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wCalendarAnimTimer], a
+	ld [wCalendarCursorFrame], a
+	ld [$da98], a
+	dec a
+	ld [wCalendarEntry], a
+	call CalendarSaveViewDate
+	call CalendarDrawYearMonth
+	call CalendarBuildMonth
+	call CalendarQueueTilemapCopy
+ELSE
 	ld [wCalendarAnimTimer], a
 	ld [wCalendarCursorFrame], a
 	dec a
@@ -1537,6 +1688,7 @@ CalendarInit:
 	call CalendarDrawYearMonth
 	call CalendarBuildMonth
 	call CalendarQueueTilemapCopy
+ENDC
 	ldh a, [hGameSubState]
 	cp $0c
 	jr z, Jump_14_573c
@@ -2279,13 +2431,39 @@ Jump_14_5c8f:
 	call CalendarFindMarkedDate
 	ld a, c
 	and a
+IF DEF(_JP) || DEF(_JP1)
+	jr nz, VJp_14_5ce5
+ELSE
 	jr nz, Jump_14_5cd9
+ENDC
 	ld a, $31
 	ldh [hSFX2Request], a
 	ld a, $2e
 	ldh [hGameState], a
 	xor a
 	ldh [hGameSubState], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wPopupChoice], a
+	ld a, $05
+	ld [wPopupWindowVariant], a
+	ld a, $08
+	ld [wPopupContext], a
+	ld hl, $4412
+	ld a, [hli]
+	ld [wHDMAAttrSrc], a
+	ld a, [hl]
+	ld [wHDMAAttrSrcHi], a
+	ld hl, $43fa
+	ld a, [hli]
+	ld [wHDMATileSrc], a
+	ld a, [hl]
+	ld [wHDMATileSrcHi], a
+	call RumbleShort
+	ret
+VJp_14_5ce5:
+	ld hl, $da98
+	inc [hl]
+ELSE
 	ld [wPopupChoice], a
 	ld a, $05
 	ld [wPopupWindowVariant], a
@@ -2303,6 +2481,7 @@ Jump_14_5c8f:
 	ld [wHDMATileSrcHi], a
 	call RumbleShort
 	ret
+ENDC
 Jump_14_5cd9:
 	ld a, $44
 	ldh [hSFX1Request], a
@@ -2374,7 +2553,11 @@ Jump_14_5d3e:
 	ld [de], a
 	inc de
 	ld a, l
+IF DEF(_JP) || DEF(_JP1)
+	cp $1c
+ELSE
 	cp $0c
+ENDC
 	jr nz, Jump_14_5d1c
 	ldh a, [hTemp0]
 	ld [de], a
@@ -2504,6 +2687,10 @@ CalendarStampPalettes:
 	db $00, $00, $00, $00, $00, $02, $02, $02, $00, $00
 
 CalendarStampTilePtrs:
+IF DEF(_JP) || DEF(_JP1)
+	db $eb, $5d, $ef, $5d, $f3, $5d, $f7, $5d, $fb, $5d, $ff, $5d, $03, $5e, $07, $5e
+	db $0b, $5e, $0f, $5e
+ELSE
 	dw Data_14_5ddb
 	dw Data_14_5ddf
 	dw Data_14_5de3
@@ -2514,6 +2701,7 @@ CalendarStampTilePtrs:
 	dw Data_14_5df7
 	dw Data_14_5dfb
 	dw Data_14_5dff
+ENDC
 
 CalendarDrawDayStamp:
 	push af
@@ -2642,7 +2830,11 @@ Jump_14_5ec0:
 	ld a, [wCalendarFirstWeekday]
 	add a, [hl]
 	dec a
+IF DEF(_JP) || DEF(_JP1)
 	call CalendarDrawDayStamp
+ELSE
+	call CalendarDrawDayStamp
+ENDC
 	pop de
 	pop bc
 Jump_14_5ee6:
@@ -2768,7 +2960,11 @@ Jump_14_5f8b:
 	jr z, Jump_14_5f9b
 	add a, $0c
 Jump_14_5f9b:
+IF DEF(_JP) || DEF(_JP1)
+	add a, $38
+ELSE
 	add a, $2c
+ENDC
 	ld l, a
 	ld a, $5a
 	adc a, $00
@@ -3234,7 +3430,11 @@ Jump_14_6273:
 	sla a
 	rl b
 	ld c, a
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $4800
+ELSE
 	ld hl, Data_14_4800
+ENDC
 	add hl, bc
 	ld bc, $0010
 	ld a, $02
@@ -3383,9 +3583,16 @@ Jump_14_66bd:
 	add hl, bc
 	ld a, [hl]
 	ld [wCalendarStamp], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [$da97], a
 	call CalendarMemoBuildTilemap
 	call CalendarMemoDrawDateTiles
 	call CalendarMemoDrawStamp
+ELSE
+	call CalendarMemoBuildTilemap
+	call CalendarMemoDrawDateTiles
+	call CalendarMemoDrawStamp
+ENDC
 	ld a, $01
 	ldh [rVBK], a
 	ld a, $00
@@ -3451,9 +3658,21 @@ Jump_14_66bd:
 	cp $0e
 	jr nz, Jump_14_6771
 	ld a, $04
+IF DEF(_JP) || DEF(_JP1)
+	ld [wPopupWindowVariant], a
+Jump_14_6771:
+	ldh a, [hGameSubState]
+	cp $15
+	jr nz, VJp_14_678f
+	ld a, $06
+	ld [wPopupWindowVariant], a
+VJp_14_678f:
+	call LoadPopupWindowGfx
+ELSE
 	ld [wPopupWindowVariant], a
 Jump_14_6771:
 	call LoadPopupWindowGfx
+ENDC
 	ld a, $01
 	ld [wPrintPageCount], a
 	ld a, $00
@@ -3484,7 +3703,18 @@ Jump_14_6771:
 	ldh [rLCDC], a
 	ldh a, [hGameSubState]
 	cp $12
+IF DEF(_JP) || DEF(_JP1)
 	jr z, Jump_14_67c3
+	cp $15
+	jr nz, VJp_14_67e7
+	ld a, $7d
+	ld [wMusicRequest], a
+	ld a, $16
+	jr Jump_14_67d1
+VJp_14_67e7:
+ELSE
+	jr z, Jump_14_67c3
+ENDC
 	ld a, [wCalendarEntry]
 	cp $0e
 	jr c, Jump_14_67cf
@@ -3559,10 +3789,16 @@ CalendarMemoExit:
 	ld a, $09
 	ldh [hGameSubState], a
 	ld a, $03
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_14_6871.bin"
+VJp_14_68e7:
+	INCBIN "data/{VDATA}/bank_14_68e7.bin"
+ELSE
 	ld [wPopupContext], a
 	ld a, $14
 	rst $10
 	dwb SaveGlobalSaveData
+ENDC
 	ret
 Jump_14_6850:
 	ld a, $90
@@ -3635,12 +3871,38 @@ Jump_14_68c7:
 Jump_14_68cf:
 	ldh a, [hJoypadPressed]
 	bit 1, a
+IF DEF(_JP) || DEF(_JP1)
+	jr z, VJp_14_69c6
+	ld a, [$da98]
+	and a
+	jr z, VJp_14_69a9
+	call VJp_14_68e7
+VJp_14_69a9:
+	ld hl, wCalendarStamps
+	ld a, [wCalendarEntry]
+	ld c, a
+	ld b, $00
+	add hl, bc
+	ld a, [$da97]
+	ld [hl], a
+	call CalendarMemoExit
+ELSE
 	jr z, Jump_14_68e4
 	call CalendarMemoExit
+ENDC
 	ld a, $0c
 	ldh [hGameSubState], a
 	xor a
 	ldh [hSFX1Request], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $63
+	ldh [hSFX1Request], a
+	ret
+VJp_14_69c6:
+	and $01
+	ret z
+	call CalendarMemoOpenPopup
+ELSE
 	ld a, $3d
 	ldh [hSFX2Request], a
 	ret
@@ -3648,6 +3910,7 @@ Jump_14_68e4:
 	and $01
 	ret z
 	call CalendarMemoOpenPopup
+ENDC
 	ret
 
 CalendarMemoOpenPopup:
@@ -3715,7 +3978,12 @@ Jump_14_6949:
 	ld [wShadowOAM8], a
 	ld [wShadowOAM9], a
 	ld [wShadowOAM10], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [$c02c], a
+	ld a, $2d
+ELSE
 	ld a, $30
+ENDC
 	ld [wShadowOAM2X], a
 	add a, $08
 	ld [wShadowOAM3X], a
@@ -3733,6 +4001,10 @@ Jump_14_6949:
 	ld [wShadowOAM9X], a
 	add a, $08
 	ld [wShadowOAM10X], a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $08
+	ld [$c02d], a
+ENDC
 	ld a, $04
 	ld [wShadowOAM2Tile], a
 	inc a
@@ -3759,6 +4031,11 @@ Jump_14_6949:
 	inc a
 	inc a
 	ld [wShadowOAM10Tile], a
+IF DEF(_JP) || DEF(_JP1)
+	inc a
+	inc a
+	ld [$c02e], a
+ENDC
 	ld a, $06
 	ld [wShadowOAM2Attr], a
 	ld [wShadowOAM3Attr], a
@@ -3769,6 +4046,9 @@ Jump_14_6949:
 	ld [wShadowOAM8Attr], a
 	ld [wShadowOAM9Attr], a
 	ld [wShadowOAM10Attr], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [$c02f], a
+ENDC
 	ret
 
 CalendarLoadDateEntry:
@@ -3901,6 +4181,9 @@ Jump_14_6abe:
 	ret
 
 RankingTable:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_14_6bb1.bin"
+ELSE
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_14_6ac2:
@@ -3911,6 +4194,7 @@ JumpTable_14_6ac2:
 	dw RankingTableInput
 	dw Jump_14_6ba1
 	dw RankingTableSavePromptInput
+ENDC
 
 RankingTableCopyTilemapHDMA:
 	ld a, $01
@@ -3935,6 +4219,14 @@ RankingTablePalettes:
 	INCBIN "data/bank_14_6af6.bin"
 
 RankingTableInit:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_14_6c7e.bin"
+	db $cd
+	dw SilenceAndDisableLCD
+	db $af, $e0, $ff, $e0, $93
+	db $cd
+	dw ClearBGMaps
+ELSE
 	ld a, $ff
 	ld [wMusicRequest], a
 	call SilenceAndDisableLCD
@@ -3942,8 +4234,30 @@ RankingTableInit:
 	ldh [rIE], a
 	ldh [hIECopy], a
 	call ClearBGMaps
+ENDC
 	ld hl, wObjectState
 	ld bc, $0dff
+IF DEF(_JP) || DEF(_JP1)
+	call ClearMemory
+	ld a, $14
+	rst $10
+	dwb LoadGlobalSaveData
+	xor a
+	ld [wPopupContext], a
+	ld [wPopupWindowVariant], a
+	ld hl, $d970
+	ld c, $57
+	ld de, $6c7e
+VJp_14_6cfe:
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec c
+	jr nz, VJp_14_6cfe
+	call RankingTableNextSubState
+	jr RankingTableLoadScreen
+	call SilenceAndDisableLCD
+ELSE
 	call ClearMemory
 	ld a, $14
 	rst $10
@@ -3955,6 +4269,7 @@ RankingTableInit:
 	jr RankingTableLoadScreen
 Jump_14_6ba1:
 	call SilenceAndDisableLCD
+ENDC
 	xor a
 	ldh [rIE], a
 	ldh [hIECopy], a
@@ -3968,10 +4283,17 @@ RankingTableLoadScreen:
 	ld bc, Data_31_4000
 	ld de, $8000
 	ld h, $14
+IF DEF(_JP) || DEF(_JP1)
+	ld l, $1f
+	call StartHDMA
+	ld a, $31
+	ld bc, $4200
+ELSE
 	ld l, $7f
 	call StartHDMA
 	ld a, $31
 	ld bc, Data_31_4800
+ENDC
 	ld de, $8800
 	ld h, $14
 	ld l, $7f
@@ -4028,7 +4350,13 @@ RankingTableLoadScreen:
 	ld a, $14
 	ld [wSubMenuBlinkTimer], a
 	xor a
+IF DEF(_JP) || DEF(_JP1)
 	ld [wSubMenuBlinkState], a
+	ld a, $77
+	ld [wMusicRequest], a
+ELSE
+	ld [wSubMenuBlinkState], a
+ENDC
 
 RankingTableNextSubState:
 	ld hl, hGameSubState
@@ -4260,7 +4588,127 @@ Jump_14_6e41:
 	ret
 
 RankingTableMergeLists:
+IF DEF(_JP) || DEF(_JP1)
+	push bc
+	push de
+	push hl
+	ld b, $00
+	ldh a, [hTemp9]
+	inc a
+	ld c, a
+	sla c
+	rl b
+	sla c
+	rl b
+	ld l, c
+	ld h, b
+	sla c
+	rl b
+	add hl, bc
+	ld c, l
+	ld b, h
+	ld hl, wIRRecvBuffer
+	add hl, bc
+	ld e, l
+	ld d, h
+	ld b, $00
+	ldh a, [hTemp8]
+	ld c, a
+	sla c
+	rl b
+	sla c
+	rl b
+	ld l, c
+	ld h, b
+	sla c
+	rl b
+	add hl, bc
+	ld c, l
+	ld b, h
+	ld hl, wIRSendBuffer
+	add hl, bc
+	ld c, $0c
+VJp_14_700b:
+	ld a, [de]
+	cp [hl]
+	jr nz, VJp_14_7017
+	inc de
+	inc hl
+	dec c
+	jr nz, VJp_14_700b
+	scf
+	jr VJp_14_7019
+VJp_14_7017:
+	scf
+	ccf
+VJp_14_7019:
+	pop hl
+	pop de
+	pop bc
+	ret
+VJp_14_701d:
+	push bc
+	push de
+	push hl
+	ld b, $00
+	ldh a, [hTemp9]
+	inc a
+	ld c, a
+	ld hl, $d94e
+	add hl, bc
+	ld e, l
+	ld d, h
+	ldh a, [hTemp8]
+	ld c, a
+	ld hl, $d9f8
+	add hl, bc
+	ld a, [de]
+	cp [hl]
+	jr nz, VJp_14_703a
+	scf
+	jr VJp_14_703c
+VJp_14_703a:
+	scf
+	ccf
+VJp_14_703c:
+	pop hl
+	pop de
+	pop bc
+	ret
+VJp_14_7040:
+	push bc
+	push de
+	push hl
+	ld b, $00
+	ldh a, [hTemp9]
+	inc a
+	ld c, a
+	ld hl, $d958
+	add hl, bc
+	ld e, l
+	ld d, h
+	ldh a, [hTemp8]
+	ld c, a
+	ld hl, $da02
+	add hl, bc
+	ld a, [de]
+	cp [hl]
+	jr nz, VJp_14_705d
+	scf
+	jr VJp_14_705f
+VJp_14_705d:
+	scf
+	ccf
+VJp_14_705f:
+	pop hl
+	pop de
+	pop bc
+	ret
+VJp_14_7063:
 	call RankingTableDrawSavePrompt
+ELSE
+	call RankingTableDrawSavePrompt
+ENDC
 	ld hl, hTemp0
 	ld bc, wRankingNames
 	ld [hl], c
@@ -4317,6 +4765,20 @@ Jump_14_6e97:
 	inc hl
 	inc hl
 	inc hl
+IF DEF(_JP) || DEF(_JP1)
+	call RankingTableMergeLists
+	jr nc, Jump_14_6edb
+	call VJp_14_701d
+	jr nc, Jump_14_6edb
+	call VJp_14_7040
+	jr nc, Jump_14_6edb
+	ldh a, [hTemp9]
+	inc a
+	ldh [hTemp9], a
+	inc de
+	inc de
+	inc de
+ENDC
 	jr Jump_14_6edb
 Jump_14_6eb7:
 	jr nc, Jump_14_6ed1
@@ -4418,7 +4880,11 @@ Jump_14_6efb:
 	ld [wRankingReceivedRowsHi], a
 	ldh a, [hGameSubState]
 	cp $05
+IF DEF(_JP) || DEF(_JP1)
+	call z, VJp_14_7063
+ELSE
 	call z, RankingTableMergeLists
+ENDC
 
 RankingTableDrawEntries:
 	ld hl, wScreenTileRow4Col0
@@ -4427,9 +4893,15 @@ RankingTableDrawEntries:
 	ldh [hTemp4], a
 Jump_14_6f92:
 	ldh a, [hTemp4]
+IF DEF(_JP) || DEF(_JP1)
+	add a, $00
+	ld c, a
+	ld a, $71
+ELSE
 	add a, $e8
 	ld c, a
 	ld a, $6e
+ENDC
 	adc a, $00
 	ld b, a
 	ld a, [bc]
@@ -4696,6 +5168,34 @@ Jump_14_714b:
 	ldh [hGameState], a
 	xor a
 	ldh [hGameSubState], a
+IF DEF(_JP) || DEF(_JP1)
+	jp RumbleShort
+Jump_14_7163:
+	ldh a, [hJoypadPressed]
+	and $10
+	jr z, VJp_14_7385
+	ld a, $03
+	jr Jump_14_7175
+VJp_14_7385:
+	ldh a, [hJoypadPressed]
+	and $08
+	jr z, Jump_14_7190
+	ld a, $07
+	ldh [hGameSubState], a
+	ld a, $31
+	ldh [hSFX2Request], a
+	ld a, $70
+	ld [wHDMATileSrc], a
+	ld a, $d9
+	ld [wHDMATileSrcHi], a
+	ld a, $d0
+	ld [wHDMAAttrSrc], a
+	ld a, $d9
+	ld [wHDMAAttrSrcHi], a
+	xor a
+	ld [wCalendarEntry], a
+	jr Jump_14_7190
+ELSE
 	jp RumbleShort
 Jump_14_7163:
 	ldh a, [hJoypadPressed]
@@ -4703,6 +5203,7 @@ Jump_14_7163:
 	jr z, Jump_14_7190
 	ld a, $03
 	jr Jump_14_7175
+ENDC
 Jump_14_716d:
 	ldh a, [hJoypadPressed]
 	and $20
@@ -4856,8 +5357,13 @@ RankingRecordsInit:
 	ld bc, Data_31_4000
 	ld de, $8000
 	ld h, $14
+IF DEF(_JP) || DEF(_JP1)
+	ld l, $1f
+	call StartHDMA
+ELSE
 	ld l, $7f
 	call StartHDMA
+ENDC
 	ld a, $0e
 	ld bc, Data_0e_4800
 	ld de, $8800
@@ -4920,14 +5426,24 @@ Jump_14_72c1:
 	ldh [hCameraX], a
 	ld a, $fe
 	ldh [hCameraY], a
+IF DEF(_JP) || DEF(_JP1)
 	call RankingRecordsDrawTotalScore
+	ld a, $77
+	ld [wMusicRequest], a
+ELSE
+	call RankingRecordsDrawTotalScore
+ENDC
 	ld a, $09
 	ldh [rIE], a
 	ldh [hIECopy], a
 	ldh a, [rLCDC]
 	or $a0
 	ldh [rLCDC], a
+IF DEF(_JP) || DEF(_JP1)
 	jp RankingTableNextSubState
+ELSE
+	jp RankingTableNextSubState
+ENDC
 Data_14_7310:
 	db $02, $00, $06, $00, $0a, $00, $0e, $00, $42, $00, $46, $00, $4a, $00, $4e, $00
 	db $82, $00, $86, $00, $8a, $00, $8e, $00, $c2, $00, $c6, $00, $ca, $00, $ce, $00
@@ -4951,9 +5467,15 @@ Jump_14_735c:
 	ld a, [wLevel]
 	srl a
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $95
+	ld e, a
+	ld a, $75
+ELSE
 	add a, $50
 	ld e, a
 	ld a, $73
+ENDC
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -5112,9 +5634,15 @@ RankingRecordsDrawScoreGauge:
 	ld d, a
 	ld a, [hl]
 	ld l, a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $ff
+	ld b, a
+	ld c, a
+ELSE
 	xor a
 	ld c, a
 	ld b, a
+ENDC
 Jump_14_746a:
 	inc bc
 	ld a, c
@@ -5161,6 +5689,19 @@ Jump_14_749e:
 	and $07
 	add a, $a3
 	ld [hl], a
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $768c
+	ld a, e
+	cp $24
+	jr c, Jump_14_74bf
+	ld hl, $7690
+	cp $51
+	jr c, Jump_14_74bf
+	ld hl, $7694
+	cp $87
+	jr c, Jump_14_74bf
+	ld hl, $7698
+ELSE
 	ld hl, ScoreGaugeColours
 	ld a, e
 	cp $2d
@@ -5172,6 +5713,7 @@ Jump_14_749e:
 	cp $87
 	jr c, Jump_14_74bf
 	ld hl, Data_14_7453
+ENDC
 Jump_14_74bf:
 	ld c, $04
 	ld de, wBGPal1Color1
@@ -5212,6 +5754,9 @@ Jump_14_74f5:
 	ld a, $01
 	ldh [hPalettesDirty], a
 	ret
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_14_7740.bin"
+ENDC
 	ds 358, $00
 Data_14_7660:
 	ds 864, $00
@@ -5232,7 +5777,10 @@ Data_14_7c00:
 Data_14_7c60:
 	ds 96, $00
 Data_14_7cc0:
-	ds 96, $00
+	ds 76, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 20, $00
 Data_14_7d20:
 	ds 96, $00
 Data_14_7d80:
@@ -5247,3 +5795,4 @@ Data_14_7f00:
 	ds 96, $00
 Data_14_7f60:
 	ds 160, $00
+ENDC

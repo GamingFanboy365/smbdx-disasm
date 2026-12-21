@@ -5,9 +5,20 @@ SECTION "ROM Bank $11", ROMX[$4000], BANK[$11]
 
 
 ContinueQuestionStrips:
-	db $9a, $a6, $09, $00, $dc, $00, $e8, $00, $e7, $00, $ed, $00, $e2, $00, $e7, $00
-	db $ee, $00, $de, $00, $cc, $9a, $e9, $03, $00, $f2, $00, $de, $00, $ec, $9b, $29
-	db $02, $00, $e7, $00, $e8, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $9a, $a6, $08
+ELSE
+	db $9a, $a6, $09
+ENDC
+	db $00, $dc, $00, $e8, $00, $e7, $00, $ed, $00, $e2, $00, $e7, $00, $ee, $00, $de
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_11_4013.bin"
+LoadContinueScreen:
+	db $cd
+	dw DisableLCD
+ELSE
+	db $00, $cc, $9a, $e9, $03, $00, $f2, $00, $de, $00, $ec, $9b, $29, $02, $00, $e7
+	db $00, $e8, $00
 
 LoadContinueScreen:
 	ld a, [wGameBeaten]
@@ -18,31 +29,84 @@ LoadContinueScreen:
 	ret
 Jump_11_4032:
 	call DisableLCD
+ENDC
 	ld a, $00
 	ldh [rIE], a
 	ld a, $01
 	ld b, $11
+IF DEF(_JP) || DEF(_JP1)
+	call LoadTilesetBothBanks
+	call ClearBGMaps
+	xor a
+	ld [wScreenStep], a
+	ld [wContinueChoice], a
+	ld [wCyclePalPending], a
+	ld [wCyclePalStep], a
+	ld [wCyclePalDelay], a
+ELSE
 	call LoadTilesetBothBanks
 	call ClearBGMaps
 	ld a, $00
 	ldh [hGameSubState], a
 	ld [wScreenStep], a
 	ld [wContinueChoice], a
+ENDC
 	ldh [hCameraX], a
 	ldh [hCameraXHi], a
 	ldh [hCameraYHi], a
 	ld a, $70
 	ldh [hCameraY], a
+IF DEF(_JP) || DEF(_JP1)
+	xor a
+	ld hl, wBGPalettes
+	ld [hli], a
+	ld [hl], a
+	ld hl, $df88
+	ld de, $4096
+	ld b, $08
+VJp_11_40d7:
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec b
+	jr nz, VJp_11_40d7
+	ld a, $01
+ELSE
 	ld a, $00
 	ld hl, wBGPalettes
 	ld [hli], a
 	ld [hl], a
 	inc a
+ENDC
 	ldh [hPalettesDirty], a
 	ld a, $0a
 	ld [wVRAMStripList], a
 	ld a, $11
+IF DEF(_JP) || DEF(_JP1)
 	call DrawVRAMStripsThenBankswitch
+	ld a, [$c35d]
+	ldh [hGameSubState], a
+	and a
+	jr nz, VJp_11_410b
+	ld a, [wRankingPlace]
+	cp $0a
+	jr nc, VJp_11_4117
+	ld a, $01
+	ld [wContinueChoice], a
+	ld a, $0b
+	ld [wVRAMStripList], a
+	ld a, $11
+	call DrawVRAMStripsThenBankswitch
+	jr VJp_11_4117
+VJp_11_410b:
+	ld hl, $4037
+	ld de, wVRAMBuffer
+	ld bc, $000f
+	call CopyBytes
+VJp_11_4117:
+ELSE
+	call DrawVRAMStripsThenBankswitch
+ENDC
 	ld a, $01
 	ldh [rIE], a
 	ld a, $87
@@ -52,6 +116,78 @@ Jump_11_4032:
 	ret
 
 YesNoCursorTiles:
+IF DEF(_JP) || DEF(_JP1)
+ContinueScreen:
+	ldh a, [hGameSubState]
+	rst $00
+	cpl
+	ld b, c
+	ld [hld], a
+	ld b, c
+	ld c, e
+	ld b, d
+	ld l, d
+	ld b, d
+	call VJp_11_4291
+	ldh a, [hJoypadPressed]
+	and $c0
+	jr z, VJp_11_4190
+	ld a, $47
+	ldh [hSFX1Request], a
+	ld hl, $4027
+	ld de, wVRAMBuffer
+	ld bc, $0010
+	call CopyBytes
+	ldh a, [hGameSubState]
+	and a
+	jr z, VJp_11_4154
+	ld a, [wContinueChoice]
+	xor $02
+	jr VJp_11_416f
+VJp_11_4154:
+	ldh a, [hJoypadPressed]
+	and $80
+	jr nz, VJp_11_4166
+	ld a, [wContinueChoice]
+	dec a
+	bit 7, a
+	jr z, VJp_11_416f
+	ld a, $02
+	jr VJp_11_416f
+VJp_11_4166:
+	ld a, [wContinueChoice]
+	inc a
+	cp $03
+	jr c, VJp_11_416f
+	xor a
+VJp_11_416f:
+	ld [wContinueChoice], a
+	cp $00
+	jr z, VJp_11_4190
+	cp $01
+	jr z, VJp_11_4186
+	ld hl, wVRAMBufferPlus4
+	ld [hl], $f4
+	ld hl, $df0f
+	ld [hl], $ca
+	jr VJp_11_4190
+VJp_11_4186:
+	ld hl, wVRAMBufferPlus4
+	ld [hl], $f4
+	ld hl, wVRAMBufferPlus9
+	ld [hl], $ca
+VJp_11_4190:
+	ldh a, [hJoypadPressed]
+	and $09
+	ret z
+	ld a, [wContinueChoice]
+	cp $02
+	jr z, SaveQuestionStrips
+	cp $01
+	jr z, VJp_11_41e3
+	ld a, $44
+	ldh [hSFX1Request], a
+ELSE
 	db $ca, $f4, $f4, $f4, $f4, $ca
 
 ContinueScreen:
@@ -113,6 +249,7 @@ Jump_11_40d4:
 	ld a, [wContinueChoice]
 	and a
 	jr nz, Jump_11_4136
+ENDC
 	ld a, [wFortuneExtraLives]
 	and a
 	jr nz, Jump_11_40e4
@@ -123,12 +260,21 @@ Jump_11_40e4:
 Jump_11_40e6:
 	ld [wLives], a
 	ld hl, wScore
+IF DEF(_JP) || DEF(_JP1)
+	xor a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+	ld [wCoins], a
+	ld [wFurthestScreen], a
+ELSE
 	ld a, $00
 	ld [hli], a
 	ld [hli], a
 	ld [hl], a
 	ld [wCoins], a
 	ld [wFurthestScreen], a
+ENDC
 	ld [wCarriedSpawners], a
 	ld [wHideMetatile3F], a
 	ldh [hGameSubState], a
@@ -141,6 +287,96 @@ Jump_11_40e6:
 	ret
 
 SaveQuestionStrips:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $24
+	ldh [hSFX2Request], a
+	ld a, $20
+	ld [wMenuScreenTimer], a
+	ld a, $03
+	ldh [hGameSubState], a
+	ret
+VJp_11_41e3:
+	ld a, $44
+	ldh [hSFX1Request], a
+	ld hl, wScore
+	ld a, [hli]
+	ldh [hTemp10], a
+	ld a, [hli]
+	ldh [hObjectScreen], a
+	ld a, [hl]
+	ldh [hTemp12], a
+	ld hl, wScore
+	xor a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+	ld [wCoins], a
+	ld [wFurthestScreen], a
+	ld [wCarriedSpawners], a
+	ld [wHideMetatile3F], a
+	ld a, $05
+	ld [wLives], a
+	ld a, $11
+	rst $10
+	dwb SaveFileProgress
+	xor a
+	ld [wContinueChoice], a
+	ld a, [wRankingPlace]
+	cp $0a
+	jr nc, VJp_11_422d
+	ld hl, wScore
+	ldh a, [hTemp10]
+	ld [hli], a
+	ldh a, [hObjectScreen]
+	ld [hli], a
+	ldh a, [hTemp12]
+	ld [hl], a
+	ld a, $14
+	ldh [hGameState], a
+	ret
+VJp_11_422d:
+	ld hl, wVRAMBuffer
+	ld [hl], $9a
+	inc hl
+	ld [hl], $e5
+	inc hl
+	ld [hl], $01
+	inc hl
+	ld [hl], $00
+	inc hl
+	ld [hl], $f4
+	inc hl
+	ld [hl], $00
+	ld a, $20
+	ld [wMenuScreenTimer], a
+	ld a, $02
+	ldh [hGameSubState], a
+	ret
+	ld a, [wMenuScreenTimer]
+	dec a
+	ld [wMenuScreenTimer], a
+	ret nz
+	ld de, $4037
+	ld hl, wVRAMBuffer
+	ld b, $0f
+VJp_11_425b:
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec b
+	jr nz, VJp_11_425b
+	ld a, $24
+	ldh [hSFX2Request], a
+	ld a, $01
+	ldh [hGameSubState], a
+	ret
+	ld a, [wMenuScreenTimer]
+	dec a
+	ld [wMenuScreenTimer], a
+	ret nz
+	xor a
+	ldh [hGameSubState], a
+ELSE
 	db $9a, $a6, $09, $00, $ec, $00, $da, $00, $ef, $00, $de, $00, $cc, $00, $f4, $00
 	db $f4, $00, $f4, $00, $f4, $9a, $e8, $04, $00, $ca, $00, $f2, $00, $de, $00, $ec
 	db $9b, $28, $03, $00, $f4, $00, $e7, $00, $e8, $00
@@ -249,6 +485,7 @@ Jump_11_41cd:
 	ld a, $11
 	rst $10
 	dwb SaveFileProgress
+ENDC
 	ld a, [wLostLevels]
 	and a
 	jr nz, Jump_11_41fb
@@ -261,7 +498,47 @@ Jump_11_41fb:
 	ret
 
 LoadFileSelect:
+IF DEF(_JP) || DEF(_JP1)
+	rst $38
+	ld [hli], a
+	ld d, $0d
+	xor h
+	inc c
+	ld d, $0d
+	ld [$0404], sp
+	inc b
+VJp_11_4291:
+	ld hl, wCyclePalDelay
+	ld a, [hl]
+	and a
+	jr z, VJp_11_429a
+	dec [hl]
+	ret
+VJp_11_429a:
+	ld a, [wCyclePalStep]
+	inc a
+	and $03
+	ld [wCyclePalStep], a
+	ld e, a
+	ld d, $00
+	ld hl, $428d
+	add hl, de
+	ld a, [hl]
+	ld [wCyclePalDelay], a
+	sla e
+	ld hl, $4285
+	add hl, de
+	ld a, [hli]
+	ld [wBGPal1Color1], a
+	ld a, [hl]
+	ld [wBGPal1Color1Hi], a
+	ld a, $01
+	ld [wCyclePalPending], a
+	ret
 	call DisableLCD
+ELSE
+	call DisableLCD
+ENDC
 	ld a, $00
 	ldh [rIE], a
 	ld a, $19
@@ -276,11 +553,26 @@ LoadFileSelect:
 	ld b, $11
 	ld de, $99c0
 	ld hl, FileSelectTilemap
+IF DEF(_JP) || DEF(_JP1)
+	call CopyScreenTilemap
+	xor a
+ELSE
 	call CopyScreenTilemap
 	ld a, $00
+ENDC
 	ld [wObjectsFrozen], a
 	ld [wScreenStep], a
 	ldh [hGameSubState], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wPlayerAnimFrame], a
+	ld [wPlayerFire], a
+	ld [wPlayerBlinkTimer], a
+	ld [wThrowPoseTimer], a
+	ld [wSaveFile], a
+	ld [wFileLevelSelect], a
+	ld [wFileLevelChoice], a
+	ld [wChallengeMode], a
+ELSE
 	ld [wPlayerAnimFrame], a
 	ld [wPlayerFire], a
 	ld [wPlayerBlinkTimer], a
@@ -288,6 +580,7 @@ LoadFileSelect:
 	ld [wFileLevelSelect], a
 	ld [wFileLevelChoice], a
 	ld [wChallengeMode], a
+ENDC
 	ld [wArea], a
 	ldh [hCameraX], a
 	ldh [hCameraXHi], a
@@ -365,6 +658,9 @@ Jump_11_42df:
 	ld a, [wScreenStep]
 	rst $00
 JumpTable_11_42e3:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_11_43a7.bin"
+ELSE
 	dw Jump_11_42ed
 	dw Jump_11_4399
 	dw Jump_11_4531
@@ -378,6 +674,7 @@ Jump_11_42ed:
 	ldh [hSFX2Request], a
 	ld a, $20
 	ldh [hPlayerY], a
+ENDC
 	xor a
 	ldh [hGameSubState], a
 	ld a, $04
@@ -385,12 +682,41 @@ Jump_11_42ed:
 	ret
 Jump_11_4304:
 	ldh a, [hJoypadPressed]
+IF DEF(_JP) || DEF(_JP1)
+	and $80
+	jr nz, Jump_11_434e
+	ldh a, [hJoypadPressed]
 	and $40
 	jr z, Jump_11_4316
+	ld a, $11
+	rst $10
+	dwb LoadSaveFile
+	ld a, [wFileQuestsBeaten]
+	and a
+	jr nz, VJp_11_43f7
+ELSE
+	and $40
+	jr z, Jump_11_4316
+ENDC
 	ld a, $00
 	and a
 	jr z, Jump_11_4316
+IF DEF(_JP) || DEF(_JP1)
+VJp_11_43f7:
+ENDC
 	ld a, $01
+IF DEF(_JP) || DEF(_JP1)
+	ld [wFileLevelSelect], a
+	jr Jump_11_4333
+Jump_11_4316:
+	ldh a, [hJoypadPressed]
+	and $01
+	jr z, Jump_11_4350
+	ld a, $11
+	rst $10
+	dwb LoadSaveFile
+	ld a, [wFileLevelSelect]
+ELSE
 	ld [wFileLevelSelect], a
 	jr Jump_11_431c
 Jump_11_4316:
@@ -402,6 +728,7 @@ Jump_11_431c:
 	rst $10
 	dwb LoadSaveFile
 	ld a, [wFileLevelSelect]
+ENDC
 	and a
 	jr nz, Jump_11_4333
 	ld a, [wFileQuestsBeaten]
@@ -417,10 +744,19 @@ Jump_11_4333:
 	ld a, $a0
 	ldh [hPlayerY], a
 	ld a, $04
+IF DEF(_JP) || DEF(_JP1)
 	ld [wPlayerAnimFrame], a
 	ld hl, wScreenStep
 	inc [hl]
 	call DrawFileLevelChoice
+	ld a, $02
+	ld [wMenuRepeatTimer], a
+ELSE
+	ld [wPlayerAnimFrame], a
+	ld hl, wScreenStep
+	inc [hl]
+	call DrawFileLevelChoice
+ENDC
 	ret
 Jump_11_434e:
 	jr Jump_11_439f
@@ -437,10 +773,17 @@ Jump_11_4350:
 	ret
 Jump_11_4364:
 	ldh a, [hJoypadPressed]
+IF DEF(_JP) || DEF(_JP1)
+	and $34
+	jr z, Jump_11_4398
+	ld e, $01
+	and $14
+ELSE
 	and $30
 	jr z, Jump_11_4398
 	ld e, $01
 	and $10
+ENDC
 	jr nz, Jump_11_4372
 	ld e, $ff
 Jump_11_4372:
@@ -706,6 +1049,18 @@ Jump_11_4531:
 	ld a, $d0
 	ldh [hPlayerY], a
 	ld a, $40
+IF DEF(_JP) || DEF(_JP1)
+	ld [wFileStartDelay], a
+	ld hl, wScreenStep
+	inc [hl]
+Jump_11_4558:
+	ret
+	ld hl, wFileStartDelay
+	ld a, [hl]
+	dec [hl]
+	and a
+	ret nz
+ELSE
 	ld [wFileStartDelay], a
 	ld hl, wScreenStep
 	inc [hl]
@@ -717,6 +1072,7 @@ Jump_11_4559:
 	dec [hl]
 	and a
 	jr nz, Jump_11_45a2
+ENDC
 	ld [hl], $00
 	ld a, $04
 	ldh [hGameState], a
@@ -724,6 +1080,27 @@ Jump_11_4559:
 	push af
 	ld a, $11
 	rst $10
+IF DEF(_JP) || DEF(_JP1)
+	adc a, e
+	ld d, h
+	rlca
+	pop af
+	ldh [hTemp0], a
+	ld a, [wFileLevelSelect]
+	and a
+	ret z
+	ld a, [wFileLevelChoice]
+	ld hl, wLevel
+	cp [hl]
+	jr nz, VJp_11_4675
+	ldh a, [hTemp0]
+	ld hl, wSecondQuest
+	cp [hl]
+	ret z
+VJp_11_4675:
+	xor a
+	ld [wFurthestScreen], a
+ELSE
 	dwb LoadSaveFile
 	pop af
 	ldh [hTemp0], a
@@ -736,14 +1113,36 @@ Jump_11_4559:
 	jr z, Jump_11_4594
 	ld a, $00
 	ld [wFurthestScreen], a
+ENDC
 	ld [wCarriedSpawners], a
 	ld [wHideMetatile3F], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wPlayerBig], a
+	ld [wPlayerFire], a
+	ld [wScore], a
+	ld [wScoreMid], a
+	ld [wScoreHi], a
+	ld [wCoins], a
+	ld a, [wFortuneExtraLives]
+	and a
+	jr nz, VJp_11_469b
+	ld a, $05
+	jr VJp_11_469d
+VJp_11_469b:
+	ld a, $0a
+VJp_11_469d:
+	ld [wLives], a
+	ldh a, [hTemp0]
+	ld [wSecondQuest], a
+	ld a, [wFileLevelChoice]
+ELSE
 	ld [wPlayerBig], a
 	ld [wPlayerFire], a
 Jump_11_4594:
 	ldh a, [hTemp0]
 	ld [wSecondQuest], a
 	ld a, [wFileLevelChoice]
+ENDC
 	ld [wLevel], a
 	ld [wArea], a
 Jump_11_45a2:
@@ -989,15 +1388,90 @@ FileBitMasks:
 Jump_11_478c:
 	ldh a, [hJoypadHeld]
 	and $04
+IF DEF(_JP) || DEF(_JP1)
+	jr z, VJp_11_48c3
+	ldh a, [hJoypadPressed]
+	and $01
+	jr z, VJp_11_48c3
+	call DrawSaveFileLabel
+	call AppendFileLabelBlank
+	ld hl, wVRAMBufferPlus12
+	ld a, [hl]
+	sub $20
+	ld [hl], a
+ELSE
 	jr z, Jump_11_47aa
 	ldh a, [hJoypadPressed]
 	and $01
 	jr z, Jump_11_47aa
+ENDC
 	ld a, $44
 	ldh [hSFX1Request], a
 	ld a, $08
 	ld [wVRAMStripList], a
 	xor a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wFileConfirmChoice], a
+	ld a, $08
+	ldh [hGameSubState], a
+	ret
+VJp_11_48c3:
+	call ToggleCopyEraseChoice
+	ldh a, [hJoypadPressed]
+	and $01
+	jp z, VJp_11_4917
+	ld a, $44
+	ldh [hSFX1Request], a
+	ld a, [wCopyEraseChoice]
+	and a
+	jr nz, VJp_11_4909
+	ld a, $05
+	ld [wVRAMStripList], a
+	ld a, $11
+	rst $10
+	dwb LoadSaveFile
+	ld a, [wSaveFile]
+	ld [wFileLevelChoice], a
+	inc a
+	cp $03
+	jr c, VJp_11_48ee
+	xor a
+VJp_11_48ee:
+	ld [wSaveFile], a
+	ld e, a
+	ld d, $00
+	ld hl, $4383
+	add hl, de
+	ld a, [hl]
+	ldh [hPlayerX], a
+	ld a, $00
+	ld [wPlayerAnimFrame], a
+	ld a, $b0
+	ldh [hPlayerY], a
+	ld a, $04
+	ldh [hGameSubState], a
+	ret
+VJp_11_4909:
+	ld a, $07
+	ld [wVRAMStripList], a
+	xor a
+	ld [wFileConfirmChoice], a
+	ld a, $07
+	ldh [hGameSubState], a
+	ret
+VJp_11_4917:
+	ldh a, [hJoypadPressed]
+	and $0a
+	ret z
+	call DrawSaveFileLabel
+	call AppendFileLabelBlank
+	ld hl, wVRAMBufferPlus12
+	ld a, [hl]
+	sub $20
+	ld [hl], a
+	xor a
+	ld [wPlayerAnimFrame], a
+ELSE
 	ld [wFileConfirmChoice], a
 	ld a, $08
 	ldh [hGameSubState], a
@@ -1091,6 +1565,7 @@ Jump_11_484b:
 	ldh a, [hJoypadPressed]
 	and $0a
 	jr z, Jump_11_485d
+ENDC
 	ld a, $31
 	ldh [hSFX2Request], a
 	ld a, $b0
@@ -1183,11 +1658,19 @@ Jump_11_48e1:
 	ret
 Jump_11_48fc:
 	ldh a, [hJoypadPressed]
+IF DEF(_JP) || DEF(_JP1)
+	and $34
+	jr z, Jump_11_492b
+	ld a, $47
+	ldh [hSFX1Request], a
+	ld a, [wFileLevelChoice]
+ELSE
 	and $30
 	jr z, Jump_11_492b
 	ld a, $47
 	ldh [hSFX1Request], a
 	ld a, [wFileLevelChoice]
+ENDC
 	ld b, a
 	ld a, [wSaveFile]
 	inc a
@@ -1224,6 +1707,37 @@ Jump_11_492b:
 	ld a, $a0
 	ldh [hPlayerY], a
 	ld a, $04
+IF DEF(_JP) || DEF(_JP1)
+	ld [wPlayerAnimFrame], a
+	xor a
+	ld [wFileConfirmChoice], a
+	ld hl, hGameSubState
+	inc [hl]
+	ret
+Jump_11_4951:
+	ld a, $63
+	ldh [hSFX1Request], a
+	ld a, $04
+	ld [wVRAMStripList], a
+	ld a, [wFileLevelChoice]
+	ld [wSaveFile], a
+	ld a, [wSaveFile]
+	ld e, a
+	ld d, $00
+	ld hl, $4383
+	add hl, de
+	ld a, [hl]
+	ldh [hPlayerX], a
+	ld a, $a0
+	ldh [hPlayerY], a
+	ld a, $04
+	ld [wPlayerAnimFrame], a
+	ld a, $01
+	ldh [hGameSubState], a
+	ret
+Jump_11_497a:
+	call ToggleYesNoChoice
+ELSE
 	ld [wPlayerAnimFrame], a
 	xor a
 	ld [wFileConfirmChoice], a
@@ -1253,11 +1767,39 @@ Jump_11_4951:
 	ret
 Jump_11_497a:
 	call ToggleYesNoChoice
+ENDC
 	ldh a, [hJoypadPressed]
 	and $03
 	ret z
 	ldh a, [hJoypadPressed]
 	and $01
+IF DEF(_JP) || DEF(_JP1)
+	jr z, Jump_11_49bc
+	ld a, [wFileConfirmChoice]
+	and a
+	jr z, Jump_11_49bc
+	ld hl, $0000
+	ld [hl], $0a
+	ld a, [wFileLevelChoice]
+	call CheckSaveFile
+	ld hl, $0000
+	ld [hl], $ff
+	jr c, VJp_11_4a82
+	call VJp_11_4b94
+	jr VJp_11_4a88
+VJp_11_4a82:
+	ld a, $11
+	rst $10
+	dwb SaveFileProgress
+VJp_11_4a88:
+	call DrawSaveFileLabel
+	ld a, [wSaveFile]
+	push af
+	ld a, [wFileLevelChoice]
+	ld [wSaveFile], a
+	call DrawSaveFileLabel
+	call AppendFileLabelBlank
+ELSE
 	jr z, Jump_11_49bc
 	ld a, [wFileConfirmChoice]
 	and a
@@ -1272,6 +1814,7 @@ Jump_11_497a:
 	ld [wSaveFile], a
 	call DrawSaveFileLabel
 	call AppendFileLabelBlank
+ENDC
 	ld hl, wVRAMBufferPlus23
 	ld a, [hl]
 	sub $20
@@ -1303,10 +1846,108 @@ Jump_11_49d3:
 	ret z
 	ldh a, [hJoypadPressed]
 	and $01
+IF DEF(_JP) || DEF(_JP1)
+	jr z, VJp_11_4afd
+	ld a, [wFileConfirmChoice]
+	and a
+	jr z, VJp_11_4afd
+	call VJp_11_4b94
+	call DrawSaveFileLabel
+	call AppendFileLabelBlank
+	ld hl, wVRAMBufferPlus12
+	ld a, [hl]
+	sub $20
+	ld [hl], a
+	ld a, $49
+	ldh [hSFX3Request], a
+	ld a, $00
+	ld [wPlayerAnimFrame], a
+	ld a, $b0
+	ldh [hPlayerY], a
+	ld a, $09
+	ldh [hGameSubState], a
+	ret
+VJp_11_4afd:
+	ld a, $63
+	ldh [hSFX1Request], a
+	ld de, wVRAMBuffer
+	ld hl, $47f6
+	ld bc, $0020
+	call CopyBytes
+	ld hl, wVRAMBufferPlus28
+	ld [hl], $f4
+	ld hl, wVRAMBufferPlus30
+	ld [hl], $ca
+	ld a, $01
+	ldh [hGameSubState], a
+	ret
+Jump_11_4a27:
+	call ToggleYesNoChoice
+	ldh a, [hJoypadPressed]
+	and $03
+	ret z
+	ldh a, [hJoypadPressed]
+	and $01
+	jr z, VJp_11_4b4f
+	ld a, [wFileConfirmChoice]
+	and a
+	jr z, VJp_11_4b4f
+	ld a, $11
+	rst $10
+	dwb EraseAllSaveData
+	ld a, $11
+	rst $10
+	dwb ResetSRAMDefaultTable
+	ld a, $ff
+	ld [wMusicRequest], a
+	ld a, $24
+	ldh [hSFX2Request], a
+	ld a, $20
+	ld [wMenuScreenTimer], a
+	ld a, $0a
+	ldh [hGameSubState], a
+	ret
+VJp_11_4b4f:
+	ld a, $63
+	ldh [hSFX1Request], a
+	call DrawSaveFileLabel
+	call AppendFileLabelBlank
+	ld hl, wVRAMBufferPlus1
+	ld a, [hl]
+	sub $20
+	ld [hl], a
+	ld de, wVRAMBufferPlus22
+	ld hl, $47f1
+	ld bc, $0025
+	call CopyBytes
+	ld a, [wCopyEraseChoice]
+	and a
+	jr z, VJp_11_4b7c
+	ld hl, $df32
+	ld [hl], $f4
+	ld hl, $df34
+	ld [hl], $ca
+VJp_11_4b7c:
+	ld a, $01
+	ldh [hGameSubState], a
+	ret
+Jump_11_4a7f:
+	ld a, [wMenuScreenTimer]
+	dec a
+	ld [wMenuScreenTimer], a
+	ret nz
+	ld a, $ff
+	ld [wMusicRequest], a
+	ld a, $01
+	ld [wSoftResetRequest], a
+	ret
+VJp_11_4b94:
+ELSE
 	jr z, Jump_11_4a10
 	ld a, [wFileConfirmChoice]
 	and a
 	jr z, Jump_11_4a10
+ENDC
 	ld hl, $0000
 	ld [hl], $0a
 	ld a, [wSaveFile]
@@ -1320,6 +1961,8 @@ Jump_11_49d3:
 	ld [hl], $00
 	ld hl, $0000
 	ld [hl], $ff
+IF DEF(_JP) || DEF(_JP1)
+ELSE
 	call DrawSaveFileLabel
 	ld a, $24
 	ldh [hSFX2Request], a
@@ -1392,6 +2035,7 @@ Jump_11_4a7f:
 	ld [wMusicRequest], a
 	ld a, $01
 	ld [wSoftResetRequest], a
+ENDC
 	ret
 
 ToggleCopyEraseChoice:
@@ -1438,7 +2082,11 @@ Jump_11_4ae7:
 
 MoveFileCursorToValid:
 	ldh a, [hJoypadPressed]
+IF DEF(_JP) || DEF(_JP1)
+	and $34
+ELSE
 	and $30
+ENDC
 	ret z
 	ld a, $47
 	ldh [hSFX1Request], a
@@ -1481,9 +2129,15 @@ Jump_11_4b2c:
 	add a, $02
 	ldh [hCameraY], a
 	cp $90
+IF DEF(_JP) || DEF(_JP1)
+	ret c
+	xor a
+	ld [wCopyEraseChoice], a
+ELSE
 	jr c, Jump_11_4b3e
 	xor a
 	ld [wCopyEraseChoice], a
+ENDC
 	ld hl, hGameSubState
 	inc [hl]
 Jump_11_4b3e:
@@ -1493,6 +2147,16 @@ Jump_11_4b3f:
 	sub $02
 	ldh [hCameraY], a
 	cp $71
+IF DEF(_JP) || DEF(_JP1)
+	ret nc
+	ld de, wVRAMBuffer
+	ld hl, $47f6
+	ld bc, $0020
+	call CopyBytes
+	xor a
+	ld [wCopyEraseChoice], a
+	ld [wFileConfirmChoice], a
+ELSE
 	jr nc, Jump_11_4b5f
 	ld de, wVRAMBuffer
 	ld hl, Data_11_46ea
@@ -1501,6 +2165,7 @@ Jump_11_4b3f:
 	xor a
 	ld [wCopyEraseChoice], a
 	ld [wFileConfirmChoice], a
+ENDC
 	ld [wScreenStep], a
 Jump_11_4b5f:
 	ret
@@ -1546,6 +2211,42 @@ Jump_11_4bb0:
 	and a
 	jr z, Jump_11_4bbb
 	ld a, $11
+IF DEF(_JP) || DEF(_JP1)
+	call DrawVRAMStripsThenBankswitch
+Jump_11_4bbb:
+	ld de, wAlbumUnlocked4
+	ld hl, wAlbumViewed4
+	ld a, [de]
+	and $fe
+	ld c, a
+	ld a, [hld]
+	xor c
+	jr nz, VJp_11_4cf9
+	dec de
+	ld b, $03
+VJp_11_4ce9:
+	ld a, [de]
+	ld c, a
+	ld a, [hld]
+	xor c
+	jr nz, VJp_11_4cf9
+	dec de
+	dec b
+	jr nz, VJp_11_4ce9
+	xor a
+	ld [$c1b5], a
+	jr VJp_11_4cfe
+VJp_11_4cf9:
+	ld a, $01
+	ld [$c1b5], a
+VJp_11_4cfe:
+	xor a
+	ld [wTitleScrollSplit], a
+	ld [wHUDSplitScroll], a
+	ld [wLostLifeFlag], a
+	ld [wLostLevels], a
+	ld [wChallengeMode], a
+ELSE
 	call DrawVRAMStripsThenBankswitch
 Jump_11_4bbb:
 	xor a
@@ -1554,6 +2255,7 @@ Jump_11_4bbb:
 	ld [wLostLifeFlag], a
 	ld [wLostLevels], a
 	ld [wChallengeMode], a
+ENDC
 	ld [wTitleDemoIndex], a
 	ld [wArea], a
 	ld [wObjectsFrozen], a
@@ -1700,10 +2402,14 @@ Jump_11_4ccb:
 	ld a, [wScreenStep]
 	rst $00
 JumpTable_11_4ccf:
+IF DEF(_JP) || DEF(_JP1)
+	db $16, $4e, $7e, $50, $fa, $b5, $c1, $a7, $28, $03, $cd, $39, $52, $cd, $15, $52
+ELSE
 	dw Jump_11_4cd3
 	dw Jump_11_4f32
 Jump_11_4cd3:
 	call SetMainMenuSprites
+ENDC
 	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_11_4cef
@@ -1836,7 +2542,11 @@ Jump_11_4dc2:
 UpdateMainMenuModeCursor:
 	ld a, [wGameMode]
 	ld b, a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $11
+ELSE
 	ld a, $0f
+ENDC
 	add a, b
 	ld [wVRAMStripList], a
 	ld a, [wGameMode]
@@ -1864,7 +2574,11 @@ UpdateMainMenuModeCursor:
 	ret z
 	ld a, [wGameMode]
 	ld b, a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $0e
+ELSE
 	ld a, $0c
+ENDC
 	add a, b
 	ld [wVRAMStripList], a
 	ld a, $47
@@ -2049,6 +2763,12 @@ Jump_11_4f2a:
 	ldh [hSFX1Request], a
 	ret
 Jump_11_4f32:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [$c1b5]
+	and a
+	jr z, VJp_11_5087
+	call MainMenuPanelStrips0
+VJp_11_5087:
 	ld a, [wGameMode]
 	cp $06
 	jp z, Jump_11_4fd6
@@ -2060,6 +2780,19 @@ Jump_11_4f32:
 	and $03
 	jr nz, Jump_11_4f87
 	ld a, [wMenuScreenTimer]
+ELSE
+	ld a, [wGameMode]
+	cp $06
+	jp z, Jump_11_4fd6
+	cp $05
+	jp z, Jump_11_4fb9
+	cp $04
+	jr z, Jump_11_4f8c
+	ld a, [wMenuScreenTimer]
+	and $03
+	jr nz, Jump_11_4f87
+	ld a, [wMenuScreenTimer]
+ENDC
 	bit 2, a
 	jr nz, Jump_11_4f65
 	ld a, [wGameMode]
@@ -2201,6 +2934,9 @@ CopyUntilFF:
 	jr CopyUntilFF
 
 MainMenuPanelStrips0:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_11_5239.bin"
+ENDC
 	INCBIN "data/bank_11_50e4.bin", $0, $3f
 
 MainMenuPanelStrips0Lit:
@@ -2227,11 +2963,19 @@ WorldBitMasks:
 	INCBIN "data/bank_11_50e4.bin", $1e6, $8
 
 LoadChallengeMenu:
+IF DEF(_JP) || DEF(_JP1)
+	call ClearBGMaps
+	ld a, $0e
+	ld b, $11
+	call LoadTilesetBothBanks
+	xor a
+ELSE
 	call ClearBGMaps
 	ld a, $0e
 	ld b, $11
 	call LoadTilesetBothBanks
 	ld a, $00
+ENDC
 	ld [wHUDSplitScroll], a
 	ld [wArea], a
 	ld [wLevel], a
@@ -2280,6 +3024,37 @@ Jump_11_533d:
 	ld a, [wChallengeMenuLevel]
 	ld [wArea], a
 	ld [wLevel], a
+IF DEF(_JP) || DEF(_JP1)
+	call GetChallengeMeterLength
+	ld a, b
+	ld [wChallengeMeterShown], a
+	cp $00
+	jr z, VJp_11_54d8
+	call DrawChallengeMeter
+	ld a, $11
+	call DrawVRAMStripsThenBankswitch
+VJp_11_54d8:
+	call DrawChallengeTotalScore
+	ld a, $11
+	call DrawVRAMStripsThenBankswitch
+	ld a, [wChallengeMeterShown]
+	cp $88
+	jr nc, VJp_11_54fc
+	cp $51
+	jr nc, VJp_11_54f5
+	cp $24
+	ret c
+	ld de, $59b8
+	call SetChallengeMeterColours
+	ret
+VJp_11_54f5:
+	ld de, $59bc
+	call SetChallengeMeterColours
+	ret
+VJp_11_54fc:
+	ld de, $59c0
+	call SetChallengeMeterColours
+ELSE
 	call GetChallengeMeterLength
 	ld a, b
 	ld [wChallengeMeterShown], a
@@ -2309,6 +3084,7 @@ Jump_11_537c:
 Jump_11_5383:
 	ld de, ChallengeMeterColours3
 	call SetChallengeMeterColours
+ENDC
 	ld hl, wVRAMBuffer
 	ld [hl], $9b
 	inc hl
@@ -2330,7 +3106,12 @@ SumChallengeTotalScore:
 	ld [wChallengeTotalScore], a
 	ld [wChallengeTotalScoreMid], a
 	ld [wChallengeTotalScoreHi], a
-IF DEF(_US1) || DEF(_US2)
+IF DEF(_JP) || DEF(_JP1)
+	ld [wChallengeRedCoinLevels], a
+	ld [wChallengeScoreLevels], a
+	ld [wChallengeEggLevels], a
+	ld [$c199], a
+ELIF DEF(_US1) || DEF(_US2)
 	ld [wChallengeRedCoinLevels], a
 	ld [wChallengeScoreLevels], a
 	ld [wChallengeEggLevels], a
@@ -2357,7 +3138,29 @@ Jump_11_53af:
 	ld a, [wChallengeTotalScoreHi]
 	adc a, b
 	ld [wChallengeTotalScoreHi], a
-IF DEF(_US1) || DEF(_US2)
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wChallengeRedCoins]
+	ld b, a
+	ld a, [$c199]
+	add a, b
+	ld [$c199], a
+	ld a, [wChallengeScoreGoalMet]
+	ld b, a
+	ld a, [wChallengeScoreLevels]
+	add a, b
+	ld [wChallengeScoreLevels], a
+	ld a, [wChallengeHasEgg]
+	ld b, a
+	ld a, [wChallengeEggLevels]
+	add a, b
+	ld [wChallengeEggLevels], a
+	ld a, [wChallengeRedCoins]
+	cp $05
+	jr c, VJp_11_558c
+	ld hl, wChallengeRedCoinLevels
+	inc [hl]
+VJp_11_558c:
+ELIF DEF(_US1) || DEF(_US2)
 	ld a, [wChallengeScoreGoalMet]
 	ld b, a
 	ld a, [wChallengeScoreLevels]
@@ -2448,11 +3251,19 @@ Jump_11_5444:
 	ld a, c
 	sbc a, $00
 	ld c, a
+IF DEF(_JP) || DEF(_JP1)
+	ret c
+	inc b
+	ld a, b
+	cp $08
+	jr c, Jump_11_5444
+ELSE
 	jr c, Jump_11_5469
 	inc b
 	ld a, b
 	cp $08
 	jr c, Jump_11_5444
+ENDC
 Jump_11_5458:
 	ld a, e
 	sub $52
@@ -2463,6 +3274,13 @@ Jump_11_5458:
 	ld a, c
 	sbc a, $00
 	ld c, a
+IF DEF(_JP) || DEF(_JP1)
+	ret c
+	inc b
+	ld a, b
+	cp $98
+	jr c, Jump_11_5458
+ELSE
 	jr c, Jump_11_5469
 	inc b
 	jr Jump_11_5458
@@ -2471,6 +3289,7 @@ Jump_11_5469:
 	cp $88
 	ret c
 	ld b, $88
+ENDC
 	ret
 
 DrawChallengeMeter:
@@ -2481,9 +3300,15 @@ DrawChallengeMeter:
 	srl b
 	srl b
 	ld a, b
+IF DEF(_JP) || DEF(_JP1)
+	cp $13
+	jr c, Jump_11_5485
+	ld b, $13
+ELSE
 	cp $11
 	jr c, Jump_11_5485
 	ld b, $11
+ENDC
 	xor a
 	ldh [hTemp0], a
 Jump_11_5485:
@@ -2861,6 +3686,22 @@ Jump_11_56eb:
 	xor a
 	ld [wChallengeTotalCountUp], a
 	ld a, $40
+IF DEF(_JP) || DEF(_JP1)
+	ld [wMenuScreenTimer], a
+	ld a, [wChallengeMeterShown]
+	cp $88
+	jr nc, Jump_11_573f
+	call GetChallengeMeterLength
+	ld a, b
+	cp $88
+	jr c, VJp_11_58df
+	ld b, $88
+	ld a, b
+VJp_11_58df:
+	cp $00
+	jr z, Jump_11_573f
+	ld a, [wChallengeMeterShown]
+ELSE
 	ld [wMenuScreenTimer], a
 	ld a, [wChallengeMeterShown]
 	cp $88
@@ -2870,6 +3711,7 @@ Jump_11_56eb:
 	cp $00
 	jr z, Jump_11_573f
 	ld a, [wChallengeMeterShown]
+ENDC
 	cp b
 	jr nc, Jump_11_573f
 	ld a, b
@@ -2889,6 +3731,18 @@ Jump_11_5745:
 	ret nz
 	ld a, $72
 	ldh [hSFX1Request], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wChallengeMeterShown]
+	inc a
+	ld [wChallengeMeterShown], a
+	ld b, a
+	call DrawChallengeMeter
+	ld a, [wChallengeMeterShown]
+	ld b, a
+	cp $24
+	jr z, Jump_11_5770
+	cp $51
+ELSE
 	ld a, [wChallengeMeterShown]
 	inc a
 	ld [wChallengeMeterShown], a
@@ -2899,6 +3753,7 @@ Jump_11_5745:
 	cp $2e
 	jr z, Jump_11_5770
 	cp $5b
+ENDC
 	jr z, Jump_11_5775
 	cp $88
 	jr z, Jump_11_577a
@@ -3049,10 +3904,17 @@ Jump_11_5866:
 Jump_11_5872:
 	ld a, [wArea]
 	ld [wLevel], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wChallengeMenuLevel], a
+	xor a
+	ldh [hGameSubState], a
+	ld [wFurthestScreen], a
+ELSE
 	ld [wChallengeMenuLevel], a
 	ld a, $00
 	ldh [hGameSubState], a
 	ld [wFurthestScreen], a
+ENDC
 	ld [wCarriedSpawners], a
 	ld [wHideMetatile3F], a
 	ld [wSecondQuest], a
@@ -3070,11 +3932,20 @@ Jump_11_5872:
 	ld [wChallengeEggLevels], a
 	ld a, $01
 	ld [wLives], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wPipeIntroShown], a
+ELSE
 	ld [wPipeIntroShown], a
 	ld [wPipeIntroShownPlus1], a
+ENDC
 	ld [wPipeIntroShownPlus2], a
 	ld [wPipeIntroShownPlus3], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [$c28b], a
 	call PlaySelectSound
+ELSE
+	call PlaySelectSound
+ENDC
 	ld a, $04
 	ldh [hGameState], a
 Jump_11_58c7:
@@ -3491,6 +4362,9 @@ LoadWorldMapScreen:
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_11_5cd9:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_11_5e8b.bin"
+ELSE
 	dw Jump_11_5ce3
 	dw Jump_11_5e1d
 	dw Jump_11_5ed0
@@ -3547,12 +4421,48 @@ Jump_11_5d17:
 	ld a, [de]
 	ld [wWorldMapMarkerTargetY], a
 	ld hl, WorldMapPathXPointers
+ENDC
 	add hl, bc
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
 	ld a, [de]
 	ld [wWorldMapMarkerX], a
+IF DEF(_JP) || DEF(_JP1)
+	inc de
+	ld a, [de]
+	ld [wWorldMapMarkerTargetY], a
+	ld hl, $6319
+	add hl, bc
+	ld e, [hl]
+	inc hl
+	ld d, [hl]
+	ld a, [de]
+	ld [$c1bb], a
+	ld b, a
+	inc de
+	ld a, [de]
+	ld [wWorldMapPathIndex], a
+	cp b
+	jr c, VJp_11_5f0a
+	xor a
+	ld [wWorldMapMarkerFlip], a
+	jr VJp_11_5f0f
+VJp_11_5f0a:
+	ld a, $01
+	ld [wWorldMapMarkerFlip], a
+VJp_11_5f0f:
+	ld a, $01
+	ld [$c1c0], a
+	ld a, $0e
+	ld b, $11
+	call LoadTilesetBothBanks
+	ld a, $11
+	ld b, a
+	ld de, $5df2
+	call LoadPalettes
+	call ClearBGMaps
+ELSE
 	ld b, a
 	inc de
 	ld a, [de]
@@ -3577,6 +4487,7 @@ Jump_11_5d65:
 	ld de, WorldMapPalettes
 	call LoadPalettes
 	call ClearBGMaps
+ENDC
 	ld a, [wLevel]
 	srl a
 	srl a
@@ -4220,6 +5131,14 @@ Jump_11_61f0:
 	ldh a, [hFrameCounter]
 	and $01
 	ret nz
+IF DEF(_JP) || DEF(_JP1)
+	call WalkWorldMapMarker
+	ret
+DrawWorldMapMarker:
+	ld a, [wWorldMapMarkerY]
+	ld d, a
+	ld a, [$c1bb]
+ELSE
 	call WalkWorldMapMarker
 	ret
 
@@ -4227,6 +5146,7 @@ DrawWorldMapMarker:
 	ld a, [wWorldMapMarkerY]
 	ld d, a
 	ld a, [wWorldMapMarkerX]
+ENDC
 	ld e, a
 	ld a, [wStateTimer]
 	dec a
@@ -4274,15 +5194,52 @@ Jump_11_623f:
 	ret
 
 WalkWorldMapMarker:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wWorldMapMarkerY]
+ELSE
 	ld a, [wWorldMapMarkerY]
 	ld b, a
 	ld a, [wWorldMapMarkerTargetY]
 	cp b
 	jr nz, Jump_11_62c2
 	ld a, [wWorldMapMarkerX]
+ENDC
 	ld b, a
 	ld a, [wWorldMapMarkerTargetX]
 	cp b
+IF DEF(_JP) || DEF(_JP1)
+	jr nz, Jump_11_62d8
+	ld a, [$c1bb]
+	ld b, a
+	ld a, [wWorldMapPathIndex]
+	cp b
+	jr nz, Jump_11_62d8
+	call GetWorldMapLevel
+	ld hl, $61c7
+	add hl, de
+	ld a, [wWorldMapMarkerY]
+	cp [hl]
+	jr nz, VJp_11_6432
+	ld hl, $61e7
+	add hl, de
+	ld a, [$c1bb]
+	cp [hl]
+	jr nz, VJp_11_6432
+	ld a, $01
+	ld [wWorldMapMarkerArrived], a
+	ret
+VJp_11_6432:
+	call GetWorldMapLevel
+	sla e
+	ld c, e
+	ld b, d
+	ld hl, $62d9
+	add hl, bc
+	ld e, [hl]
+	inc hl
+	ld d, [hl]
+	ld hl, $c1c0
+ELSE
 	jr nz, Jump_11_62c2
 	call GetWorldMapLevel
 	ld hl, WorldMapLevelY
@@ -4309,12 +5266,37 @@ Jump_11_6283:
 	inc hl
 	ld d, [hl]
 	ld hl, wWorldMapPathIndex
+ENDC
 	inc [hl]
 	ld a, [hl]
 	ld l, a
 	ld h, $00
 	add hl, de
 	ld a, [hl]
+IF DEF(_JP) || DEF(_JP1)
+	ld [wWorldMapMarkerTargetY], a
+	ld hl, $6319
+	add hl, bc
+	ld e, [hl]
+	inc hl
+	ld d, [hl]
+	ld a, [$c1c0]
+	ld l, a
+	ld h, $00
+	add hl, de
+	ld a, [wWorldMapPathIndex]
+	ld b, a
+	ld a, [hl]
+	ld [wWorldMapPathIndex], a
+	cp b
+	jr c, VJp_11_646c
+	xor a
+	ld [wWorldMapMarkerFlip], a
+	jr Jump_11_62d8
+VJp_11_646c:
+	ld a, $01
+	ld [wWorldMapMarkerFlip], a
+ELSE
 	ld [wWorldMapMarkerTargetY], a
 	ld hl, WorldMapPathXPointers
 	add hl, bc
@@ -4350,6 +5332,7 @@ Jump_11_62c2:
 Jump_11_62d4:
 	ld hl, wWorldMapMarkerY
 	inc [hl]
+ENDC
 Jump_11_62d8:
 	ld a, [wWorldMapMarkerX]
 	ld b, a
@@ -4364,6 +5347,21 @@ Jump_11_62ea:
 	ld hl, wWorldMapMarkerX
 	inc [hl]
 Jump_11_62ee:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [$c1bb]
+	ld b, a
+	ld a, [wWorldMapPathIndex]
+	cp b
+	jr z, VJp_11_649d
+	jr nc, VJp_11_6499
+	ld hl, $c1bb
+	dec [hl]
+	jr VJp_11_649d
+VJp_11_6499:
+	ld hl, $c1bb
+	inc [hl]
+VJp_11_649d:
+ENDC
 	ret
 
 DrawWorldMapClearMark:
@@ -4649,6 +5647,22 @@ Jump_11_64be:
 	ld a, $08
 	sub b
 	ld b, a
+IF DEF(_JP) || DEF(_JP1)
+	call DrawWorldMapCastleBurst
+Jump_11_64cf:
+	call GetWorldMapLevel
+	ld hl, $61e7
+	add hl, de
+	ld a, [hl]
+	add a, $10
+	ld e, a
+	ld a, [wMenuScreenTimer]
+	and $01
+	jr nz, VJp_11_66a4
+	ld hl, $c1bb
+	inc [hl]
+	ld a, [wMenuScreenTimer]
+ELSE
 	call DrawWorldMapCastleBurst
 Jump_11_64cf:
 	call GetWorldMapLevel
@@ -4663,6 +5677,7 @@ Jump_11_64cf:
 	ld hl, wWorldMapMarkerX
 	inc [hl]
 	ld a, [wMenuScreenTimer]
+ENDC
 	bit 1, a
 	jr z, Jump_11_64ed
 	inc [hl]
@@ -4672,10 +5687,17 @@ Jump_11_64ed:
 	jr c, Jump_11_64f2
 	ld a, e
 Jump_11_64f2:
+IF DEF(_JP) || DEF(_JP1)
+	ld [$c1bb], a
+VJp_11_66a4:
+	ld hl, wWorldMapMarkerY
+	ld a, [wWorldMapMarkerYSpeed]
+ELSE
 	ld [wWorldMapMarkerX], a
 Jump_11_64f5:
 	ld hl, wWorldMapMarkerY
 	ld a, [wWorldMapMarkerYSpeed]
+ENDC
 	add a, [hl]
 	ld [hl], a
 	ld b, $4c
@@ -4746,6 +5768,22 @@ Jump_11_655c:
 	ld hl, wShadowOAM25Attr
 	ld [hl], $24
 Jump_11_6580:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wMenuScreenTimer]
+	and a
+	ret nz
+	ld a, [wPausedPlayerFire]
+	ld [wPlayerFire], a
+	ld hl, wLevel
+	inc [hl]
+	xor a
+	ld [wWorldMapCastleCleared], a
+	ld a, $04
+	ldh [hGameState], a
+	ret
+DrawWorldMapMarkerTile:
+	ld a, [$c1bb]
+ELSE
 	ld a, [wMenuScreenTimer]
 	and a
 	ret nz
@@ -4761,6 +5799,7 @@ Jump_11_6580:
 
 DrawWorldMapMarkerTile:
 	ld a, [wWorldMapMarkerX]
+ENDC
 	ld e, a
 	ld hl, wShadowOAM24
 	ld c, $02
@@ -5219,7 +6258,11 @@ Jump_11_69e2:
 	ld b, a
 	ld a, [wChallengeRedCoins]
 	cp b
+IF DEF(_JP) || DEF(_JP1)
+	jp nc, Jump_11_6a2a
+ELSE
 	jr nc, Jump_11_6a2a
+ENDC
 	ld a, [wRedCoinCount]
 	ld [wChallengeRedCoins], a
 	cp $05
@@ -5424,9 +6467,23 @@ Jump_11_6b58:
 	ret
 Jump_11_6b63:
 	ld de, wVRAMBuffer
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $6893
+	ld bc, $000f
+	call CopyBytes
+	ld a, [wRedCoinCount]
+	cp $05
+	jr c, VJp_11_6d32
+	ld de, $df0f
+	ld hl, $6884
+	ld bc, $000f
+	call CopyBytes
+VJp_11_6d32:
+ELSE
 	ld hl, Data_11_66e4
 	ld bc, $000f
 	call CopyBytes
+ENDC
 	ld a, $66
 	ldh [hSFX1Request], a
 	ld a, $01
@@ -5586,6 +6643,94 @@ Jump_11_6c80:
 	ld a, $74
 	ld [wMusicRequest], a
 	ld a, $c0
+IF DEF(_JP) || DEF(_JP1)
+	ld [wMenuScreenTimer], a
+	ld hl, wScreenStep
+	inc [hl]
+	ret
+Jump_11_6c94:
+	ld a, [wMenuScreenTimer]
+	dec a
+	ld [wMenuScreenTimer], a
+	ret nz
+	ld a, $11
+	rst $10
+	dwb SaveLevelChallengeRecord
+	call SumChallengeTotalScore
+	ld a, [wChallengeRedCoinLevels]
+	cp $20
+	jr c, VJp_11_6e77
+	ld a, [wAlbumUnlocked2]
+	or $10
+	ld [wAlbumUnlocked2], a
+VJp_11_6e77:
+	ld a, [wChallengeScoreLevels]
+	cp $20
+	jr c, VJp_11_6e86
+	ld a, [wAlbumUnlocked2]
+	or $08
+	ld [wAlbumUnlocked2], a
+VJp_11_6e86:
+	ld a, [wChallengeEggLevels]
+	cp $20
+	jr c, VJp_11_6e95
+	ld a, [wAlbumUnlocked2]
+	or $04
+	ld [wAlbumUnlocked2], a
+VJp_11_6e95:
+	ld a, [$c199]
+	cp $04
+	jr c, VJp_11_6ef8
+	cp $08
+	jr c, VJp_11_6ef0
+	cp $0c
+	jr c, VJp_11_6ee8
+	cp $10
+	jr c, VJp_11_6ee0
+	cp $14
+	jr c, VJp_11_6ed8
+	cp $18
+	jr c, VJp_11_6ed0
+	cp $1c
+	jr c, VJp_11_6ec8
+	cp $20
+	jr c, VJp_11_6ec0
+	ld a, [wAlbumUnlocked4]
+	or $02
+	ld [wAlbumUnlocked4], a
+VJp_11_6ec0:
+	ld a, [wAlbumUnlocked4]
+	or $04
+	ld [wAlbumUnlocked4], a
+VJp_11_6ec8:
+	ld a, [wAlbumUnlocked4]
+	or $08
+	ld [wAlbumUnlocked4], a
+VJp_11_6ed0:
+	ld a, [wAlbumUnlocked4]
+	or $10
+	ld [wAlbumUnlocked4], a
+VJp_11_6ed8:
+	ld a, [wAlbumUnlocked4]
+	or $20
+	ld [wAlbumUnlocked4], a
+VJp_11_6ee0:
+	ld a, [wAlbumUnlocked4]
+	or $40
+	ld [wAlbumUnlocked4], a
+VJp_11_6ee8:
+	ld a, [wAlbumUnlocked4]
+	or $80
+	ld [wAlbumUnlocked4], a
+VJp_11_6ef0:
+	ld a, [wAlbumUnlocked3]
+	or $01
+	ld [wAlbumUnlocked3], a
+VJp_11_6ef8:
+	ld a, $11
+	rst $10
+	dwb SaveGlobalSaveData
+ELSE
 	ld [wMenuScreenTimer], a
 	ld hl, wScreenStep
 	inc [hl]
@@ -5625,6 +6770,7 @@ ENDC
 	ld a, $11
 	rst $10
 	dwb SaveGlobalSaveData
+ENDC
 	ld a, $1d
 	ldh [hGameState], a
 	ret
@@ -5944,9 +7090,14 @@ LoadLevelSelect:
 	ldh [hCameraXHi], a
 	ldh [hCameraYHi], a
 	ld [wArea], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wFurthestScreen], a
+	ld [wCarriedSpawners], a
+ELSE
 	ld [wFurthestScreen], a
 	ld [wCarriedSpawners], a
 	ld [wHideMetatile3F], a
+ENDC
 	ld a, $01
 	ldh [hTemp15], a
 	ld a, $70
@@ -6019,15 +7170,23 @@ Jump_11_6f83:
 	ret
 
 ChallengeScoreTargets:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_11_71d4.bin"
+ELSE
 	db $80, $0c, $00, $d8, $0e, $00, $60, $09, $00, $14, $05, $00, $a0, $0f, $00, $c4
 	db $09, $00, $fc, $08, $00, $78, $05, $00, $94, $11, $00, $34, $21, $00, $fc, $08
-	db $00, $14, $05, $00, $80, $0c, $00, $e4, $0c, $00, $60, $09, $00, $a4, $06, $00
-	db $40, $1f, $00, $10, $0e, $00, $fc, $08, $00, $14, $05, $00, $80, $0c, $00, $b8
-	db $0b, $00, $34, $08, $00, $b0, $04, $00, $80, $0c, $00, $60, $09, $00, $f0, $0a
-	db $00, $40, $06, $00, $a0, $0f, $00, $f0, $0a, $00, $f0, $0a, $00, $08, $07, $00
-	db $c9
-	ds 4036, $00
+	db $00, $14, $05, $00, $80, $0c, $00, $e4, $0c, $00, $60, $09, $00, $a4, $06
+ENDC
+	db $00, $40, $1f, $00, $10, $0e, $00, $fc, $08, $00, $14, $05, $00, $80, $0c, $00
+	db $b8, $0b, $00, $34, $08, $00, $b0, $04, $00, $80, $0c, $00, $60, $09, $00, $f0
+	db $0a, $00, $40, $06, $00, $a0, $0f, $00, $f0, $0a, $00, $f0, $0a, $00, $08, $07
+	db $00, $c9
+	ds 3531, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 505, $00
 IF DEF(_US1) || DEF(_US2)
 ELSE
 	ds 87, $00
+ENDC
 ENDC

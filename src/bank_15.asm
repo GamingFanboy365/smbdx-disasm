@@ -5,6 +5,9 @@ SECTION "ROM Bank $15", ROMX[$4000], BANK[$15]
 
 
 PrintPopup:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_15_4000.bin"
+ELSE
 	call PrintPopupRunSubState
 	ret
 
@@ -36,6 +39,7 @@ JumpTable_15_4007:
 	dw Jump_15_5a2e
 	dw Jump_15_5986
 	dw Jump_15_5a42
+ENDC
 Data_15_4037:
 	db $10, $19, $00, $0f, $10, $21, $04, $0f, $10, $29, $08, $0f, $10, $31, $0c, $0f
 	db $10, $39, $10, $0f, $10, $41, $14, $0f, $10, $49, $18, $0f, $10, $51, $1c, $0f
@@ -77,6 +81,9 @@ Data_15_41f7:
 	db $20, $59, $02, $0f, $20, $61, $9a, $0f, $20, $69, $9e, $0f, $20, $71, $a2, $0f
 	db $20, $79, $a6, $0f, $20, $81, $aa, $0f, $20, $89, $ae, $0f, $20, $91, $1e, $0f
 Data_15_4237:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_15_4239.bin"
+ELSE
 	dw Data_15_4077
 	dw Data_15_4077
 	dw Data_15_4137
@@ -86,6 +93,7 @@ Data_15_4237:
 	dw Data_15_4137
 	dw Data_15_41b7
 	dw Data_15_40b7
+ENDC
 
 PrintPopupSlideIn:
 	ld hl, wWindowY
@@ -98,6 +106,30 @@ PrintPopupSlideIn:
 	inc [hl]
 
 PrintPopupDrawLabels:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wPopupChoice]
+	and a
+	jr z, VJp_15_42fb
+	ld a, [wPopupContext]
+	cp $08
+	jr nz, VJp_15_42ed
+	ld de, $41f9
+	jr Jump_15_427d
+VJp_15_42ed:
+	cp $06
+	jr nz, VJp_15_42f6
+	ld de, $4239
+	jr Jump_15_427d
+VJp_15_42f6:
+	ld de, $40f9
+	jr Jump_15_427d
+VJp_15_42fb:
+	ld a, [wPopupContext]
+	sla a
+	ld c, a
+	ld b, $00
+	ld hl, $42b9
+ELSE
 	ld a, [wPopupChoice]
 	and a
 	jr z, Jump_15_426e
@@ -115,6 +147,7 @@ Jump_15_426e:
 	ld c, a
 	ld b, $00
 	ld hl, Data_15_4237
+ENDC
 	add hl, bc
 	ld e, [hl]
 	inc hl
@@ -151,6 +184,38 @@ PrintPopupInput:
 	ldh [hSFX2Request], a
 	ld hl, hGameSubState
 	inc [hl]
+IF DEF(_JP) || DEF(_JP1)
+	jp PrintPopupDrawLabels
+Jump_15_42a8:
+	bit 0, a
+	jr z, Jump_15_42d3
+	call PlaySelectSound
+	ld a, [wPopupChoice]
+	and a
+	jr z, VJp_15_4368
+	ld a, [wPopupContext]
+	cp $08
+	jr nz, VJp_15_434f
+	call VJp_15_4488
+	jp PrintPopupDrawLabels
+VJp_15_434f:
+	cp $06
+	jr nz, VJp_15_435e
+	ld a, $2e
+	ldh [hGameState], a
+	ld a, $03
+	ldh [hGameSubState], a
+	jp PrintPopupDrawLabels
+VJp_15_435e:
+	ld a, $06
+	ldh [hGameSubState], a
+	ld a, $90
+	ld [wWindowY], a
+	ret
+VJp_15_4368:
+	call VJp_15_43a2
+	jp PrintPopupDrawLabels
+ELSE
 	jp PrintPopupDrawLabels
 Jump_15_42a8:
 	bit 0, a
@@ -174,6 +239,7 @@ Jump_15_42c2:
 Jump_15_42cd:
 	call PrintPopupLeftChoice
 	jp PrintPopupDrawLabels
+ENDC
 Jump_15_42d3:
 	and $30
 	jr z, Jump_15_4304
@@ -199,6 +265,14 @@ Jump_15_42ed:
 	jr Jump_15_4304
 Jump_15_42fc:
 	ld a, c
+IF DEF(_JP) || DEF(_JP1)
+	db $ea, $2c, $c4, $3e, $47, $e0, $f2
+Jump_15_4304:
+	db $c3, $db, $42
+VJp_15_43a2:
+	db $fa, $46, $c4, $c7, $ba, $43, $c2, $43, $c3, $43, $c8, $43, $e9, $44, $f3, $44
+	db $ed, $43, $88, $44, $c8, $43, $07, $44
+ELSE
 	ld [wPopupChoice], a
 	ld a, $47
 	ldh [hSFX1Request], a
@@ -218,6 +292,7 @@ JumpTable_15_430b:
 	dw Jump_15_4350
 	dw PrintPopupDeleteDate
 	dw Jump_15_432b
+ENDC
 Jump_15_431d:
 	ld a, $2f
 	ldh [hGameState], a
@@ -251,6 +326,12 @@ Jump_15_432b:
 	ldh [hGameSubState], a
 	ret
 Jump_15_4350:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_15_43ed.bin"
+Data_15_4359:
+	db $3f, $00, $4e, $00, $65, $00, $4a, $00, $40, $00, $00, $00, $45, $00, $56, $00
+	db $6c, $00, $59, $eb
+ELSE
 	ld a, $2e
 	ldh [hGameState], a
 	ld a, $03
@@ -259,12 +340,19 @@ Jump_15_4350:
 Data_15_4359:
 	db $00, $00, $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b, $00, $1e, $00
 	db $0f
-	ds 91, $00
+ENDC
+	ds 88, $00
+IF DEF(_JP) || DEF(_JP1)
+VJp_15_4488:
+	db $af, $e0, $f2, $3e, $49, $e0, $f4, $fa, $2a, $c4
+ELSE
+	db $00, $00, $00
 
 PrintPopupDeleteDate:
 	ld a, $3d
 	ldh [hSFX2Request], a
 	ld a, [wPopupReturnState]
+ENDC
 	ldh [hGameState], a
 	ld a, $0c
 	ldh [hGameSubState], a
@@ -335,9 +423,63 @@ PrintPopupSlideOut:
 Jump_15_4446:
 	jp PrintPopupDrawLabels
 Data_15_4449:
-	INCBIN "data/bank_15_4449.bin"
+	INCBIN "data/bank_15_4449.bin", $0, $14
+IF DEF(_JP) || DEF(_JP1)
+	db $e4
+ELSE
+	INCBIN "data/bank_15_4449.bin", $14, $1
+ENDC
+	INCBIN "data/bank_15_4449.bin", $15, $12
+IF DEF(_JP) || DEF(_JP1)
+	db $e4, $e4
+ELSE
+	INCBIN "data/bank_15_4449.bin", $27, $2
+ENDC
+	INCBIN "data/bank_15_4449.bin", $29, $12
+IF DEF(_JP) || DEF(_JP1)
+	db $e4, $e4
+ELSE
+	INCBIN "data/bank_15_4449.bin", $3b, $2
+ENDC
+	INCBIN "data/bank_15_4449.bin", $3d, $12
+IF DEF(_JP) || DEF(_JP1)
+	db $e4, $e4
+ELSE
+	INCBIN "data/bank_15_4449.bin", $4f, $2
+ENDC
+	INCBIN "data/bank_15_4449.bin", $51, $12
+IF DEF(_JP) || DEF(_JP1)
+	db $e4, $e4
+ELSE
+	INCBIN "data/bank_15_4449.bin", $63, $2
+ENDC
+	INCBIN "data/bank_15_4449.bin", $65, $12
+IF DEF(_JP) || DEF(_JP1)
+	db $e4, $e4
+ELSE
+	INCBIN "data/bank_15_4449.bin", $77, $2
+ENDC
+	INCBIN "data/bank_15_4449.bin", $79, $12
+IF DEF(_JP) || DEF(_JP1)
+	db $e4
+ELSE
+	INCBIN "data/bank_15_4449.bin", $8b, $1
+ENDC
+	INCBIN "data/bank_15_4449.bin", $8c, $14
 	ds 140, $ff
-	INCBIN "data/bank_15_4575.bin"
+	INCBIN "data/bank_15_4575.bin", $0, $14
+IF DEF(_JP) || DEF(_JP1)
+	db $e4
+ELSE
+	INCBIN "data/bank_15_4575.bin", $14, $1
+ENDC
+	INCBIN "data/bank_15_4575.bin", $15, $12
+IF DEF(_JP) || DEF(_JP1)
+	db $e4
+ELSE
+	INCBIN "data/bank_15_4575.bin", $27, $1
+ENDC
+	INCBIN "data/bank_15_4575.bin", $28, $b4
 	ds 140, $00
 	INCBIN "data/bank_15_46dd.bin", $0, $3c
 
@@ -345,14 +487,40 @@ KeyboardLatin:
 	INCBIN "data/bank_15_46dd.bin", $3c, $1c0
 
 KeyboardSymbols:
-	INCBIN "data/bank_15_46dd.bin", $1fc, $1c0
+	INCBIN "data/bank_15_46dd.bin", $1fc, $81
+IF DEF(_JP) || DEF(_JP1)
+	db $bb, $bc, $bd, $bf, $c1, $da, $00, $c2, $c3, $c4, $00, $e2, $ff, $ff, $ff, $ff
+	db $ff, $dd, $de
+ELSE
+	INCBIN "data/bank_15_46dd.bin", $27d, $13
+ENDC
+	INCBIN "data/bank_15_46dd.bin", $290, $2f
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $df, $00, $0d, $0e, $0f, $10, $11, $0b, $0c, $ff, $ff, $ff, $ff, $ff, $e0
+	db $e1
+ELSE
+	INCBIN "data/bank_15_46dd.bin", $2bf, $11
+ENDC
+	INCBIN "data/bank_15_46dd.bin", $2d0, $ec
 
 KeyboardHiragana:
-	INCBIN "data/bank_15_46dd.bin", $3bc, $180
+	INCBIN "data/bank_15_46dd.bin", $3bc, $c7
+IF DEF(_JP) || DEF(_JP1)
+	db $74, $75, $00, $da
+ELSE
+	INCBIN "data/bank_15_46dd.bin", $483, $4
+ENDC
+	INCBIN "data/bank_15_46dd.bin", $487, $b5
 	ds 64, $00
 
 KeyboardKatakana:
-	INCBIN "data/bank_15_4c59.bin"
+	INCBIN "data/bank_15_4c59.bin", $0, $c7
+IF DEF(_JP) || DEF(_JP1)
+	db $ab, $ac, $00, $ae
+ELSE
+	INCBIN "data/bank_15_4c59.bin", $c7, $4
+ENDC
+	INCBIN "data/bank_15_4c59.bin", $cb, $9
 	ds 236, $00
 
 KeyboardPointers:
@@ -372,7 +540,11 @@ MessageEntryPalettes:
 	db $ff, $7f, $94, $52, $4a, $29, $00, $00, $ff, $7f, $94, $52, $4a, $29, $00, $00
 
 MessageEntryInit:
+IF DEF(_JP) || DEF(_JP1)
+	call SilenceAndDisableLCD
+ELSE
 	call DisableLCD
+ENDC
 	xor a
 	ldh [rIE], a
 	ldh [hIECopy], a
@@ -468,6 +640,12 @@ Jump_15_4efd:
 	ret
 
 MessageEntryLoadText:
+IF DEF(_JP) || DEF(_JP1)
+	db $fa, $46, $c4, $c7, $5f, $50, $60, $50, $61, $50, $9a, $50, $a1, $50, $a2, $50
+	db $9d, $50, $a0, $50, $9a, $50, $9d, $50, $c9, $c9
+Jump_15_4f99:
+	db $21, $86, $c4
+ELSE
 	ld a, [wPopupContext]
 	rst $00
 JumpTable_15_4f85:
@@ -486,6 +664,7 @@ Jump_15_4f98:
 	ret
 Jump_15_4f99:
 	ld hl, wMessageTextMarks
+ENDC
 	ld de, wScreen2TileRow1Col1
 	ld c, $03
 Jump_15_4fa1:
@@ -562,6 +741,47 @@ MessageEntryUpdate:
 	ldh [hSFX1Request], a
 	ld c, $00
 	ld b, c
+IF DEF(_JP) || DEF(_JP1)
+	call MessageEntryMoveTextCursor
+	jp Jump_15_50db
+Jump_15_5015:
+	ldh a, [hJoypadPressed]
+	bit 2, a
+	jr z, VJp_15_5101
+	ld a, [wMessageEntryCharset]
+	inc a
+	and $03
+	ld [wMessageEntryCharset], a
+	call MessageEntrySetCharset
+	ld c, $01
+	ld b, $00
+	call MessageEntryGetKey
+	cp $ff
+	jr z, Jump_15_504b
+	ld a, $47
+	ldh [hSFX1Request], a
+	jp Jump_15_50db
+VJp_15_5101:
+	bit 3, a
+	jr z, VJp_15_5127
+	ld a, $04
+	ld [wMessageEntryKeyRow], a
+	ld a, $11
+	ld [wMessageEntryKeyCol], a
+	call MessageEntryGetKey
+	ld a, [wChallengeOpenLevels4]
+	and $a0
+	ret z
+	call MessageEntryStoreText
+	ld hl, hGameSubState
+	inc [hl]
+	ld a, $01
+	ld [wMelodyPlaying], a
+	jp Jump_15_50db
+VJp_15_5127:
+	ld b, $00
+	ld a, [wMessageEntryInput]
+ELSE
 	call MessageEntryMoveTextCursor
 	jp Jump_15_50db
 Jump_15_5015:
@@ -584,6 +804,7 @@ Jump_15_5015:
 Jump_15_5039:
 	ld b, $00
 	ld a, [wMessageEntryInput]
+ENDC
 	and $30
 	jr z, Jump_15_506b
 	and $10
@@ -789,7 +1010,22 @@ MessageEntryBottomKeys:
 	INCBIN "data/bank_15_51c9.bin", $0, $14
 
 MessageEntryKeyFlags:
-	INCBIN "data/bank_15_51c9.bin", $14, $94
+	INCBIN "data/bank_15_51c9.bin", $14, $41
+IF DEF(_JP) || DEF(_JP1)
+	db $01
+ELSE
+	INCBIN "data/bank_15_51c9.bin", $55, $1
+ENDC
+	INCBIN "data/bank_15_51c9.bin", $56, $1b
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_15_51c9.bin", $71, $3
+ENDC
+	INCBIN "data/bank_15_51c9.bin", $74, $1c
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $01
+ENDC
+	INCBIN "data/bank_15_51c9.bin", $90, $18
 	ds 82, $00
 	db $30, $30, $40, $40, $10, $10, $20, $20, $00, $00, $00, $00, $00, $80, $85, $81
 	db $81, $81, $81, $81, $00, $82, $83, $84, $84, $00
@@ -844,6 +1080,28 @@ Data_15_532e:
 	db $01, $02, $04, $08
 
 MessageEntryPressKey:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wMessageEntryKeyFlags]
+	bit 7, a
+	jp nz, VJp_15_5511
+	and $70
+	jp z, Jump_15_53b2
+	swap a
+	dec a
+	ld c, a
+	ld b, $00
+	ld hl, $541c
+	add hl, bc
+	ld a, [hl]
+	ld e, a
+	ld a, [wMessageEntryTextLine]
+	and a
+	ld a, [wMessageEntryTextCol]
+	jr nz, Jump_15_535f
+	and a
+	jr nz, Jump_15_535f
+Jump_15_5357:
+ELSE
 	ld a, [wMessageEntryKeyFlags]
 	bit 7, a
 	jp nz, Jump_15_5429
@@ -866,6 +1124,7 @@ MessageEntryPressKey:
 Jump_15_5357:
 	xor a
 	ldh [hSFX1Request], a
+ENDC
 	ld a, $30
 	ldh [hSFX2Request], a
 	ret
@@ -899,6 +1158,13 @@ Jump_15_536d:
 	add hl, bc
 	ld a, [hl]
 	ld c, a
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $52cb
+	add hl, bc
+	ld a, [hl]
+	and e
+	jr nz, Jump_15_53a4
+ELSE
 	ld hl, MessageEntryKeyFlags
 	add hl, bc
 	ld a, [hl]
@@ -906,6 +1172,7 @@ Jump_15_536d:
 	jr nz, Jump_15_53a4
 	xor a
 	ldh [hSFX1Request], a
+ENDC
 	ld a, $30
 	ldh [hSFX2Request], a
 	jr Jump_15_53fa
@@ -967,6 +1234,25 @@ Jump_15_53fa:
 	jr nz, Jump_15_5420
 Jump_15_5409:
 	ld a, $12
+IF DEF(_JP) || DEF(_JP1)
+	ld [wMessageEntryTextCol], a
+	ld a, $01
+	ld [wMessageEntryTextFull], a
+	ld a, $11
+	ld [wMessageEntryKeyCol], a
+	ld a, $04
+	ld [wMessageEntryKeyRow], a
+	jp MessageEntryGetKey
+Jump_15_5420:
+	inc a
+	ld [wMessageEntryTextLine], a
+	xor a
+Jump_15_5425:
+	ld [wMessageEntryTextCol], a
+	ret
+VJp_15_5511:
+	INCBIN "data/{VDATA}/bank_15_5511.bin"
+ELSE
 	ld [wMessageEntryTextCol], a
 	ld a, $01
 	ld [wMessageEntryTextFull], a
@@ -1005,6 +1291,7 @@ Jump_15_544b:
 	ld a, [wMessageEntryTextLine]
 	and a
 	ld a, [wMessageEntryTextCol]
+ENDC
 	jr nz, Jump_15_5457
 	and a
 	jr z, Jump_15_5468
@@ -1125,6 +1412,9 @@ Jump_15_550c:
 Jump_15_5514:
 	ld a, $3d
 	ldh [hSFX2Request], a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_15_5600.bin"
+ELSE
 	ld a, [wPopupContext]
 	rst $00
 JumpTable_15_551c:
@@ -1147,6 +1437,7 @@ Jump_15_5530:
 	rst $10
 	dwb StoreAlbumMessage
 	ld a, [wPopupReturnState]
+ENDC
 	ldh [hGameState], a
 	ld a, [wAlbumPage]
 	cp $05
@@ -1227,11 +1518,28 @@ Jump_15_55a0:
 	ldh [hGameSubState], a
 	ret
 Jump_15_55b3:
+IF DEF(_JP) || DEF(_JP1)
+	ldh a, [hJoypadPressed]
+	bit 1, a
+	jr z, VJp_15_56b1
+	xor a
+	ldh [hSFX2Request], a
+	ld a, $63
+	ldh [hSFX1Request], a
+	ld a, [wPopupReturnState]
+	ldh [hGameState], a
+	jr VJp_15_56b4
+VJp_15_56b1:
+	call MessageEntrySaveMemo
+VJp_15_56b4:
+	ld a, $15
+ELSE
 	call MessageEntrySaveMemo
 	ldh a, [hJoypadPressed]
 	bit 1, a
 	ret nz
 	ld a, $09
+ENDC
 	ldh [hGameSubState], a
 	ret
 Jump_15_55c0:
@@ -1253,6 +1561,36 @@ Jump_15_55c8:
 	dec c
 	jr nz, Jump_15_55c5
 	xor a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wMessageEntryTextLine], a
+	ld [wMessageEntryTextCol], a
+	ld [wMessageEntryTextFull], a
+	ld [wSubMenuTimer], a
+	ld a, $01
+	ld [wBGMapHDMARequest], a
+	ld a, $80
+	ld [wBGMapHDMASrc], a
+	ld a, $d4
+	ld [wBGMapHDMASrcHi], a
+	ld a, $c0
+	ld [wBGAttrHDMASrc], a
+	ld a, $d6
+	ld [wBGAttrHDMASrcHi], a
+	ld a, $49
+	ldh [hSFX3Request], a
+	ret
+	call MessageEntryReadJoypad
+	ld a, $15
+	call UpdateSoundSequencePlayback
+	ld a, [wMelodyPlaying]
+	and a
+	jr nz, VJp_15_570e
+	ldh a, [hGameSubState]
+	dec a
+	ldh [hGameSubState], a
+VJp_15_570e:
+	jp Jump_15_50db
+ELSE
 	ld [wMessageEntryTextLine], a
 	ld [wMessageEntryTextCol], a
 	ld [wMessageEntryTextFull], a
@@ -1270,11 +1608,15 @@ Jump_15_55c8:
 	ld a, $24
 	ldh [hSFX2Request], a
 	ret
+ENDC
 Jump_15_5602:
 	xor a
 	ld [wPrinterErrorCode], a
 	xor a
 	ld [wPrintPagesLeft], a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_15_5719.bin"
+ELSE
 	jp PrintNextPage
 
 PrintNextPage:
@@ -1297,11 +1639,21 @@ Jump_15_5628:
 	and a
 	jr nz, Jump_15_5638
 	ld a, [wPopupReturnState]
+ENDC
 	ldh [hGameState], a
 	ld a, $01
 	ldh [hGameSubState], a
 	ret
 Jump_15_5638:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $08
+	ldh [hGameSubState], a
+	jp PrintCheckCancel
+	ld a, [wPrintPagesLeft]
+	and a
+	jr nz, Jump_15_564f
+	ld a, [wPopupReturnState]
+ELSE
 	ld a, $07
 	ldh [hGameSubState], a
 	jp PrintCheckCancel
@@ -1310,11 +1662,28 @@ Jump_15_563f:
 	and a
 	jr nz, Jump_15_564f
 	ld a, [wPopupReturnState]
+ENDC
 	ldh [hGameState], a
 	ld a, $03
 	ldh [hGameSubState], a
 	ret
 Jump_15_564f:
+IF DEF(_JP) || DEF(_JP1)
+	jp Jump_15_5638
+	ld a, [wPopupSkipPrintFlag]
+	and a
+	jr z, Jump_15_5676
+	ld a, [wAlbumPage]
+	cp $05
+	jr nz, VJp_15_5778
+	ld a, [wPopupReturnState]
+	ldh [hGameState], a
+	ld a, [wPopupReturnSubState]
+	ldh [hGameSubState], a
+	ret
+VJp_15_5778:
+	ld a, [wPopupReturnState]
+ELSE
 	jp Jump_15_5638
 Jump_15_5652:
 	ld a, [wPopupSkipPrintFlag]
@@ -1330,6 +1699,7 @@ Jump_15_5652:
 	ret
 Jump_15_5668:
 	ld a, [wPopupReturnState]
+ENDC
 	ldh [hGameState], a
 	ld a, $09
 	ldh [hGameSubState], a
@@ -1343,6 +1713,24 @@ Jump_15_5676:
 	cp $01
 	jr nz, Jump_15_5686
 Jump_15_5680:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wPrintLastPageBands]
+	ld [wPrintBandCount], a
+Jump_15_5686:
+	call PrintLoadNextPage
+	jp Jump_15_5638
+Jump_15_568c:
+	ld a, [wAlbumPage]
+	cp $05
+	jr nz, VJp_15_57ae
+	ld a, [wPopupReturnState]
+	ldh [hGameState], a
+	ld a, [wPopupReturnSubState]
+	ldh [hGameSubState], a
+	ret
+VJp_15_57ae:
+	ld a, [wPopupReturnState]
+ELSE
 	ld a, [wPrintLastPageBands]
 	ld [wPrintBandCount], a
 Jump_15_5686:
@@ -1359,6 +1747,7 @@ Jump_15_568c:
 	ret
 Jump_15_569c:
 	ld a, [wPopupReturnState]
+ENDC
 	ldh [hGameState], a
 	ld a, $01
 	ldh [hGameSubState], a
@@ -1372,6 +1761,27 @@ Jump_15_56a6:
 	ld a, $09
 	ldh [hGameSubState], a
 	xor a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wPopupSkipPrintFlag], a
+	ret
+Jump_15_56ba:
+	jp Jump_15_5638
+	ld a, [wPrintPagesLeft]
+	and a
+	jr nz, VJp_15_57e8
+	ld a, [wPopupReturnState]
+	ldh [hGameState], a
+	ld a, $15
+	ldh [hGameSubState], a
+	xor a
+	ld [wPopupSkipPrintFlag], a
+	ld a, $7d
+	ld [wMusicRequest], a
+	ret
+VJp_15_57e8:
+	jp Jump_15_5638
+	ld a, [wPopupReturnState]
+ELSE
 	ld [wPopupSkipPrintFlag], a
 	ret
 Jump_15_56ba:
@@ -1391,6 +1801,7 @@ Jump_15_56d2:
 	jp Jump_15_5638
 Jump_15_56d5:
 	ld a, [wPopupReturnState]
+ENDC
 	ldh [hGameState], a
 	ld a, $01
 	ldh [hGameSubState], a
@@ -1513,6 +1924,25 @@ PrintLoadNextPage:
 	ld de, wObjectState
 	ld bc, $0800
 	ld a, $15
+IF DEF(_JP) || DEF(_JP1)
+	call CopyBytesFromBank
+	ld a, $00
+	ldh [$ff70], a
+	ld a, l
+	ld [wPrintTilesPtr], a
+	ld a, h
+	ld [wPrintTilesPtrHi], a
+	ret
+Jump_15_57cf:
+	ld a, $00
+	ld [$cb03], a
+	call PrinterSetErrorCode
+	ld a, $0d
+	ld [wPrintNextSubState], a
+	ld hl, wScreenCounter
+	inc [hl]
+	ld a, $0c
+ELSE
 	call CopyBytesFromBank
 	ld a, $00
 	ldh [rSVBK], a
@@ -1532,6 +1962,7 @@ ENDC
 	ld hl, wScreenCounter
 	inc [hl]
 	ld a, $0b
+ENDC
 	ldh [hGameSubState], a
 	ret
 
@@ -1566,7 +1997,11 @@ PrintStart:
 Jump_15_5826:
 	ld a, b
 	ld [wPrinterMargins], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $08
+ELSE
 	ld a, $07
+ENDC
 	ldh [hGameSubState], a
 	ret
 Jump_15_582f:
@@ -1578,6 +2013,27 @@ PrintSendInitPacket:
 	ld b, a
 	ld a, [wPrintPagesLeft]
 	sub b
+IF DEF(_JP) || DEF(_JP1)
+	ld [wScreenTimer], a
+	jr z, VJp_15_5961
+	call PrintCheckCancel
+	ld a, [wPrintCancelled]
+	and a
+	jr nz, Jump_15_5871
+VJp_15_5961:
+	call PrinterTrySendInit
+	cp $f0
+	jr z, Jump_15_5870
+	cp $ff
+	jr z, VJp_15_59ab
+	ld a, [$cb06]
+	cp $81
+	jr nz, VJp_15_59a6
+	ld a, [wScreenTimer]
+	and a
+	jr nz, Jump_15_5862
+	call PrintCheckCancel
+ELSE
 	ld [wScreenTimer], a
 	jr z, Jump_15_5848
 	call PrintCheckCancel
@@ -1599,6 +2055,7 @@ ENDC
 	and a
 	jr nz, Jump_15_5862
 	call PrintCheckCancel
+ENDC
 	ld a, [wPrintCancelled]
 	and a
 	jr nz, Jump_15_5871
@@ -1608,7 +2065,11 @@ Jump_15_5862:
 	ld [wPrintNextSubState], a
 	xor a
 	ld [wPrintWaitTimer], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $0c
+ELSE
 	ld a, $0b
+ENDC
 	ldh [hGameSubState], a
 Jump_15_5870:
 	ret
@@ -1616,6 +2077,27 @@ Jump_15_5871:
 	ld a, [wPrintCommandSent]
 	and a
 	jr z, Jump_15_587c
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $14
+	ldh [hGameSubState], a
+	ret
+Jump_15_587c:
+	ld a, $3c
+	ld [wScreenTimer2], a
+	ld a, $13
+	ldh [hGameSubState], a
+	ret
+VJp_15_59a6:
+	ld a, $01
+	ld [wPrinterErrorCode], a
+VJp_15_59ab:
+	ld a, $0d
+	ldh [hGameSubState], a
+	ld hl, wScreenCounter
+	inc [hl]
+	ret
+	call PrintCheckCancel
+ELSE
 	ld a, $13
 	ldh [hGameSubState], a
 	ret
@@ -1642,6 +2124,7 @@ Jump_15_5886:
 
 PrintSendImageData:
 	call PrintCheckCancel
+ENDC
 	ld a, [wPrintCancelled]
 	and a
 	jr nz, Jump_15_58d6
@@ -1678,6 +2161,18 @@ Jump_15_58d6:
 	ld a, [wPrintCommandSent]
 	and a
 	jr z, Jump_15_58e1
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $14
+	ldh [hGameSubState], a
+	ret
+Jump_15_58e1:
+	ld a, $3c
+	ld [wScreenTimer2], a
+	ld a, $13
+	ldh [hGameSubState], a
+	ret
+	call PrintCheckCancel
+ELSE
 	ld a, $13
 	ldh [hGameSubState], a
 	ret
@@ -1690,6 +2185,7 @@ Jump_15_58e1:
 
 PrintSendPrintPacket:
 	call PrintCheckCancel
+ENDC
 	ld a, [wPrintCancelled]
 	and a
 	jr nz, Jump_15_5939
@@ -1720,6 +2216,22 @@ Jump_15_590f:
 	ld [wPrinterPollTimer], a
 	xor a
 	ld [wPrintWaitTimer], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $0c
+	ldh [hGameSubState], a
+	ld a, $0b
+	ld [wPrintNextSubState], a
+Jump_15_5938:
+	ret
+Jump_15_5939:
+	ld a, $10
+	ldh [hGameSubState], a
+	ret
+	call PrintDrawStatusSprites
+	ld a, [$cb05]
+	cp $ff
+	jp z, Jump_15_57cf
+ELSE
 	ld a, $0b
 	ldh [hGameSubState], a
 	ld a, $0a
@@ -1735,6 +2247,7 @@ Jump_15_593e:
 	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
+ENDC
 	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_595c
@@ -1755,6 +2268,24 @@ Jump_15_595c:
 	ld a, $03
 	ld [wPrinterMargins], a
 	ld [wPrintWaitTimer], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $16
+	ldh [hGameSubState], a
+	ld a, $17
+	ld [wPrintNextSubState], a
+Jump_15_597c:
+	ret
+Jump_15_597d:
+	ld a, $0d
+	ldh [hGameSubState], a
+	ld hl, wScreenCounter
+	inc [hl]
+	ret
+	call PrintDrawStatusSprites
+	ld a, [$cb05]
+	cp $ff
+	jp z, Jump_15_57cf
+ELSE
 	ld a, $15
 	ldh [hGameSubState], a
 	ld a, $16
@@ -1772,6 +2303,7 @@ Jump_15_5986:
 	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
+ENDC
 	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_59a9
@@ -1789,6 +2321,21 @@ Jump_15_59a9:
 	ld hl, wPrinterBandTiles
 	ld a, [wPrintBand]
 	ld a, $00
+IF DEF(_JP) || DEF(_JP1)
+	call PrinterTrySendImageData
+	cp $ff
+	jp z, Jump_15_57cf
+	cp $f0
+	ret z
+	xor a
+	ld [wScreenFlag], a
+	ld a, $15
+	ldh [hGameSubState], a
+Jump_15_59c9:
+	ret
+	call PrintDrawStatusSprites
+	ld a, [wScreenFlag]
+ELSE
 	call PrinterTrySendImageData
 	cp $ff
 	jp z, Jump_15_57cf
@@ -1803,6 +2350,7 @@ Jump_15_59c9:
 Jump_15_59ca:
 	call PrintDrawStatusSprites
 	ld a, [wScreenFlag]
+ENDC
 	and a
 	jr nz, Jump_15_5a05
 	ld a, [wPrinterStatus]
@@ -1836,9 +2384,15 @@ Jump_15_5a05:
 	ld [wPrinterPollTimer], a
 	xor a
 	ld [wPrintWaitTimer], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $16
+	ldh [hGameSubState], a
+	ld a, $18
+ELSE
 	ld a, $15
 	ldh [hGameSubState], a
 	ld a, $17
+ENDC
 	ld [wPrintNextSubState], a
 	xor a
 	ld [wPrintBand], a
@@ -1876,6 +2430,14 @@ Jump_15_5a42:
 	ld [wPrinterKeepAlive], a
 	ld [wPrinterState], a
 	ld [wPrintPagesLeft], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $0f
+	ldh [hGameSubState], a
+Jump_15_5a6b:
+	ret
+	call PrintDrawStatusSprites
+	ld a, [wScreenTimer2]
+ELSE
 	ld a, $0e
 	ldh [hGameSubState], a
 Jump_15_5a6b:
@@ -1883,6 +2445,7 @@ Jump_15_5a6b:
 Jump_15_5a6c:
 	call PrintDrawStatusSprites
 	ld a, [wScreenTimer2]
+ENDC
 	and a
 	jr nz, Jump_15_5a8f
 	xor a
@@ -1893,6 +2456,16 @@ Jump_15_5a6c:
 	ld [wPrintPagesLeft], a
 	ld [wPrinterBusy], a
 	ld [wPrinterReplyWait], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $0f
+	ldh [hGameSubState], a
+Jump_15_5a8f:
+	ret
+	call PrintDrawStatusSprites
+	ld a, [$cb05]
+	cp $ff
+	jp z, Jump_15_57cf
+ELSE
 	ld a, $0e
 	ldh [hGameSubState], a
 Jump_15_5a8f:
@@ -1902,6 +2475,7 @@ Jump_15_5a90:
 	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
+ENDC
 	ld a, [wPrinterBusy]
 	and a
 	jr z, Jump_15_5aa3
@@ -1914,6 +2488,17 @@ Jump_15_5aa3:
 	ret z
 	xor a
 	ld [wPrinterSheets], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wScreenFlag], a
+	ld a, $03
+	ld [$cb16], a
+	ld a, $11
+	ldh [hGameSubState], a
+Jump_15_5abe:
+	ret
+	call PrintDrawStatusSprites
+	ld a, [wScreenFlag]
+ELSE
 	ld [wScreenFlag], a
 	ld a, $03
 	ld [wPrinterMargins], a
@@ -1924,6 +2509,7 @@ Jump_15_5abe:
 Jump_15_5abf:
 	call PrintDrawStatusSprites
 	ld a, [wScreenFlag]
+ENDC
 	and a
 	jr nz, Jump_15_5af6
 	ld a, [wPrinterStatus]
@@ -1957,6 +2543,23 @@ Jump_15_5af6:
 	ld [wPrinterKeepAlive], a
 	ld [wPrinterState], a
 	ld [wPrintPagesLeft], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $0f
+	ldh [hGameSubState], a
+Jump_15_5b10:
+	ret
+	call PrintCheckCancel
+	ld a, [wPrintCancelled]
+	and a
+	jr nz, Jump_15_5b6c
+	ld a, [$cb05]
+	cp $ff
+	jp z, Jump_15_57cf
+	bit 3, a
+	jp nz, Jump_15_5b6b
+	bit 1, a
+	jp nz, Jump_15_5b6b
+ELSE
 	ld a, $0e
 	ldh [hGameSubState], a
 Jump_15_5b10:
@@ -1974,6 +2577,7 @@ PrintWaitPageDone:
 	jp nz, Jump_15_5b6b
 	bit 1, a
 	jp nz, Jump_15_5b6b
+ENDC
 	ld a, [wPrintPagesLeft]
 	dec a
 	ld [wPrintPagesLeft], a
@@ -1994,6 +2598,20 @@ Jump_15_5b41:
 Jump_15_5b51:
 	ld a, b
 	and a
+IF DEF(_JP) || DEF(_JP1)
+	jr nz, VJp_15_5c8d
+	ld a, $6e
+	ldh [hSFX1Request], a
+	ld a, $3c
+	ld [wScreenTimer], a
+	ld a, $12
+	ldh [hGameSubState], a
+	ld a, $0f
+	ld [wPrintNextSubState], a
+	ret
+VJp_15_5c8d:
+	ld a, $0f
+ELSE
 	jr nz, Jump_15_5b63
 	ld a, $6e
 	ldh [hSFX1Request], a
@@ -2004,18 +2622,26 @@ Jump_15_5b51:
 	ret
 Jump_15_5b63:
 	ld a, $0e
+ENDC
 	ldh [hGameSubState], a
 	xor a
 	ld [wPrinterState], a
 Jump_15_5b6b:
 	ret
 Jump_15_5b6c:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $10
+	ldh [hGameSubState], a
+	ret
+	call PrintCheckCancel
+ELSE
 	ld a, $0f
 	ldh [hGameSubState], a
 	ret
 
 PrintWaitFrames:
 	call PrintCheckCancel
+ENDC
 	ld a, [wPrintCancelled]
 	and a
 	jr nz, Jump_15_5b8b
@@ -2034,6 +2660,14 @@ Jump_15_5b8b:
 	ld a, [wPrintCommandSent]
 	and a
 	jr z, Jump_15_5b96
+IF DEF(_JP) || DEF(_JP1)
+	db $3e, $14, $e0, $b6, $c9
+Jump_15_5b96:
+	db $3e, $3c, $ea, $21, $c4, $3e, $13, $e0, $b6, $c9, $50, $48, $d8, $0e, $50, $50
+	db $da, $0e, $50, $58, $dc, $0e, $50, $60, $de, $0e, $50, $68, $fe, $0e, $ff
+PrintDrawStatusSprites:
+	db $fa, $21, $c4, $a7, $28, $04, $3d, $ea, $21, $c4, $11, $ca, $5c
+ELSE
 	ld a, $13
 	ldh [hGameSubState], a
 	ret
@@ -2055,6 +2689,7 @@ PrintDrawStatusSprites:
 	ld [wScreenTimer2], a
 Jump_15_5bbf:
 	ld de, Data_15_5ba0
+ENDC
 	ld hl, wShadowOAM
 Jump_15_5bc5:
 	ld a, [de]
@@ -2073,8 +2708,15 @@ Jump_15_5bc5:
 	inc de
 	jr Jump_15_5bc5
 Data_15_5bd6:
-	db $50, $3e, $e0, $0e, $50, $46, $e2, $0e, $50, $4e, $e4, $0e, $50, $56, $e6, $0e
-	db $53, $5e, $e8, $0e, $53, $66, $ea, $0e, $ff
+	db $50
+IF DEF(_JP) || DEF(_JP1)
+	db $40, $e0, $0e, $50, $48, $e2, $0e, $50, $50, $e4, $0e, $50, $58, $e6, $0e, $50
+	db $60, $e8, $0e, $50, $68
+ELSE
+	db $3e, $e0, $0e, $50, $46, $e2, $0e, $50, $4e, $e4, $0e, $50, $56, $e6, $0e, $53
+	db $5e, $e8, $0e, $53, $66
+ENDC
+	db $ea, $0e, $ff
 
 PrintCheckCancel:
 	ld a, [wMusicRequest]
@@ -2156,6 +2798,9 @@ Data_15_5cab:
 	db $50, $40, $ec, $0e, $50, $48, $ee, $0e, $50, $50, $f0, $0e, $50, $58, $f2, $0e
 	db $50, $60, $f4, $0e, $50, $68, $fc, $0e, $ff
 Data_15_5cc4:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_15_5dee.bin"
+ELSE
 	dw Data_15_5c60
 	dw Data_15_5c79
 	dw Data_15_5c92
@@ -2174,6 +2819,7 @@ Jump_15_5cd6:
 	jr z, Jump_15_5ce9
 	dec a
 	ld [wScreenCounter], a
+ENDC
 	ld a, $ff
 	ld [wMusicRequest], a
 	ld a, $30
@@ -2181,9 +2827,15 @@ Jump_15_5cd6:
 Jump_15_5ce9:
 	ld a, [wPrinterErrorCode]
 	sla a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $ee
+	ld l, a
+	ld a, $5d
+ELSE
 	add a, LOW(Data_15_5cc4)
 	ld l, a
 	ld a, HIGH(Data_15_5cc4)
+ENDC
 	adc a, $00
 	ld h, a
 	ld e, [hl]
@@ -2208,6 +2860,16 @@ CopyOAMListUntilFF:
 	inc de
 	jr CopyOAMListUntilFF
 Jump_15_5d0d:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wScreenTimer]
+	and a
+	jr z, VJp_15_5e4f
+	dec a
+	ld [wScreenTimer], a
+	ret
+VJp_15_5e4f:
+	ld a, [wPrintNextSubState]
+ELSE
 	ld a, [wScreenTimer]
 	and a
 	jr z, Jump_15_5d18
@@ -2216,6 +2878,7 @@ Jump_15_5d0d:
 	ret
 Jump_15_5d18:
 	ld a, $0e
+ENDC
 	ldh [hGameSubState], a
 	xor a
 	ld [wPrinterState], a
@@ -3411,6 +4074,42 @@ Jump_15_6868:
 	jr nz, Jump_15_6884
 	ldh a, [hJoypadPressed]
 	and $f5
+IF DEF(_JP) || DEF(_JP1)
+	jp z, MysteryRoomDrawCursor
+	and $01
+	jr nz, VJp_15_69b5
+	call RumbleShort
+VJp_15_69b5:
+	ld a, $30
+	ldh [hSFX2Request], a
+	jp MysteryRoomDrawCursor
+Jump_15_6884:
+	ldh a, [hJoypadPressed]
+	bit 0, a
+	jr z, VJp_15_69cb
+	call PlaySelectSound
+	call MysteryRoomNextSubState
+	jp MysteryRoomDrawCursor
+VJp_15_69cb:
+	bit 2, a
+	jr z, Jump_15_68d6
+	ld a, [wMysteryRoomCursor]
+	ldh [hTemp0], a
+Jump_15_689c:
+	ld a, [wMysteryRoomCursor]
+	inc a
+	and $07
+	ld [wMysteryRoomCursor], a
+	ld c, a
+	ld b, $00
+	ld hl, $6815
+	add hl, bc
+	ld a, [hl]
+	ld [wMysteryRoomItem], a
+	add a, $1d
+	ld e, a
+	ld a, $69
+ELSE
 	jp z, MysteryRoomDrawCursor
 	and $01
 	jr nz, Jump_15_687d
@@ -3445,6 +4144,7 @@ Jump_15_689c:
 	add a, LOW(Data_15_67e5)
 	ld e, a
 	ld a, HIGH(Data_15_67e5)
+ENDC
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -3488,10 +4188,17 @@ Jump_15_68f2:
 Jump_15_6901:
 	ld a, [hl]
 	cp $ff
+IF DEF(_JP) || DEF(_JP1)
+	jp z, MysteryRoomDrawCursor
+	add a, $1d
+	ld e, a
+	ld a, $69
+ELSE
 	jp z, MysteryRoomDrawCursor
 	add a, LOW(Data_15_67e5)
 	ld e, a
 	ld a, HIGH(Data_15_67e5)
+ENDC
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -3601,10 +4308,15 @@ Data_15_6a3c:
 	db $ff, $7f, $b5, $56, $4a, $29, $00, $00, $ff, $7f, $b5, $56, $4a, $29, $00, $00
 	db $ff, $7f, $b5, $56, $4a, $29, $00, $00
 Data_15_6a74:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_15_6bac.bin"
+ELSE
 	db $ff, $7f, $ba, $3e, $94, $10, $00, $00, $ff, $7f, $16, $6f, $69, $5d, $00, $00
 	db $ff, $7f, $1a, $03, $94, $10, $00, $00, $ff, $7f, $16, $6f, $94, $10, $00, $00
 	db $69, $5d, $16, $6f, $94, $10, $00, $00, $ff, $7f, $16, $6f, $aa, $04, $00, $00
-	db $ff, $7f, $ba, $3e, $f5, $01, $00, $00
+	db $ff, $7f, $ba, $3e, $f5, $01
+ENDC
+	db $00, $00
 Data_15_6aac:
 	db $00, $00, $14, $00, $ff, $01, $ff, $07, $00, $00, $14, $00, $3b, $01, $ff, $07
 	db $ff, $07, $ff, $01, $14, $00, $00, $00, $ff, $07, $ff, $01, $14, $00, $00, $00
@@ -3728,16 +4440,40 @@ Data_15_6bd5:
 	dwb Data_22_5f80
 	dwb Data_22_6e80
 Data_15_6be4:
-	db $d0, $0b, $40, $0e, $b0, $09, $00, $0f, $30, $0d
+	db $d0, $0b, $40, $0e
+IF DEF(_JP) || DEF(_JP1)
+	db $90, $0a, $00, $0f, $60, $0a
+Jump_15_6bee:
+	db $3e, $01, $ea, $00, $c5, $fa, $f3, $c4
+ELSE
+	db $b0, $09, $00, $0f, $30, $0d
 Jump_15_6bee:
 	ld a, $01
 	ld [wPopupWindowVariant], a
 	ld a, [wMysteryRoomDesign]
+ENDC
 	ld c, a
 	sla a
 	add a, c
 	ld c, a
 	ld b, $00
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $6d0d
+	add hl, bc
+	ld e, [hl]
+	inc hl
+	ld d, [hl]
+	inc hl
+	ld a, [hl]
+	ld [wCopyBank], a
+	ld l, e
+	ld h, d
+	ld a, [wMysteryRoomDesign]
+	sla a
+	add a, $1c
+	ld e, a
+	ld a, $6d
+ELSE
 	ld hl, Data_15_6bd5
 	add hl, bc
 	ld e, [hl]
@@ -3753,6 +4489,7 @@ Jump_15_6bee:
 	add a, LOW(Data_15_6be4)
 	ld e, a
 	ld a, HIGH(Data_15_6be4)
+ENDC
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -3848,6 +4585,10 @@ Jump_15_6c9c:
 Data_15_6cc8:
 	dwb Data_34_4000
 	dwb Data_34_46e0
+IF DEF(_JP) || DEF(_JP1)
+	db $90, $4d, $34, $50, $55, $34, $e0, $5b, $34, $b0, $63, $34, $f0, $68, $34, $90
+	db $6f, $34, $e0, $06, $b0, $06, $c0, $07, $90, $06, $d0, $07, $40
+ELSE
 	dwb Data_34_4cf0
 	dwb Data_34_54b0
 	dwb Data_34_5b40
@@ -3855,7 +4596,9 @@ Data_15_6cc8:
 	dwb Data_34_6840
 	dwb Data_34_6ee0
 Data_15_6ce0:
-	db $e0, $06, $10, $06, $c0, $07, $90, $06, $d0, $07, $30, $05, $a0, $06, $80, $05
+	db $e0, $06, $10, $06, $c0, $07, $90, $06, $d0, $07, $30
+ENDC
+	db $05, $a0, $06, $80, $05
 Jump_15_6cf0:
 	ld a, $01
 	ld [wPopupWindowVariant], a
@@ -3865,6 +4608,23 @@ Jump_15_6cf0:
 	add a, c
 	ld c, a
 	ld b, $00
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $6e00
+	add hl, bc
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	ld a, [hl]
+	ld [wCopyBank], a
+	ld l, e
+	ld h, d
+	ld a, [wMysteryRoomDesign]
+	sla a
+	add a, $18
+	ld e, a
+	ld a, $6e
+ELSE
 	ld hl, Data_15_6cc8
 	add hl, bc
 	ld a, [hli]
@@ -3880,6 +4640,7 @@ Jump_15_6cf0:
 	add a, LOW(Data_15_6ce0)
 	ld e, a
 	ld a, HIGH(Data_15_6ce0)
+ENDC
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -3896,6 +4657,12 @@ Data_15_6d27:
 	dwb Data_3d_4e90
 	dwb Data_3d_4e90
 Data_15_6d33:
+IF DEF(_JP) || DEF(_JP1)
+	db $50, $56, $3d, $b0, $08, $c0, $07, $c0, $07, $c0, $07, $40, $04
+Jump_15_6d3b:
+	db $af, $ea, $00, $c5, $3e, $04, $ea, $f4, $c4, $3e, $15, $d7, $87, $5f, $07, $fa
+	db $f3, $c4
+ELSE
 	db $b0, $08, $20, $07, $20, $07, $20, $07
 Jump_15_6d3b:
 	xor a
@@ -3906,11 +4673,29 @@ Jump_15_6d3b:
 	rst $10
 	dwb LoadMysteryRoomMessage
 	ld a, [wMysteryRoomDesign]
+ENDC
 	ld c, a
 	sla a
 	add a, c
 	ld c, a
 	ld b, $00
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $6e5f
+	add hl, bc
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	ld a, [hl]
+	ld [wCopyBank], a
+	ld l, e
+	ld h, d
+	ld a, [wMysteryRoomDesign]
+	sla a
+	add a, $6e
+	ld e, a
+	ld a, $6e
+ELSE
 	ld hl, Data_15_6d27
 	add hl, bc
 	ld a, [hli]
@@ -3926,6 +4711,7 @@ Jump_15_6d3b:
 	add a, LOW(Data_15_6d33)
 	ld e, a
 	ld a, HIGH(Data_15_6d33)
+ENDC
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -3951,6 +4737,12 @@ Data_15_6d97:
 	dwb Data_36_4930
 	dwb Data_36_4f00
 	dwb Data_36_5620
+IF DEF(_JP) || DEF(_JP1)
+	db $c0, $5b, $36, $d0, $05, $20, $07, $a0, $05, $60, $08
+Jump_15_6dab:
+	db $af, $ea, $00, $c5, $3e, $06, $ea, $f4, $c4, $3e, $15, $d7, $87, $5f, $07, $fa
+	db $f3, $c4
+ELSE
 	dwb Data_36_5dc0
 Data_15_6da3:
 	db $d0, $05, $20, $07, $a0, $07, $60, $08
@@ -3963,11 +4755,29 @@ Jump_15_6dab:
 	rst $10
 	dwb LoadMysteryRoomMessage
 	ld a, [wMysteryRoomDesign]
+ENDC
 	ld c, a
 	sla a
 	add a, c
 	ld c, a
 	ld b, $00
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $6ed4
+	add hl, bc
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	ld a, [hl]
+	ld [wCopyBank], a
+	ld l, e
+	ld h, d
+	ld a, [wMysteryRoomDesign]
+	sla a
+	add a, $e0
+	ld e, a
+	ld a, $6e
+ELSE
 	ld hl, Data_15_6d97
 	add hl, bc
 	ld a, [hli]
@@ -3983,6 +4793,7 @@ Jump_15_6dab:
 	add a, LOW(Data_15_6da3)
 	ld e, a
 	ld a, HIGH(Data_15_6da3)
+ENDC
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -4017,6 +4828,14 @@ Jump_15_6e0a:
 	ld de, $8800
 	ld bc, $07e0
 	ld a, $15
+IF DEF(_JP) || DEF(_JP1)
+	db $c3
+	dw CopyBytesFromBank
+	db $00, $40, $38, $60, $45, $38, $d0, $4b, $38, $30, $50, $38, $50, $56, $38, $60
+	db $05, $70, $06, $60, $04, $20, $06, $f0, $07
+Jump_15_6e36:
+	db $fa, $f3, $c4
+ELSE
 	jp CopyBytesFromBank
 Data_15_6e1d:
 	dwb Data_38_4000
@@ -4028,11 +4847,29 @@ Data_15_6e2c:
 	db $20, $05, $30, $06, $80, $05, $e0, $05, $20, $06
 Jump_15_6e36:
 	ld a, [wMysteryRoomDesign]
+ENDC
 	ld c, a
 	sla a
 	add a, c
 	ld c, a
 	ld b, $00
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $6f5a
+	add hl, bc
+	ld e, [hl]
+	inc hl
+	ld d, [hl]
+	inc hl
+	ld a, [hl]
+	ld [wCopyBank], a
+	ld l, e
+	ld h, d
+	ld a, [wMysteryRoomDesign]
+	sla a
+	add a, $69
+	ld e, a
+	ld a, $6f
+ELSE
 	ld hl, Data_15_6e1d
 	add hl, bc
 	ld e, [hl]
@@ -4048,6 +4885,7 @@ Jump_15_6e36:
 	add a, LOW(Data_15_6e2c)
 	ld e, a
 	ld a, HIGH(Data_15_6e2c)
+ENDC
 	adc a, $00
 	ld d, a
 	ld a, [de]
@@ -4057,6 +4895,21 @@ Jump_15_6e36:
 	ld b, a
 	ld de, $8800
 	ld a, $15
+IF DEF(_JP) || DEF(_JP1)
+	db $c3
+	dw CopyBytesFromBank
+Jump_15_6e68:
+	db $c9
+Jump_15_6e69:
+	db $3e, $3d, $ea, $29, $c4, $21, $90, $5a, $11, $00, $88, $01, $90, $0d, $3e, $15
+	db $c3
+	dw CopyBytesFromBank
+MysteryRoomBuildItemTilemap:
+	db $fa, $14, $c5, $c7, $d7, $6f, $ce, $72, $27, $73, $77, $73, $c5, $73, $14, $74
+	db $8f, $74, $d1, $74
+Data_15_6e90:
+	db $80, $56
+ELSE
 	jp CopyBytesFromBank
 Jump_15_6e68:
 	ret
@@ -4083,6 +4936,7 @@ JumpTable_15_6e80:
 	dw Jump_15_7390
 Data_15_6e90:
 	dw Jump_15_5680
+ENDC
 	dw Data_3b_5950
 	dw Data_3b_5c20
 	dw Data_3b_5ef0
@@ -4145,7 +4999,11 @@ Jump_15_6ec5:
 Jump_15_6f03:
 	sub $e7
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $e3
+ELSE
 	add a, $e0
+ENDC
 	sla a
 	rl b
 	sla a
@@ -4493,11 +5351,35 @@ Jump_15_7158:
 Data_15_7178:
 	dwb Data_3a_6070
 	dwb Data_39_4000
+IF DEF(_JP) || DEF(_JP1)
+	db $d0, $65, $3b
+ELSE
 	dwb Data_0f_6da0
+ENDC
 	dwb Data_39_4b40
 	dwb Data_39_61c0
 Data_15_7187:
-	db $85, $01, $84, $02, $85, $03, $88, $04, $83, $04
+	db $85, $01, $84, $02
+IF DEF(_JP) || DEF(_JP1)
+	adc a, c
+	inc b
+	adc a, b
+	inc b
+	add a, h
+	inc bc
+	ld a, [wMysteryRoomDesign]
+	sla a
+	ld c, a
+	ld b, $00
+	ld hl, $72c4
+	add hl, bc
+	ld a, [hli]
+	ld [wPrintPageCount], a
+	ld a, [hl]
+	ld [wPrintLastPageBands], a
+	ld a, [wMysteryRoomDesign]
+ELSE
+	db $85, $03, $88, $04, $83, $04
 
 LoadItem1FirstPage:
 	ld a, [wMysteryRoomDesign]
@@ -4511,6 +5393,7 @@ LoadItem1FirstPage:
 	ld a, [hl]
 	ld [wPrintLastPageBands], a
 	ld a, [wMysteryRoomDesign]
+ENDC
 	ld c, a
 	sla a
 	add a, c
@@ -4540,6 +5423,9 @@ Data_15_71ce:
 	dw Data_3f_45a0
 	dw Data_3f_4870
 	dw Data_3f_4b40
+IF DEF(_JP) || DEF(_JP1)
+	db $90, $64
+ENDC
 	dw Data_3f_4e10
 	dw Data_3f_50e0
 	dw Data_3f_53b0
@@ -4602,6 +5488,14 @@ Jump_15_7238:
 	add a, c
 	ld c, a
 	ld b, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $21, $59, $73, $09, $2a, $5f, $2a, $57, $7e, $ea, $29, $c4, $6b, $62, $3e, $15
+	db $c3
+	dw ExpandScreenTilemap
+Data_15_726e:
+	db $60, $67, $3f, $30, $6a, $3f, $00, $6d, $3f, $d0, $6f, $3f, $a0, $72, $3f, $70
+	db $75, $3f, $40, $78, $3f, $10, $7b, $3f
+ELSE
 	ld hl, Data_15_721a
 	add hl, bc
 	ld a, [hli]
@@ -4623,6 +5517,7 @@ Data_15_726e:
 	dwb Data_3f_72a0
 	dwb Data_3f_7570
 	dwb Data_3f_7840
+ENDC
 Jump_15_7286:
 	ld a, $01
 	ld [wPrintPageCount], a
@@ -4658,9 +5553,35 @@ Data_15_72bc:
 	dwb Data_35_5200
 	dwb Data_35_57a0
 Data_15_72c8:
+IF DEF(_JP) || DEF(_JP1)
+	db $80, $68, $35
+ENDC
 	db $04, $03, $82, $09, $82, $09, $06, $09
 
 LoadItem5FirstPage:
+IF DEF(_JP) || DEF(_JP1)
+	add a, d
+	add hl, bc
+	ld a, [wMysteryRoomDesign]
+	sla a
+	ld c, a
+	ld b, $00
+	ld hl, $740a
+	add hl, bc
+	ld a, [hli]
+	ld [wPrintPageCount], a
+	ld a, [hl]
+	ld [wPrintLastPageBands], a
+	ld a, $40
+	ld [wBGAttrHDMASrc], a
+	ld a, $d2
+	ld [wBGAttrHDMASrcHi], a
+	ld a, $00
+	ld [wBGMapHDMASrc], a
+	ld a, $d0
+	ld [wBGMapHDMASrcHi], a
+	ld a, [wMysteryRoomDesign]
+ELSE
 	ld a, [wMysteryRoomDesign]
 	sla a
 	ld c, a
@@ -4680,11 +5601,33 @@ LoadItem5FirstPage:
 	ld a, $d0
 	ld [wBGMapHDMASrcHi], a
 	ld a, [wMysteryRoomDesign]
+ENDC
 	ld c, a
 	sla a
 	add a, c
 	ld c, a
 	ld b, $00
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $73fb
+	add hl, bc
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	ld a, [hl]
+	ld [wCopyBank], a
+	ld [wPrintTilemapBank], a
+	ld l, e
+	ld h, d
+	ld a, $15
+	call ExpandScreenTilemap
+	ld a, l
+	ld [wPrintTilemapPtr], a
+	ld a, h
+	ld [wPrintTilemapPtrHi], a
+	ret
+Data_15_7321:
+ELSE
 	ld hl, Data_15_72bc
 	add hl, bc
 	ld a, [hli]
@@ -4705,6 +5648,7 @@ LoadItem5FirstPage:
 	ret
 Data_15_7321:
 	dwb Data_39_6a30
+ENDC
 	dwb Data_39_6d00
 	dwb Data_39_6fd0
 	dwb Data_39_72a0
@@ -4754,7 +5698,11 @@ Data_15_7384:
 	dwb Data_37_5c20
 	dwb Data_37_5ef0
 	dwb Data_37_61c0
+IF DEF(_JP) || DEF(_JP1)
+	db $90, $64, $37
+ELSE
 	dwb Data_37_6490
+ENDC
 Jump_15_7390:
 	ld a, $01
 	ld [wPrintPageCount], a
@@ -4856,6 +5804,16 @@ Jump_15_742e:
 	ld h, d
 	ld de, $9800
 	ld b, $15
+IF DEF(_JP) || DEF(_JP1)
+	db $c3
+	dw CopyScreenTilemap
+Jump_15_744e:
+	db $c9
+Data_15_744f:
+	db $20, $68, $3d, $f0, $6a, $3d, $c0, $6d, $3d, $90, $70, $3d, $60, $73, $3d
+Jump_15_745b:
+	db $fa, $f3, $c4
+ELSE
 	jp CopyScreenTilemap
 Jump_15_744e:
 	ret
@@ -4866,6 +5824,7 @@ Data_15_744f:
 	dwb Data_3d_6770
 Jump_15_745b:
 	ld a, [wMysteryRoomDesign]
+ENDC
 	ld c, a
 	sla a
 	add a, c
@@ -5049,9 +6008,17 @@ Jump_15_7575:
 	ldh [hGameSubState], a
 	ret
 Data_15_7585:
-	db $ff, $0d
+	db $ff
+IF DEF(_JP) || DEF(_JP1)
+	db $0e
 Data_15_7587:
-	db $0c, $00
+	db $0d
+ELSE
+	db $0d
+Data_15_7587:
+	db $0c
+ENDC
+	db $00
 Jump_15_7589:
 	ldh a, [hJoypadPressed]
 	bit 0, a
@@ -5161,13 +6128,22 @@ Jump_15_7630:
 	ldh [hSFX1Request], a
 	ret
 Data_15_7640:
-	db $ff, $04
+	db $ff
+IF DEF(_JP) || DEF(_JP1)
+	db $05
+Data_15_7642:
+	db $04, $00
+Jump_15_7644:
+	db $f0, $8c, $cb, $47, $c2, $26, $76
+ELSE
+	db $04
 Data_15_7642:
 	db $03, $00
 Jump_15_7644:
 	ldh a, [hJoypadPressed]
 	bit 0, a
 	jp nz, Jump_15_74e2
+ENDC
 	and $30
 	ret z
 	and $10
@@ -5195,7 +6171,20 @@ Jump_15_7669:
 	ldh [hSFX1Request], a
 	ret
 Data_15_7679:
-	db $ff, $0f
+	db $ff
+IF DEF(_JP) || DEF(_JP1)
+	db $0e
+Data_15_767b:
+	dec c
+	nop
+Jump_15_767d:
+	ldh a, [hJoypadPressed]
+	bit 0, a
+	jp z, Jump_15_7689
+	ld a, $01
+	jp MysteryRoomOpenPopup
+ELSE
+	db $0f
 Data_15_767b:
 	db $0e, $00
 Jump_15_767d:
@@ -5204,6 +6193,7 @@ Jump_15_767d:
 	jp z, Jump_15_7689
 	ld a, $01
 	jp MysteryRoomOpenPopup
+ENDC
 Jump_15_7689:
 	and $30
 	ret z
@@ -5445,7 +6435,11 @@ Jump_15_77df:
 Jump_15_7822:
 	sub $e7
 	srl a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $e3
+ELSE
 	add a, $e0
+ENDC
 	sla a
 	rl b
 	sla a
@@ -5745,7 +6739,12 @@ Data_15_7a1c:
 	db $0c, $18, $06
 
 MelodyNoteChars:
-	db $0d, $0e, $0f, $10, $11, $0b, $0c, $cf
+	db $0d, $0e, $0f, $10, $11, $0b, $0c
+IF DEF(_JP) || DEF(_JP1)
+	db $df
+ELSE
+	db $cf
+ENDC
 Data_15_7a27:
 	db $82, $84, $86, $87, $89, $8b, $8d, $81
 
@@ -5806,6 +6805,74 @@ Jump_15_7a84:
 	ld a, c
 	cp $03
 	jr nz, Jump_15_7a84
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wMelodyCharIndex]
+	and a
+	jr z, Jump_15_7a50
+	jr VJp_15_7bf1
+Jump_15_7a97:
+	ld a, $60
+	add a, c
+	ld e, a
+	ld a, $7b
+	adc a, $00
+	ld d, a
+	ld a, [de]
+	ld [wMelodyNoteLength], a
+	inc hl
+	inc hl
+	ld a, [wMelodyCharIndex]
+	inc a
+	ld [wMelodyCharIndex], a
+VJp_15_7bf1:
+	ld de, $7b63
+	ld c, $00
+VJp_15_7bf6:
+	ld a, [de]
+	cp [hl]
+	jr z, VJp_15_7c0d
+	inc de
+	inc c
+	ld a, c
+	cp $08
+	jr nz, VJp_15_7bf6
+	ld a, [hl]
+	cp $e1
+	jp nz, Jump_15_7a4c
+	xor a
+	ld [wMelodyCharIndex], a
+	jr Jump_15_7a70
+VJp_15_7c0d:
+	ld a, $6b
+	add a, c
+	ld e, a
+	ld a, $7b
+	adc a, $00
+	ld d, a
+	ld a, [de]
+	cp $81
+	jr z, Jump_15_7b03
+	ldh [hSFX1Request], a
+	inc hl
+	ld de, $7b73
+	ld c, $00
+VJp_15_7c23:
+	ld a, [de]
+	cp [hl]
+	jr z, VJp_15_7c32
+	inc de
+	inc c
+	ld a, c
+	cp $06
+	jr nz, VJp_15_7c23
+	ld a, $80
+	jr Jump_15_7b03
+VJp_15_7c32:
+	ld a, $79
+	add a, c
+	ld e, a
+	ld a, $7b
+ELSE
 	ld a, [wMelodyCharIndex]
 	and a
 	jr z, Jump_15_7a50
@@ -5875,6 +6942,7 @@ Jump_15_7af5:
 	add a, c
 	ld e, a
 	ld a, HIGH(Data_15_7a35)
+ENDC
 	adc a, $00
 	ld d, a
 	ldh a, [hSFX1Request]
@@ -5952,8 +7020,12 @@ LoadCustomOpeningScreen:
 	ldh [hCameraY], a
 	ldh [hCameraYHi], a
 	rst $18
-	ds 1136, $00
+	ds 834, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 302, $00
 IF DEF(_US1) || DEF(_US2)
 ELSE
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+ENDC
 ENDC

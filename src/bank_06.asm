@@ -1346,8 +1346,15 @@ DrawPeachFloatSprite:
 	add hl, bc
 	ld a, [hl]
 	ldh [hTemp2], a
+IF DEF(_JP) || DEF(_JP1)
+	xor a
+	ldh [hTemp15], a
+	ld hl, $48d6
+	call DrawSpriteAt
+ELSE
 	ld hl, Data_06_48d6
 	call DrawSpriteAt
+ENDC
 	ret
 
 SpawnEnemyGroup:
@@ -1415,12 +1422,18 @@ Jump_06_4940:
 	jr nz, Jump_06_495d
 	ld a, $06
 	rst $10
+IF DEF(_JP) || DEF(_JP1)
+	db $96, $4e, $02, $18, $03
+Jump_06_495d:
+	db $cd, $79, $4a
+ELSE
 	dwb FarInitKoopaTroopa
 	jr Jump_06_4963
 Jump_06_495d:
 	ld a, $06
 	rst $10
 	dwb FarInitGoomba
+ENDC
 Jump_06_4963:
 	pop de
 	pop bc
@@ -1595,7 +1608,208 @@ Jump_06_4a66:
 	sla e
 	ld hl, Data_06_4a38
 	add hl, de
+IF DEF(_JP) || DEF(_JP1)
 	call DrawObjectSpritePair
+	ret
+	ld hl, wObjectXSpeed
+	add hl, bc
+	ld [hl], $f8
+	xor a
+	ld hl, wObjectSubState
+	add hl, bc
+	ld [hl], a
+	ld hl, wObjectFacing
+	add hl, bc
+	ld [hl], a
+	ld a, $02
+	ld hl, wObjectFloorProbe
+	add hl, bc
+	ld [hl], a
+	inc a
+	ld hl, wObjectHitbox
+	add hl, bc
+	ld [hl], a
+	ret
+	call CheckObjectsFrozen
+	jp c, VJp_06_4ab9
+	call DeleteObjectIfFallen
+	ld hl, wObjectYSpeed
+	add hl, bc
+	ld a, $01
+	add a, [hl]
+	cp $20
+	jp nc, VJp_06_4aaf
+	ld a, $20
+VJp_06_4aaf:
+	ld [hl], a
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
+	call VJp_06_4abd
+VJp_06_4ab9:
+	call VJp_06_4ac7
+	ret
+VJp_06_4abd:
+	ld hl, wObjectSubState
+	add hl, bc
+	ld a, [hl]
+	rst $00
+	pop de
+	ld c, d
+	ld a, [hl]
+	ld c, e
+VJp_06_4ac7:
+	ld hl, wObjectSubState
+	add hl, bc
+	ld a, [hl]
+	rst $00
+	sub a
+	ld c, e
+	xor a
+	ld c, e
+	call DeleteObjectIfBehind
+	jp c, VJp_06_4b7d
+	call CheckPlayerCollision
+	jr nc, VJp_06_4b34
+	ld e, a
+	ld a, [wStarTimer]
+	ld hl, wStarTimerHi
+	or [hl]
+	jr nz, VJp_06_4b23
+	ld a, e
+	cp $02
+	jr z, VJp_06_4b12
+	and a
+	jr z, VJp_06_4b12
+	call CheckStompAllowed
+	jr nc, VJp_06_4b12
+	ld hl, wObjectSubState
+	add hl, bc
+	inc [hl]
+	ld hl, wObjectDefeated
+	add hl, bc
+	ld [hl], $02
+	ld hl, wObjectXSpeed
+	add hl, bc
+	ld [hl], $00
+	ld hl, wObjectTimer2
+	add hl, bc
+	ld [hl], $20
+	call RequestStompBounce
+	call AwardStompPoints
+	jr VJp_06_4b2d
+VJp_06_4b12:
+	ldh a, [hFrameCounter]
+	srl a
+	jr nc, VJp_06_4b34
+	ld a, $06
+	rst $10
+	dwb HurtPlayer
+	call TurnObjectTowardPlayer
+	jr VJp_06_4b34
+VJp_06_4b23:
+	ld hl, wObjectState
+	add hl, bc
+	ld a, $03
+	ld [hl], a
+	call KickObject
+VJp_06_4b2d:
+	ld hl, wAlbumUnlocked2
+	set 1, [hl]
+	jr VJp_06_4b64
+VJp_06_4b34:
+	call CheckObjectBumpsObject
+	jr nc, VJp_06_4b42
+	ld hl, wObjectXSpeed
+	add hl, bc
+	ld a, [hl]
+	xor $ff
+	inc a
+	ld [hl], a
+VJp_06_4b42:
+	ld e, $00
+	ld hl, wObjectXSpeed
+	add hl, bc
+	ld a, [hl]
+	bit 7, a
+	jr nz, VJp_06_4b4f
+	ld e, $10
+VJp_06_4b4f:
+	ld a, e
+	ldh [hTemp12], a
+	ld a, $08
+	ldh [hTemp13], a
+	call CheckObjectPoint
+	jr nc, VJp_06_4b64
+	ld hl, wObjectXSpeed
+	add hl, bc
+	ld a, [hl]
+	xor $ff
+	inc a
+	ld [hl], a
+VJp_06_4b64:
+	call CheckObjectFloor
+	ld hl, wObjectTimer
+	add hl, bc
+	ld a, [hl]
+	dec a
+	ld [hl], a
+	bit 7, a
+	jr z, VJp_06_4b7d
+	ld [hl], $07
+	ld hl, wObjectAnimFrame
+	add hl, bc
+	ld a, [hl]
+	inc a
+	and $01
+	ld [hl], a
+VJp_06_4b7d:
+	ret
+	call CheckObjectFloor
+	ld hl, wObjectTimer2
+	add hl, bc
+	ld a, [hl]
+	and a
+	jr z, VJp_06_4b8b
+	dec [hl]
+	ret
+VJp_06_4b8b:
+	call DeleteObject
+	ret
+	inc [hl]
+	ld bc, $0136
+	ld [hl], $21
+	inc [hl]
+	ld hl, $7721
+	pop de
+	add hl, bc
+	ld a, [hl]
+	ld d, $00
+	ld e, a
+	sla e
+	sla e
+	ld hl, $4b8f
+	add hl, de
+	call DrawObjectSpritePair
+	ret
+	ld c, b
+	ld b, c
+	ld c, b
+	ld h, c
+	ld hl, wObjectYLo
+	add hl, bc
+	ld a, [hl]
+	push af
+	push hl
+	inc a
+	ld [hl], a
+	ld hl, $4bab
+	call DrawObjectSpritePair
+	pop hl
+	pop af
+	ld [hl], a
+ELSE
+	call DrawObjectSpritePair
+ENDC
 	ret
 
 LinkErrorScreenStrips:
@@ -2533,6 +2747,21 @@ RaiseLinkError:
 	ld [hli], a
 	ld a, $52
 	ld [hli], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wLinkMaster]
+	ld [hli], a
+	ld a, [wLinkErrorCode]
+	ld [hli], a
+	ld a, [wLinkErrorState]
+	ld [hli], a
+	ld a, [wLinkErrorPartnerInput]
+	ld [hli], a
+	ld a, [wLinkFrameCounter]
+	ld [hli], a
+	ldh a, [hJoypadHeld]
+	ld [hli], a
+	ld de, $da98
+ELSE
 	ld a, [wLinkMaster]
 	ld [hli], a
 	ld a, [wLinkErrorCode]
@@ -2588,6 +2817,7 @@ RaiseLinkError:
 	ld a, [de]
 	ld [hli], a
 	ld de, wLinkLocalBufferEnd
+ENDC
 	ld a, [de]
 	ld [hli], a
 	inc de
@@ -2608,7 +2838,53 @@ RaiseLinkError:
 	inc de
 	ld a, [de]
 	ld [hli], a
+IF DEF(_JP) || DEF(_JP1)
+	ld de, wLinkSendBufferEnd
+	ld a, [de]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	ld [hli], a
+	ld de, $db58
+	ld a, [de]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	ld [hli], a
+	inc de
+	ld a, [de]
+	ld [hli], a
+	ld de, $daf8
+ELSE
 	ld de, wLinkRecvBufferEnd
+ENDC
 	ld a, [de]
 	ld [hli], a
 	inc de
@@ -3241,6 +3517,11 @@ RankingTrade:
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_06_5619:
+IF DEF(_JP) || DEF(_JP1)
+	db $bb, $57, $2f, $58, $a1, $58, $c1, $59, $16, $5a
+RankingTradePromptStrips:
+	db $9b, $a1, $12
+ELSE
 	dw Jump_06_5672
 	dw Jump_06_56e6
 	dw Jump_06_5759
@@ -3251,8 +3532,15 @@ RankingTradePromptStrips:
 	db $9b, $a1, $12, $0a, $99, $0a, $e1, $0a, $d4, $0a, $e2, $0a, $e2, $0a, $a4, $0a
 	db $e3, $0a, $d7, $0a, $d4, $0a, $a4, $0a, $8a, $0a, $a4, $0a, $8b, $0a, $e4, $0a
 	db $e3, $0a, $e3, $0a, $de, $0a, $dd, $9b, $c1, $12, $0a, $e6, $0a, $d7, $0a, $d4
-	db $0a, $dd, $0a, $a4, $0a, $e1, $0a, $d4, $0a, $d0, $0a, $d3, $0a, $e8, $0a, $a4
-	db $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $00
+	db $0a, $dd, $0a, $a4, $0a, $e1, $0a, $d4, $0a, $d0, $0a, $d3, $0a, $e8
+ENDC
+	db $0a, $a4, $0a, $a4, $0a, $a4, $0a, $a4, $0a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_06_5778.bin"
+ELSE
+	db $a4
+ENDC
+	db $0a, $a4, $0a, $a4, $0a, $a4, $00
 Jump_06_5672:
 	ld de, wVRAMBuffer
 	ld hl, RankingTradePromptStrips
@@ -3286,12 +3574,21 @@ Jump_06_56e6:
 	cp $ff
 	jr z, Jump_06_56fc
 	cp $00
+IF DEF(_JP) || DEF(_JP1)
+	jr z, Jump_06_5713
+	jp Jump_06_572e
+Jump_06_56fc:
+	call DisableIRPort
+	ld a, $63
+	ldh [hSFX1Request], a
+ELSE
 	jr z, Jump_06_5713
 	jp Jump_06_572e
 Jump_06_56fc:
 	call DisableIRPort
 	ld a, $7d
 	ld [wMusicRequest], a
+ENDC
 	ld a, $02
 	ld [wVBlankMode], a
 	ld a, $2b
@@ -4130,9 +4427,13 @@ Jump_06_6323:
 
 ObjectInitPointers:
 	dwb ObjectNoop
+IF DEF(_JP) || DEF(_JP1)
+	db $9a, $4e, $02, $9a, $4e, $02, $79, $4a, $06
+ELSE
 	dwb InitKoopaTroopa
 	dwb InitKoopaTroopa
 	dwb InitGoomba
+ENDC
 	dwb SpawnSwimmingCheepCheep
 	dwb SpawnSwimmingCheepCheep
 	dwb SpawnSwimmingCheepCheep
@@ -4201,6 +4502,11 @@ ObjectInitPointers:
 	dwb InitBooRacer
 	dwb InitUpsideDownPiranhaPlant
 	dwb ObjectNoop
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_06_6556.bin"
+ObjectUpdatePointers:
+	db $fe, $44, $02, $ec, $4e, $02, $ec, $4e, $02, $98, $4a, $06
+ELSE
 	dwb SpawnEnemyGroup
 	dwb SpawnEnemyGroup
 	dwb SpawnEnemyGroup
@@ -4235,6 +4541,7 @@ ObjectUpdatePointers:
 	dwb UpdateKoopaTroopa
 	dwb UpdateKoopaTroopa
 	dwb UpdateGoomba
+ENDC
 	dwb UpdateSwimmingCheepCheep
 	dwb UpdateSwimmingCheepCheep
 	dwb UpdateSwimmingCheepCheep
@@ -10775,6 +11082,8 @@ UpdateUnusedObject40:
 	nop
 	nop
 	nop
+IF DEF(_JP) || DEF(_JP1)
+ELSE
 	nop
 	nop
 	nop
@@ -11103,3 +11412,4 @@ UpdateUnusedObject40:
 	nop
 	nop
 	nop
+ENDC

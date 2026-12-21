@@ -7,12 +7,82 @@ Data_3a_4000:
 	INCBIN "data/bank_3a_4000.bin"
 	ds 307, $00
 Data_3a_4870:
-	INCBIN "gfx/bank_3a_4870.2bpp"
+	INCBIN "gfx/bank_3a_4870.2bpp", $0, $40
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $33, $33, $33, $33, $71, $71, $61, $61, $6f, $6f, $6f, $6f, $61, $61
+	db $61, $61, $71, $71, $31, $31, $3b, $3b, $1b, $1b
+ELSE
+	INCBIN "gfx/bank_3a_4870.2bpp", $40, $16
+ENDC
+	INCBIN "gfx/bank_3a_4870.2bpp", $56, $a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_3a_48d4.bin"
+ELSE
+	INCBIN "gfx/bank_3a_4870.2bpp", $60, $16
+ENDC
+	INCBIN "gfx/bank_3a_4870.2bpp", $76, $a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_3a_4994.bin"
+ELSE
+	INCBIN "gfx/bank_3a_4870.2bpp", $80, $16
+ENDC
+	INCBIN "gfx/bank_3a_4870.2bpp", $96, $8
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_3a_49f4.bin"
+ELSE
+	INCBIN "gfx/bank_3a_4870.2bpp", $9e, $160
+ENDC
+	INCBIN "gfx/bank_3a_4870.2bpp", $1fe, $602
 	ds 1792, $00
 	INCBIN "gfx/bank_3a_5770.2bpp"
 	ds 128, $00
 Data_3a_5870:
-	INCBIN "gfx/bank_3a_5870.2bpp", $0, $630
+	INCBIN "gfx/bank_3a_5870.2bpp", $0, $442
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_3a_5870.2bpp", $442, $2e
+ENDC
+	INCBIN "gfx/bank_3a_5870.2bpp", $470, $8
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_3a_5870.2bpp", $478, $18
+ENDC
+	INCBIN "gfx/bank_3a_5870.2bpp", $490, $8
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_3a_5cc2.bin"
+ELSE
+	INCBIN "gfx/bank_3a_5870.2bpp", $498, $8
+ENDC
+	INCBIN "gfx/bank_3a_5870.2bpp", $4a0, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00, $00
+ELSE
+	INCBIN "gfx/bank_3a_5870.2bpp", $4a8, $18
+ENDC
+	INCBIN "gfx/bank_3a_5870.2bpp", $4c0, $80
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_3a_5870.2bpp", $540, $28
+ENDC
+	INCBIN "gfx/bank_3a_5870.2bpp", $568, $a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_3a_5dba.bin"
+ELSE
+	INCBIN "gfx/bank_3a_5870.2bpp", $572, $6
+ENDC
+	INCBIN "gfx/bank_3a_5870.2bpp", $578, $8
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_3a_5df0.bin"
+ELSE
+	INCBIN "gfx/bank_3a_5870.2bpp", $580, $8
+ENDC
+	INCBIN "gfx/bank_3a_5870.2bpp", $588, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00
+ELSE
+	INCBIN "gfx/bank_3a_5870.2bpp", $590, $28
+ENDC
+	INCBIN "gfx/bank_3a_5870.2bpp", $5b8, $78
 Data_3a_5ea0:
 	INCBIN "gfx/bank_3a_5870.2bpp", $630, $1d0
 Data_3a_6070:

@@ -9,11 +9,31 @@ Data_35_4a60:
 	INCBIN "gfx/bank_35_4000.2bpp", $a60, $690
 	ds 272, $00
 Data_35_5200:
-	INCBIN "data/bank_35_5200.bin"
+	INCBIN "data/bank_35_5200.bin", $0, $7d
+IF DEF(_JP) || DEF(_JP1)
+	db $f6, $b1, $b4, $f7, $f8, $80
+ELSE
+	INCBIN "data/bank_35_5200.bin", $7d, $6
+ENDC
+	INCBIN "data/bank_35_5200.bin", $83, $e
+IF DEF(_JP) || DEF(_JP1)
+	db $f9, $c1, $c4, $fa, $fb, $80
+ELSE
+	INCBIN "data/bank_35_5200.bin", $91, $6
+ENDC
+	INCBIN "data/bank_35_5200.bin", $97, $12b
 	ds 84, $00
 	INCBIN "data/bank_35_5416.bin"
 	ds 77, $00
 	INCBIN "data/bank_35_5466.bin", $0, $33a
 Data_35_57a0:
 	INCBIN "data/bank_35_5466.bin", $33a, $10df
-	ds 6017, $00
+	db $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_35_6880.bin"
+ENDC
+	ds 4576, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 1440, $00
+ENDC

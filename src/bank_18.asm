@@ -21,12 +21,42 @@ TitlePaletteSets:
 OpeningLogoPalettes:
 	INCBIN "data/bank_18_7281.bin", $5cf, $40
 Data_18_7890:
-	INCBIN "data/bank_18_7281.bin", $60f, $168
+	INCBIN "data/bank_18_7281.bin", $60f, $2d
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_18_7281.bin", $63c, $1
+ENDC
+	INCBIN "data/bank_18_7281.bin", $63d, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $a1
+ENDC
+	INCBIN "data/bank_18_7281.bin", $645, $b
+IF DEF(_JP) || DEF(_JP1)
+	db $a3, $a4, $a5, $a6, $a7, $a8, $fa, $fb, $fc, $fd
+ELSE
+	INCBIN "data/bank_18_7281.bin", $650, $a
+ENDC
+	INCBIN "data/bank_18_7281.bin", $65a, $11d
 	ds 98, $00
 	INCBIN "data/bank_18_7a5a.bin"
 	ds 89, $00
 Data_18_7b60:
-	INCBIN "data/bank_18_7b60.bin"
+	INCBIN "data/bank_18_7b60.bin", $0, $2d
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_18_7b60.bin", $2d, $1
+ENDC
+	INCBIN "data/bank_18_7b60.bin", $2e, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $a1
+ENDC
+	INCBIN "data/bank_18_7b60.bin", $36, $b
+IF DEF(_JP) || DEF(_JP1)
+	db $a3, $a4, $a5, $a6, $a7, $a8, $fa, $fb, $fc, $fd
+ELSE
+	INCBIN "data/bank_18_7b60.bin", $41, $a
+ENDC
+	INCBIN "data/bank_18_7b60.bin", $4b, $11d
 	ds 98, $00
 	INCBIN "data/bank_18_7d2a.bin"
 	ds 553, $00

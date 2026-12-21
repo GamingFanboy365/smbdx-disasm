@@ -3,11 +3,133 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $01", ROMX[$4000], BANK[$01]
 
-	INCBIN "gfx/bank_01_4000.2bpp", $0, $800
+	INCBIN "gfx/bank_01_4000.2bpp", $0, $767
+IF DEF(_JP) || DEF(_JP1)
+	db $49, $7f, $5e, $ff, $94, $ff, $94, $fe, $81, $d9, $a6, $c1, $be, $c0, $bf, $63
+	db $5c
+ELSE
+	INCBIN "gfx/bank_01_4000.2bpp", $767, $11
+ENDC
+	INCBIN "gfx/bank_01_4000.2bpp", $778, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $04, $fe, $02, $fe, $02, $fc, $34, $fe, $0a, $fe, $0a, $fc, $34
+ELSE
+	INCBIN "gfx/bank_01_4000.2bpp", $787, $d
+ENDC
+	INCBIN "gfx/bank_01_4000.2bpp", $794, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $0c, $1f, $10, $3f, $20, $3f, $20, $7f, $43, $7f, $41, $7f, $46, $7f, $40, $ff
+	db $80, $ff, $01, $ff, $82, $7f, $40, $3f, $30, $0f, $0e, $01, $01
+ELSE
+	INCBIN "gfx/bank_01_4000.2bpp", $7a3, $1d
+ENDC
+	INCBIN "gfx/bank_01_4000.2bpp", $7c0, $40
 Data_01_4800:
 	INCBIN "gfx/bank_01_4000.2bpp", $800, $30
 Data_01_4830:
-	INCBIN "gfx/bank_01_4000.2bpp", $830, $32d0
+	INCBIN "gfx/bank_01_4000.2bpp", $830, $b5
+IF DEF(_JP) || DEF(_JP1)
+	db $04, $fe, $22, $fe, $52, $ff, $8d, $ff, $d9, $ff, $25, $ff, $23, $ff, $51, $ff
+	db $89, $fe, $62, $fe, $92, $fc, $04, $f8, $18, $e0, $e0
+ELSE
+	INCBIN "gfx/bank_01_4000.2bpp", $8e5, $1b
+ENDC
+	INCBIN "gfx/bank_01_4000.2bpp", $900, $2104
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_01_6a04.bin"
+ELSE
+	INCBIN "gfx/bank_01_4000.2bpp", $2a04, $c
+ENDC
+	INCBIN "gfx/bank_01_4000.2bpp", $2a10, $60
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_01_6b00.bin"
+ELSE
+	INCBIN "gfx/bank_01_4000.2bpp", $2a70, $130
+ENDC
+	INCBIN "gfx/bank_01_4000.2bpp", $2ba0, $60
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_01_6c00.bin"
+ELSE
+	INCBIN "gfx/bank_01_4000.2bpp", $2c00, $9f
+ENDC
+	INCBIN "gfx/bank_01_4000.2bpp", $2c9f, $1c1
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_01_6e60.bin"
+ELSE
+	INCBIN "gfx/bank_01_4000.2bpp", $2e60, $20
+ENDC
+	INCBIN "gfx/bank_01_4000.2bpp", $2e80, $180
+Data_01_7000:
+	INCBIN "gfx/bank_01_4000.2bpp", $3000, $80
+Data_01_7080:
+	INCBIN "gfx/bank_01_4000.2bpp", $3080, $80
+Data_01_7100:
+	INCBIN "gfx/bank_01_4000.2bpp", $3100, $80
+Data_01_7180:
+	INCBIN "gfx/bank_01_4000.2bpp", $3180, $80
+Data_01_7200:
+	INCBIN "gfx/bank_01_4000.2bpp", $3200, $80
+Data_01_7280:
+	INCBIN "gfx/bank_01_4000.2bpp", $3280, $80
+Data_01_7300:
+	INCBIN "gfx/bank_01_4000.2bpp", $3300, $80
+Data_01_7380:
+	INCBIN "gfx/bank_01_4000.2bpp", $3380, $80
+Data_01_7400:
+	INCBIN "gfx/bank_01_4000.2bpp", $3400, $80
+Data_01_7480:
+	INCBIN "gfx/bank_01_4000.2bpp", $3480, $80
+Data_01_7500:
+	INCBIN "gfx/bank_01_4000.2bpp", $3500, $80
+Data_01_7580:
+	INCBIN "gfx/bank_01_4000.2bpp", $3580, $80
+Data_01_7600:
+	INCBIN "gfx/bank_01_4000.2bpp", $3600, $80
+Data_01_7680:
+	INCBIN "gfx/bank_01_4000.2bpp", $3680, $80
+Data_01_7700:
+	INCBIN "gfx/bank_01_4000.2bpp", $3700, $80
+Data_01_7780:
+	INCBIN "gfx/bank_01_4000.2bpp", $3780, $80
+Data_01_7800:
+	INCBIN "gfx/bank_01_4000.2bpp", $3800, $80
+Data_01_7880:
+	INCBIN "gfx/bank_01_4000.2bpp", $3880, $80
+Data_01_7900:
+	INCBIN "gfx/bank_01_4000.2bpp", $3900, $80
+Data_01_7980:
+	INCBIN "gfx/bank_01_4000.2bpp", $3980, $80
+Data_01_7a00:
+	INCBIN "gfx/bank_01_4000.2bpp", $3a00, $80
+Data_01_7a80:
+	INCBIN "gfx/bank_01_4000.2bpp", $3a80, $80
 	ds 256, $00
-	INCBIN "gfx/bank_01_7c00.2bpp"
+Data_01_7c00:
+	INCBIN "gfx/bank_01_7c00.2bpp", $0, $40
+Data_01_7c40:
+	INCBIN "gfx/bank_01_7c00.2bpp", $40, $40
+Data_01_7c80:
+	INCBIN "gfx/bank_01_7c00.2bpp", $80, $40
+Data_01_7cc0:
+	INCBIN "gfx/bank_01_7c00.2bpp", $c0, $40
+Data_01_7d00:
+	INCBIN "gfx/bank_01_7c00.2bpp", $100, $40
+Data_01_7d40:
+	INCBIN "gfx/bank_01_7c00.2bpp", $140, $40
+Data_01_7d80:
+	INCBIN "gfx/bank_01_7c00.2bpp", $180, $40
+Data_01_7dc0:
+	INCBIN "gfx/bank_01_7c00.2bpp", $1c0, $40
+Data_01_7e00:
+	INCBIN "gfx/bank_01_7c00.2bpp", $200, $40
+Data_01_7e40:
+	INCBIN "gfx/bank_01_7c00.2bpp", $240, $40
+Data_01_7e80:
+	INCBIN "gfx/bank_01_7c00.2bpp", $280, $40
+Data_01_7ec0:
+	INCBIN "gfx/bank_01_7c00.2bpp", $2c0, $40
+Data_01_7f00:
+	INCBIN "gfx/bank_01_7c00.2bpp", $300, $40
+Data_01_7f40:
+	INCBIN "gfx/bank_01_7c00.2bpp", $340, $80
 	ds 64, $00

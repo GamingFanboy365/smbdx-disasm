@@ -2,6 +2,7 @@
 """Extract the game's graphics and bulk data from your own ROM.
 
 usage: extract.py baserom.gbc layout.txt
+       extract.py baserom-KEY.gbc layout-KEY.txt   (another version's own data)
 
 For every region listed in layout.txt (written by tools/disasm.py):
   gfx  -> gfx/<name>.png   2bpp tiles as grayscale PNG, 16 tiles per row
@@ -53,13 +54,13 @@ def main():
             path = os.path.join('gfx', name + '.png')
             tiles = (b - a) // 16
             if stale(path, lambda p: png_tiles(p) >= tiles > png_tiles(p) - 16):
-                os.makedirs('gfx', exist_ok=True)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
                 gfx.write_png(path, gfx.tiles_to_pixels(data))
                 made += 1
         else:
             path = os.path.join('data', name + '.bin')
             if stale(path, lambda p: os.path.getsize(p) == b - a):
-                os.makedirs('data', exist_ok=True)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, 'wb') as f:
                     f.write(data)
                 made += 1

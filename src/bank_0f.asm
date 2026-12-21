@@ -13,6 +13,8 @@ ChallengePauseWindowTilemap:
 Data_0f_5da0:
 	INCBIN "gfx/bank_0f_5da0.2bpp"
 Data_0f_6da0:
+IF DEF(_JP) || DEF(_JP1)
+ELSE
 	INCBIN "data/bank_0f_6da0.bin"
 	ds 153, $00
 	INCBIN "data/bank_0f_7070.bin"
@@ -20,4 +22,10 @@ Data_0f_6da0:
 	INCBIN "data/bank_0f_77fb.bin"
 	ds 124, $00
 	INCBIN "data/bank_0f_7ac4.bin"
-	ds 1261, $00
+ENDC
+	ds 1260, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0f_728c.bin"
+ELSE
+	db $00
+ENDC

@@ -5,6 +5,18 @@ SECTION "ROM Bank $0b", ROMX[$4000], BANK[$0b]
 
 
 CountBooRaceTime:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wGameMode]
+	cp $07
+	jr nz, Jump_0b_401e
+	ld a, [wRaceStarted]
+	and a
+	jr z, Jump_0b_401e
+	ld a, [wTimerRunning]
+	and a
+	ret z
+	ld hl, wBooRaceTime
+ELSE
 	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_0b_401e
@@ -15,6 +27,7 @@ CountBooRaceTime:
 	cp $05
 	jr z, Jump_0b_401e
 	ld hl, wBooRaceTime
+ENDC
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
@@ -34,6 +47,48 @@ ClearBooRaceTime:
 KillPlayerTimeUp:
 	ld a, [wGameMode]
 	cp $02
+IF DEF(_JP) || DEF(_JP1)
+	jr z, VJp_0b_404d
+	ld a, $03
+	ld [wPlayerState], a
+	ld a, $c8
+	ldh [hPlayerYSpeed], a
+	ld a, $30
+	ld [wPlayerDeathTimer], a
+	xor a
+	ldh [hPlayerXSpeed], a
+	ld [wPlayerBig], a
+	ldh [hPlayerYFraction], a
+	ld [wPlayerYSpeedSub], a
+	ld [wPlayerXSpeedSub], a
+	inc a
+	ld [wPlayerLocked], a
+	ret
+VJp_0b_404d:
+	ld a, $03
+	ld [wVsRecordState], a
+	ld [wVsRecord2State], a
+	ld a, $c8
+	ld [wVsRecordYSpeed], a
+	ld [wVsRecord2YSpeed], a
+	ld a, $30
+	ld [wVsRecordDeathTimer], a
+	ld [wVsRecord2DeathTimer], a
+	xor a
+	ld [wVsRecordXSpeed], a
+	ld [wVsRecord2XSpeed], a
+	ld [wVsRecordBig], a
+	ld [wVsRecord2Big], a
+	ld [wVsRecordYFraction], a
+	ld [$c59c], a
+	ld [wVsRecordYSubpixel], a
+	ld [$c5dc], a
+	ld [wVsRecordXSubpixel], a
+	ld [$c5d9], a
+	inc a
+	ld [wVsRecordGoalLock], a
+	ld [wVsRecord2GoalLock], a
+ELSE
 	jr z, Jump_0b_4047
 	ld a, $03
 	ld [wPlayerState], a
@@ -65,6 +120,7 @@ Jump_0b_4047:
 	inc a
 	ld [wVsRecordGoalLock], a
 	ld [wVsRecord2GoalLock], a
+ENDC
 	ret
 
 HurtPlayer:
@@ -448,9 +504,121 @@ ResetDemoInput:
 	ret
 
 LevelDemoInputs:
-	INCBIN "data/bank_0b_438f.bin"
-	ds 87, $00
-	INCBIN "data/bank_0b_453c.bin"
+	INCBIN "data/bank_0b_438f.bin", $0, $12
+IF DEF(_JP) || DEF(_JP1)
+	db $10
+ELSE
+	INCBIN "data/bank_0b_438f.bin", $12, $18
+ENDC
+	INCBIN "data/bank_0b_438f.bin", $2a, $5e
+IF DEF(_JP) || DEF(_JP1)
+	db $02, $02, $02, $03, $03, $03, $03, $13, $13, $13, $10, $00, $00, $00, $00, $00
+	db $00, $00, $00, $00
+ELSE
+	INCBIN "data/bank_0b_438f.bin", $88, $1e
+ENDC
+	INCBIN "data/bank_0b_438f.bin", $a6, $19
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0b_438f.bin", $bf, $2a
+ENDC
+	INCBIN "data/bank_0b_438f.bin", $e9, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $01, $01, $21, $21, $21, $21, $21
+ELSE
+	INCBIN "data/bank_0b_438f.bin", $f8, $6
+ENDC
+	INCBIN "data/bank_0b_438f.bin", $fe, $1c
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_4477.bin"
+ELSE
+	INCBIN "data/bank_0b_438f.bin", $11a, $8
+ENDC
+	INCBIN "data/bank_0b_438f.bin", $122, $20
+IF DEF(_JP) || DEF(_JP1)
+	db $10, $10, $10, $10, $11, $11, $11, $11, $11, $11, $11, $11, $11, $11, $11, $11
+	db $11, $11, $11
+ENDC
+	INCBIN "data/bank_0b_438f.bin", $142, $14
+	ds 75, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $10, $10, $10
+ELSE
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+	INCBIN "data/bank_0b_453c.bin", $0, $e6
+ENDC
+	INCBIN "data/bank_0b_453c.bin", $e6, $3d
+IF DEF(_JP) || DEF(_JP1)
+	db $13, $13, $13, $13, $13, $13, $13, $13, $13, $13, $13, $13, $13, $13, $13, $13
+	db $13, $13, $13, $13, $13, $13, $13, $13, $13, $13, $13
+ENDC
+	INCBIN "data/bank_0b_453c.bin", $123, $a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_45c2.bin"
+ELSE
+	INCBIN "data/bank_0b_453c.bin", $12d, $d
+ENDC
+	INCBIN "data/bank_0b_453c.bin", $13a, $56
+IF DEF(_JP) || DEF(_JP1)
+	db $12, $12, $12, $12, $13, $13, $13, $13, $13, $13, $13
+ENDC
+	INCBIN "data/bank_0b_453c.bin", $190, $37
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_4693.bin"
+ELSE
+	INCBIN "data/bank_0b_453c.bin", $1c7, $1
+ENDC
+	INCBIN "data/bank_0b_453c.bin", $1c8, $9
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_470f.bin"
+ELSE
+	INCBIN "data/bank_0b_453c.bin", $1d1, $2
+ENDC
+	INCBIN "data/bank_0b_453c.bin", $1d3, $10
+IF DEF(_JP) || DEF(_JP1)
+	db $10, $10, $10, $10, $10
+ELSE
+	INCBIN "data/bank_0b_453c.bin", $1e3, $4
+ENDC
+	INCBIN "data/bank_0b_453c.bin", $1e7, $10
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_475a.bin"
+ELSE
+	INCBIN "data/bank_0b_453c.bin", $1f7, $31
+ENDC
+	INCBIN "data/bank_0b_453c.bin", $228, $20
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0b_453c.bin", $248, $7
+ENDC
+	INCBIN "data/bank_0b_453c.bin", $24f, $38
+IF DEF(_JP) || DEF(_JP1)
+	db $00
+ELSE
+	INCBIN "data/bank_0b_453c.bin", $287, $1
+ENDC
+	INCBIN "data/bank_0b_453c.bin", $288, $13
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0b_453c.bin", $29b, $1
+ENDC
+	INCBIN "data/bank_0b_453c.bin", $29c, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $02, $02, $02, $02, $02, $02, $02, $02
+ENDC
+	INCBIN "data/bank_0b_453c.bin", $2a4, $13
+IF DEF(_JP) || DEF(_JP1)
+	db $02, $02
+ELSE
+	INCBIN "data/bank_0b_453c.bin", $2b7, $6
+ENDC
+	INCBIN "data/bank_0b_453c.bin", $2bd, $6d
+IF DEF(_JP) || DEF(_JP1)
+	db $ff, $00, $00, $02
+ELSE
+	INCBIN "data/bank_0b_453c.bin", $32a, $4
+ENDC
+	INCBIN "data/bank_0b_453c.bin", $32e, $25
 
 ReadLevelDemoJoypad:
 	ld a, [wDemoLastInput]
@@ -493,10 +661,138 @@ Jump_0b_48c4:
 	rst $18
 
 VsDemoInputs1:
-	INCBIN "data/bank_0b_48c5.bin", $0, $500
+	INCBIN "data/bank_0b_48c5.bin", $0, $19
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_48f6.bin"
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $19, $16
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_4988.bin"
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $2f, $38
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_4d8d.bin"
+VsDemoInputs2:
+	INCBIN "data/{VDATA}/bank_0b_4ddd.bin"
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $67, $25
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $8c, $1a
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $a6, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $13, $13, $13, $13, $13, $13, $13
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $b0, $1b
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $cb, $b
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $d6, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $02, $02, $02, $02, $02, $02
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $e0, $4
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $e4, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $22
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $ec, $4
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $f0, $14
+IF DEF(_JP) || DEF(_JP1)
+	db $02, $02, $02, $12, $12, $12, $12, $12, $12, $13, $13, $13, $13, $13, $13, $13
+	db $13, $13, $13, $13, $13, $13, $13, $13, $13, $13, $13, $13, $13, $13, $13
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $104, $25
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $129, $9
+IF DEF(_JP) || DEF(_JP1)
+	db $02, $02, $02, $02, $02, $02, $02, $22, $22, $22, $22, $22, $22, $22, $22, $22
+	db $22, $22
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $132, $33
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_4eee.bin"
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $165, $22
+IF DEF(_JP) || DEF(_JP1)
+	db $02, $22, $22, $23, $23, $23, $23, $23, $23, $23, $23, $23, $23
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $187, $37
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $1be, $1c
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $1da, $326
 
 VsDemoInputs2:
-	INCBIN "data/bank_0b_48c5.bin", $500, $500
+	INCBIN "data/bank_0b_48c5.bin", $500, $2b
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $52b, $12
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $53d, $ad
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $5ea, $c
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_5040.bin"
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $5f6, $9
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $5ff, $1b
+IF DEF(_JP) || DEF(_JP1)
+	db $22, $22, $22
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $61a, $32
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $64c, $22
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_518a.bin"
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $66e, $13
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $681, $12
+IF DEF(_JP) || DEF(_JP1)
+	db $12, $12, $12
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $693, $9a
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $72d, $28
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_51eb.bin"
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $755, $c
+IF DEF(_JP) || DEF(_JP1)
+	db $23, $23, $23, $23, $23, $23, $23, $23, $23, $23, $23, $23, $03, $03, $03, $03
+	db $03
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $761, $1b
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $77c, $b
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $787, $5b
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $7e2, $3e
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $820, $58
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $878, $b
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $883, $127
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $9aa, $44
+IF DEF(_JP) || DEF(_JP1)
+	db $10
+ELSE
+	INCBIN "data/bank_0b_48c5.bin", $9ee, $1
+ENDC
+	INCBIN "data/bank_0b_48c5.bin", $9ef, $11
 
 ReadVsDemoJoypads:
 	ld a, [wRaceStarted]
@@ -652,7 +948,28 @@ VsTallyStripTemplate:
 	INCBIN "data/bank_0b_5576.bin", $17c, $20
 
 BooTallyStripTemplate:
-	INCBIN "data/bank_0b_5576.bin", $19c, $1c
+	INCBIN "data/bank_0b_5576.bin", $19c, $2
+IF DEF(_JP) || DEF(_JP1)
+	db $0d, $01, $ce, $06, $b0
+ELSE
+	INCBIN "data/bank_0b_5576.bin", $19e, $b
+ENDC
+	INCBIN "data/bank_0b_5576.bin", $1a9, $e
+IF DEF(_JP) || DEF(_JP1)
+	ld b, $cf
+	ld b, $bc
+	ld b, $bc
+	ld b, $bc
+	nop
+ResetVsTallies:
+	ld a, $00
+	ld [wVsWinsP1], a
+	ld [wVsWinsP2], a
+	ld [wVsDraws], a
+	ld [wVsLastWinner], a
+	ld hl, wVsTalliesUnused
+ELSE
+	INCBIN "data/bank_0b_5576.bin", $1b7, $1
 
 ResetVsTallies:
 	ld a, $00
@@ -661,6 +978,7 @@ ResetVsTallies:
 	ld [wVsDraws], a
 	ld [wVsLastWinner], a
 	ld hl, wVsTalliesUnused
+ENDC
 	ld e, $00
 Jump_0b_5741:
 	xor a
@@ -749,11 +1067,24 @@ LoadVsCourseSelect:
 Jump_0b_57ea:
 	ld a, $0b
 	rst $10
+IF DEF(_JP) || DEF(_JP1)
+	ld [hl], $42
+	dec bc
+	call DrawBooTallies
+	ld a, $0b
+	call DrawVRAMStripsThenBankswitch
+	ld a, $0d
+	ld [wVRAMStripList], a
+	ld a, $0b
+	call DrawVRAMStripsThenBankswitch
+	call LoadBooPalette
+ELSE
 	dwb FarLoadPlayerPalette
 	call DrawBooTallies
 	ld a, $0b
 	call DrawVRAMStripsThenBankswitch
 	call LoadBooPalette
+ENDC
 	xor a
 	ld [wObjectYSubpixel], a
 	ld [wObjectYHi], a
@@ -855,12 +1186,21 @@ Jump_0b_58b3:
 	ld [hli], a
 	inc e
 	ld a, e
+IF DEF(_JP) || DEF(_JP1)
+	cp $1e
+	jr nz, Jump_0b_58b3
+	dec a
+	ld [wVRAMBufferSize], a
+	ld a, [wVsWinsP1]
+	call VsSplitTwoDigits
+ELSE
 	cp $1c
 	jr nz, Jump_0b_58b3
 	dec a
 	ld [wVRAMBufferSize], a
 	ld a, [wVsWinsP1]
 	call VsSplitTwoDigits
+ENDC
 	ld a, d
 	cp $00
 	jr z, Jump_0b_58da
@@ -880,15 +1220,84 @@ Jump_0b_58da:
 	cp $00
 	jr z, Jump_0b_58fa
 	or $b0
+IF DEF(_JP) || DEF(_JP1)
+	ld [wVRAMBufferPlus22], a
+	ld a, $06
+	ld [wVRAMBufferPlus15], a
+Jump_0b_58fa:
+	ld a, e
+	or $b0
+	ld [wVRAMBufferPlus18], a
+	ld a, $06
+	ld [wVRAMBufferPlus17], a
+	ld a, [wVsCourse]
+	push af
+	and $03
+	ld e, a
+	pop af
+	and $f0
+	swap a
+	sla a
+	sla a
+	add a, e
+	sla a
+	ld e, a
+	ld d, $00
+	ld hl, $c3e8
+	add hl, de
+	ld a, [hli]
+	ldh [hTemp14], a
+	ld a, [hl]
+	ldh [hTemp13], a
+	ld hl, hTemp0
+	call HundredsToDigits
+	ld hl, hTemp4
+	ld [hl], $00
+	ldh a, [hTemp0]
+	and $0f
+	jr z, VJp_0b_5965
+ELSE
 	ld [wVRAMBufferPlus22], a
 	ld a, $06
 	ld [wVRAMBufferPlus21], a
 Jump_0b_58fa:
 	ld a, e
+ENDC
 	or $b0
 	ld [wVRAMBufferPlus24], a
 	ld a, $06
+IF DEF(_JP) || DEF(_JP1)
 	ld [wVRAMBufferPlus23], a
+	inc [hl]
+VJp_0b_5965:
+	ldh a, [hTemp1]
+	and $0f
+	jr nz, VJp_0b_596f
+	ld a, [hl]
+	and a
+	jr z, VJp_0b_597e
+VJp_0b_596f:
+	ldh a, [hTemp1]
+	and $0f
+	or $b0
+	ld [wVRAMBufferPlus26], a
+	ld a, $06
+	ld [wVRAMBufferPlus25], a
+	inc [hl]
+VJp_0b_597e:
+	ld a, [hl]
+	and a
+	jr z, VJp_0b_5990
+	ldh a, [hTemp2]
+	and $0f
+	or $b0
+	ld [wVRAMBufferPlus28], a
+	ld a, $06
+	ld [wVRAMBufferPlus27], a
+VJp_0b_5990:
+ELSE
+	ld [wVRAMBufferPlus23], a
+ENDC
 	ret
 
 VsSplitTwoDigits:
@@ -941,7 +1350,16 @@ Data_0b_5a2d:
 Data_0b_5a3d:
 	db $1c, $78
 Data_0b_5a3f:
-	db $46, $00, $3e, $00, $46, $08, $48, $00, $46, $10, $48, $00
+	db $46, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $d4, $00, $46, $08, $d6, $00, $46, $10, $48, $00, $46, $18, $d8, $00, $46, $20
+	db $da, $00
+Data_0b_5a4b:
+	db $18, $70
+VsCourseSelect:
+	db $f0, $b6, $c7, $e7, $5a, $47, $5f
+ELSE
+	db $3e, $00, $46, $08, $48, $00, $46, $10, $48, $00
 Data_0b_5a4b:
 	db $18, $78
 
@@ -951,6 +1369,7 @@ VsCourseSelect:
 JumpTable_0b_5a50:
 	dw Jump_0b_5a54
 	dw Jump_0b_5ea7
+ENDC
 Jump_0b_5a54:
 	ld a, [wGameMode]
 	cp $07
@@ -1028,6 +1447,23 @@ Jump_0b_5ae1:
 	inc e
 	push de
 	xor a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wPlayerFire], a
+	ld a, [wVsPowerUp1]
+	inc a
+	cp $03
+	jr c, VJp_0b_5b9f
+	ld a, [wGameMode]
+	cp $07
+	jr nz, VJp_0b_5b9e
+	ld a, [wPlayerCharacter]
+	xor $01
+	ld [wPlayerCharacter], a
+VJp_0b_5b9e:
+	xor a
+VJp_0b_5b9f:
+	ld [wVsPowerUp1], a
+ELSE
 	ld [wPlayerFire], a
 	ld a, [wVsPowerUp1]
 	inc a
@@ -1036,6 +1472,7 @@ Jump_0b_5ae1:
 	xor a
 Jump_0b_5afd:
 	ld [wVsPowerUp1], a
+ENDC
 	cp $02
 	jr nz, Jump_0b_5b09
 	ld a, $01
@@ -1157,6 +1594,13 @@ Jump_0b_5bc2:
 	jr z, Jump_0b_5bda
 	ld a, $0b
 	rst $10
+IF DEF(_JP) || DEF(_JP1)
+	db $c2, $42, $0b, $18, $09
+Jump_0b_5bda:
+	db $3e, $0b, $d7, $36, $42, $0b, $cd, $d1, $58, $cd, $30, $60
+DrawCourseSelectSprites:
+	db $21, $a6, $c3
+ELSE
 	dwb FarLoadMarioLuigiPalettes
 	jr Jump_0b_5be0
 Jump_0b_5bda:
@@ -1168,6 +1612,7 @@ Jump_0b_5be0:
 
 DrawCourseSelectSprites:
 	ld hl, wCourseCursorTimer
+ENDC
 	inc [hl]
 	ld a, [hl]
 	and $0e
@@ -1347,6 +1792,31 @@ Jump_0b_5cd7:
 	ld a, c
 	add a, $04
 	ld c, a
+IF DEF(_JP) || DEF(_JP1)
+	cp $14
+	jr nz, Jump_0b_5cd7
+DrawCourseSelectPlayers:
+	ld a, [wLinkMaster]
+	xor $01
+	ld e, a
+	ld d, $00
+	ld hl, $5aa4
+	add hl, de
+	ld a, [hl]
+	ldh [hPlayerX], a
+	ld hl, $5aa8
+	add hl, de
+	ld a, [hl]
+	ld [wPlayerFacing], a
+	ld a, [wVsPowerUp1]
+	cp $02
+	jr nz, VJp_0b_5dce
+	dec a
+VJp_0b_5dce:
+	ld [wPlayerBig], a
+	ld e, a
+	ld hl, $5aa6
+ELSE
 	cp $10
 	jr nz, Jump_0b_5cd7
 
@@ -1371,6 +1841,7 @@ Jump_0b_5d29:
 	ld [wPlayerBig], a
 	ld e, a
 	ld hl, Data_0b_5a1b
+ENDC
 	add hl, de
 	ld a, [hl]
 	ldh [hPlayerY], a
@@ -1493,15 +1964,34 @@ Jump_0b_5e43:
 	ld e, a
 	ld d, $00
 	add hl, de
+IF DEF(_JP) || DEF(_JP1)
+	db $cd
+	dw DrawSpritePairAt
+	db $c9, $9c, $20, $54, $00, $f4, $9c, $40, $54, $00, $f4, $9c, $00, $14, $00, $f4
+	db $00, $f4, $00, $f4
+ELSE
 	call DrawSpritePairAt
 	ret
 
 BooResetDialogStrips:
-	db $9a, $22, $0f, $01, $c0, $06, $eb, $06, $e0, $06, $e1, $06, $e2, $06, $eb, $01
-	db $c0, $06, $e3, $06, $e5, $06, $e4, $06, $e2, $06, $e7, $06, $ea, $01, $c0, $01
-	db $c0, $9a, $40, $13, $01, $d3, $01, $c0, $01, $c0, $01, $c0, $01, $c0, $06, $ec
-	db $06, $e9, $06, $e4, $01, $c0, $06, $e8, $06, $eb, $06, $e6, $01, $c0, $01, $c0
-	db $01, $c0, $01, $c0, $01, $c0, $01, $c0, $21, $d3
+	db $9a, $22, $0f, $01, $c0
+ENDC
+	db $06, $eb, $06, $e0, $06, $e1, $06, $e2, $06, $eb
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $f4
+ELSE
+	db $01, $c0
+ENDC
+	db $06, $e3, $06, $e5, $06, $e4, $06, $e2, $06, $e7, $06, $ea
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_5f22.bin"
+	db $cd
+	dw CopyBytes
+	db $af, $ea, $63, $c3, $21, $62, $c3
+ELSE
+	db $01, $c0, $01, $c0, $9a, $40, $13, $01, $d3, $01, $c0, $01, $c0, $01, $c0, $01
+	db $c0, $06, $ec, $06, $e9, $06, $e4, $01, $c0, $06, $e8, $06, $eb, $06, $e6, $01
+	db $c0, $01, $c0, $01, $c0, $01, $c0, $01, $c0, $01, $c0, $21, $d3
 
 BooResetCursorStrips:
 	db $9a, $45, $01, $06, $ec, $9a, $48, $01, $01, $c0, $00
@@ -1521,6 +2011,7 @@ Jump_0b_5eb4:
 	xor a
 	ld [wBooResetDialogChoice], a
 	ld hl, wBooResetDialogStep
+ENDC
 	inc [hl]
 	ret
 
@@ -1537,6 +2028,20 @@ Jump_0b_5ed8:
 	ret
 Jump_0b_5edc:
 	ldh a, [hJoypadPressed]
+IF DEF(_JP) || DEF(_JP1)
+	and $c0
+	jr z, Jump_0b_5f09
+	ld a, $47
+	ldh [hSFX1Request], a
+	ld hl, $5f3c
+	ld de, wVRAMBuffer
+	ld bc, $000b
+	call CopyBytes
+	ld a, [wBooResetDialogChoice]
+	inc a
+	and $01
+	ld [wBooResetDialogChoice], a
+ELSE
 	and $30
 	jr z, Jump_0b_5f09
 	ld a, $47
@@ -1549,11 +2054,26 @@ Jump_0b_5edc:
 	inc a
 	and $01
 	ld [wBooResetDialogChoice], a
+ENDC
 	cp $01
 	jr nz, Jump_0b_5f09
 	ld hl, wVRAMBufferPlus1
 	ld [hl], $48
 	ld hl, wVRAMBufferPlus6
+IF DEF(_JP) || DEF(_JP1)
+	ld [hl], $28
+Jump_0b_5f09:
+	ldh a, [hJoypadPressed]
+	and $01
+	jr z, Jump_0b_5f43
+	ld a, [wBooResetDialogChoice]
+	and a
+	jr z, Jump_0b_5f48
+	ld a, [wVsCourse]
+	and $03
+	ld e, a
+	ld a, [wVsCourse]
+ELSE
 	ld [hl], $45
 Jump_0b_5f09:
 	ldh a, [hJoypadPressed]
@@ -1566,6 +2086,7 @@ Jump_0b_5f09:
 	and $03
 	ld e, a
 	ld a, [wVsCourse]
+ENDC
 	and $10
 	srl a
 	srl a
@@ -1580,11 +2101,22 @@ Jump_0b_5f09:
 	ld [hl], a
 	ld a, $0b
 	rst $10
+IF DEF(_JP) || DEF(_JP1)
+	daa
+	ld e, l
+	rlca
+	call LoadBooPalette
+	call DrawBooTallies
+	ld a, $49
+	ldh [hSFX3Request], a
+	ld hl, wBooResetDialogStep
+ELSE
 	dwb ResetBooCourseRecord
 	call LoadBooPalette
 	ld a, $24
 	ldh [hSFX2Request], a
 	ld hl, wBooResetDialogStep
+ENDC
 	inc [hl]
 	ret
 Jump_0b_5f43:
@@ -1594,6 +2126,10 @@ Jump_0b_5f43:
 Jump_0b_5f48:
 	ld a, $31
 	ldh [hSFX2Request], a
+IF DEF(_JP) || DEF(_JP1)
+	db $21, $62, $c3, $34, $c9, $fa, $78, $c1, $c6, $02, $fe, $90, $38, $09, $af, $e0
+	db $b6, $3e, $87, $e0, $40, $3e, $90, $ea, $78, $c1, $c9
+ELSE
 	ld hl, wBooResetDialogStep
 	inc [hl]
 	ret
@@ -1611,6 +2147,7 @@ Jump_0b_5f51:
 Data_0b_5f68:
 	db $9a, $22, $02, $06, $c1, $06, $c2, $9a, $40, $01, $41, $d1, $9a, $41, $52, $41
 	db $d2, $9a, $52, $01, $61, $d1, $00
+ENDC
 
 BooPalettes:
 	db $09, $60, $ff, $7f, $19, $00, $00, $34, $09, $60, $80, $2f, $19, $00, $20, $01
@@ -1769,18 +2306,35 @@ Jump_0b_6084:
 	ld [wScore], a
 	ld [wScoreMid], a
 	ld [wScoreHi], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wCoins], a
+	ld [wLives], a
+	ld [wTimerFrames], a
+ELSE
 	ld [wCoins], a
 	ld [wLives], a
 	ld [wTimerFrames], a
 	ld [wPipeIntroShown], a
+ENDC
 	ld [wPipeIntroShownPlus1], a
 	ld [wPipeIntroShownPlus2], a
 	ld [wPipeIntroShownPlus3], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [$c28b], a
+ELSE
 	ld [wSoundResetRequest], a
+ENDC
 	ld [wGameInitUnused], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [$c28d], a
 	ld [wLostLifeFlag], a
 	ld [wSaveFile], a
 	ld [wChallengeMode], a
+ELSE
+	ld [wLostLifeFlag], a
+	ld [wSaveFile], a
+	ld [wChallengeMode], a
+ENDC
 	ld [wChallengeOpenLevels], a
 	ld [wChallengeOpenLevels2], a
 	ld [wChallengeOpenLevels3], a
@@ -1928,6 +2482,7 @@ PrepareVsRaceScreen:
 	xor a
 	ld [wSecondQuest], a
 	ld [wHUDHideTime], a
+IF DEF(_JP) || DEF(_JP1)
 	ld [wCyclePalPending], a
 	ld [wCyclePalStep], a
 	ld [wCyclePalDelay], a
@@ -1950,6 +2505,30 @@ PrepareVsRaceScreen:
 	ldh [hCameraYHi], a
 	ld [wWindowX], a
 	ld [wFurthestScreen], a
+ELSE
+	ld [wCyclePalPending], a
+	ld [wCyclePalStep], a
+	ld [wCyclePalDelay], a
+	ld [wVsShakeActive], a
+	ld [wVsShakeCounter], a
+	ld [wPendingCoins], a
+	ld [wCoinPayoutTimer], a
+	ld [wPlayerFire], a
+	ld [wPlayerBig], a
+	ld [wObjectsFrozen], a
+	ld [wToggleBlockState], a
+	ld [wFlipTimerDelay], a
+	ld [wFlipTimerPhase], a
+	ld [wAnimTiles9380Frame], a
+	ld [wAnimTiles93F0Frame], a
+	ldh [hCameraX], a
+	ld [wVsRaceUnused1], a
+	ldh [hCameraXHi], a
+	ld [wVsRaceUnused2], a
+	ldh [hCameraYHi], a
+	ld [wWindowX], a
+	ld [wFurthestScreen], a
+ENDC
 	ld [wCarriedSpawners], a
 	ld [wHideMetatile3F], a
 	ld [wCameraMaxX], a
@@ -2023,50 +2602,207 @@ AdvanceCycledPaletteColour:
 	ld a, [hl]
 	ld [wBGPal1Color1Hi], a
 	ld a, $01
+IF DEF(_JP) || DEF(_JP1)
+	db $ea, $ac, $c3, $c9
+SRAMDefaultTable:
+	db $86, $00, $aa, $00, $9f, $00, $a3, $00, $81, $eb, $82, $00, $7f, $00, $76, $00
+	db $7d, $00, $9d, $00, $76, $00, $45, $00, $56, $00, $6c
+ELSE
 	ld [wCyclePalPending], a
 	ret
 
 SRAMDefaultTable:
-	INCBIN "data/bank_0b_62f0.bin"
+	INCBIN "data/bank_0b_62f0.bin", $0, $259
+ENDC
+	INCBIN "data/bank_0b_62f0.bin", $259, $2f
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_63c7.bin"
+ELSE
+	INCBIN "data/bank_0b_62f0.bin", $288, $43
+ENDC
+	INCBIN "data/bank_0b_62f0.bin", $2cb, $29
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0b_62f0.bin", $2f4, $19
+ENDC
+	INCBIN "data/bank_0b_62f0.bin", $30d, $b
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_6430.bin"
+ELSE
+	INCBIN "data/bank_0b_62f0.bin", $318, $15
+ENDC
+	INCBIN "data/bank_0b_62f0.bin", $32d, $33
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_664b.bin"
+ELSE
+	INCBIN "data/bank_0b_62f0.bin", $360, $2d
+ENDC
+	INCBIN "data/bank_0b_62f0.bin", $38d, $11
+IF DEF(_JP) || DEF(_JP1)
+	db $51, $eb, $3f, $00, $4d, $00, $6c, $00, $4e, $eb, $d4
+ELSE
+	INCBIN "data/bank_0b_62f0.bin", $39e, $1
+ENDC
+	INCBIN "data/bank_0b_62f0.bin", $39f, $2d
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_6723.bin"
+ELSE
+	INCBIN "data/bank_0b_62f0.bin", $3cc, $3d
+ENDC
+	INCBIN "data/bank_0b_62f0.bin", $409, $2f
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_0b_62f0.bin", $438, $47
+ENDC
+	INCBIN "data/bank_0b_62f0.bin", $47f, $21
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_67b2.bin"
+ELSE
+	INCBIN "data/bank_0b_62f0.bin", $4a0, $613
+ENDC
 	ds 69, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_6817.bin"
+ELSE
 	db $17, $00, $0b, $00, $1c, $00, $13, $00, $19, $00, $00, $00, $0c, $00, $1c, $00
 	db $19, $00, $1d, $00, $cf
+ENDC
 	ds 87, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_69d1.bin"
+ELSE
 	db $17, $00, $0b, $00, $1c, $00, $13, $00, $19, $00, $ca
+ENDC
 	ds 97, $00
-	INCBIN "data/bank_0b_6ec0.bin"
+	INCBIN "data/bank_0b_6ec0.bin", $0, $3
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_6f50.bin"
+ELSE
+	INCBIN "data/bank_0b_6ec0.bin", $3, $68
+ENDC
+	INCBIN "data/bank_0b_6ec0.bin", $6b, $d
+IF DEF(_JP) || DEF(_JP1)
+	db $df, $00, $10, $00, $10, $f5, $11, $00, $df
+ELSE
+	INCBIN "data/bank_0b_6ec0.bin", $78, $9
+ENDC
+	INCBIN "data/bank_0b_6ec0.bin", $81, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $df, $00, $0d, $f6, $e0
+ELSE
+	INCBIN "data/bank_0b_6ec0.bin", $90, $5
+ENDC
+	INCBIN "data/bank_0b_6ec0.bin", $95, $43
+IF DEF(_JP) || DEF(_JP1)
+	db $3f, $00, $40, $00, $57, $00, $00, $00, $45, $00, $56, $00, $6c, $00, $59, $eb
+ELSE
+	INCBIN "data/bank_0b_6ec0.bin", $d8, $19
+ENDC
 	ds 85, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_708a.bin"
+ELSE
 	db $0b, $00, $00, $00, $1a, $00, $29, $00, $25, $00, $27, $00, $29, $00, $2a, $00
 	db $39, $00, $30, $00, $00, $00, $0e, $00, $25, $00, $3d
+ENDC
 	ds 81, $00
 	db $1d, $00, $1f, $00, $1a, $00, $0f, $00, $1c, $00, $00, $00, $17, $00, $0b, $00
 	db $1c, $00, $13, $00, $19, $00, $00, $00, $0c, $00, $1c, $00, $19, $00, $1d, $00
-	db $cf, $00, $36, $00, $29, $00, $30, $00, $29, $00, $25, $00, $37, $00, $29, $00
-	db $28, $00, $00, $00, $2d, $00, $32, $00, $00, $00, $2e, $00, $25, $00, $34, $00
-	db $25, $00, $32
+	db $cf, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $58, $00, $50, $00, $58, $eb, $40, $00, $59, $eb
+ELSE
+	db $36, $00, $29, $00, $30, $00, $29, $00, $25, $00, $37, $00, $29, $00, $28, $00
+	db $00, $00, $2d, $00, $32, $00, $00, $00, $2e, $00, $25, $00, $34, $00, $25, $00
+	db $32
+ENDC
 	ds 41, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_0b_7154.bin"
+ELSE
 	db $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b, $00, $1e, $00, $0f
-	ds 93, $00
-	db $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b, $00, $1e, $00, $0f
-	ds 93, $00
-	db $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b, $00, $1e, $00, $0f
-	ds 93, $00
-	db $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b, $00, $1e, $00, $0f
-	ds 93, $00
-	db $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b, $00, $1e, $00, $0f
-	ds 93, $00
-	db $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b, $00, $1e, $00, $0f
-	ds 93, $00
-	db $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b, $00, $1e, $00, $0f
-	ds 93, $00
-	db $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b, $00, $1e, $00, $0f
-	ds 93, $00
-	db $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b, $00, $1e, $00, $0f
-	ds 93, $00
-	db $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b, $00, $1e, $00, $0f
-	ds 93, $00
-	db $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b, $00, $1e, $00, $0f
-	ds 91, $00
+ENDC
+	ds 88, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $3f, $00, $4e, $00, $65, $00, $4a, $00, $40, $00, $00, $00, $45, $00, $56, $00
+	db $6c, $00, $59, $eb
+ELSE
+	db $00, $00, $00, $00, $00, $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b
+	db $00, $1e, $00, $0f
+ENDC
+	ds 88, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $3f, $00, $4e, $00, $65, $00, $4a, $00, $40, $00, $00, $00, $45, $00, $56, $00
+	db $6c, $00, $59, $eb
+ELSE
+	db $00, $00, $00, $00, $00, $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b
+	db $00, $1e, $00, $0f
+ENDC
+	ds 88, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $3f, $00, $4e, $00, $65, $00, $4a, $00, $40, $00, $00, $00, $45, $00, $56, $00
+	db $6c, $00, $59, $eb
+ELSE
+	db $00, $00, $00, $00, $00, $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b
+	db $00, $1e, $00, $0f
+ENDC
+	ds 88, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $3f, $00, $4e, $00, $65, $00, $4a, $00, $40, $00, $00, $00, $45, $00, $56, $00
+	db $6c, $00, $59, $eb
+ELSE
+	db $00, $00, $00, $00, $00, $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b
+	db $00, $1e, $00, $0f
+ENDC
+	ds 88, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $3f, $00, $4e, $00, $65, $00, $4a, $00, $40, $00, $00, $00, $45, $00, $56, $00
+	db $6c, $00, $59, $eb
+ELSE
+	db $00, $00, $00, $00, $00, $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b
+	db $00, $1e, $00, $0f
+ENDC
+	ds 88, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $3f, $00, $4e, $00, $65, $00, $4a, $00, $40, $00, $00, $00, $45, $00, $56, $00
+	db $6c, $00, $59, $eb
+ELSE
+	db $00, $00, $00, $00, $00, $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b
+	db $00, $1e, $00, $0f
+ENDC
+	ds 88, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $3f, $00, $4e, $00, $65, $00, $4a, $00, $40, $00, $00, $00, $45, $00, $56, $00
+	db $6c, $00, $59, $eb
+ELSE
+	db $00, $00, $00, $00, $00, $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b
+	db $00, $1e, $00, $0f
+ENDC
+	ds 88, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $3f, $00, $4e, $00, $65, $00, $4a, $00, $40, $00, $00, $00, $45, $00, $56, $00
+	db $6c, $00, $59, $eb
+ELSE
+	db $00, $00, $00, $00, $00, $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b
+	db $00, $1e, $00, $0f
+ENDC
+	ds 88, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $3f, $00, $4e, $00, $65, $00, $4a, $00, $40, $00, $00, $00, $45, $00, $56, $00
+	db $6c, $00, $59, $eb
+ELSE
+	db $00, $00, $00, $00, $00, $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b
+	db $00, $1e, $00, $0f
+ENDC
+	ds 88, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $3f, $00, $4e, $00, $65, $00, $4a, $00, $40, $00, $00, $00, $45, $00, $56, $00
+	db $6c, $00, $59, $eb
+ELSE
+	db $00, $00, $00, $00, $00, $18, $00, $0f, $00, $21, $00, $00, $00, $0e, $00, $0b
+	db $00, $1e, $00, $0f, $00, $00, $00
+ENDC
+	ds 88, $00
 
 InitSRAMDefaultTable:
 	ld hl, $0000
@@ -2102,4 +2838,8 @@ ResetSRAMDefaultTable:
 	ld [hl], $ff
 	call InitSRAMDefaultTable
 	rst $18
-	ds 2629, $00
+	ds 2488, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 141, $00
+ENDC

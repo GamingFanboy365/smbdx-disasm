@@ -788,6 +788,16 @@ LoadGameOverScreen:
 	ld a, [wLostLevels]
 	and a
 	jr z, Jump_09_46a7
+IF DEF(_JP) || DEF(_JP1)
+	call SaveSuperPlayersTopScore
+	jr Jump_09_46e9
+Jump_09_46a7:
+	call LoadRankingFindPlace
+	call VJp_09_46c9
+	ld a, $09
+	rst $10
+	dwb SaveGlobalSaveData
+ELSE
 	call SaveSuperPlayersTopScore
 	jr Jump_09_46e9
 Jump_09_46a7:
@@ -823,6 +833,7 @@ Jump_09_46e3:
 	ld a, $09
 	rst $10
 	dwb SaveGlobalSaveData
+ENDC
 Jump_09_46e9:
 	ld a, $69
 	ld [wMusicRequest], a
@@ -832,7 +843,43 @@ Jump_09_46e9:
 	ldh [rLCDC], a
 	ld hl, hGameState
 	inc [hl]
+IF DEF(_JP) || DEF(_JP1)
 	ret
+	call VJp_09_46c9
+	rst $18
+VJp_09_46c9:
+	ld a, [wScoreHi]
+	and a
+	jr nz, VJp_09_46dd
+	ld a, [wScoreMid]
+	cp $27
+	ret c
+	jr nz, VJp_09_46dd
+	ld a, [wScore]
+	cp $10
+	ret c
+VJp_09_46dd:
+	ld a, [wUnlockedModes]
+	or $02
+	ld [wUnlockedModes], a
+	ld a, [wScoreHi]
+	and a
+	jr nz, VJp_09_46f9
+	ld a, [wScoreMid]
+	cp $75
+	ret c
+	jr nz, VJp_09_46f9
+	ld a, [wScore]
+	cp $30
+	ret c
+VJp_09_46f9:
+	ld a, [wUnlockedModes]
+	or $01
+	ld [wUnlockedModes], a
+	ret
+ELSE
+	ret
+ENDC
 
 SaveSuperPlayersTopScore:
 	ld hl, wScoreHi
@@ -903,6 +950,26 @@ GameOverScreen:
 	ldh a, [hGameSubState]
 	rst $00
 JumpTable_09_476e:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, c
+	ld b, a
+	sub [hl]
+	ld b, a
+	ld hl, wFailScreenTimer
+	ld a, [hl]
+	dec [hl]
+	and a
+	ret nz
+	ld hl, wFailScreenTimerHi
+	ld a, [hl]
+	dec [hl]
+	and a
+	ret nz
+	ld a, $70
+	ld [wFailScreenTimer], a
+	ld a, $01
+	ld [wFailScreenTimerHi], a
+ELSE
 	dw Jump_09_4772
 	dw Jump_09_4791
 Jump_09_4772:
@@ -920,6 +987,7 @@ Jump_09_4772:
 	ld [wFailScreenTimer], a
 	ld a, $01
 	ld [wFailScreenTimerHi], a
+ENDC
 	ld hl, hGameSubState
 	inc [hl]
 Jump_09_4790:
@@ -927,6 +995,27 @@ Jump_09_4790:
 Jump_09_4791:
 	ldh a, [hJoypadPressed]
 	and $09
+IF DEF(_JP) || DEF(_JP1)
+	jr nz, VJp_09_47aa
+	ld hl, wFailScreenTimer
+	ld a, [hl]
+	dec [hl]
+	and a
+	ret nz
+	ld hl, wFailScreenTimerHi
+	ld a, [hl]
+	dec [hl]
+	and a
+	ret nz
+VJp_09_47aa:
+	xor a
+	ld [wFailScreenTimer], a
+	ld [wFailScreenTimerHi], a
+	ldh [hGameSubState], a
+	ld [wChallengeMode], a
+	xor a
+	ld [$c35d], a
+ELSE
 	jr nz, Jump_09_479f
 	ld hl, wFailScreenTimer
 	ld a, [hl]
@@ -945,6 +1034,7 @@ Jump_09_479f:
 	ld a, $14
 	ldh [hGameState], a
 	jr Jump_09_47bb
+ENDC
 Jump_09_47b7:
 	ld a, $1a
 	ldh [hGameState], a
@@ -1183,6 +1273,32 @@ Jump_09_4c1d:
 	ldh a, [hTemp15]
 	bit 4, a
 	jr nz, Jump_09_4c37
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wRankingPlace]
+	ld [wRankingDrawPlace], a
+	call DrawRankingRow
+	jr Jump_09_4c3a
+Jump_09_4c37:
+	call VJp_09_4d4b
+Jump_09_4c3a:
+	ldh a, [hJoypadPressed]
+	and $09
+	ret z
+	call PlaySelectSound
+	ld a, $0a
+	ld [wRankingPlace], a
+	ld a, $00
+	ldh [hGameSubState], a
+	ld a, [wGameBeaten]
+	and a
+	jr nz, VJp_09_4c5e
+	ld a, $01
+	ld [$c35d], a
+	ld a, $1a
+	ldh [hGameState], a
+	ret
+VJp_09_4c5e:
+ELSE
 	ld a, [wRankingPlace]
 	ld [wRankingDrawPlace], a
 	call DrawRankingRow
@@ -1201,13 +1317,19 @@ Jump_09_4c3a:
 	ld a, [wGameBeaten]
 	and a
 	jr z, Jump_09_4c5b
+ENDC
 	ld a, $00
 	ld [wLevel], a
 	inc a
 	ld [wSecondQuest], a
 Jump_09_4c5b:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $01
+	ld [wSoftResetRequest], a
+ELSE
 	ld a, $1a
 	ldh [hGameState], a
+ENDC
 Jump_09_4c5f:
 	ret
 
@@ -1330,6 +1452,7 @@ Jump_09_4ce6:
 	ret
 
 DrawRankingRow:
+IF DEF(_JP) || DEF(_JP1)
 	ld a, [wRankingDrawPlace]
 	ldh [hTemp9], a
 	call BuildRankingRow
@@ -1348,6 +1471,46 @@ DrawRankingRow:
 	inc hl
 	ld [hl], c
 	inc hl
+	ld [hl], $14
+	inc hl
+	ld de, wRankingRowBuffer
+	ld b, $28
+VJp_09_4d42:
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec b
+	jr nz, VJp_09_4d42
+	ld [hl], $00
+	ret
+VJp_09_4d4b:
+ELSE
+	ld a, [wRankingDrawPlace]
+	ldh [hTemp9], a
+	call BuildRankingRow
+ENDC
+	ld b, $00
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wRankingPlace]
+ELSE
+	ld a, [wRankingDrawPlace]
+ENDC
+	swap a
+	ld c, a
+	sla c
+	rl b
+	ld hl, $9a40
+	add hl, bc
+	ld c, l
+	ld b, h
+	ld hl, wVRAMBuffer
+	ld [hl], b
+	inc hl
+	ld [hl], c
+	inc hl
+IF DEF(_JP) || DEF(_JP1)
+	ld [hl], $54
+ELSE
 	ld [hl], $14
 	inc hl
 	ld de, wRankingRowBuffer
@@ -1378,6 +1541,7 @@ BlankRankingRow:
 	ld [hl], c
 	inc hl
 	ld [hl], $54
+ENDC
 	inc hl
 	ld [hl], $00
 	inc hl
@@ -2043,7 +2207,11 @@ Jump_09_55e2:
 	ld [wVBlankMode], a
 	ld a, $e4
 	ldh [rBGP], a
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $7750
+ELSE
 	ld hl, CGBOnlyTiles
+ENDC
 	ld de, $8800
 	ld bc, $0600
 	ld a, $1b
@@ -2183,6 +2351,10 @@ Jump_09_5b70:
 	ld a, $0a
 Jump_09_5b9e:
 	ld [wLives], a
+IF DEF(_JP) || DEF(_JP1)
+	xor a
+	ld [wHideMetatile3F], a
+ENDC
 	ld hl, hGameSubState
 	inc [hl]
 	jr Jump_09_5bee
@@ -2264,6 +2436,26 @@ Jump_09_5c29:
 	bit 5, a
 	jr z, Jump_09_5c35
 	bit 5, b
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $5cae
+	jp Jump_09_5c66
+Jump_09_5c35:
+	ld a, b
+	and $09
+	jr z, Jump_09_5c50
+	call PlaySelectSound
+	xor a
+	ld [wFurthestScreen], a
+	ld a, [wSuperPlayersLevel]
+	ld c, a
+	ld a, [wLevel]
+	cp c
+	jr z, VJp_09_5c60
+	xor a
+	ld [wHideMetatile3F], a
+VJp_09_5c60:
+	ld a, c
+ELSE
 	ld hl, SuperPlayersPrevWorld
 	jp Jump_09_5c66
 Jump_09_5c35:
@@ -2274,6 +2466,7 @@ Jump_09_5c35:
 	xor a
 	ld [wFurthestScreen], a
 	ld a, [wSuperPlayersLevel]
+ENDC
 	ld [wArea], a
 	ld [wLevel], a
 	ld hl, hGameSubState
@@ -2320,7 +2513,16 @@ Jump_09_5c86:
 	ret
 
 SuperPlayersNextWorld:
-	db $fa, $f1, $c3, $c6, $04, $e6, $1f, $c3, $ad, $5c
+	db $fa
+IF DEF(_JP) || DEF(_JP1)
+	db $05, $c4, $c6, $04, $e6, $1f, $c3, $ca, $5c, $fa, $05, $c4, $d6, $04, $e6, $1f
+	db $c3, $ca, $5c
+SuperPlayersNextLevel:
+	db $fa, $05, $c4, $3c, $e6, $1f, $c3, $ca, $5c
+SuperPlayersPrevLevel:
+	db $fa, $05, $c4, $3d, $e6, $1f, $c3, $ca, $5c, $ea, $05, $c4
+ELSE
+	db $f1, $c3, $c6, $04, $e6, $1f, $c3, $ad, $5c
 
 SuperPlayersPrevWorld:
 	db $fa, $f1, $c3, $d6, $04, $e6, $1f, $c3, $ad, $5c
@@ -2329,8 +2531,9 @@ SuperPlayersNextLevel:
 	db $fa, $f1, $c3, $3c, $e6, $1f, $c3, $ad, $5c
 
 SuperPlayersPrevLevel:
-	db $fa, $f1, $c3, $3d, $e6, $1f, $c3, $ad, $5c, $ea, $f1, $c3, $3e, $08, $e0, $9b
-	db $3e, $47, $e0, $f2, $c9
+	db $fa, $f1, $c3, $3d, $e6, $1f, $c3, $ad, $5c, $ea, $f1, $c3
+ENDC
+	db $3e, $08, $e0, $9b, $3e, $47, $e0, $f2, $c9
 
 LoadSuperPlayersTitleGfx:
 	ld hl, Data_0f_5da0
@@ -2459,4 +2662,8 @@ Jump_09_5d90:
 	dec c
 	jr nz, Jump_09_5d90
 	ret
-	ds 8809, $00
+	ds 8780, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 29, $00
+ENDC

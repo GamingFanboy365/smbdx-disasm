@@ -47,8 +47,13 @@ Boot:
 	; Cartridge header
 	ds $30, $00 ; Nintendo logo, written by rgbfix -v
 	; title, flags and checksums (rgbfix -v recomputes the checksums)
+IF DEF(_JP) || DEF(_JP1)
+	db $4d, $41, $52, $49, $4f, $20, $44, $45, $4c, $55, $58, $41, $48, $59, $4a, $c0
+	db $30, $31, $00, $1b, $05, $02, $00, $33, $00, $2b, $43, $92
+ELSE
 	db $4d, $41, $52, $49, $4f, $20, $44, $45, $4c, $55, $58, $41, $48, $59, $45, $c0
 	db $30, $31, $00, $1b, $05, $02, $01, $33, $00, $2f, $bf, $df
+ENDC
 
 
 Start:
@@ -370,6 +375,50 @@ JumpTable_03ab:
 
 SetupLevelArea:
 	ld a, $03
+IF DEF(_JP) || DEF(_JP1)
+	call Bankswitch
+	call $72e3
+	call $4ab6
+	ld a, $04
+	call Bankswitch
+	call $5209
+	call LoadArea
+	ld a, [wChallengeMode]
+	and a
+	jr z, VJp_00_03d0
+	call LoadChallengeOverlay
+VJp_00_03d0:
+	call LoadEnemies
+	call DrawMapToBG
+	ld a, $03
+	call Bankswitch
+	ld a, [wFurthestScreen]
+	and a
+	jr z, VJp_00_0411
+	call $72c7
+	ret
+Jump_03e5:
+	ld a, $03
+	call Bankswitch
+	ld a, $00
+	ld [wCarriedSpawners], a
+	call $72e7
+	ld a, $04
+	call Bankswitch
+	call $5209
+	call LoadArea
+	ld a, [wChallengeMode]
+	and a
+	jr z, VJp_00_0406
+	call LoadChallengeOverlay
+VJp_00_0406:
+	call LoadEnemies
+	call DrawMapToBG
+	ld a, $03
+	call Bankswitch
+VJp_00_0411:
+	call $7296
+ELSE
 	call Bankswitch
 	call ResetPlayerFully
 	call StartAtCheckpoint
@@ -413,6 +462,7 @@ Jump_0409:
 	call Bankswitch
 Jump_0414:
 	call PlacePlayerAtAreaStart
+ENDC
 	ret
 
 GameState_PlayLevel:
@@ -1065,6 +1115,74 @@ GameState_VsDemo:
 	ldh a, [hCameraY]
 	ld [wPlayfieldSCY], a
 	ld a, $03
+IF DEF(_JP) || DEF(_JP1)
+	call Bankswitch
+	call $4011
+	call RunObjects
+	call SpawnEnemiesAhead
+	call CheckCameraColumn
+	call UpdateTimer
+	call UpdateVsHUD
+	ld a, $0b
+	call Bankswitch
+	call $634c
+	ret
+GameState_LoadRankingDemo:
+	ld a, $06
+	call Bankswitch
+	call $4e41
+	xor a
+	ld [wTitleScrollSplit], a
+	ld a, $09
+	call Bankswitch
+	call $4b61
+	ret
+GameState_RankingDemo:
+	ld a, $09
+	call Bankswitch
+	call $4d70
+	ret
+GameState_PauseScreen:
+	ld a, $04
+	call Bankswitch
+	call $4c19
+	ret
+GameState_LoadOpeningLogo:
+	ld a, $09
+	call Bankswitch
+	call $4000
+	ld a, $06
+	call Bankswitch
+	call $4e55
+	ret
+GameState_OpeningLogo:
+	ld a, $09
+	call Bankswitch
+	call $40a8
+	ld a, $06
+	call Bankswitch
+	call $4e55
+	ret
+GameState_LoadTitleScreen:
+	ld a, $09
+	call Bankswitch
+	call $4105
+	ld a, $06
+	call Bankswitch
+	call $4e55
+	ret
+GameState_TitleScreen:
+	ld a, $09
+	call Bankswitch
+	call $4396
+	ld a, $06
+	call Bankswitch
+	call $4e55
+	ret
+GameState_LoadGameOverScreen:
+	ld a, $09
+	call Bankswitch
+ELSE
 	call Bankswitch
 	call VsDemo
 	call RunObjects
@@ -1139,11 +1257,84 @@ GameState_TitleScreen:
 GameState_LoadGameOverScreen:
 	ld a, $09
 	call Bankswitch
+ENDC
 	call LoadGameOverScreen
 	ret
 
 GameState_GameOverScreen:
 	ld a, $09
+IF DEF(_JP) || DEF(_JP1)
+	call Bankswitch
+	call $4772
+	ret
+GameState_LoadTimeUpScreen:
+	ld a, $09
+	call Bankswitch
+	call $47d1
+	ret
+GameState_TimeUpScreen:
+	ld a, $09
+	call Bankswitch
+	call $4822
+	ret
+GameState_LoadRankingScreen:
+	ld a, $09
+	call Bankswitch
+	call $4b7e
+	ret
+GameState_RankingScreen:
+	ld a, $09
+	call Bankswitch
+	call $4bcb
+	ret
+GameState_LoadRankingFindPlace:
+	ld a, [wGameBeaten]
+	and a
+	jr z, VJp_00_0a57
+	ld a, $09
+	call Bankswitch
+	call $50f4
+	ld a, [wRankingPlace]
+	cp $0a
+	jr c, VJp_00_0a57
+	ld a, $01
+	ld [wSoftResetRequest], a
+	ret
+VJp_00_0a57:
+	ld a, $09
+	call Bankswitch
+	call $50fe
+	ret
+GameState_NameEntryScreen:
+	ld a, $09
+	call Bankswitch
+	call $537d
+	ret
+GameState_LoadErrorScreen:
+	ld a, [wScreenStep]
+	rst $00
+	or b
+	dec bc
+	ld [hl], c
+	ld a, [bc]
+	ld a, $06
+	call Bankswitch
+	call $4be9
+	ret
+GameState_ErrorScreen:
+	ld a, $06
+	call Bankswitch
+	call $4c71
+	ret
+GameState_RankingTable:
+	ld a, $14
+	call Bankswitch
+	call $6bbf
+	ret
+GameState_AlbumScreen:
+	ld a, $0a
+	call Bankswitch
+ELSE
 	call Bankswitch
 	call GameOverScreen
 	ret
@@ -1223,6 +1414,7 @@ GameState_RankingTable:
 GameState_AlbumScreen:
 	ld a, $0a
 	call Bankswitch
+ENDC
 	call AlbumScreen
 	ret
 
@@ -1240,6 +1432,16 @@ GameState_PrintPopup:
 
 GameState_LoadFileSelect:
 	ld a, $11
+IF DEF(_JP) || DEF(_JP1)
+	call Bankswitch
+	call $42c2
+	ret
+GameState_FileSelect:
+	ld a, $11
+	call Bankswitch
+	call $4386
+	ldh a, [hGameSubState]
+ELSE
 	call Bankswitch
 	call LoadFileSelect
 	ret
@@ -1251,6 +1453,7 @@ GameState_FileSelect:
 	ldh a, [hGameSubState]
 	cp $01
 	jr z, Jump_0ae7
+ENDC
 	cp $08
 	jr z, Jump_0ae7
 	cp $0a
@@ -1622,6 +1825,37 @@ Jump_0d2f:
 	ld a, $23
 	ld [hl], a
 	xor a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wBGMapHDMARequest], a
+Jump_0d69:
+	ld a, [wHDMARequest]
+	and a
+	jr z, VJp_00_0d93
+	ld a, [wHDMAWRAMBank]
+	ldh [$ff70], a
+	ld a, [wHDMASrcBank]
+	ld [$2100], a
+	ld hl, $ff51
+	ld a, [wHDMASrcHi]
+	ld [hli], a
+	ld a, [wHDMASrc]
+	ld [hli], a
+	ld a, [wHDMADestHi]
+	ld [hli], a
+	ld a, [wHDMADest]
+	ld [hli], a
+	ld a, [wHDMALength]
+	ld [hl], a
+	xor a
+	ldh [$ff70], a
+	ld [wHDMARequest], a
+VJp_00_0d93:
+	ld hl, wHDMATileSrc
+	ld a, [hli]
+	or [hl]
+	jr z, Jump_0ddd
+	ld a, $34
+ELSE
 	ld [wBGMapHDMARequest], a
 Jump_0d69:
 	ld a, [wHDMARequest]
@@ -1651,6 +1885,7 @@ Jump_0d97:
 	and [hl]
 	jr z, Jump_0ddd
 	ld a, $31
+ENDC
 	ld [rROMB], a
 	ld hl, rHDMA1
 	ld a, $01
@@ -1737,7 +1972,7 @@ UpdatePalettes:
 	ld a, $80
 	ldh [rBCPS], a
 	ldh [rOCPS], a
-IF DEF(_US2)
+IF DEF(_JP1) || DEF(_US2)
 	ld hl, wBGPalettes
 	ld de, $0000
 .bgLoop:
@@ -2096,7 +2331,11 @@ Jump_1022:
 	ret
 
 SumSaveFileBytes:
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $1d
+ELSE
 	ld a, $19
+ENDC
 
 SumBytes:
 	ld c, a
@@ -2773,6 +3012,16 @@ VRAMStripLists:
 	dw wVRAMBuffer
 	db $00
 	dwb GameOverStrips
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_00_144c.bin"
+DrawVRAMStripsThenBankswitch:
+	db $f5
+	db $cd
+	dw DrawVRAMStrips
+	db $f1
+	db $cd
+	dw Bankswitch
+ELSE
 	dwb EmptyStripList
 	dwb Data_04_4ab2
 	dwb Data_11_46ea
@@ -2795,6 +3044,7 @@ DrawVRAMStripsThenBankswitch:
 	call DrawVRAMStrips
 	pop af
 	call Bankswitch
+ENDC
 	ret
 Jump_1489:
 	inc de
@@ -3734,6 +3984,23 @@ Jump_19fa:
 	bit 7, a
 	jr nz, Jump_1a0f
 	cp $40
+IF DEF(_JP) || DEF(_JP1)
+	jp c, Jump_1a0f
+	ld a, $40
+Jump_1a0f:
+	ld [hl], a
+	call ApplyObjectXSpeed
+	call ApplyObjectYSpeed
+	ld a, $e0
+	call DeleteObjectIfFallen
+	ld hl, wObjectType
+	add hl, bc
+	ld a, [hl]
+	and a
+	ret z
+	ld a, $05
+	call Bankswitch
+ELSE
 	jp c, Jump_1a0f
 	ld a, $40
 Jump_1a0f:
@@ -3744,6 +4011,7 @@ Jump_1a0f:
 	call DeleteObjectIfFallen
 	ld a, $05
 	call Bankswitch
+ENDC
 	ld hl, wObjectType
 	add hl, bc
 	ld a, [hl]
@@ -3857,8 +4125,13 @@ BlockCollisionTypes:
 	ds 25, $00
 	db $01, $00, $00, $00, $00, $00, $00, $01, $01, $01, $01, $01, $01, $02, $03, $01
 	db $00, $01, $01, $00, $01, $01, $00, $01, $01, $01, $01, $01, $00, $01, $01, $01
-	db $00, $00, $00, $00, $00, $00, $01, $01, $01, $01, $01, $01
-	ds 101, $00
+	db $00, $00, $00, $00, $00, $00, $01, $01, $01, $01, $01, $01, $00, $00, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $01
+ELSE
+	db $00
+ENDC
+	ds 97, $00
 Data_1bb3:
 	db $00, $00, $07, $09, $04, $0c, $04, $04, $06, $0a, $08, $18, $08, $08
 Data_1bc1:
@@ -4788,8 +5061,15 @@ Jump_2208:
 	add hl, bc
 	ld a, [hl]
 	cp $01
+IF DEF(_JP) || DEF(_JP1)
+	jr z, Jump_227d
+	cp $1d
 	jr z, Jump_227d
 	jp Jump_23ad
+ELSE
+	jr z, Jump_227d
+	jp Jump_23ad
+ENDC
 Jump_223d:
 	ld hl, wObjectProps3
 	add hl, bc
@@ -6279,8 +6559,11 @@ Jump_2bd0:
 	ld a, [wArea]
 	cp $18
 	jr z, Jump_2bcb
+IF DEF(_JP) || DEF(_JP1)
+ELSE
 	cp $1f
 	jr z, Jump_2bcb
+ENDC
 	ret
 
 PlaceCarriedSpawner:
@@ -6330,6 +6613,28 @@ Data_2c25:
 Jump_2c2b:
 	ld a, [wLostLevels]
 	and a
+IF DEF(_JP) || DEF(_JP1)
+	jr nz, VJp_00_2c4f
+	call DeleteFlyingCheepSpawner
+	ld a, [wArea]
+	cp $37
+	ret z
+	cp $06
+	jr nz, VJp_00_2c4b
+	ld c, $00
+	jr Jump_2c73
+VJp_00_2c4b:
+	ld c, $02
+	jr Jump_2c73
+VJp_00_2c4f:
+	ld a, [wArea]
+	cp $06
+	ret z
+	cp $1f
+	ret z
+	push af
+	call DeleteFlyingCheepSpawner
+ELSE
 	jr nz, Jump_2c43
 	call DeleteFlyingCheepSpawner
 	ld a, [wArea]
@@ -6346,6 +6651,7 @@ Jump_2c43:
 	ret z
 	push af
 	call DeleteFlyingCheepSpawner
+ENDC
 	pop af
 	ld c, $04
 	jr Jump_2c73
@@ -6831,15 +7137,26 @@ ScoreValues:
 	db $f4, $01, $20, $03, $00, $00, $e8, $03
 
 ObjectHitboxes:
-	db $00, $00, $00, $00, $08, $07, $fe, $02, $08, $06, $07, $06, $08, $05, $09, $03
-	db $08, $05, $08, $05, $04, $04, $04, $04, $04, $01, $05, $01, $08, $04, $10, $0c
-	db $08, $05, $08, $06, $08, $05, $10, $06, $08, $08, $0a, $08, $0c, $06, $06, $02
-	db $18, $18, $0e, $04, $08, $05, $08, $05, $08, $05, $08, $05, $08, $05, $08, $05
-	db $08, $06, $07, $06, $08, $06, $08, $08, $08, $07, $0c, $0c, $08, $07, $10, $08
-	db $08, $07, $14, $04, $08, $04, $0a, $04, $08, $05, $09, $03, $0c, $0c, $0e, $04
-	db $10, $10, $0e, $04, $18, $0f, $00, $20, $08, $05, $09, $03, $10, $10, $10, $10
-	db $08, $07, $08, $08, $08, $05, $10, $0c, $10, $08, $12, $08, $18, $08, $0a, $08
-	db $10, $08, $12, $08, $08, $04, $0c, $02, $10, $08, $12, $08
+	db $00, $00, $00, $00, $08
+IF DEF(_JP) || DEF(_JP1)
+	db $03
+ELSE
+	db $07
+ENDC
+	db $fe, $02, $08, $06, $07, $06, $08, $05, $09, $03, $08, $05, $08, $05, $04, $04
+	db $04, $04, $04, $01, $05, $01, $08, $04, $10, $0c, $08, $05, $08, $06, $08, $05
+	db $10, $06, $08, $08, $0a, $08
+IF DEF(_JP) || DEF(_JP1)
+	db $06, $05
+ELSE
+	db $0c, $06
+ENDC
+	db $06, $02, $18, $18, $0e, $04, $08, $05, $08, $05, $08, $05, $08, $05, $08, $05
+	db $08, $05, $08, $06, $07, $06, $08, $06, $08, $08, $08, $07, $0c, $0c, $08, $07
+	db $10, $08, $08, $07, $14, $04, $08, $04, $0a, $04, $08, $05, $09, $03, $0c, $0c
+	db $0e, $04, $10, $10, $0e, $04, $18, $0f, $00, $20, $08, $05, $09, $03, $10, $10
+	db $10, $10, $08, $07, $08, $08, $08, $05, $10, $0c, $10, $08, $12, $08, $18, $08
+	db $0a, $08, $10, $08, $12, $08, $08, $04, $0c, $02, $10, $08, $12, $08
 
 ComparePlayerXToObject:
 	ld hl, wObjectXHi
@@ -6955,6 +7272,41 @@ Jump_3068:
 	ld bc, $00ff
 	ld a, $82
 	ldh [rSC], a
+IF DEF(_JP) || DEF(_JP1)
+	jp Jump_3163
+Jump_30b3:
+	ld a, $82
+	ldh [$ff02], a
+	jp Jump_3163
+Jump_30ba:
+	ld a, [wLinkPacketMode]
+	and a
+	jp z, Jump_313a
+	ld a, [wLinkPacketIndex]
+	ld c, a
+	ld b, $00
+	ld hl, wLinkRecvBuffer
+	add hl, bc
+	dec hl
+	ldh a, [$ff01]
+	ld [hl], a
+	ld hl, wLinkSendBuffer
+	add hl, bc
+	ld a, [hl]
+	ldh [$ff01], a
+	ld a, [wLinkPacketSize]
+	ld b, a
+	dec b
+	ld a, [wLinkPacketIndex]
+	cp b
+	jp z, VJp_00_312c
+	ld a, [wLinkPacketIndex]
+	and $01
+	jp z, VJp_00_3112
+	ld a, [wLinkMaster]
+	and a
+	jp z, VJp_00_310b
+ELSE
 	jp Jump_3163
 Jump_30b3:
 	ld a, $82
@@ -7001,10 +7353,39 @@ Jump_3103:
 	ld a, [wLinkMaster]
 	cp $01
 	jp z, Jump_3116
+ENDC
 	ld a, $60
 	ldh [rTIMA], a
 	ld a, $06
 	ldh [rTAC], a
+IF DEF(_JP) || DEF(_JP1)
+	jp Jump_315c
+VJp_00_310b:
+	ld a, $82
+	ldh [$ff02], a
+	jp Jump_315c
+VJp_00_3112:
+	ld a, [wLinkMaster]
+	cp $01
+	jp z, VJp_00_3125
+	ld a, $60
+	ldh [$ff05], a
+	ld a, $06
+	ldh [$ff07], a
+	jp Jump_315c
+VJp_00_3125:
+	ld a, $82
+	ldh [$ff02], a
+	jp Jump_315c
+VJp_00_312c:
+	ld a, $01
+	ld [wLinkTransferDone], a
+	xor a
+	ld [wLinkPacketIndex], a
+	ld a, [wLinkMaster]
+	and a
+	jp nz, Jump_3163
+ELSE
 	jp Jump_315c
 Jump_3116:
 	ld a, $82
@@ -7018,6 +7399,7 @@ Jump_311d:
 	ld a, [wLinkMaster]
 	and a
 	jp nz, Jump_3163
+ENDC
 	ldh a, [rIE]
 	and $13
 	ldh [rIE], a
@@ -8408,7 +8790,13 @@ Jump_396c:
 	ret z
 	ldh a, [hJoypadPressed]
 	and $09
+IF DEF(_JP) || DEF(_JP1)
 	jr nz, LoadChallengeRedCoins
+	ld a, $63
+	ldh [hSFX1Request], a
+ELSE
+	jr nz, LoadChallengeRedCoins
+ENDC
 	ld a, $1d
 	ldh [hGameState], a
 	ret
@@ -9124,7 +9512,12 @@ Jump_3e14:
 Jump_3e1f:
 	ret
 Data_3e20:
-	db $b0, $7b, $22, $20, $5c, $27, $f0, $5e
+IF DEF(_JP) || DEF(_JP1)
+	db $e0, $78
+ELSE
+	db $b0, $7b
+ENDC
+	db $22, $20, $5c, $27, $f0, $5e
 	dw wShadowOAM9Attr
 	db $61, $27, $90, $64, $27
 
@@ -9203,7 +9596,11 @@ Data_3eab:
 Data_3eae:
 	db $09, $0c, $0a, $0d, $0b, $0e
 Data_3eb4:
-	db $0f, $10, $11
+	db $0f, $10
+IF DEF(_JP) || DEF(_JP1)
+VJp_00_3ec9:
+ENDC
+	db $11
 Data_3eb7:
 	db $03, $03, $13, $03, $13, $14, $12, $14, $15, $03, $17, $16, $03, $03, $17
 Data_3ec6:
@@ -9224,8 +9621,16 @@ Data_3ed9:
 	db $90, $91, $92
 Data_3edc:
 	db $8f, $94, $94
-	ds 264, $00
+	ds 245, $00
+IF DEF(_JP1)
+ELSE
+	ds 19, $00
 IF DEF(_US2)
 ELSE
-	ds 25, $00
+	db $00, $00, $00, $00, $00, $00
+IF DEF(_JP)
+ELSE
+	ds 19, $00
+ENDC
+ENDC
 ENDC

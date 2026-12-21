@@ -26,8 +26,12 @@ Put that version's ROM in the repository root as `baserom-KEY.gbc` (for example
 make us1
 ```
 
-The graphics and data still come from `baserom.gbc`; the other ROM is only used to check the
-result. Each version's changes live in `tools/versions/KEY.asm` as `PATCH` blocks: a range of
+For the USA, Europe revisions the graphics and data all come from `baserom.gbc`, and the other
+ROM is only used to check the result. The Japanese versions also need bytes of their own ROM
+(their text, and the graphics it is drawn with): a patch can say `VINCBIN BB:SSSS BB:EEEE`,
+and the build extracts that range of `baserom-KEY.gbc` into `data/KEY/`, which is never
+committed. (The build passes the directory as `-D VDATA=KEY`, so the same `INCBIN` lines serve
+a version built on another.) Each version's changes live in `tools/versions/KEY.asm` as `PATCH` blocks: a range of
 the original ROM and the source that replaces it. `tools/disasm.py` puts each one into the
 generated sources as
 
@@ -48,7 +52,34 @@ home bank are found automatically, since that bank is always mapped.
 
 A version can build on another: a patch file that starts with `BASED_ON us1` gets all of
 Rev 1's patches too, except where it has its own patch at the same address. A patch shared
-by several versions is emitted as `IF DEF(_US1) || DEF(_US2)`.
+by several versions is emitted as `IF DEF(_US1) || DEF(_US2)`. Patches may nest (a patch
+inside a larger one of another version) but may not partly overlap.
+
+A version whose RAM is laid out differently lists where its variables moved, as
+`RAM $start $end shift` lines. `src/ram.asm` then gives that version every RAM name at its
+own address with `DEF name EQU $addr`, so code that both versions share uses the right
+address for each.
+
+### Drafting a patch file from two ROMs
+
+Rev 1's and Rev 2's patches are written by hand. Japan's are too many for that, so
+`tools/mkpatch.py` drafts them from the two ROMs (`make draft-jp` regenerates
+`tools/versions/jp.asm`):
+
+* It aligns the two ROMs bank by bank. Each stretch that differs becomes a patch, widened to
+  whole lines of the source. A stretch that only differs because an address moved is left
+  out, since the label in the source moves by itself.
+* Code is disassembled from the other ROM. Its operands are named from the source's labels
+  and RAM names wherever the two ROMs agree on what they are. A jump to a place with no label
+  gets one (`VJp_BB_AAAA`), so that Japan (Rev 1), which moves the home bank, can move it.
+* Data becomes `db` lines, or `VINCBIN` for longer stretches. A plain `call` or `jp` to a
+  named routine inside it is still written with the label.
+* A label of the source that falls inside a patch is put where the other ROM's code that uses
+  it says it is.
+* It works out the other version's RAM layout from the RAM operands of the code both share.
+* `tools/versions/jp.extra.txt` lists 43 small ranges that look like moved addresses but are
+  real changes (a different constant that happens to look like an address shift). They were
+  found by building and comparing, and are patched anyway.
 
 ## USA, Europe (Rev 1)
 
@@ -88,12 +119,32 @@ bank `$09` only where code moved).
 Measured against the original, Rev 2 looks like changes in 14 banks (99.5% shared), but
 everything apart from those two changes and Rev 1's is a call or table address that moved.
 
-## Japan (NP) and Japan (Rev 1) (NP)
+## Japan (NP)
 
-Not disassembled yet. About 89.8% is shared with USA, Europe, with differences in 50 banks:
-the Japanese text and the graphics it needs, and the code and data that moved around them.
-These were released through the Nintendo Power cartridge-writing service.
+**Builds byte-identically** (`make jp`). 89.8% of the ROM is shared with USA, Europe; the
+other 10% is in 50 banks. `tools/versions/jp.asm` has about 1,350 patches, drafted by
+`tools/mkpatch.py` as described above. These releases were sold through the Nintendo Power
+cartridge-writing service.
 
-Japan (Rev 1) differs from Japan (NP) in the same 14 banks, and the same way, as Rev 2 differs
-from Rev 1: it has the same faster `UpdatePalettes`, adding the same 25 bytes to the home bank.
-Whether the Japanese releases also have Rev 1's changes is not yet checked.
+* **Text and graphics.** Most of the difference is the Japanese text and the font and title
+  graphics it needs. Those come from the Japanese ROM through `VINCBIN` (about 66 KB of the
+  81 KB the patches hold). The
+  code and tables around them moved to make room, which is why so many banks differ.
+* **RAM layout.** Japan keeps its variables in a different place in 19 stretches of RAM: for
+  example the save data from `$a422` on sits 16 bytes later, and the work RAM from `$c3eb` to
+  `$cb03` 20 bytes later. Japan also uses a few addresses the original leaves alone, such as `$c199`,
+  where the Challenge recount adds up the red coins of every level.
+* **Rev 1's changes are already there.** Japan has the Challenge recount and the Album
+  pictures it unlocks, the printer error check and the build stamp `$2717` of USA, Europe
+  (Rev 1), written slightly differently. So the Japanese release is at least as late as Rev 1.
+
+## Japan (Rev 1) (NP)
+
+**Builds byte-identically** (`make jp1`). Its patch file starts with `BASED_ON jp` and adds only
+the faster `UpdatePalettes` of USA, Europe (Rev 2), shared with `us2.asm`. As in Rev 2, the 25
+extra bytes come out of the padding at the end of the home bank (which in Japan starts 19
+bytes earlier), and every home-bank routine after it moves.
+
+It extracts Japan's text and graphics from its own ROM into `data/jp1/`, so only
+`baserom-jp1.gbc` is needed. The line `ROM 00:0e4a 00:4000 +25` in its patch file says that
+from the end of `UpdatePalettes` on, Japan's bytes sit 25 bytes later in this ROM.

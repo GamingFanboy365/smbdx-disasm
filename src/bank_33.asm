@@ -5,13 +5,146 @@ SECTION "ROM Bank $33", ROMX[$4000], BANK[$33]
 
 Data_33_4000:
 	ds 66, $00
-	INCBIN "data/bank_33_4042.bin"
+	INCBIN "data/bank_33_4042.bin", $0, $d52
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_33_4042.bin", $d52, $8
+ENDC
+	INCBIN "data/bank_33_4042.bin", $d5a, $1e
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00, $00
+ENDC
+	INCBIN "data/bank_33_4042.bin", $d78, $377
+IF DEF(_JP) || DEF(_JP1)
+	db $60, $20
+ELSE
+	INCBIN "data/bank_33_4042.bin", $10ef, $2
+ENDC
+	INCBIN "data/bank_33_4042.bin", $10f1, $43c
+IF DEF(_JP) || DEF(_JP1)
+	db $20
+ELSE
+	INCBIN "data/bank_33_4042.bin", $152d, $1
+ENDC
+	INCBIN "data/bank_33_4042.bin", $152e, $1a
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_33_4042.bin", $1548, $2
+ENDC
+	INCBIN "data/bank_33_4042.bin", $154a, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $20
+ENDC
+	INCBIN "data/bank_33_4042.bin", $1552, $1b
+IF DEF(_JP) || DEF(_JP1)
+	db $20
+ELSE
+	INCBIN "data/bank_33_4042.bin", $156d, $1
+ENDC
+	INCBIN "data/bank_33_4042.bin", $156e, $92
+IF DEF(_JP) || DEF(_JP1)
+	db $00
+ENDC
+	INCBIN "data/bank_33_4042.bin", $1600, $24
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00
+ELSE
+	INCBIN "data/bank_33_4042.bin", $1624, $2
+ENDC
+	INCBIN "data/bank_33_4042.bin", $1626, $24
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_33_4042.bin", $164a, $1
+ENDC
+	INCBIN "data/bank_33_4042.bin", $164b, $28
+IF DEF(_JP) || DEF(_JP1)
+	db $40
+ELSE
+	INCBIN "data/bank_33_4042.bin", $1673, $1
+ENDC
+	INCBIN "data/bank_33_4042.bin", $1674, $395
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_33_4042.bin", $1a09, $1
+ENDC
+	INCBIN "data/bank_33_4042.bin", $1a0a, $33
+IF DEF(_JP) || DEF(_JP1)
+	db $00
+ENDC
+	INCBIN "data/bank_33_4042.bin", $1a3d, $415
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_33_4042.bin", $1e52, $8
+ENDC
+	INCBIN "data/bank_33_4042.bin", $1e5a, $15
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $40, $00, $00, $00, $00, $00, $00, $20, $00
+ELSE
+	INCBIN "data/bank_33_4042.bin", $1e6f, $2
+ENDC
+	INCBIN "data/bank_33_4042.bin", $1e71, $5cf
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00, $00
+ENDC
+	INCBIN "data/bank_33_4042.bin", $2440, $34
+IF DEF(_JP) || DEF(_JP1)
+	db $60, $60
+ELSE
+	INCBIN "data/bank_33_4042.bin", $2474, $a
+ENDC
+	INCBIN "data/bank_33_4042.bin", $247e, $c89
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $60, $00, $00
+ELSE
+	INCBIN "data/bank_33_4042.bin", $3107, $3
+ENDC
+	INCBIN "data/bank_33_4042.bin", $310a, $c
+IF DEF(_JP) || DEF(_JP1)
+	db $60, $20, $00, $00
+ELSE
+	INCBIN "data/bank_33_4042.bin", $3116, $4
+ENDC
+	INCBIN "data/bank_33_4042.bin", $311a, $14
+IF DEF(_JP) || DEF(_JP1)
+	db $60, $20, $00, $00, $00, $00, $40, $00, $00, $00, $40, $00, $40
+ELSE
+	INCBIN "data/bank_33_4042.bin", $312e, $e
+ENDC
+	INCBIN "data/bank_33_4042.bin", $313c, $143
+IF DEF(_JP) || DEF(_JP1)
+	db $20
+ELSE
+	INCBIN "data/bank_33_4042.bin", $327f, $1d
+ENDC
+	INCBIN "data/bank_33_4042.bin", $329c, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $00, $00, $60, $20, $00, $00, $60, $40, $00, $20, $60, $40, $00, $00, $00
+	db $00, $20
+ELSE
+	INCBIN "data/bank_33_4042.bin", $32a4, $5
+ENDC
+	INCBIN "data/bank_33_4042.bin", $32a9, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $00, $00, $00, $00, $00, $00, $60, $40, $00, $00, $00, $00, $00, $00, $20
+	db $00, $00, $00, $00, $00, $00, $00, $60, $40
+ELSE
+	INCBIN "data/bank_33_4042.bin", $32b1, $a
+ENDC
+	INCBIN "data/bank_33_4042.bin", $32bb, $19f
 	ds 73, $00
 	INCBIN "data/bank_33_74e5.bin"
 	ds 66, $00
 	INCBIN "data/bank_33_76ea.bin"
-	ds 239, $00
+	ds 165, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_33_77e2.bin"
+ENDC
+	ds 74, $00
 	INCBIN "data/bank_33_782c.bin"
 	ds 137, $00
 	INCBIN "data/bank_33_78be.bin"
-	ds 1792, $00
+	ds 1600, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 192, $00
+ENDC

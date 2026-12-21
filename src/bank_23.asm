@@ -5,11 +5,501 @@ SECTION "ROM Bank $23", ROMX[$4000], BANK[$23]
 
 
 FortuneTiles:
-	INCBIN "gfx/bank_23_4000.2bpp"
+	INCBIN "gfx/bank_23_4000.2bpp", $0, $820
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $820, $22
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $842, $8
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_23_4828.bin"
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $84a, $8
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $852, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $07, $00, $07, $00, $07, $00, $07, $00, $00, $00, $00, $00, $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $85c, $6
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $862, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $f8, $00, $00, $00, $00, $03, $03, $07, $07, $0f, $0f, $1e, $1e, $3c, $3c
+	db $78, $78
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $86a, $6
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $870, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $87a, $16
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $890, $20
+IF DEF(_JP) || DEF(_JP1)
+	db $ff, $00, $ff, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+	db $3f, $00, $1f
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $8b0, $13
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $8c3, $6d
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_23_4930.bin"
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $930, $27
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $957, $9
+IF DEF(_JP) || DEF(_JP1)
+	db $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $960, $28
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $988, $a8
+IF DEF(_JP) || DEF(_JP1)
+	db $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $a30, $20
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $a50, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $0e, $00, $0e, $00, $00, $00, $00, $00, $00, $00, $36, $00, $36, $00, $36
+	db $00, $00, $00, $00, $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $a5a, $56
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $ab0, $50
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_23_4aa0.bin"
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $b00, $30
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_23_4b30.bin"
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $b30, $80
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $bb0, $40
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $bf0, $410
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1000, $20
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_23_4bb0.bin"
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $1020, $3
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1023, $c
+IF DEF(_JP) || DEF(_JP1)
+	db $05, $05, $05, $05
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $102f, $4
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1033, $8
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_23_50a8.bin"
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $103b, $185
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $11c0, $140
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_23_5300.bin"
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $1300, $82
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1382, $d
+IF DEF(_JP) || DEF(_JP1)
+	db $ff, $00, $ff
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $138f, $3
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1392, $d
+IF DEF(_JP) || DEF(_JP1)
+	db $ff, $00, $fe
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $139f, $43
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $13e2, $d
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $13ef, $41
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1430, $2dc
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $170c, $4
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1710, $66
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_23_5772.bin"
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $1776, $16
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $178c, $12
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $179e, $52
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $17f0, $8
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_23_57c6.bin"
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $17f8, $88
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1880, $382
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $1c02, $80
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1c82, $30c
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $1f8e, $1
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1f8f, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $1f9e, $1
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1f9f, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $1fae, $1
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1faf, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $1fbe, $1
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1fbf, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $1fce, $1
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1fcf, $f
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $1fde, $1
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1fdf, $f
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $1fee, $1
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $1fef, $f
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_23_5ffc.bin"
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $1ffe, $101
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $20ff, $382
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_23_6481.bin"
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $2481, $ef
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $2570, $12
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $2582, $103
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $2685, $b
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $2690, $5
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $2695, $b
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $26a0, $5
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $26a5, $b
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $26b0, $5
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $26b5, $b
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $26c0, $5
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $26c5, $b
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $26d0, $5
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $26d5, $b
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $26e0, $5
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $26e5, $b
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $26f0, $5
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $26f5, $30b
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_23_6a00.bin"
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $2a00, $80
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $2a80, $12
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $2a92, $69
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $2afb, $65
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $2b60, $1f
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $2b7f, $61
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $2be0, $1f
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $2bff, $61
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $2c60, $11
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $2c71, $9
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+	db $00, $00, $00, $00, $00, $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $2c7a, $5
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $2c7f, $61
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $2ce0, $1f
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $2cff, $61
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $2d60, $1f
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $2d7f, $61
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $2de0, $1f
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $2dff, $63
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_23_4000.2bpp", $2e62, $1d
+ENDC
+	INCBIN "gfx/bank_23_4000.2bpp", $2e7f, $1
 	ds 96, $00
-	INCBIN "gfx/bank_23_6ee0.2bpp"
-	ds 224, $00
-	INCBIN "gfx/bank_23_6fe0.2bpp"
-	INCBIN "data/bank_23_7000.bin", $0, $800
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $07, $00, $07, $00, $00, $00, $00
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $c0
+ELSE
+	INCBIN "gfx/bank_23_6ee0.2bpp", $0, $f
+ENDC
+	INCBIN "gfx/bank_23_6ee0.2bpp", $f, $11
+	ds 104, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $01, $00, $03, $00, $01
+ENDC
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_23_6f78.bin"
+ENDC
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $f8, $f8, $08, $08, $e8, $08, $08, $08, $17, $10, $10, $10, $1f, $1f
+ENDC
+	db $00, $00, $00, $00, $00, $00, $00, $00, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 89, $00
+	INCBIN "gfx/bank_23_6fe0.2bpp", $0, $1f
+ENDC
+	INCBIN "gfx/bank_23_6fe0.2bpp", $1f, $1
+	INCBIN "data/bank_23_7000.bin", $0, $4a
+IF DEF(_JP) || DEF(_JP1)
+	db $80, $b9
+ELSE
+	INCBIN "data/bank_23_7000.bin", $4a, $2
+ENDC
+	INCBIN "data/bank_23_7000.bin", $4c, $1f
+IF DEF(_JP) || DEF(_JP1)
+	db $ba
+ELSE
+	INCBIN "data/bank_23_7000.bin", $6b, $1
+ENDC
+	INCBIN "data/bank_23_7000.bin", $6c, $1f
+IF DEF(_JP) || DEF(_JP1)
+	db $ba
+ELSE
+	INCBIN "data/bank_23_7000.bin", $8b, $1
+ENDC
+	INCBIN "data/bank_23_7000.bin", $8c, $1f
+IF DEF(_JP) || DEF(_JP1)
+	db $ba
+ELSE
+	INCBIN "data/bank_23_7000.bin", $ab, $1
+ENDC
+	INCBIN "data/bank_23_7000.bin", $ac, $1c
+IF DEF(_JP) || DEF(_JP1)
+	db $8c, $8b, $8b, $aa
+ELSE
+	INCBIN "data/bank_23_7000.bin", $c8, $4
+ENDC
+	INCBIN "data/bank_23_7000.bin", $cc, $16
+IF DEF(_JP) || DEF(_JP1)
+	db $30, $31, $32, $33
+ELSE
+	INCBIN "data/bank_23_7000.bin", $e2, $4
+ENDC
+	INCBIN "data/bank_23_7000.bin", $e6, $9
+IF DEF(_JP) || DEF(_JP1)
+	db $80, $b9
+ELSE
+	INCBIN "data/bank_23_7000.bin", $ef, $2
+ENDC
+	INCBIN "data/bank_23_7000.bin", $f1, $11
+IF DEF(_JP) || DEF(_JP1)
+	db $34, $35, $36, $37, $83, $84, $85, $86, $87, $a3, $a4, $90, $91, $92, $ba
+ELSE
+	INCBIN "data/bank_23_7000.bin", $102, $f
+ENDC
+	INCBIN "data/bank_23_7000.bin", $111, $11
+IF DEF(_JP) || DEF(_JP1)
+	db $38, $39, $3a, $3b, $93, $94, $95, $96, $97, $b3, $b4, $a0, $a1, $a2, $ba
+ELSE
+	INCBIN "data/bank_23_7000.bin", $122, $f
+ENDC
+	INCBIN "data/bank_23_7000.bin", $131, $11
+IF DEF(_JP) || DEF(_JP1)
+	db $3c, $3d, $3e, $3f, $8d, $8d, $8d, $8d, $8d, $8d, $8d, $b0, $b1, $b2, $ba
+ELSE
+	INCBIN "data/bank_23_7000.bin", $142, $f
+ENDC
+	INCBIN "data/bank_23_7000.bin", $151, $12
+IF DEF(_JP) || DEF(_JP1)
+	db $40, $41, $42, $8d, $8d, $8d, $8d, $8d, $8d, $8d, $8c, $8b, $8b, $aa
+ELSE
+	INCBIN "data/bank_23_7000.bin", $163, $e
+ENDC
+	INCBIN "data/bank_23_7000.bin", $171, $10
+IF DEF(_JP) || DEF(_JP1)
+	db $a6, $a5
+ELSE
+	INCBIN "data/bank_23_7000.bin", $181, $2
+ENDC
+	INCBIN "data/bank_23_7000.bin", $183, $d
+IF DEF(_JP) || DEF(_JP1)
+	db $a5, $a6
+ELSE
+	INCBIN "data/bank_23_7000.bin", $190, $2
+ENDC
+	INCBIN "data/bank_23_7000.bin", $192, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $b6, $b5, $8d, $8d, $80, $81, $80, $b9, $8d, $8d, $80, $81, $80, $b9, $8d, $b5
+	db $b6
+ELSE
+	INCBIN "data/bank_23_7000.bin", $1a1, $11
+ENDC
+	INCBIN "data/bank_23_7000.bin", $1b2, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $a8, $a7, $23, $8d, $90, $91, $92, $ba, $8d, $8d, $90, $91, $92, $ba, $23, $a7
+	db $a8
+ELSE
+	INCBIN "data/bank_23_7000.bin", $1c1, $11
+ENDC
+	INCBIN "data/bank_23_7000.bin", $1d2, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $b8, $b7, $28, $8d, $a0, $a1, $a2, $ba, $8d, $8d, $a0, $a1, $a2, $ba, $28, $b7
+	db $b8
+ELSE
+	INCBIN "data/bank_23_7000.bin", $1e1, $11
+ENDC
+	INCBIN "data/bank_23_7000.bin", $1f2, $f
+IF DEF(_JP) || DEF(_JP1)
+	db $a9, $2e, $2d, $8d, $b0, $b1, $b2, $ba, $8d, $8d, $b0, $b1, $b2, $ba, $2d, $2e
+	db $a9
+ELSE
+	INCBIN "data/bank_23_7000.bin", $201, $11
+ENDC
+	INCBIN "data/bank_23_7000.bin", $212, $13
+IF DEF(_JP) || DEF(_JP1)
+	db $8c, $8b, $8b, $aa, $8d, $8d, $8c, $8b, $8b, $aa
+ELSE
+	INCBIN "data/bank_23_7000.bin", $225, $a
+ENDC
+	INCBIN "data/bank_23_7000.bin", $22f, $61
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_23_7000.bin", $290, $d
+ENDC
+	INCBIN "data/bank_23_7000.bin", $29d, $13
+IF DEF(_JP) || DEF(_JP1)
+	db $bf, $bf, $bf, $bf, $bf, $bf, $bf, $bf, $bf, $bf, $bf, $bf, $bf, $bf, $bf, $bf
+	db $bf, $bf, $bf, $bf, $bf, $bf, $bf, $bf, $bf, $bf
+ELSE
+	INCBIN "data/bank_23_7000.bin", $2b0, $d
+ENDC
+	INCBIN "data/bank_23_7000.bin", $2bd, $18d
+IF DEF(_JP) || DEF(_JP1)
+	db $25
+ELSE
+	INCBIN "data/bank_23_7000.bin", $44a, $1
+ENDC
+	INCBIN "data/bank_23_7000.bin", $44b, $a4
+IF DEF(_JP) || DEF(_JP1)
+	db $25
+ELSE
+	INCBIN "data/bank_23_7000.bin", $4ef, $1
+ENDC
+	INCBIN "data/bank_23_7000.bin", $4f0, $56
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00
+ELSE
+	INCBIN "data/bank_23_7000.bin", $546, $7
+ENDC
+	INCBIN "data/bank_23_7000.bin", $54d, $19
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $00, $00, $00, $00, $00, $00
+ELSE
+	INCBIN "data/bank_23_7000.bin", $566, $7
+ENDC
+	INCBIN "data/bank_23_7000.bin", $56d, $3a
+IF DEF(_JP) || DEF(_JP1)
+	db $25, $03, $00, $00, $05, $05, $25
+ELSE
+	INCBIN "data/bank_23_7000.bin", $5a7, $7
+ENDC
+	INCBIN "data/bank_23_7000.bin", $5ae, $e2
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_23_7000.bin", $690, $d
+ENDC
+	INCBIN "data/bank_23_7000.bin", $69d, $13
+IF DEF(_JP) || DEF(_JP1)
+	db $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04
+	db $04, $04, $04, $04, $04, $04, $04, $04, $04, $04
+ELSE
+	INCBIN "data/bank_23_7000.bin", $6b0, $d
+ENDC
+	INCBIN "data/bank_23_7000.bin", $6bd, $143
 Data_23_7800:
 	INCBIN "data/bank_23_7000.bin", $800, $800

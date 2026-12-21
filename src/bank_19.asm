@@ -3,7 +3,23 @@
 ; from your own baserom.gbc (see layout.txt).
 SECTION "ROM Bank $19", ROMX[$4000], BANK[$19]
 
-	INCBIN "gfx/bank_19_4000.2bpp"
+	INCBIN "gfx/bank_19_4000.2bpp", $0, $240
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_19_4240.bin"
+ENDC
+	INCBIN "gfx/bank_19_4000.2bpp", $240, $c0
+IF DEF(_JP) || DEF(_JP1)
+	db $7c, $7c
+ELSE
+	INCBIN "gfx/bank_19_4000.2bpp", $300, $2
+ENDC
+	INCBIN "gfx/bank_19_4000.2bpp", $302, $e
+IF DEF(_JP) || DEF(_JP1)
+	db $fc, $fc
+ELSE
+	INCBIN "gfx/bank_19_4000.2bpp", $310, $42
+ENDC
+	INCBIN "gfx/bank_19_4000.2bpp", $352, $2cae
 Data_19_7000:
 	INCBIN "data/bank_19_7000.bin", $0, $2d0
 
@@ -11,22 +27,121 @@ FileSelectTilemap:
 	INCBIN "data/bank_19_7000.bin", $2d0, $2d0
 
 MainMenuPalettes:
-	INCBIN "data/bank_19_7000.bin", $5a0, $80
+	INCBIN "data/bank_19_7000.bin", $5a0, $62
+IF DEF(_JP) || DEF(_JP1)
+	db $15, $00
+ELSE
+	INCBIN "data/bank_19_7000.bin", $602, $2
+ENDC
+	INCBIN "data/bank_19_7000.bin", $604, $1c
 
 FileSelectPalettes:
 	INCBIN "data/bank_19_7000.bin", $620, $40
 Data_19_7660:
-	INCBIN "data/bank_19_7000.bin", $660, $168
+	INCBIN "data/bank_19_7000.bin", $660, $2d
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_19_7000.bin", $68d, $1
+ENDC
+	INCBIN "data/bank_19_7000.bin", $68e, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $a1
+ENDC
+	INCBIN "data/bank_19_7000.bin", $696, $b
+IF DEF(_JP) || DEF(_JP1)
+	db $a3, $a4, $a5, $a6, $a7, $a8, $fa, $fb, $fc, $fd
+ELSE
+	INCBIN "data/bank_19_7000.bin", $6a1, $a
+ENDC
+	INCBIN "data/bank_19_7000.bin", $6ab, $11d
 	ds 98, $00
 	INCBIN "data/bank_19_782a.bin"
 	ds 89, $00
 Data_19_7930:
-	INCBIN "data/bank_19_7930.bin"
+	INCBIN "data/bank_19_7930.bin", $0, $2d
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_19_7930.bin", $2d, $1
+ENDC
+	INCBIN "data/bank_19_7930.bin", $2e, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $a1
+ENDC
+	INCBIN "data/bank_19_7930.bin", $36, $b
+IF DEF(_JP) || DEF(_JP1)
+	db $a3, $a4, $a5, $a6, $a7, $a8, $fa, $fb, $fc, $fd
+ELSE
+	INCBIN "data/bank_19_7930.bin", $41, $a
+ENDC
+	INCBIN "data/bank_19_7930.bin", $4b, $5a
+IF DEF(_JP) || DEF(_JP1)
+	db $bb, $80, $bb, $bb, $ca, $cb, $bb, $bb, $80, $bb, $bb
+ELSE
+	INCBIN "data/bank_19_7930.bin", $a5, $b
+ENDC
+	INCBIN "data/bank_19_7930.bin", $b0, $52
+IF DEF(_JP) || DEF(_JP1)
+	db $70
+ELSE
+	INCBIN "data/bank_19_7930.bin", $102, $1
+ENDC
+	INCBIN "data/bank_19_7930.bin", $103, $65
 	ds 98, $00
-	INCBIN "data/bank_19_7afa.bin"
+	INCBIN "data/bank_19_7afa.bin", $0, $43
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $00, $00, $20, $00, $00, $00, $20, $00, $00, $20
+ELSE
+	INCBIN "data/bank_19_7afa.bin", $43, $b
+ENDC
+	INCBIN "data/bank_19_7afa.bin", $4e, $5f
 	ds 89, $00
 Data_19_7c00:
-	INCBIN "data/bank_19_7c00.bin"
+	INCBIN "data/bank_19_7c00.bin", $0, $2d
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_19_7c00.bin", $2d, $1
+ENDC
+	INCBIN "data/bank_19_7c00.bin", $2e, $8
+IF DEF(_JP) || DEF(_JP1)
+	db $a1
+ENDC
+	INCBIN "data/bank_19_7c00.bin", $36, $b
+IF DEF(_JP) || DEF(_JP1)
+	db $a3, $a4, $a5, $a6, $a7, $a8, $fa, $fb, $fc, $fd
+ELSE
+	INCBIN "data/bank_19_7c00.bin", $41, $a
+ENDC
+	INCBIN "data/bank_19_7c00.bin", $4b, $5a
+IF DEF(_JP) || DEF(_JP1)
+	db $bb, $80, $bb, $bb, $ca, $cb, $bb, $bb, $80, $bb, $bb
+ELSE
+	INCBIN "data/bank_19_7c00.bin", $a5, $b
+ENDC
+	INCBIN "data/bank_19_7c00.bin", $b0, $28
+IF DEF(_JP) || DEF(_JP1)
+	db $80
+ELSE
+	INCBIN "data/bank_19_7c00.bin", $d8, $1
+ENDC
+	INCBIN "data/bank_19_7c00.bin", $d9, $1a
+IF DEF(_JP) || DEF(_JP1)
+	db $bf
+ELSE
+	INCBIN "data/bank_19_7c00.bin", $f3, $1
+ENDC
+	INCBIN "data/bank_19_7c00.bin", $f4, $74
 	ds 98, $00
-	INCBIN "data/bank_19_7dca.bin"
+	INCBIN "data/bank_19_7dca.bin", $0, $43
+IF DEF(_JP) || DEF(_JP1)
+	db $20, $00, $00, $20, $00, $00, $00, $20, $00, $00, $20
+ELSE
+	INCBIN "data/bank_19_7dca.bin", $43, $b
+ENDC
+	INCBIN "data/bank_19_7dca.bin", $4e, $43
+IF DEF(_JP) || DEF(_JP1)
+	db $20
+ELSE
+	INCBIN "data/bank_19_7dca.bin", $91, $1
+ENDC
+	INCBIN "data/bank_19_7dca.bin", $92, $1b
 	ds 393, $00

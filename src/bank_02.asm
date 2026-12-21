@@ -487,7 +487,16 @@ Jump_02_431c:
 	ldh [hSFX1Request], a
 	ret
 Jump_02_432a:
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, wObjectYHi
+	add hl, bc
+	ld a, [hl]
+	bit 7, a
+	jr nz, Jump_02_434a
 	call CheckObjectFloor
+ELSE
+	call CheckObjectFloor
+ENDC
 	ldh a, [hTemp14]
 	and $01
 	jr z, Jump_02_434a
@@ -1679,9 +1688,19 @@ Jump_02_4b72:
 	add hl, de
 	ld a, [hl]
 	cp $2d
+IF DEF(_JP) || DEF(_JP1)
 	jr z, Jump_02_4bd6
 	cp $01
+	jr z, VJp_02_4b91
+	cp $1d
+ELSE
+	jr z, Jump_02_4bd6
+	cp $01
+ENDC
 	jr nz, Jump_02_4bde
+IF DEF(_JP) || DEF(_JP1)
+VJp_02_4b91:
+ENDC
 	ld hl, wObjectYSpeed
 	add hl, bc
 	ld a, [hl]
@@ -2596,6 +2615,32 @@ Jump_02_517c:
 	add hl, bc
 	ld a, [hl]
 	and a
+IF DEF(_JP) || DEF(_JP1)
+	jp z, Jump_02_521a
+	call KickKoopaShell
+	ld a, [wPlayerOnGround]
+	and a
+	jr nz, Jump_02_51b4
+	ld hl, wObjectVarD
+	add hl, bc
+	ld a, [hl]
+	bit 7, a
+	jp z, VJp_02_51c6
+	ld e, a
+	ld a, [wPointsChain]
+	and a
+	jr z, VJp_02_51be
+	ld a, e
+	jr Jump_02_51e3
+VJp_02_51be:
+	ld a, e
+	cp $83
+	jr nz, Jump_02_51e3
+	dec a
+	jr VJp_02_5205
+VJp_02_51c6:
+	ld a, [wPointsChain]
+ELSE
 	jp z, Jump_02_521a
 	call KickKoopaShell
 	ld a, [wPlayerOnGround]
@@ -2607,6 +2652,7 @@ Jump_02_517c:
 	bit 7, a
 	jp nz, Jump_02_51e3
 	ld a, [wPointsChain]
+ENDC
 	inc a
 	inc a
 	cp $0a
@@ -2647,6 +2693,9 @@ Jump_02_51d6:
 Jump_02_51e3:
 	and $bf
 	ld [hl], a
+IF DEF(_JP) || DEF(_JP1)
+VJp_02_5205:
+ENDC
 	and $3f
 	push af
 	call AwardPoints
@@ -3431,6 +3480,13 @@ Jump_02_574d:
 Jump_02_574e:
 	pop de
 	add hl, de
+IF DEF(_JP) || DEF(_JP1)
+	call DrawObjectSpritePair
+	ret
+SpawnBrickDebris:
+	ld a, $0e
+	call SpawnObject
+ELSE
 	call DrawObjectSpritePair
 	ret
 
@@ -3631,6 +3687,7 @@ Jump_02_588d:
 SpawnBrickDebris:
 	ld a, $0e
 	call SpawnObject
+ENDC
 	jr nc, Jump_02_58b6
 	ld de, $0000
 	ld hl, wObjectType
@@ -3677,10 +3734,17 @@ Jump_02_58b6:
 	ld [hl], a
 	ld hl, wObjectXSpeed
 	add hl, de
+IF DEF(_JP) || DEF(_JP1)
+	ld [hl], $f3
+	ld hl, wObjectYSpeed
+	add hl, de
+	ld [hl], $b8
+ELSE
 	ld [hl], $f6
 	ld hl, wObjectYSpeed
 	add hl, de
 	ld [hl], $d0
+ENDC
 	ld hl, wObjectVarE
 	add hl, de
 	ld [hl], $d8
@@ -3694,6 +3758,48 @@ BrickDebrisSprites:
 	db $60, $01, $62, $01, $62, $21, $60, $21
 
 UpdateBrickDebris:
+IF DEF(_JP) || DEF(_JP1)
+	call CheckObjectsFrozen
+	jp c, Jump_02_59dd
+	ld hl, wObjectYSpeed
+	add hl, bc
+	ld a, [hl]
+	ld e, $03
+	bit 7, a
+	jr nz, VJp_02_57f7
+	ld e, $05
+VJp_02_57f7:
+	add a, e
+	bit 7, a
+	jr nz, VJp_02_5808
+	cp $70
+	jr c, VJp_02_5802
+	ld a, $70
+VJp_02_5802:
+	cp $10
+	jr nc, VJp_02_5808
+	ld a, $10
+VJp_02_5808:
+	ld [hl], a
+	ld e, $02
+	bit 7, a
+	jr nz, VJp_02_5811
+	ld e, $05
+VJp_02_5811:
+	ld hl, wObjectVarE
+	add hl, bc
+	ld a, [hl]
+	add a, e
+	bit 7, a
+	jr nz, Jump_02_5926
+	cp $70
+	jr c, VJp_02_5821
+	ld a, $70
+VJp_02_5821:
+	cp $10
+	jr nc, Jump_02_5926
+	ld a, $10
+ELSE
 	call CheckObjectsFrozen
 	jp c, Jump_02_59dd
 	ld hl, wObjectYSpeed
@@ -3712,6 +3818,7 @@ Jump_02_5918:
 	cp $20
 	jr nc, Jump_02_5926
 	ld a, $20
+ENDC
 Jump_02_5926:
 	ld [hl], a
 	ld hl, wObjectTimer2
@@ -5346,12 +5453,19 @@ DrawPiranhaPlant:
 Jump_02_63f4:
 	ret
 Data_02_63f5:
-	db $00, $00, $00, $00, $00, $00, $90, $0d, $00, $00, $00, $00, $00, $00, $90, $0e
+	db $00, $00, $00, $00, $00, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $70, $0d, $00, $00, $00, $00, $00, $00, $70, $0e
+InitBowser:
+	db $3e, $02, $d7, $85, $53, $0b
+ELSE
+	db $90, $0d, $00, $00, $00, $00, $00, $00, $90, $0e
 
 InitBowser:
 	ld a, $02
 	rst $10
 	dwb LoadBowserPalette
+ENDC
 	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_02_6416
@@ -5376,7 +5490,11 @@ Jump_02_6416:
 Jump_02_6430:
 	ld hl, wObjectXSpeed
 	add hl, bc
+IF DEF(_JP) || DEF(_JP1)
+	ld [hl], $04
+ELSE
 	ld [hl], $fc
+ENDC
 	ld hl, wObjectVarG
 	add hl, bc
 	ld [hl], $00
@@ -5389,6 +5507,9 @@ Jump_02_6430:
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
+IF DEF(_JP) || DEF(_JP1)
+	add a, $30
+ENDC
 	ldh [hTemp2], a
 	add a, $b0
 	ldh [hTemp0], a
@@ -6236,7 +6357,10 @@ GetHammerHandPosition:
 Data_02_699f:
 	db $f0, $f0, $f0, $f0, $ee, $e4, $f0, $e0
 Data_02_69a7:
+IF DEF(_JP) || DEF(_JP1)
+ELSE
 	db $80, $40, $20, $10, $08, $04, $02
+ENDC
 Jump_02_69ae:
 	ld hl, wObjectVarC
 	add hl, bc
@@ -6255,6 +6379,12 @@ Jump_02_69ae:
 	srl a
 	ld e, a
 	ld d, $00
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $68a2
+	add hl, de
+	ld e, [hl]
+Jump_02_69d4:
+ELSE
 	ld hl, Data_02_699f
 	add hl, de
 	ld e, [hl]
@@ -6286,6 +6416,7 @@ Jump_02_69f5:
 	ld a, [wAlbumUnlocked4]
 	or [hl]
 	ld [wAlbumUnlocked4], a
+ENDC
 Jump_02_6a08:
 	ld hl, wObjectSubState
 	add hl, bc
@@ -6628,7 +6759,11 @@ BowserBreatheFire:
 	ld hl, wObjectXLo
 	add hl, bc
 	ld a, [hl]
+IF DEF(_JP) || DEF(_JP1)
+	add a, $f0
+ELSE
 	add a, $e8
+ENDC
 	ldh [hTemp0], a
 	pop hl
 	ld a, $ff
@@ -8097,11 +8232,42 @@ SpawnScorePopup:
 	ld hl, wObjectXHi
 	add hl, de
 	ld [hl], a
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, wObjectType
+	add hl, bc
+	ld a, [hl]
+	cp $19
+	jr z, VJp_02_75bd
+	cp $47
+	jr z, VJp_02_75c8
 	ld hl, wObjectYLo
 	add hl, de
 	ldh a, [hTemp2]
 	sub $18
 	ld [hl], a
+	jr VJp_02_75d1
+VJp_02_75bd:
+	ld hl, wObjectYLo
+	add hl, de
+	ldh a, [hTemp2]
+	add a, $08
+	ld [hl], a
+	jr VJp_02_75d1
+VJp_02_75c8:
+	ld hl, wObjectYLo
+	add hl, de
+	ldh a, [hTemp2]
+	sub $20
+ELSE
+	ld hl, wObjectYLo
+	add hl, de
+	ldh a, [hTemp2]
+	sub $18
+ENDC
+	ld [hl], a
+IF DEF(_JP) || DEF(_JP1)
+VJp_02_75d1:
+ENDC
 	ld hl, wObjectAnimFrame
 	add hl, de
 	ldh a, [hTemp4]
@@ -8441,6 +8607,32 @@ Jump_02_792f:
 	ld [hl], a
 	pop af
 	jr c, Jump_02_7953
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wPlayerOnVine]
+	and a
+	jr z, VJp_02_7839
+	ld a, $02
+	ld [wPlayerAnimFrame], a
+VJp_02_7839:
+	xor a
+	ld [wPlayerOnVine], a
+	ret
+Jump_02_7953:
+	ld a, [wPlayerOnVine]
+	and a
+	ret nz
+	ld a, [wPlayerState]
+	cp $0c
+	ret z
+	ld a, $0c
+	ld [wPlayerState], a
+	ld a, $07
+	ld [wPlayerAnimFrame], a
+	xor a
+	ldh [hPlayerXSpeed], a
+	inc a
+	ld [wPlayerOnVine], a
+ELSE
 	ld a, [wPlayerOnVine]
 	and a
 	jr z, Jump_02_794e
@@ -8477,6 +8669,7 @@ Jump_02_797c:
 	ld a, [wPlayerXSpeedSub]
 	bit 7, a
 	jr z, Jump_02_79a1
+ENDC
 Jump_02_7983:
 	ld hl, hCameraX
 	ldh a, [hPlayerX]
@@ -8628,10 +8821,47 @@ Jump_02_7a73:
 
 UpdateObject3DStub:
 	ret
-	db $cd, $82, $7a, $df, $00, $40, $40, $40, $80, $40, $c0, $40, $fa, $6a, $da, $ee
-	db $01, $cb, $27, $cb, $27, $5f, $fa, $75, $c3, $cb, $27, $83, $5f, $16, $00, $21
-	db $7a, $7a, $19, $2a, $e0, $97, $7e, $e0, $98, $21, $77, $c3, $f0, $97, $22, $f0
-	db $98, $77, $3e, $01, $ea, $76, $c3, $c9
+	db $cd
+IF DEF(_JP) || DEF(_JP1)
+	db $59, $79
+ELSE
+	db $82, $7a
+ENDC
+	db $df, $00, $40, $40, $40, $80, $40, $c0, $40, $fa
+IF DEF(_JP) || DEF(_JP1)
+	db $8c, $db
+ELSE
+	db $6a, $da
+ENDC
+	db $ee, $01, $cb, $27, $cb, $27, $5f, $fa
+IF DEF(_JP) || DEF(_JP1)
+	db $77
+ELSE
+	db $75
+ENDC
+	db $c3, $cb, $27, $83, $5f, $16, $00, $21
+IF DEF(_JP) || DEF(_JP1)
+	db $51, $79
+ELSE
+	db $7a, $7a
+ENDC
+	db $19, $2a, $e0, $97, $7e, $e0, $98, $21
+IF DEF(_JP) || DEF(_JP1)
+	db $79
+ELSE
+	db $77
+ENDC
+	db $c3, $f0, $97, $22, $f0, $98, $77, $3e, $01, $ea
+IF DEF(_JP) || DEF(_JP1)
+	db $78, $c3, $c9
+SpawnBumpedBlock81:
+	ld a, $3e
+	call SpawnObject
+	jp c, Jump_02_7af8
+	ld bc, $0004
+	ld hl, wTestPointX
+ELSE
+	db $76, $c3, $c9
 
 SpawnBumpedBlock81:
 	ld a, $3e
@@ -8639,6 +8869,7 @@ SpawnBumpedBlock81:
 	jp c, Jump_02_7af8
 	ld bc, $0004
 	ld hl, wTestPointX
+ENDC
 	add hl, bc
 	ld a, [hl]
 	ld hl, wObjectHomeX
@@ -8874,8 +9105,14 @@ DefeatFlagEnemyTypes:
 	db $2c, $2e, $05, $06, $07, $08, $02, $03, $30, $04, $31, $17, $23
 
 DefeatFlagAddresses:
+IF DEF(_JP) || DEF(_JP1)
+	db $3e, $c4, $3f, $c4, $3f, $c4, $3f, $c4, $3f, $c4, $3f, $c4, $3f, $c4, $3f, $c4
+	db $3f, $c4, $3e, $c4, $3f, $c4, $3f, $c4, $3f
+ELSE
 	db $2a, $c4, $2b, $c4, $2b, $c4, $2b, $c4, $2b, $c4, $2b, $c4, $2b, $c4, $2b, $c4
-	db $2b, $c4, $2a, $c4, $2b, $c4, $2b, $c4, $2b, $c4
+	db $2b, $c4, $2a, $c4, $2b, $c4, $2b, $c4, $2b
+ENDC
+	db $c4
 
 DefeatFlagBits:
 	db $01, $80, $40, $40, $40, $40, $08, $08, $04, $02, $02, $20, $40
@@ -9445,6 +9682,313 @@ DeleteBalanceLiftIfFar:
 	cp $f0
 	jr c, Jump_02_7ffc
 Jump_02_7ff7:
+IF DEF(_JP) || DEF(_JP1)
+	call DeleteObject
+	scf
+	ret
+Jump_02_7ffc:
+	scf
+	ccf
+	ret
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+	nop
+ELSE
 	call DeleteObject
 	scf
 	ret
@@ -9453,3 +9997,4 @@ Jump_02_7ffc:
 	ccf
 	ret
 	db $00
+ENDC

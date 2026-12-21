@@ -4,16 +4,150 @@
 SECTION "ROM Bank $05", ROMX[$4000], BANK[$05]
 
 	db $00
-	INCBIN "data/bank_05_4001.bin", $0, $1216
+	INCBIN "data/bank_05_4001.bin", $0, $185
+IF DEF(_JP) || DEF(_JP1)
+	db $87
+ELSE
+	INCBIN "data/bank_05_4001.bin", $185, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $186, $16b
+IF DEF(_JP) || DEF(_JP1)
+	db $87
+ELSE
+	INCBIN "data/bank_05_4001.bin", $2f1, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $2f2, $237
+IF DEF(_JP) || DEF(_JP1)
+	db $87
+ELSE
+	INCBIN "data/bank_05_4001.bin", $529, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $52a, $195
+IF DEF(_JP) || DEF(_JP1)
+	db $a7
+ELSE
+	INCBIN "data/bank_05_4001.bin", $6bf, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $6c0, $249
+IF DEF(_JP) || DEF(_JP1)
+	db $87
+ELSE
+	INCBIN "data/bank_05_4001.bin", $909, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $90a, $237
+IF DEF(_JP) || DEF(_JP1)
+	db $87
+ELSE
+	INCBIN "data/bank_05_4001.bin", $b41, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $b42, $1bf
+IF DEF(_JP) || DEF(_JP1)
+	db $c7
+ELSE
+	INCBIN "data/bank_05_4001.bin", $d01, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $d02, $367
+IF DEF(_JP) || DEF(_JP1)
+	db $27
+ELSE
+	INCBIN "data/bank_05_4001.bin", $1069, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $106a, $9
+IF DEF(_JP) || DEF(_JP1)
+	db $00, $0d, $00, $10, $00, $19
+ENDC
+	INCBIN "data/bank_05_4001.bin", $1073, $1a3
 
 EnemyPointers:
-	INCBIN "data/bank_05_4001.bin", $1216, $1470
+	INCBIN "data/bank_05_4001.bin", $1216, $42
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_05_525f.bin"
+ELSE
+	INCBIN "data/bank_05_4001.bin", $1258, $29
+ENDC
+	INCBIN "data/bank_05_4001.bin", $1281, $9
+IF DEF(_JP) || DEF(_JP1)
+	db $8b, $51, $98, $51, $ab, $51, $c4, $51, $d1, $51, $ea, $51, $03, $52, $10
+ELSE
+	INCBIN "data/bank_05_4001.bin", $128a, $f
+ENDC
+	INCBIN "data/bank_05_4001.bin", $1299, $1e7
+IF DEF(_JP) || DEF(_JP1)
+	db $87
+ELSE
+	INCBIN "data/bank_05_4001.bin", $1480, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $1481, $213
+IF DEF(_JP) || DEF(_JP1)
+	db $87
+ELSE
+	INCBIN "data/bank_05_4001.bin", $1694, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $1695, $2cd
+IF DEF(_JP) || DEF(_JP1)
+	db $87
+ELSE
+	INCBIN "data/bank_05_4001.bin", $1962, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $1963, $1ad
+IF DEF(_JP) || DEF(_JP1)
+	db $a7
+ELSE
+	INCBIN "data/bank_05_4001.bin", $1b10, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $1b11, $2a9
+IF DEF(_JP) || DEF(_JP1)
+	db $87
+ELSE
+	INCBIN "data/bank_05_4001.bin", $1dba, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $1dbb, $243
+IF DEF(_JP) || DEF(_JP1)
+	db $87
+ELSE
+	INCBIN "data/bank_05_4001.bin", $1ffe, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $1fff, $1bf
+IF DEF(_JP) || DEF(_JP1)
+	db $c7
+ELSE
+	INCBIN "data/bank_05_4001.bin", $21be, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $21bf, $37d
+IF DEF(_JP) || DEF(_JP1)
+	db $1c
+ELSE
+	INCBIN "data/bank_05_4001.bin", $253c, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $253d, $11
+IF DEF(_JP) || DEF(_JP1)
+	db $29, $00, $22, $00, $0a, $00, $34, $00, $19
+ELSE
+	INCBIN "data/bank_05_4001.bin", $254e, $9
+ENDC
+	INCBIN "data/bank_05_4001.bin", $2557, $59
+IF DEF(_JP) || DEF(_JP1)
+	db $27
+ELSE
+	INCBIN "data/bank_05_4001.bin", $25b0, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $25b1, $d5
 
 EnemyPointersSecondQuest:
-	INCBIN "data/bank_05_4001.bin", $2686, $a0
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_05_668d.bin"
+ELSE
+	INCBIN "data/bank_05_4001.bin", $2686, $73
+ENDC
+	INCBIN "data/bank_05_4001.bin", $26f9, $2d
 
 DefeatedObjectSpritePointers:
-	INCBIN "data/bank_05_4001.bin", $2726, $ca
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_05_672d.bin"
+ELSE
+	INCBIN "data/bank_05_4001.bin", $2726, $c9
+ENDC
+	INCBIN "data/bank_05_4001.bin", $27ef, $1
 
 ObjectProperties0:
 	INCBIN "data/bank_05_4001.bin", $27f0, $65
@@ -25,8 +159,18 @@ ObjectProperties2:
 	INCBIN "data/bank_05_4001.bin", $28ba, $65
 
 ObjectProperties3:
-	INCBIN "data/bank_05_4001.bin", $291f, $65
+	INCBIN "data/bank_05_4001.bin", $291f, $1b
+IF DEF(_JP) || DEF(_JP1)
+	db $03
+ELSE
+	INCBIN "data/bank_05_4001.bin", $293a, $1
+ENDC
+	INCBIN "data/bank_05_4001.bin", $293b, $49
 
 ObjectProperties4:
 	INCBIN "data/bank_05_4001.bin", $2984, $48
-	ds 5683, $00
+	ds 5677, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	db $00, $00, $00, $00, $00, $00
+ENDC

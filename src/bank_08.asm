@@ -84,8 +84,31 @@ Jump_08_4077:
 	jr nz, Jump_08_404e
 	ldh a, [hTemp0]
 	cp $02
+IF DEF(_JP) || DEF(_JP1)
+	jr nz, VJp_08_409c
+	ld de, $000f
+VJp_08_4086:
+	ld hl, wObjectType
+	add hl, de
+	ld a, [hl]
+	cp $22
+	jr nz, VJp_08_4096
+	xor a
+	ld [hl], a
+	ld hl, wObjectState
+	add hl, de
+	ld [hl], a
+VJp_08_4096:
+	dec e
+	bit 7, e
+	jr z, VJp_08_4086
+	ret
+VJp_08_409c:
+	call Random
+ELSE
 	jr z, Jump_08_40bf
 	call Random
+ENDC
 	ld hl, wObjectXHi
 	add hl, bc
 	push hl
@@ -476,10 +499,41 @@ Data_08_4332:
 	db $0f, $07
 
 UpdateBulletBillBlaster:
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, wObjectXLo
+	add hl, bc
+	ld a, [hl]
+	add a, $10
+	ld e, a
+	push af
+	ld hl, wObjectXHi
+	add hl, bc
+	pop af
+	ld a, [hl]
+	adc a, $00
+	ld d, a
+	ld a, [wCameraMaxX]
+	sub e
+	push af
+	ld hl, wObjectXHi
+	add hl, bc
+	pop af
+	ld a, [wCameraMaxXHi]
+	sbc a, d
+	jr c, VJp_08_4373
+	call DeleteObject
+	ret
+VJp_08_4373:
 	call CheckObjectsFrozen
 	jp c, Jump_08_43eb
 	call DeleteObjectIfBehind
 	jp c, Jump_08_43eb
+ELSE
+	call CheckObjectsFrozen
+	jp c, Jump_08_43eb
+	call DeleteObjectIfBehind
+	jp c, Jump_08_43eb
+ENDC
 	ld a, [wHardEnemies]
 	and a
 	ld e, a
@@ -3248,6 +3302,9 @@ Data_08_55cf:
 	db $04, $00, $08, $00, $02, $00, $08, $00, $06, $00, $08, $00, $08, $00, $04, $00
 	db $02, $00, $02, $00, $02, $00, $02, $00, $02, $00, $02, $00, $02, $00
 Data_08_564d:
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_08_568c.bin"
+ELSE
 	dw Data_08_54c6
 	dw Data_08_54c8
 	dw Data_08_54ca
@@ -3311,6 +3368,7 @@ Data_08_564d:
 	dw Data_08_554e
 	dw Data_08_554f
 	dw Data_08_5550
+ENDC
 
 InitCameraTrigger:
 	ld a, [wArea]
@@ -4109,10 +4167,25 @@ Jump_08_5c13:
 Jump_08_5c3d:
 	ldh a, [hTemp1]
 	and a
+IF DEF(_JP) || DEF(_JP1)
 	jr nz, Jump_08_5c55
 	ldh a, [hTemp0]
 	cp $11
 	jr nc, Jump_08_5c55
+	ldh a, [hPlayerXSpeed]
+	and a
+	jr nz, VJp_08_5c90
+	xor a
+	ld [wPlayerAnimFrame], a
+VJp_08_5c90:
+	ld a, $01
+	ld [$c3fe], a
+ELSE
+	jr nz, Jump_08_5c55
+	ldh a, [hTemp0]
+	cp $11
+	jr nc, Jump_08_5c55
+ENDC
 	ld hl, wObjectVarH
 	add hl, de
 	ld [hl], $01
@@ -4304,11 +4377,21 @@ Jump_08_5d9e:
 	add hl, bc
 	ld a, [hl]
 	and a
+IF DEF(_JP) || DEF(_JP1)
+	jp nz, Jump_08_5e45
+	xor a
+	ld [$c3fe], a
+	ld hl, wObjectVarH
+	add hl, bc
+	ld [hl], a
+	call PutSpringBlockInMap
+ELSE
 	jp nz, Jump_08_5e45
 	ld hl, wObjectVarH
 	add hl, bc
 	ld [hl], $00
 	call PutSpringBlockInMap
+ENDC
 	ld hl, wObjectVarG
 	add hl, bc
 	ld e, [hl]
@@ -4423,7 +4506,10 @@ Jump_08_5e66:
 	ldh a, [hTemp2]
 	ld e, a
 	add hl, de
+IF DEF(_JP) || DEF(_JP1)
+ELSE
 	ld d, $00
+ENDC
 	ldh a, [hTemp0]
 	swap a
 	ld e, a
@@ -4610,7 +4696,41 @@ Jump_08_601d:
 	ldh [hTemp0], a
 	ld a, [wLostLevels]
 	and a
+IF DEF(_JP) || DEF(_JP1)
 	jr z, Jump_08_602e
+	ldh a, [hTemp0]
+	cp $53
+	jr nz, VJp_08_60a3
+	push de
+	ld de, $0000
+VJp_08_6080:
+	ld hl, wObjectState
+	add hl, de
+	ld a, [hl]
+	and a
+	jr z, VJp_08_609d
+	ld hl, wObjectType
+	add hl, de
+	ld a, [hl]
+	cp $5d
+	jr z, VJp_08_6095
+	cp $59
+	jr nz, VJp_08_609d
+VJp_08_6095:
+	ld [hl], $00
+	ld hl, wObjectState
+	add hl, de
+	ld [hl], $00
+VJp_08_609d:
+	inc e
+	ld a, e
+	cp $0f
+	jr nz, VJp_08_6080
+VJp_08_60a3:
+	pop de
+ELSE
+	jr z, Jump_08_602e
+ENDC
 	ldh a, [hTemp0]
 	add a, $40
 	ldh [hTemp0], a
@@ -5001,9 +5121,16 @@ Data_08_62ed:
 WarpZonePipeNumberStrips:
 	INCBIN "data/bank_08_62be.bin", $5e, $56
 Data_08_6372:
+IF DEF(_JP) || DEF(_JP1)
+	db $98, $63, $a8, $63, $b8, $63
+Data_08_6378:
+	db $be, $63, $c4, $63, $ca, $63, $d0, $63, $d6, $63, $dc, $63, $e2, $63, $e8
+ELSE
 	INCBIN "data/bank_08_62be.bin", $b4, $6
 Data_08_6378:
-	INCBIN "data/bank_08_62be.bin", $ba, $10
+	INCBIN "data/bank_08_62be.bin", $ba, $f
+ENDC
+	INCBIN "data/bank_08_62be.bin", $c9, $1
 Data_08_6388:
 	INCBIN "data/bank_08_62be.bin", $ca, $6
 Data_08_638e:
@@ -5273,4 +5400,8 @@ Jump_08_657e:
 Jump_08_6595:
 	pop bc
 	ret
-	ds 6761, $00
+	ds 6637, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 124, $00
+ENDC

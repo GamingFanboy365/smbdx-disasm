@@ -16,6 +16,7 @@ PYTHON  ?= python3
 
 # GFX, DATA and per-file rgbgfx trim counts, written by tools/disasm.py
 include layout.mk
+.DEFAULT_GOAL := all
 
 SOURCES := main.asm $(wildcard src/*.asm include/*.inc)
 GFX_PNG := $(GFX:.2bpp=.png)
@@ -64,16 +65,33 @@ SHA1_us1 := 07295cd60ae44183ebecb013930727e0404169d5
 VERSION_us1 := 1
 SHA1_us2 := 254f2254e9d54e2501e3e4ebe09491e03573a6a4
 VERSION_us2 := 2
+SHA1_jp := 94466f48d8b4f811608ce8641de5f82315cd60b5
+VERSION_jp := 0
+TITLE_jp := MARIO DELUXAHYJ
+SHA1_jp1 := e61d564e1ff19eb4b7c62a6cd96214f2bca4b01d
+VERSION_jp1 := 1
+TITLE_jp1 := MARIO DELUXAHYJ
+VERSIONS := us1 us2 jp jp1
 
-main_%.o: $(SOURCES) $(GFX) $(DATA)
-	$(RGBASM) -D _$(shell echo $* | tr a-z A-Z) -o $@ main.asm
+# A version's own data (text, graphics, tables that differ), listed in
+# layout-KEY.txt, is extracted from baserom-KEY.gbc into data/KEY/.
+.extracted-%: baserom-%.gbc layout-%.txt tools/extract.py
+	@echo "$(SHA1_$*)  baserom-$*.gbc" | sha1sum -c --quiet - || \
+		{ echo "baserom-$*.gbc is not the expected ROM (see docs/versions.md)"; exit 1; }
+	$(PYTHON) tools/extract.py baserom-$*.gbc layout-$*.txt
+	@touch $@
+
+.SECONDEXPANSION:
+main_%.o: $(SOURCES) $(GFX) $(DATA) $$(DATA_$$*)
+	$(RGBASM) -D _$(shell echo $* | tr a-z A-Z) -D VDATA=$* -o $@ main.asm
 
 smbdx_%.gbc: main_%.o
 	$(RGBLINK) -n $(@:.gbc=.sym) -m $(@:.gbc=.map) -o $@ $<
-	$(RGBFIX) -v -C -k 01 -l 0x33 -m 0x1b -r 0x02 -n $(VERSION_$*) -t "MARIO DELUXAHYE" $@
+	$(RGBFIX) -v -C -k 01 -l 0x33 -m 0x1b -r 0x02 -n $(VERSION_$*) \
+		-t "$(or $(TITLE_$*),MARIO DELUXAHYE)" $@
 
-.PHONY: us1 us2 versions
-us1 us2: %: smbdx_%.gbc
+.PHONY: $(VERSIONS) versions
+$(VERSIONS): %: smbdx_%.gbc
 	@echo "$(SHA1_$*)  $<" | sha1sum -c -
 
 # Build every version that has patches and whose ROM is present, then
@@ -85,6 +103,18 @@ versions:
 		else echo "baserom-$$k.gbc not present, skipping $$k"; fi; \
 	done
 	$(PYTHON) tools/versions.py progress --readme README.md
+
+# Draft tools/versions/KEY.asm again from baserom.gbc and baserom-KEY.gbc
+# with tools/mkpatch.py (Japan's patches are made this way; see
+# docs/versions.md).  Then run `make disasm` and `make KEY`.
+draft-%: $(BASEROM) baserom-%.gbc
+	rm -rf .draft && mkdir .draft
+	DISASM_DUMP=.draft/state.pkl $(PYTHON) tools/disasm.py $(BASEROM) .draft \
+		tools/trace/smbdx.cdl.gz --gfx tools/trace/gfx.map.gz > /dev/null
+	$(PYTHON) tools/mkpatch.py $(BASEROM) baserom-$*.gbc $* .draft/state.pkl \
+		$(wildcard tools/versions/$*.extra.txt) > .draft/$*.asm
+	mv .draft/$*.asm tools/versions/$*.asm
+	rm -rf .draft
 
 # ---- colour graphics export (view only; never committed) -----------------
 # Tile sheets in the palettes the game was seen using, every sprite frame
@@ -110,7 +140,7 @@ clean:
 
 # also removes the extracted files (and any edits you made to them)
 tidy: clean
-	rm -rf gfx data .extracted graphics graphics.zip
+	rm -rf gfx data .extracted .extracted-* .draft graphics graphics.zip
 
 # Regenerate src/, layout.txt and layout.mk from baserom.gbc with the current
 # tools, names (tools/symbols.txt) and traces.  Overwrites src/.

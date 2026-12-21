@@ -767,6 +767,35 @@ Jump_07_450c:
 	add hl, bc
 	ld a, [hl]
 	cp $03
+IF DEF(_JP) || DEF(_JP1)
+	jr nz, Jump_07_4559
+	ld hl, wVsRecordState
+	add hl, de
+	ld a, [hl]
+	cp $07
+	jr z, Jump_07_4559
+	cp $09
+	jr z, Jump_07_4559
+	ld [hl], $14
+	ld hl, wVsRecordLookFlag
+	add hl, de
+	xor a
+	ld [hl], a
+	ld hl, wVsRecordYSpeed
+	add hl, de
+	ld [hl], $c6
+	ld hl, wVsRecordJumpHoldTimer
+	add hl, de
+	ld [hl], $10
+	ld hl, wVsRecordXSpeed
+	add hl, de
+	ld a, [hl]
+	ld hl, wVsRecordJumpXSpeed
+	add hl, de
+	ld [hl], a
+	xor a
+	ld hl, wVsRecordYFraction
+ELSE
 	jr nz, Jump_07_4559
 	ld hl, wVsRecordState
 	add hl, de
@@ -794,6 +823,7 @@ Jump_07_450c:
 	ld [hl], a
 	ld a, $00
 	ld hl, wVsRecordYFraction
+ENDC
 	add hl, de
 	ld [hl], a
 	ld a, [wVsCheckPlayer]
@@ -860,8 +890,12 @@ RestoreSpringBlockTile:
 	ld e, a
 	ld hl, wObjectVarH
 	add hl, bc
+IF DEF(_JP) || DEF(_JP1)
+	ld h, [hl]
+ELSE
 	ld a, [hl]
 	ld h, a
+ENDC
 	ld l, e
 	ldh a, [hTemp15]
 	ldh [rSVBK], a
@@ -2070,12 +2104,18 @@ Jump_07_4eca:
 	jr c, Jump_07_4ed4
 	inc e
 	ld [hl], $cc
+IF DEF(_JP) || DEF(_JP1)
+	jr Jump_07_4ef4
+Jump_07_4ed4:
+	push af
+ELSE
 	jr Jump_07_4ef4
 Jump_07_4ed4:
 	push af
 	ldh a, [hPlayerY]
 	cp $c0
 	jr z, Jump_07_4ef3
+ENDC
 	ldh a, [hFrameCounter]
 	and $03
 	jr nz, Jump_07_4ef3
@@ -2095,6 +2135,25 @@ Jump_07_4ef4:
 	sub [hl]
 	ld [hl], a
 	ldh a, [hPlayerY]
+IF DEF(_JP) || DEF(_JP1)
+	ld [wPlayerY], a
+	add a, [hl]
+	cp $c0
+	jr c, VJp_07_4f06
+	ld a, $07
+	ld [wPlayerAnimFrame], a
+	ld [wPlayerAnimIndex], a
+	inc e
+	ld a, $c0
+VJp_07_4f06:
+	ldh [hPlayerY], a
+	ld hl, wPlayerY
+	sub [hl]
+	ld [wPlayerDY], a
+	ld a, [wSavedCameraY]
+	ldh [hCameraY], a
+	ld a, [wSavedCameraYHi]
+ELSE
 	ld [wPlayerY], a
 	add a, [hl]
 	cp $c0
@@ -2109,6 +2168,7 @@ Jump_07_4f06:
 	ld a, [wSavedCameraY]
 	ldh [hCameraY], a
 	ld a, [wSavedCameraYHi]
+ENDC
 	ldh [hCameraYHi], a
 	push bc
 	push de
@@ -2427,7 +2487,14 @@ Data_07_511b:
 	db $76, $03, $78, $03, $78, $23, $76, $23, $8e, $23, $7a, $23, $7a, $03, $8e, $03
 
 UpdateBooRacer:
+IF DEF(_JP) || DEF(_JP1)
 	ld a, [wRaceStarted]
+	and a
+	jr z, Jump_07_513a
+	ld a, [wTimerRunning]
+ELSE
+	ld a, [wRaceStarted]
+ENDC
 	and a
 	jr z, Jump_07_513a
 	xor a
@@ -2807,7 +2874,11 @@ Jump_07_5389:
 EraseAllSaveData:
 	ld hl, $0000
 	ld [hl], $0a
+IF DEF(_JP) || DEF(_JP1)
+	ld de, $0334
+ELSE
 	ld de, $0324
+ENDC
 Jump_07_53a4:
 	ld hl, sSaveFileLevel
 	add hl, de
@@ -2895,9 +2966,15 @@ Jump_07_542b:
 	jr nz, Jump_07_542b
 Jump_07_5434:
 	ld hl, sBooRecordGoalX
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $41
+	call SumBytes
+	ld hl, sBooRecordsChecksum
+ELSE
 	ld a, $31
 	call SumBytes
 	ld hl, sBooRecordsChecksum
+ENDC
 	ldh a, [hTemp0]
 	cp [hl]
 	jr nz, Jump_07_5451
@@ -2916,10 +2993,17 @@ Jump_07_5456:
 	inc hl
 	inc e
 	ld a, e
+IF DEF(_JP) || DEF(_JP1)
+	cp $43
+	jr nz, Jump_07_5456
+Jump_07_545f:
+	call CheckRankingChecksum
+ELSE
 	cp $33
 	jr nz, Jump_07_5456
 Jump_07_545f:
 	call CheckRankingChecksum
+ENDC
 	jr c, Jump_07_546e
 	ld hl, sRankingNames
 	ld b, $ad
@@ -2957,8 +3041,14 @@ LoadSaveFile:
 	ld [wSecondQuest], a
 	ld [wFileQuestsBeaten], a
 	ld [wFileSecondQuestBest], a
+IF DEF(_JP) || DEF(_JP1)
 	ld [wFurthestScreen], a
 	ld [wCarriedSpawners], a
+	ld [wHideMetatile3F], a
+ELSE
+	ld [wFurthestScreen], a
+	ld [wCarriedSpawners], a
+ENDC
 	ld [wLakituArea], a
 	ld [wBulletBillSpawnArea], a
 	ld [wFlyingCheepSpawnArea], a
@@ -2966,13 +3056,24 @@ LoadSaveFile:
 	ld [wScore], a
 	ld [wScoreMid], a
 	ld [wScoreHi], a
+IF DEF(_JP) || DEF(_JP1)
+	ld [wCoins], a
+	ld [wPlayerBig], a
+	ld [wPlayerFire], a
+ELSE
 	ld [wCoins], a
 	ld [wPlayerBig], a
 	ld [wPlayerFire], a
 	ld [wPipeIntroShown], a
+ENDC
 	ld [wPipeIntroShownPlus1], a
 	ld [wPipeIntroShownPlus2], a
+IF DEF(_JP) || DEF(_JP1)
 	ld [wPipeIntroShownPlus3], a
+	ld [$c28b], a
+ELSE
+	ld [wPipeIntroShownPlus3], a
+ENDC
 	ld [wClearedLevels], a
 	ld [wClearedLevels2], a
 	ld [wClearedLevels3], a
@@ -3007,6 +3108,33 @@ Jump_07_54fc:
 	ld a, [hl]
 	ld [wSecondQuest], a
 	xor a
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, sSaveFileBig
+	add hl, de
+	ld a, [hl]
+	ld [wPlayerBig], a
+	ld hl, sSaveFileFire
+	add hl, de
+	ld a, [hl]
+	ld [wPlayerFire], a
+	xor a
+	ld hl, sSaveFileScore
+	add hl, de
+	ld a, [hl]
+	ld [wScore], a
+	ld hl, sSaveFileScore2
+	add hl, de
+	ld a, [hl]
+	ld [wScoreMid], a
+	ld hl, sSaveFileScore3
+	add hl, de
+	ld a, [hl]
+	ld [wScoreHi], a
+	ld hl, sSaveFileCoins
+	add hl, de
+	ld a, [hl]
+	ld [wCoins], a
+ELSE
 	ld [wPlayerBig], a
 	ld [wPlayerFire], a
 	xor a
@@ -3014,6 +3142,7 @@ Jump_07_54fc:
 	ld [wScoreMid], a
 	ld [wScoreHi], a
 	ld [wCoins], a
+ENDC
 	ld hl, sSaveFileLives
 	add hl, de
 	ld a, [hl]
@@ -3033,7 +3162,15 @@ Jump_07_54fc:
 	ld [wBulletBillSpawnArea], a
 	ld [wFlyingCheepSpawnArea], a
 	ld [wCheepCheepSpawnArea], a
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $a10f
+	add hl, de
+	ld a, [hl]
+	ld [wHideMetatile3F], a
 	ld hl, sSaveFileClearedLevels
+ELSE
+	ld hl, sSaveFileClearedLevels
+ENDC
 	add hl, de
 	ld a, [hli]
 	ld [wClearedLevels], a
@@ -3129,7 +3266,15 @@ Jump_07_559b:
 	ld [hl], a
 	ld hl, sSaveFileSpawners
 	add hl, de
+IF DEF(_JP) || DEF(_JP1)
 	ld a, [wCarriedSpawners]
+	ld [hl], a
+	ld hl, $a10f
+	add hl, de
+	ld a, [wHideMetatile3F]
+ELSE
+	ld a, [wCarriedSpawners]
+ENDC
 	ld [hl], a
 	ld hl, sSaveFileSpawnerState
 	add hl, de
@@ -3205,7 +3350,13 @@ SaveFileHighScore:
 	ld [hl], $ff
 	rst $18
 Data_07_56a1:
-	db $07, $bf, $07, $0f, $07, $c5, $04, $15, $07, $c1, $09, $0d
+	db $07
+IF DEF(_JP) || DEF(_JP1)
+	db $c5, $04, $15, $07, $bf, $07, $0f
+ELSE
+	db $bf, $07, $0f, $07, $c5, $04, $15
+ENDC
+	db $07, $c1, $09, $0d
 	ds 44, $00
 
 LoadGlobalSaveData:
@@ -3501,7 +3652,20 @@ Jump_07_58dd:
 	ret
 
 DefaultRankingTable:
-	INCBIN "data/bank_07_58ed.bin"
+	INCBIN "data/bank_07_58ed.bin", $0, $25
+IF DEF(_JP) || DEF(_JP1)
+	db $e4, $07, $e8, $07, $e8, $07, $e9, $07, $da, $07, $f4, $04, $ed, $04, $de, $04
+	db $eb, $04, $de, $04, $ec, $04, $da
+ELSE
+	INCBIN "data/bank_07_58ed.bin", $25, $17
+ENDC
+	INCBIN "data/bank_07_58ed.bin", $3c, $d
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_07_596d.bin"
+ELSE
+	INCBIN "data/bank_07_58ed.bin", $49, $2f
+ENDC
+	INCBIN "data/bank_07_58ed.bin", $78, $32
 
 ResetRankingTable:
 	ld de, DefaultRankingTable
@@ -3520,7 +3684,7 @@ Jump_07_599f:
 	ld [hl], $ef
 	inc hl
 	inc hl
-IF DEF(_US1) || DEF(_US2)
+IF DEF(_JP) || DEF(_JP1) || DEF(_US1) || DEF(_US2)
 	ld a, $27
 ELSE
 	ld a, $44
@@ -3530,6 +3694,14 @@ ENDC
 	add a, $d0
 	ld [hli], a
 	inc hl
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $27
+	and $0f
+	add a, $d0
+	ld [hli], a
+	inc hl
+	ld a, $17
+ELSE
 IF DEF(_US1) || DEF(_US2)
 	ld a, $27
 ELSE
@@ -3544,12 +3716,13 @@ IF DEF(_US1) || DEF(_US2)
 ELSE
 	ld a, $21
 ENDC
+ENDC
 	and $f0
 	swap a
 	add a, $d0
 	ld [hli], a
 	inc hl
-IF DEF(_US1) || DEF(_US2)
+IF DEF(_JP) || DEF(_JP1) || DEF(_US1) || DEF(_US2)
 	ld a, $17
 ELSE
 	ld a, $21
@@ -3915,15 +4088,26 @@ DefaultBooRecordGoalX:
 	db $39, $12, $39, $0f, $19, $0f, $c4, $0d, $59, $0f, $89, $0f, $59, $0f, $cc, $0e
 
 DefaultBooRecordTimes:
-	db $9a, $0c, $ce, $0b, $a8, $0b, $93, $0d, $2a, $0d, $80, $0d, $01, $0d, $11, $0e
+	db $9a
+IF DEF(_JP) || DEF(_JP1)
+	db $0e, $ce, $0d, $a8, $0d, $93, $0f, $6a, $0f, $80, $0f, $01, $0f, $81, $0f
+ELSE
+	db $0c, $ce, $0b, $a8, $0b, $93, $0d, $2a, $0d, $80, $0d, $01, $0d, $11, $0e
+ENDC
 
 LoadBooCourseRecords:
 	ld hl, $0000
 	ld [hl], $0a
 	ld hl, sBooRecordGoalX
+IF DEF(_JP) || DEF(_JP1)
+	ld a, $41
+	call SumBytes
+	ld hl, sBooRecordsChecksum
+ELSE
 	ld a, $31
 	call SumBytes
 	ld hl, sBooRecordsChecksum
+ENDC
 	ldh a, [hTemp0]
 	cp [hl]
 	jr nz, Jump_07_5c58
@@ -3962,6 +4146,7 @@ Jump_07_5c6e:
 	ld de, $0000
 Jump_07_5c81:
 	xor a
+IF DEF(_JP) || DEF(_JP1)
 	ld hl, wBooLevels
 	add hl, de
 	ld [hl], a
@@ -3969,6 +4154,23 @@ Jump_07_5c81:
 	ld a, e
 	cp $10
 	jr nz, Jump_07_5c81
+	ld de, $0000
+VJp_07_5cc7:
+	xor a
+	ld hl, $c3e8
+ELSE
+	ld hl, wBooLevels
+ENDC
+	add hl, de
+	ld [hl], a
+	inc e
+	ld a, e
+	cp $10
+IF DEF(_JP) || DEF(_JP1)
+	jr nz, VJp_07_5cc7
+ELSE
+	jr nz, Jump_07_5c81
+ENDC
 	jr Jump_07_5cc8
 Jump_07_5c8f:
 	ld de, $0000
@@ -4000,6 +4202,7 @@ Jump_07_5cb8:
 	ld hl, sBooLevels
 	add hl, de
 	ld a, [hl]
+IF DEF(_JP) || DEF(_JP1)
 	ld hl, wBooLevels
 	add hl, de
 	ld [hl], a
@@ -4007,6 +4210,25 @@ Jump_07_5cb8:
 	ld a, e
 	cp $10
 	jr nz, Jump_07_5cb8
+	ld de, $0000
+VJp_07_5d11:
+	ld hl, $a422
+	add hl, de
+	ld a, [hl]
+	ld hl, $c3e8
+ELSE
+	ld hl, wBooLevels
+ENDC
+	add hl, de
+	ld [hl], a
+	inc e
+	ld a, e
+	cp $10
+IF DEF(_JP) || DEF(_JP1)
+	jr nz, VJp_07_5d11
+ELSE
+	jr nz, Jump_07_5cb8
+ENDC
 Jump_07_5cc8:
 	ld hl, $0000
 	ld [hl], $ff
@@ -4024,6 +4246,37 @@ ResetBooCourseRecord:
 	sla a
 	ld e, a
 	ld d, $00
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, $5c4d
+	add hl, de
+	ld a, [hli]
+	ld b, [hl]
+	ld hl, wBooRecordGoalX
+	add hl, de
+	ld [hli], a
+	ld [hl], b
+	ld hl, $5c5d
+	add hl, de
+	ld a, [hli]
+	ld b, [hl]
+	ld hl, wBooRecordTimes
+	add hl, de
+	ld [hli], a
+	ld [hl], b
+	ld hl, wBooLevels
+	add hl, de
+	xor a
+	ld [hli], a
+	ld [hl], a
+	ld hl, $c3e8
+	add hl, de
+	ld [hli], a
+	ld [hl], a
+	call WriteBooRecordsToSRAM
+	rst $18
+SaveBooCourseRecord:
+	ld a, [wVsCourse]
+ELSE
 	ld hl, DefaultBooRecordGoalX
 	add hl, de
 	ld a, [hli]
@@ -4050,6 +4303,7 @@ ResetBooCourseRecord:
 
 SaveBooCourseRecord:
 	ld a, [wVsCourse]
+ENDC
 	push af
 	and $03
 	ld e, a
@@ -4116,12 +4370,33 @@ Jump_07_5d64:
 	ld a, e
 	cp $10
 	jr nz, Jump_07_5d64
+IF DEF(_JP) || DEF(_JP1)
+	ld de, $0000
+VJp_07_5dd6:
+	ld hl, $c3e8
+	add hl, de
+	ld a, [hl]
+	ld hl, $a422
+	add hl, de
+	ld [hl], a
+	inc e
+	ld a, e
+	cp $10
+	jr nz, VJp_07_5dd6
+	ld hl, sBooRecordsValid
+	ld [hl], $01
+	ld hl, sBooRecordGoalX
+	ld a, $41
+	call SumBytes
+	ld hl, sBooRecordsChecksum
+ELSE
 	ld hl, sBooRecordsValid
 	ld [hl], $01
 	ld hl, sBooRecordGoalX
 	ld a, $31
 	call SumBytes
 	ld hl, sBooRecordsChecksum
+ENDC
 	ldh a, [hTemp0]
 	ld [hli], a
 	ldh a, [hTemp1]
@@ -4212,7 +4487,11 @@ StoreAlbumMessage:
 	add a, c
 	sla a
 	sla a
+IF DEF(_JP) || DEF(_JP1)
+	add a, $e9
+ELSE
 	add a, $d9
+ENDC
 	ld e, a
 	ld a, $ad
 	adc a, $00
@@ -4252,6 +4531,17 @@ Jump_07_5e24:
 	sla c
 	rl b
 	ld a, c
+IF DEF(_JP) || DEF(_JP1)
+	add a, $35
+	ld e, a
+	ld a, $a4
+	adc a, b
+	ld d, a
+Jump_07_5e5e:
+	ld hl, wMessageText
+	ld bc, $006c
+	call CopyBytes
+ELSE
 	add a, $25
 	ld e, a
 	ld a, $a4
@@ -4261,6 +4551,7 @@ Jump_07_5e5e:
 	ld hl, wMessageText
 	ld bc, $006c
 	call CopyBytes
+ENDC
 	ld hl, $0000
 	ld [hl], $ff
 	rst $18
@@ -4345,6 +4636,14 @@ StoreCalendarMemo:
 	sla c
 	rl b
 	ld a, c
+IF DEF(_JP) || DEF(_JP1)
+	db $c6, $dd, $5f, $3e, $b0, $88, $57, $21, $85, $c4, $01, $6c, $00
+	db $cd
+	dw CopyBytes
+	db $21, $00, $00, $36, $ff, $df
+Data_07_5f05:
+	db $2d, $af, $2d, $af, $2d, $af, $99, $af, $99, $af, $05, $b0, $05, $b0, $71
+ELSE
 	add a, $cd
 	ld e, a
 	ld a, $b0
@@ -4357,7 +4656,9 @@ StoreCalendarMemo:
 	ld [hl], $ff
 	rst $18
 Data_07_5f05:
-	db $1d, $af, $1d, $af, $1d, $af, $89, $af, $89, $af, $f5, $af, $f5, $af, $61, $b0
+	db $1d, $af, $1d, $af, $1d, $af, $89, $af, $89, $af, $f5, $af, $f5, $af, $61
+ENDC
+	db $b0
 
 LoadMysteryRoomMessage:
 	ld a, $0a
@@ -4396,4 +4697,8 @@ StoreMysteryRoomMessage:
 	ld hl, $0000
 	ld [hl], $ff
 	rst $18
-	ds 8357, $00
+	ds 8243, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 114, $00
+ENDC

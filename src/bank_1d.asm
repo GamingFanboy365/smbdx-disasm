@@ -2125,7 +2125,11 @@ Song62NoiseSection5:
 	db $9b, $08, $a7, $29, $a2, $29, $a3, $1a, $29, $9c, $00
 
 WavePatternStandard:
+IF DEF(_JP) || DEF(_JP1)
+	db $8c, $cc, $cc, $cc, $cc, $cc, $cc, $c8, $40, $00, $00, $00, $00, $00, $00, $04
+ELSE
 	db $48, $cc, $cc, $cc, $cc, $cc, $cc, $cc, $84, $00, $00, $00, $00, $00, $00, $00
+ENDC
 
 Song63Header:
 	db $00
@@ -2151,7 +2155,13 @@ Song63Square2Loop:
 Song63Square2Section1:
 	db $9d
 	dw MusicEnvelope_5cae
-	db $80, $99, $00, $00
+	db $80, $99
+IF DEF(_JP) || DEF(_JP1)
+	db $27
+ELSE
+	db $00
+ENDC
+	db $00
 Song63WaveSection1:
 	db $9d
 	dw WavePatternStandard

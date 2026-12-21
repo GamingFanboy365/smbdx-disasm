@@ -4,19 +4,132 @@
 SECTION "ROM Bank $29", ROMX[$4000], BANK[$29]
 
 Data_29_4000:
-	INCBIN "gfx/bank_29_4000.2bpp", $0, $420
+IF DEF(_JP) || DEF(_JP1)
+	db $ff, $ff, $ff, $ff, $f9, $f9, $80, $80, $80, $80, $f9, $f9, $f9, $f9, $f9, $f9
+	db $ff, $ff, $ff, $ff, $ff, $ff, $1f, $1f, $1f, $1f
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $0, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $c9, $c9, $c9, $c9, $89, $89, $98, $98, $18, $18, $39, $39, $ff, $ff, $e3, $e3
+	db $eb, $eb, $e3, $e3, $fc, $fc, $0c, $0c, $0f, $0f, $ff, $ff
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $a, $6
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $10, $8
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_29_4048.bin"
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $18, $28
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $40, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $9e, $9e, $86, $86, $87, $87, $ff, $ff, $07, $07, $07, $07, $ff, $ff, $ff, $ff
+	db $07, $07, $03, $03, $f3, $f3
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $4a, $b6
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $100, $a0
+IF DEF(_JP) || DEF(_JP1)
+	db $c7, $c7, $e3, $e3, $f1, $f1, $f8, $f8, $fc, $fc, $fe, $fe, $ff, $ff, $ff, $ff
+	db $f8, $f8, $f9, $f9, $f1, $f1, $f1, $f1, $63, $63, $73, $73
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $1a0, $1c
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $1bc, $214
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_29_43d0.bin"
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $3d0, $3c
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $40c, $14
 Data_29_4420:
-	INCBIN "gfx/bank_29_4000.2bpp", $420, $500
+	INCBIN "gfx/bank_29_4000.2bpp", $420, $2b4
+IF DEF(_JP) || DEF(_JP1)
+	db $80, $80, $80, $80
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $6d4, $1c
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $6f0, $a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_29_46e2.bin"
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $6fa, $16
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $710, $a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_29_476a.bin"
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $71a, $f2
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $80c, $114
 Data_29_4920:
-	INCBIN "gfx/bank_29_4000.2bpp", $920, $560
+	INCBIN "gfx/bank_29_4000.2bpp", $920, $3d0
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_29_4cf0.bin"
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $cf0, $180
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $e70, $10
 Data_29_4e80:
-	INCBIN "gfx/bank_29_4000.2bpp", $e80, $590
+	INCBIN "gfx/bank_29_4000.2bpp", $e80, $3e2
+IF DEF(_JP) || DEF(_JP1)
+	db $fc, $fc, $fc, $fc, $f8, $f8, $f8, $f8, $f1, $f1, $f1, $f1, $e3, $e3, $ff, $ff
+	db $03, $03, $03, $03, $e3, $e3, $e7, $e7, $e7, $e7, $c6, $c6, $ce, $ce
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $1262, $1e
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $1280, $a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_29_528a.bin"
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $128a, $6
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $1290, $8
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_29_52ba.bin"
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $1298, $88
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $1320, $10
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $1330, $62
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $1392, $a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_29_534a.bin"
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $139c, $20
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $13bc, $54
 Data_29_5410:
-	INCBIN "gfx/bank_29_4000.2bpp", $1410, $4b0
+	INCBIN "gfx/bank_29_4000.2bpp", $1410, $362
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_29_5772.bin"
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $1772, $1e
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $1790, $a
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_29_57ba.bin"
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $179a, $c6
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $1860, $10
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_29_5800.bin"
+ELSE
+	INCBIN "gfx/bank_29_4000.2bpp", $1870, $4c
+ENDC
+	INCBIN "gfx/bank_29_4000.2bpp", $18bc, $4
 Data_29_58c0:
 	INCBIN "gfx/bank_29_4000.2bpp", $18c0, $b00
 Data_29_63c0:
 	INCBIN "gfx/bank_29_4000.2bpp", $23c0, $7a0
 Data_29_6b60:
 	INCBIN "gfx/bank_29_4000.2bpp", $2b60, $b50
-	ds 2384, $00
+	ds 2368, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 16, $00
+ENDC

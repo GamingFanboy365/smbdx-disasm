@@ -37,23 +37,95 @@ VsResultPalettePtrs:
 	dw VsDrawPalettes
 	dw VsDrawPalettes
 Data_13_403c:
-	INCBIN "data/bank_13_403c.bin"
+	INCBIN "data/bank_13_403c.bin", $0, $22
+IF DEF(_JP) || DEF(_JP1)
+	db $24, $10
+ELSE
+	INCBIN "data/bank_13_403c.bin", $22, $2
+ENDC
+	INCBIN "data/bank_13_403c.bin", $24, $12
+IF DEF(_JP) || DEF(_JP1)
+	db $34, $10
+ELSE
+	INCBIN "data/bank_13_403c.bin", $36, $2
+ENDC
+	INCBIN "data/bank_13_403c.bin", $38, $130
 	ds 91, $00
 	INCBIN "data/bank_13_41ff.bin", $0, $10d
 Data_13_430c:
-	INCBIN "data/bank_13_41ff.bin", $10d, $168
+	INCBIN "data/bank_13_41ff.bin", $10d, $22
+IF DEF(_JP) || DEF(_JP1)
+	db $24, $00
+ELSE
+	INCBIN "data/bank_13_41ff.bin", $12f, $2
+ENDC
+	INCBIN "data/bank_13_41ff.bin", $131, $12
+IF DEF(_JP) || DEF(_JP1)
+	db $34, $00
+ELSE
+	INCBIN "data/bank_13_41ff.bin", $143, $2
+ENDC
+	INCBIN "data/bank_13_41ff.bin", $145, $130
 	ds 112, $00
 	INCBIN "data/bank_13_44e4.bin", $0, $f8
 Data_13_45dc:
-	INCBIN "data/bank_13_44e4.bin", $f8, $168
+	INCBIN "data/bank_13_44e4.bin", $f8, $1c
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_13_45f8.bin"
+ENDC
+	INCBIN "data/bank_13_44e4.bin", $114, $99
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_13_44e4.bin", $1ad, $78
+ENDC
+	INCBIN "data/bank_13_44e4.bin", $225, $19
+IF DEF(_JP) || DEF(_JP1)
+	db $40, $40
+ELSE
+	INCBIN "data/bank_13_44e4.bin", $23e, $2
+ENDC
+	INCBIN "data/bank_13_44e4.bin", $240, $a
+IF DEF(_JP) || DEF(_JP1)
+	db $40, $40
+ELSE
+	INCBIN "data/bank_13_44e4.bin", $24a, $2
+ENDC
+	INCBIN "data/bank_13_44e4.bin", $24c, $14
 	ds 330, $00
 	INCBIN "data/bank_13_488e.bin", $0, $1e
 Data_13_48ac:
-	INCBIN "data/bank_13_488e.bin", $1e, $161
+	INCBIN "data/bank_13_488e.bin", $1e, $22
+IF DEF(_JP) || DEF(_JP1)
+	db $24, $00
+ELSE
+	INCBIN "data/bank_13_488e.bin", $40, $2
+ENDC
+	INCBIN "data/bank_13_488e.bin", $42, $12
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	INCBIN "data/bank_13_488e.bin", $54, $1
+ENDC
+	INCBIN "data/bank_13_488e.bin", $55, $1f
+IF DEF(_JP) || DEF(_JP1)
+	db $00
+ENDC
+	INCBIN "data/bank_13_488e.bin", $74, $10b
 	ds 93, $00
 	INCBIN "data/bank_13_4a6a.bin", $0, $112
 Data_13_4b7c:
-	INCBIN "data/bank_13_4a6a.bin", $112, $168
+	INCBIN "data/bank_13_4a6a.bin", $112, $22
+IF DEF(_JP) || DEF(_JP1)
+	db $24, $f4
+ELSE
+	INCBIN "data/bank_13_4a6a.bin", $134, $2
+ENDC
+	INCBIN "data/bank_13_4a6a.bin", $136, $12
+IF DEF(_JP) || DEF(_JP1)
+	db $34, $f4
+ELSE
+	INCBIN "data/bank_13_4a6a.bin", $148, $2
+ENDC
+	INCBIN "data/bank_13_4a6a.bin", $14a, $130
 	ds 107, $00
 	INCBIN "data/bank_13_4d4f.bin", $0, $fd
 Data_13_4e4c:
@@ -289,6 +361,37 @@ Jump_13_665a:
 	ld [wObjectTimer2], a
 	ld a, $04
 	ld [wObjectTimer3], a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wVsOutcome]
+	ld [wObjectSubState], a
+	cp $01
+	jr nz, Jump_13_66b5
+	ld a, $03
+	ld [wObjectAnimFrame], a
+	ld a, [wVsCourse]
+	push af
+	and $03
+	ld e, a
+	pop af
+	and $f0
+	swap a
+	sla a
+	sla a
+	add a, e
+	sla a
+	ld e, a
+	ld d, $00
+	ld hl, $c3e8
+	add hl, de
+	ld a, [wTime]
+	ld [hli], a
+	ld a, [wTimeHi]
+	ld [hl], a
+	ld a, $13
+	rst $10
+	dwb SaveBooCourseRecord
+	call UpdateBooRaceRank
+ELSE
 	ld a, [wVsOutcome]
 	ld [wObjectSubState], a
 	cp $01
@@ -296,6 +399,7 @@ Jump_13_665a:
 	ld a, $03
 	ld [wObjectAnimFrame], a
 	call UpdateBooRaceRank
+ENDC
 	jr c, Jump_13_66b5
 	ld a, $02
 	ld [wObjectSubState], a
@@ -539,6 +643,11 @@ Jump_13_6834:
 	ret
 
 VsTallyPointers:
+IF DEF(_JP) || DEF(_JP1)
+	db $92, $c3, $91, $c3, $93, $c3, $93, $c3
+VsAddResultTally:
+	db $fa, $6c, $c3, $cb, $27, $5f, $16, $00, $21, $5e, $68
+ELSE
 	dw wVsWinsP2
 	dw wVsWinsP1
 	dw wVsDraws
@@ -550,6 +659,7 @@ VsAddResultTally:
 	ld e, a
 	ld d, $00
 	ld hl, VsTallyPointers
+ENDC
 	add hl, de
 	ld a, [hli]
 	ld c, a
@@ -838,9 +948,20 @@ Jump_13_6a3f:
 	ret
 
 VsTimeOutBannerStrips:
-	db $98, $46, $08, $00, $50, $00, $51, $00, $52, $00, $53, $00, $54, $00, $55, $00
-	db $56, $00, $57, $98, $66, $08, $00, $58, $00, $59, $00, $5a, $00, $5b, $00, $5c
-	db $00, $5d, $00, $5e, $00, $5f, $00
+IF DEF(_JP) || DEF(_JP1)
+	db $99, $06
+ELSE
+	db $98, $46
+ENDC
+	db $08, $00, $50, $00, $51, $00, $52, $00, $53, $00, $54, $00, $55, $00, $56, $00
+	db $57
+IF DEF(_JP) || DEF(_JP1)
+	db $99, $26
+ELSE
+	db $98, $66
+ENDC
+	db $08, $00, $58, $00, $59, $00, $5a, $00, $5b, $00, $5c, $00, $5d, $00, $5e, $00
+	db $5f, $00
 
 VsDrawTimeOutBanner:
 	ld de, $0000
@@ -881,4 +1002,8 @@ VsResultLoadTiles:
 	ld l, $7f
 	call StartHDMA
 	ret
-	ds 5463, $00
+	ds 5423, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	ds 40, $00
+ENDC

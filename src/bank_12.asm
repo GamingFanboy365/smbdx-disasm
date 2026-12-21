@@ -5,13 +5,112 @@ SECTION "ROM Bank $12", ROMX[$4000], BANK[$12]
 
 
 Metatiles:
-	INCBIN "data/bank_12_4000.bin", $0, $b21
+	INCBIN "data/bank_12_4000.bin", $0, $4f0
+IF DEF(_JP) || DEF(_JP1)
+	db $02, $1e, $02, $1e, $02, $1f, $02, $1f
+ENDC
+	INCBIN "data/bank_12_4000.bin", $4f0, $631
 
 ChallengeOverlayPointers:
-	INCBIN "data/bank_12_4000.bin", $b21, $1b4
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_12_4b29.bin"
+ELSE
+	INCBIN "data/bank_12_4000.bin", $b21, $73
+ENDC
+	INCBIN "data/bank_12_4000.bin", $b94, $141
 Data_12_4cd5:
-	INCBIN "data/bank_12_4000.bin", $cd5, $1e3f
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_12_4cdd.bin"
+ELSE
+	INCBIN "data/bank_12_4000.bin", $cd5, $3f
+ENDC
+	INCBIN "data/bank_12_4000.bin", $d14, $1ed
+IF DEF(_JP) || DEF(_JP1)
+	db $87
+ELSE
+	INCBIN "data/bank_12_4000.bin", $f01, $1
+ENDC
+	INCBIN "data/bank_12_4000.bin", $f02, $21f
+IF DEF(_JP) || DEF(_JP1)
+	db $87
+ELSE
+	INCBIN "data/bank_12_4000.bin", $1121, $1
+ENDC
+	INCBIN "data/bank_12_4000.bin", $1122, $24f
+IF DEF(_JP) || DEF(_JP1)
+	db $a7
+ELSE
+	INCBIN "data/bank_12_4000.bin", $1371, $1
+ENDC
+	INCBIN "data/bank_12_4000.bin", $1372, $52
+IF DEF(_JP) || DEF(_JP1)
+	db $07, $00, $bc
+ELSE
+	INCBIN "data/bank_12_4000.bin", $13c4, $3
+ENDC
+	INCBIN "data/bank_12_4000.bin", $13c7, $20c
+IF DEF(_JP) || DEF(_JP1)
+	db $c7
+ELSE
+	INCBIN "data/bank_12_4000.bin", $15d3, $1
+ENDC
+	INCBIN "data/bank_12_4000.bin", $15d4, $34
+IF DEF(_JP) || DEF(_JP1)
+	db $09
+ELSE
+	INCBIN "data/bank_12_4000.bin", $1608, $1
+ENDC
+	INCBIN "data/bank_12_4000.bin", $1609, $238
+IF DEF(_JP) || DEF(_JP1)
+	db $c7
+ELSE
+	INCBIN "data/bank_12_4000.bin", $1841, $1
+ENDC
+	INCBIN "data/bank_12_4000.bin", $1842, $279
+IF DEF(_JP) || DEF(_JP1)
+	db $c7
+ELSE
+	INCBIN "data/bank_12_4000.bin", $1abb, $1
+ENDC
+	INCBIN "data/bank_12_4000.bin", $1abc, $27f
+IF DEF(_JP) || DEF(_JP1)
+	db $e7
+ELSE
+	INCBIN "data/bank_12_4000.bin", $1d3b, $1
+ENDC
+	INCBIN "data/bank_12_4000.bin", $1d3c, $288
+IF DEF(_JP) || DEF(_JP1)
+	db $c4
+ELSE
+	INCBIN "data/bank_12_4000.bin", $1fc4, $1
+ENDC
+	INCBIN "data/bank_12_4000.bin", $1fc5, $a76
+IF DEF(_JP) || DEF(_JP1)
+	db $14
+ELSE
+	INCBIN "data/bank_12_4000.bin", $2a3b, $1
+ENDC
+	INCBIN "data/bank_12_4000.bin", $2a3c, $17
+IF DEF(_JP) || DEF(_JP1)
+	db $87
+ELSE
+	INCBIN "data/bank_12_4000.bin", $2a53, $1
+ENDC
+	INCBIN "data/bank_12_4000.bin", $2a54, $c0
 
 LostEnemyPointers:
-	INCBIN "data/bank_12_4000.bin", $2b14, $c8
-	ds 5156, $00
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_12_6b1c.bin"
+ELSE
+	INCBIN "data/bank_12_4000.bin", $2b14, $bb
+ENDC
+	INCBIN "data/bank_12_4000.bin", $2bcf, $c
+IF DEF(_JP) || DEF(_JP1)
+	db $6b, $02, $6b, $03, $6b, $04, $6b, $05, $6b, $06, $6b, $07, $6b, $08, $6b, $09
+ENDC
+	INCBIN "data/bank_12_4000.bin", $2bdb, $1
+	ds 5148, $00
+IF DEF(_JP) || DEF(_JP1)
+ELSE
+	db $00, $00, $00, $00, $00, $00, $00, $00
+ENDC
