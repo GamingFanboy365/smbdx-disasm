@@ -2677,8 +2677,6 @@ ENDC
 	db $06, $87, $0c
 Data_1f_5679:
 	db $08, $80, $27, $83, $87, $04
-
-StartSFX78Melody:
 IF DEF(_JP) || DEF(_JP1)
 	ld hl, $56cc
 	jp StartNoiseSFX
@@ -2691,7 +2689,20 @@ IF DEF(_JP) || DEF(_JP1)
 	call SoundTablePointer
 	jp SetNoiseRegsSkipZeroUnused
 	INCBIN "data/{VDATA}/bank_1f_56aa.bin"
+StartSFX78Melody:
+	ld hl, $5779
+	jp StartSquare1SFX
+	call SoundDecrementDE
+	ret nz
+	call SoundIncrementBC
+	cp $1d
+	jp z, ClearSquare1SFX
+	ld hl, $5741
+	call SoundTablePointer
+	jp SetSquare1RegsSkipZero
+	INCBIN "data/{VDATA}/bank_1f_5741.bin"
 ELSE
+StartSFX78Melody:
 	ld hl, SFX78MelodyStep5
 	jp StartSquare1SFX
 
@@ -4556,6 +4567,17 @@ IF DEF(_JP) || DEF(_JP1)
 	call SoundTablePointer
 	jp SetNoiseRegsSkipZeroUnused
 	INCBIN "data/{VDATA}/bank_1f_68b3.bin"
+	ld hl, $6984
+	jp StartNoiseSFX
+	call SoundDecrementDE
+	ret nz
+	call SoundIncrementBC
+	cp $0c
+	jp z, EndNoiseSFX
+	ld hl, $696e
+	call SoundTablePointer
+	jp SetNoiseRegsSkipZeroUnused
+	INCBIN "data/{VDATA}/bank_1f_696e.bin"
 ELSE
 	db $02
 ENDC

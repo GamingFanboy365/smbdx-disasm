@@ -1197,10 +1197,88 @@ VJp_03_4d5c:
 ENDPATCH
 
 PATCH 03:4e4d 03:4e91 ; replace -> 03:4e87-03:4f2f (68 -> 168 bytes)
-	db $ea, $d5, $c1, $fe, $17, $20, $14, $fa, $da, $c1, $ea, $c2, $c1, $3e, $01, $ea
-	db $cf, $c1, $ea, $81, $c1, $3c, $ea, $d5, $c1, $18, $01
+	ld [wPowerUpAnimStep], a
+	cp $17
+	jr nz, Jump_03_4e68
+	ld a, [wPlayerSavedState]
+	ld [wPlayerState], a
+	ld a, $01
+	ld [wPlayerFire], a
+	ld [wTimerRunning], a
+	inc a
+	ld [wPowerUpAnimStep], a
+	jr @ + 3
 Jump_03_4e68:
-VINCBIN 03:4ea2 03:4f2f
+	dec [hl]
+	ld a, $03
+	rst $10
+	dwb FarLoadPowerUpFlashPalette
+	ret
+	db $00, $00, $00, $0d, $00, $00, $00, $0e
+	ld a, [wVsCurrentPlayer]
+	xor $01
+	swap a
+	sla a
+	sla a
+	sla a
+	ld e, a
+	ld d, $00
+	ld hl, wVsRecordState
+	add hl, de
+	ld a, [hl]
+	cp $0a
+	jr nz, @ + 69
+	ld hl, wVsRecordSubState
+	add hl, de
+	ld a, [hl]
+	cp $01
+	jr nz, @ + 60
+	ld a, [wArea]
+	sub $3a
+	and $07
+	ld e, a
+	ld d, $00
+	ld hl, $4eaa
+	add hl, de
+	ldh a, [hPlayerXHi]
+	cp [hl]
+	jr c, @ + 41
+	ld a, [wPlayerAnimTimer]
+	dec a
+	ld [wPlayerAnimTimer], a
+	bit 7, a
+	ret z
+	ld a, $03
+	ld [wPlayerAnimTimer], a
+	ld a, [wPlayerAnimIndex]
+	inc a
+	cp $03
+	jp c, $4f00
+	xor a
+	ld [wPlayerAnimIndex], a
+	ld l, a
+	ld h, $00
+	ld de, $62d8
+	add hl, de
+	ld a, [hl]
+	ld [wPlayerAnimFrame], a
+	ret
+	ld a, [wPlayerSubState]
+	rst $00
+	dw $4f2b
+	dw Jump_03_4efc
+	dw Jump_03_4fa9
+	dw Jump_03_5000
+	dw Jump_03_5071
+	dw Jump_03_50c3
+	dw Jump_03_5349
+	dw Jump_03_53cf
+	dw Jump_03_53e6
+	dw CastleEndCountdown
+	dw Jump_03_5429
+	dw Jump_03_542a
+	xor a
+	ld [wLostLifeFlag], a
 ENDPATCH
 
 PATCH 03:4fdc 03:4fe6 ; replace -> 03:507a-03:50a6 (10 -> 44 bytes)
@@ -1281,7 +1359,29 @@ Jump_03_5494:
 ENDPATCH
 
 PATCH 03:54ec 03:54f6 ; replace -> 03:557c-03:55ad (10 -> 49 bytes)
-VINCBIN 03:557c 03:55ad
+	ld a, [wPlayerBig]
+	ldh [hTemp13], a
+	ld a, [wPlayerFire]
+	ldh [hTemp14], a
+	ld a, [wCoins]
+	ldh [hTemp15], a
+	xor a
+	ld [hld], a
+	ld [hld], a
+	ld [hl], a
+	ld [wCoins], a
+	ld [wPlayerBig], a
+	ld [wPlayerFire], a
+	ld a, [wFortuneExtraLives]
+	and a
+	jr nz, @ + 6
+	ld a, $05
+	jr @ + 4
+	ld a, $0a
+	ld [wLives], a
+	ld a, $03
+	rst $10
+	dwb SaveGlobalSaveData
 ENDPATCH
 
 PATCH 03:5512 03:5512 ; insert -> 03:55c9-03:55d8 (0 -> 15 bytes)
@@ -5814,7 +5914,7 @@ PATCH 14:6abf 14:6ad0 ; replace -> 14:6bb1-14:6bd8 (17 -> 39 bytes)
 	ret
 	ldh a, [hGameSubState]
 	rst $00
-	dw $6cd5
+	dw RankingTableInit
 	dw $6d09
 	dw RankingTableInput
 	dw RankingRecordsInit
@@ -5829,6 +5929,7 @@ ENDPATCH
 
 PATCH 14:6b76 14:6b86 ; replace -> 14:6c7e-14:6ce0 (16 -> 98 bytes)
 VINCBIN 14:6c7e 14:6cd5
+RankingTableInit:
 	call SilenceAndDisableLCD
 	xor a
 	ldh [$ffff], a
@@ -7157,7 +7258,7 @@ MysteryRoomBuildItemTilemap:
 	dw Jump_15_71e8
 	dw Jump_15_7238
 	dw Jump_15_7286
-	dw $7414
+	dw LoadItem5FirstPage
 	dw Jump_15_734e
 	dw Jump_15_7390
 Data_15_6e90:
@@ -7216,11 +7317,13 @@ ENDPATCH
 
 PATCH 15:72c8 15:72c8 ; insert -> 15:7407-15:740a (0 -> 3 bytes)
 	db $80, $68, $35
+Data_15_72c8:
 ENDPATCH
 
 PATCH 15:72d0 15:72fb ; replace -> 15:7412-15:743f (43 -> 45 bytes)
 	add a, d
 	add hl, bc
+LoadItem5FirstPage:
 	ld a, [wMysteryRoomDesign]
 	sla a
 	ld c, a
@@ -7831,8 +7934,10 @@ PATCH 1b:76d0 1b:76e4 ; replace -> 1b:76d0-1b:76d4 (20 -> 4 bytes)
 	db $00, $00, $00, $00
 ENDPATCH
 
-PATCH 1b:7752 1b:776a ; replace -> 1b:7742-1b:77d2 (24 -> 144 bytes)
-VINCBIN 1b:7742 1b:77d2
+PATCH 1b:7740 1b:776a ; replace -> 1b:7730-1b:77d2 (42 -> 162 bytes)
+VINCBIN 1b:7730 1b:7750
+CGBOnlyTiles:
+VINCBIN 1b:7750 1b:77d2
 ENDPATCH
 
 PATCH 1b:7772 1b:7790 ; replace -> 1b:77da-1b:782e (30 -> 84 bytes)
@@ -8084,7 +8189,19 @@ PATCH 1f:567f 1f:56d2 ; replace -> 1f:568f-1f:5779 (83 -> 234 bytes)
 	ld hl, $56aa
 	call SoundTablePointer
 	jp SetNoiseRegsSkipZeroUnused
-VINCBIN 1f:56aa 1f:5779
+VINCBIN 1f:56aa 1f:5726
+StartSFX78Melody:
+	ld hl, $5779
+	jp StartSquare1SFX
+	call SoundDecrementDE
+	ret nz
+	call SoundIncrementBC
+	cp $1d
+	jp z, ClearSquare1SFX
+	ld hl, $5741
+	call SoundTablePointer
+	jp SetSquare1RegsSkipZero
+VINCBIN 1f:5741 1f:5779
 ENDPATCH
 
 PATCH 1f:67f0 1f:67f1 ; replace -> 1f:6897-1f:69c0 (1 -> 297 bytes)
@@ -8099,7 +8216,18 @@ PATCH 1f:67f0 1f:67f1 ; replace -> 1f:6897-1f:69c0 (1 -> 297 bytes)
 	ld hl, $68b3
 	call SoundTablePointer
 	jp SetNoiseRegsSkipZeroUnused
-VINCBIN 1f:68b3 1f:69c0
+VINCBIN 1f:68b3 1f:6953
+	ld hl, $6984
+	jp StartNoiseSFX
+	call SoundDecrementDE
+	ret nz
+	call SoundIncrementBC
+	cp $0c
+	jp z, EndNoiseSFX
+	ld hl, $696e
+	call SoundTablePointer
+	jp SetNoiseRegsSkipZeroUnused
+VINCBIN 1f:696e 1f:69c0
 ENDPATCH
 
 PATCH 1f:7e31 1f:8000 ; replace -> 1f:8000-1f:8000 (463 -> 0 bytes)
@@ -10195,6 +10323,7 @@ ENDPATCH
 
 PATCH 3d:5f00 3d:5f01 ; replace -> 3d:63e0-3d:6820 (1 -> 1088 bytes)
 VINCBIN 3d:63e0 3d:6820
+Data_3d_5f00:
 ENDPATCH
 
 PATCH 3d:5f21 3d:5f21 ; insert -> 3d:6840-3d:6842 (0 -> 2 bytes)
@@ -10354,6 +10483,7 @@ ENDPATCH
 
 PATCH 3f:6490 3f:6490 ; insert -> 3f:6490-3f:6760 (0 -> 720 bytes)
 VINCBIN 3f:6490 3f:6760
+Data_3f_6490:
 ENDPATCH
 
 PATCH 3f:6762 3f:6763 ; replace -> 3f:6a32-3f:6ae8 (1 -> 182 bytes)

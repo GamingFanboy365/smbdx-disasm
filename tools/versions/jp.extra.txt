@@ -43,3 +43,4 @@
 15:738d 15:738f
 1f:42b0 1f:42b2
 1f:43ac 1f:43ae
+1b:7740 1b:7752 ; widened so CGBOnlyTiles can be placed where Japan loads it (jp.labels.txt)

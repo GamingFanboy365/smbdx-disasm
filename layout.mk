@@ -292,9 +292,7 @@ DATA_jp := \
 	data/jp/bank_01_6b00.bin \
 	data/jp/bank_01_6c00.bin \
 	data/jp/bank_01_6e60.bin \
-	data/jp/bank_03_4ea2.bin \
 	data/jp/bank_03_53b7.bin \
-	data/jp/bank_03_557c.bin \
 	data/jp/bank_05_525f.bin \
 	data/jp/bank_05_668d.bin \
 	data/jp/bank_05_672d.bin \
@@ -361,7 +359,8 @@ DATA_jp := \
 	data/jp/bank_1b_6db0.bin \
 	data/jp/bank_1b_7550.bin \
 	data/jp/bank_1b_7592.bin \
-	data/jp/bank_1b_7742.bin \
+	data/jp/bank_1b_7730.bin \
+	data/jp/bank_1b_7750.bin \
 	data/jp/bank_1b_77da.bin \
 	data/jp/bank_1b_7836.bin \
 	data/jp/bank_1b_79a0.bin \
@@ -375,7 +374,9 @@ DATA_jp := \
 	data/jp/bank_1f_4617.bin \
 	data/jp/bank_1f_46ab.bin \
 	data/jp/bank_1f_56aa.bin \
+	data/jp/bank_1f_5741.bin \
 	data/jp/bank_1f_68b3.bin \
+	data/jp/bank_1f_696e.bin \
 	data/jp/bank_22_6e90.bin \
 	data/jp/bank_22_6f2e.bin \
 	data/jp/bank_22_6f86.bin \
@@ -564,9 +565,7 @@ DATA_jp1 := \
 	data/jp1/bank_01_6b00.bin \
 	data/jp1/bank_01_6c00.bin \
 	data/jp1/bank_01_6e60.bin \
-	data/jp1/bank_03_4ea2.bin \
 	data/jp1/bank_03_53b7.bin \
-	data/jp1/bank_03_557c.bin \
 	data/jp1/bank_05_525f.bin \
 	data/jp1/bank_05_668d.bin \
 	data/jp1/bank_05_672d.bin \
@@ -633,7 +632,8 @@ DATA_jp1 := \
 	data/jp1/bank_1b_6db0.bin \
 	data/jp1/bank_1b_7550.bin \
 	data/jp1/bank_1b_7592.bin \
-	data/jp1/bank_1b_7742.bin \
+	data/jp1/bank_1b_7730.bin \
+	data/jp1/bank_1b_7750.bin \
 	data/jp1/bank_1b_77da.bin \
 	data/jp1/bank_1b_7836.bin \
 	data/jp1/bank_1b_79a0.bin \
@@ -647,7 +647,9 @@ DATA_jp1 := \
 	data/jp1/bank_1f_4617.bin \
 	data/jp1/bank_1f_46ab.bin \
 	data/jp1/bank_1f_56aa.bin \
+	data/jp1/bank_1f_5741.bin \
 	data/jp1/bank_1f_68b3.bin \
+	data/jp1/bank_1f_696e.bin \
 	data/jp1/bank_22_6e90.bin \
 	data/jp1/bank_22_6f2e.bin \
 	data/jp1/bank_22_6f86.bin \

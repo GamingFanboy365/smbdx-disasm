@@ -5070,7 +5070,7 @@ MysteryRoomBuildItemTilemap:
 	dw Jump_15_71e8
 	dw Jump_15_7238
 	dw Jump_15_7286
-	dw $7414
+	dw LoadItem5FirstPage
 	dw Jump_15_734e
 	dw Jump_15_7390
 Data_15_6e90:
@@ -5727,16 +5727,17 @@ Data_15_72bc:
 	dwb Data_37_72a0
 	dwb Data_35_5200
 	dwb Data_35_57a0
-Data_15_72c8:
 IF DEF(_JP) || DEF(_JP1)
 	db $80, $68, $35
+Data_15_72c8:
+ELSE
+Data_15_72c8:
 ENDC
 	db $04, $03, $82, $09, $82, $09, $06, $09
-
-LoadItem5FirstPage:
 IF DEF(_JP) || DEF(_JP1)
 	add a, d
 	add hl, bc
+LoadItem5FirstPage:
 	ld a, [wMysteryRoomDesign]
 	sla a
 	ld c, a
@@ -5757,6 +5758,7 @@ IF DEF(_JP) || DEF(_JP1)
 	ld [wBGMapHDMASrcHi], a
 	ld a, [wMysteryRoomDesign]
 ELSE
+LoadItem5FirstPage:
 	ld a, [wMysteryRoomDesign]
 	sla a
 	ld c, a

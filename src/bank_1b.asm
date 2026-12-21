@@ -390,14 +390,16 @@ IF DEF(_JP) || DEF(_JP1)
 ELSE
 	INCBIN "gfx/bank_1b_7350.2bpp", $380, $14
 ENDC
-	INCBIN "gfx/bank_1b_7350.2bpp", $394, $6c
+	INCBIN "gfx/bank_1b_7350.2bpp", $394, $5c
+IF DEF(_JP) || DEF(_JP1)
+	INCBIN "data/{VDATA}/bank_1b_7730.bin"
+CGBOnlyTiles:
+	INCBIN "data/{VDATA}/bank_1b_7750.bin"
+ELSE
+	INCBIN "gfx/bank_1b_7350.2bpp", $3f0, $10
 
 CGBOnlyTiles:
-	INCBIN "gfx/bank_1b_7350.2bpp", $400, $2
-IF DEF(_JP) || DEF(_JP1)
-	INCBIN "data/{VDATA}/bank_1b_7742.bin"
-ELSE
-	INCBIN "gfx/bank_1b_7350.2bpp", $402, $18
+	INCBIN "gfx/bank_1b_7350.2bpp", $400, $1a
 ENDC
 	INCBIN "gfx/bank_1b_7350.2bpp", $41a, $8
 IF DEF(_JP) || DEF(_JP1)

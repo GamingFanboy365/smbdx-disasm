@@ -84,7 +84,13 @@ Rev 1's and Rev 2's patches are written by hand. Japan's are too many for that, 
 * A label of the source that falls inside a patch is put where the other ROM's code that uses
   it says it is.
 * It works out the other version's RAM layout from the RAM operands of the code both share.
-* `tools/versions/jp.extra.txt` lists 43 small ranges that look like moved addresses but are
+* `tools/versions/jp.code.txt` lists entry points of Japanese code the trace never ran (a
+  routine reached only through a table, a jump the trace never took), so that it is
+  disassembled too.
+* `tools/versions/jp.labels.txt` places the few labels whose place the shared code gets wrong:
+  where Japan grew or reordered a table, the shared reference points at a neighbour. Each line
+  names the Japanese code that uses the label.
+* `tools/versions/jp.extra.txt` lists 44 small ranges that look like moved addresses but are
   real changes (a different constant that happens to look like an address shift). They were
   found by building and comparing, and are patched anyway.
 
@@ -134,9 +140,33 @@ other 10% is in 50 banks. `tools/versions/jp.asm` has about 1,350 patches, draft
 cartridge-writing service.
 
 * **Text and graphics.** Most of the difference is the Japanese text and the font and title
-  graphics it needs. Those come from the Japanese ROM through `VINCBIN` (about 66 KB of the
+  graphics it needs. Those come from the Japanese ROM through `VINCBIN` (about 65 KB of the
   81 KB the patches hold). The
   code and tables around them moved to make room, which is why so many banks differ.
+* **The data map.** `tools/versions/jp.datamap.txt` describes every byte Japan copies from its
+  ROM, in the format of `tools/datamap.txt` but at Japanese addresses, each entry naming the
+  Japanese code that reads it. Japan (Rev 1) uses it moved by its home-bank shift. Check it
+  with `python3 -I tools/datamap.py baserom-jp.gbc --map tools/versions/jp.datamap.txt
+  --layout layout-jp.txt check`. Besides the translated text and redrawn tiles, the map
+  shows:
+  * **Mystery Room.** Item 1 design 1 is a different picture (a disk-system mascot), item 2
+    has a new design (14 in all), item 5 a fifth design, and item 6 drops its first design.
+    Some designs have more print pages (item 1 design 2 has 9, design 4 has 4). The banner font
+    gains 3 glyphs, so its mark glyphs start at `$e3` instead of `$e0`.
+  * **Popup windows** moved from bank `$31` to `$34`, with 12 entries instead of 11.
+  * **New screens.** A ranking banner on the continue screen (two more entries in
+    `VRAMStripLists`, now 20), a dialog for resetting the Boo records, and one for erasing the
+    rankings. The popup labels have 10 sprite lists instead of 8.
+  * **Challenge.** 13 of the first 16 score goals are lower.
+  * **Album.** Pictures 0-4 have their title lettering redrawn; picture 4 is one tile longer.
+  * **Calendar.** The memo tiles have kana headings.
+  * **Fortunes.** The card attribute blocks use a second palette for some characters.
+  * **Sound.** Three new noise effects: one played by the look-down sound, one when records,
+    saves, rankings or messages are erased, and one nothing requests.
+  * **Freed space.** `0f:6da0-8000` and `31:73c0-8000` are zeros: their contents moved.
+  * **Levels.** The level tables moved (`AreaPointers` `10:6cff`, enemy pointers `05:521d`,
+    `05:668d`, `12:6b1c`, overlays `12:4b29`); `tools/levels.py` reads the original's addresses,
+    so it does not read the Japanese ROM correctly yet.
 * **RAM layout.** Japan keeps its variables in a different place in 19 stretches of RAM: for
   example the save data from `$a422` on sits 16 bytes later, and the work RAM from `$c3eb` to
   `$cb03` 20 bytes later. Japan also uses a few addresses the original leaves alone, such as `$c199`,

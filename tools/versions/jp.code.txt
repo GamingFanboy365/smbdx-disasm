@@ -1,0 +1,12 @@
+; Entry points of Japanese code that tools/trace/jp.cdl.gz never ran, for
+; tools/mkpatch.py --code (make draft-jp).  Each is reached through a table or a jump the trace never took.
+1f:5726 ; sound effect $78 start routine (SFX1StartPointers)
+1f:572c ; sound effect $78 update routine (SFX1UpdatePointers)
+1f:6953 ; noise effect $4a start routine (SFX3StartPointers)
+1f:6959 ; noise effect $4a update routine (SFX3UpdatePointers)
+03:4ea2 ; reached by jr from 03:4e81 and 03:4e8c (rewritten castle-end code)
+03:4eb2 ; Japan's new player state $15 (player-state jump table at 03:4281)
+03:4f0f ; player-state entry that dispatches through the table at 03:4f13
+03:4f2b ; first entry of the table at 03:4f13
+03:557c ; continues the shared code before it (new pre-save code)
+03:4e87 ; continues the shared code before it (rewritten castle-end code)

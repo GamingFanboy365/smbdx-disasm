@@ -5,9 +5,7 @@ bin jp1/bank_01_6a04 006a04 006aa0
 bin jp1/bank_01_6b00 006b00 006ba0
 bin jp1/bank_01_6c00 006c00 006c9f
 bin jp1/bank_01_6e60 006e60 006e80
-bin jp1/bank_03_4ea2 00cea2 00cf2f
 bin jp1/bank_03_53b7 00d3b7 00d3db
-bin jp1/bank_03_557c 00d57c 00d5ad
 bin jp1/bank_05_525f 01525f 015288
 bin jp1/bank_05_668d 01668d 016700
 bin jp1/bank_05_672d 01672d 0167f6
@@ -74,7 +72,8 @@ bin jp1/bank_1b_6bb0 06ebb0 06ebd0
 bin jp1/bank_1b_6db0 06edb0 06ede0
 bin jp1/bank_1b_7550 06f550 06f588
 bin jp1/bank_1b_7592 06f592 06f5f0
-bin jp1/bank_1b_7742 06f742 06f7d2
+bin jp1/bank_1b_7730 06f730 06f750
+bin jp1/bank_1b_7750 06f750 06f7d2
 bin jp1/bank_1b_77da 06f7da 06f82e
 bin jp1/bank_1b_7836 06f836 06f8ce
 bin jp1/bank_1b_79a0 06f9a0 06f9c0
@@ -87,8 +86,10 @@ bin jp1/bank_1f_41c2 07c1c2 07c2b2
 bin jp1/bank_1f_42b2 07c2b2 07c3a2
 bin jp1/bank_1f_4617 07c617 07c6ab
 bin jp1/bank_1f_46ab 07c6ab 07c73f
-bin jp1/bank_1f_56aa 07d6aa 07d779
-bin jp1/bank_1f_68b3 07e8b3 07e9c0
+bin jp1/bank_1f_56aa 07d6aa 07d726
+bin jp1/bank_1f_5741 07d741 07d779
+bin jp1/bank_1f_68b3 07e8b3 07e953
+bin jp1/bank_1f_696e 07e96e 07e9c0
 bin jp1/bank_22_6e90 08ae90 08af0a
 bin jp1/bank_22_6f2e 08af2e 08af50
 bin jp1/bank_22_6f86 08af86 08b044

@@ -1,0 +1,10 @@
+; Where Japan's own code puts these labels, for tools/mkpatch.py --labels
+; (make draft-jp).  The shared code that refers to each one reads a table
+; Japan grew or reordered, so without this the label lands on a neighbour.
+LoadItem5FirstPage 15:7414 ; called from 15:6fc7; 15:740a-7414 is the 5-entry page-size table
+Data_15_72c8 15:740a ; MysteryRoomItem5PagesSizes: read at 15:741d
+StartSFX78Melody 1f:5726 ; SFX1StartPointers entry at 1f:42b0
+RankingTableInit 14:6cd5 ; called from 14:6bc2; 14:6c7e is data
+Data_3d_5f00 3d:6820 ; MysteryRoomItem5Design0Preview: pointer at 15:7590
+Data_3f_6490 3f:6760 ; MysteryRoomItem4Design0Map: pointers at 15:73ad, 15:73fb
+CGBOnlyTiles 1b:7750 ; loaded from 1b:7750 (the shared alignment says 1b:7740)

@@ -4254,7 +4254,7 @@ IF DEF(_JP) || DEF(_JP1)
 	ret
 	ldh a, [hGameSubState]
 	rst $00
-	dw $6cd5
+	dw RankingTableInit
 	dw $6d09
 	dw RankingTableInput
 	dw RankingRecordsInit
@@ -4299,16 +4299,16 @@ RankingTableCopyTilemapHDMA:
 
 RankingTablePalettes:
 	INCBIN "data/bank_14_6af6.bin"
-
-RankingTableInit:
 IF DEF(_JP) || DEF(_JP1)
 	INCBIN "data/{VDATA}/bank_14_6c7e.bin"
+RankingTableInit:
 	call SilenceAndDisableLCD
 	xor a
 	ldh [$ffff], a
 	ldh [hIECopy], a
 	call ClearBGMaps
 ELSE
+RankingTableInit:
 	ld a, $ff
 	ld [wMusicRequest], a
 	call SilenceAndDisableLCD

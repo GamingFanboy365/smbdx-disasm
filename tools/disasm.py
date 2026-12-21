@@ -1235,24 +1235,32 @@ class Disassembler:
                 out.append('')
                 off = 0x150
                 continue
-            if off in self.labels and off in self.emittable:
+            alts = patches.get(off) if off not in done else None
+            lab = self.label_name(off) + ':' if off in self.labels and off in self.emittable else None
+            # a patch that places this label itself (somewhere else in its
+            # body): the label then goes in each branch, not before the IF
+            own = bool(lab and alts and any(lab in p['lines'] for p in alts))
+            if lab and not own:
                 if self.kind[off] == CODE and self.labels[off] in ('Call', 'Func') or \
                         off in self.symbols:
                     out.append('')
-                out.append(self.label_name(off) + ':')
-            alts = patches.get(off)
-            if alts and off not in done:
+                out.append(lab)
+            if alts:
                 done.add(off)
                 # longest first, so a shorter one nests inside its base source
                 for pend in sorted({q['end'] for q in alts}, reverse=True):
                     for i, p in enumerate(q for q in alts if q['end'] == pend):
                         out.append(('IF ' if i == 0 else 'ELIF ') + patch_cond(p))
-                        out.extend(p['lines'])
+                        out.extend(p['lines'] if not own or lab in p['lines'] else [lab] + p['lines'])
                     if pend == off:
+                        if own and max(q['end'] for q in alts) == off:
+                            out += ['ELSE', lab]
                         out.append('ENDC')
                     else:
                         out.append('ELSE')
                         open_ends.append(pend)
+                if own and max(q['end'] for q in alts) != off:
+                    out.append(lab)
                 if off >= end:
                     break
             k = self.kind[off]

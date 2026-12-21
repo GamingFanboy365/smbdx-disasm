@@ -105,10 +105,11 @@ ELSE
 	INCBIN "gfx/bank_3d_4000.2bpp", $1ef2, $4
 ENDC
 	INCBIN "gfx/bank_3d_4000.2bpp", $1ef6, $a
-Data_3d_5f00:
 IF DEF(_JP) || DEF(_JP1)
 	INCBIN "data/{VDATA}/bank_3d_63e0.bin"
+Data_3d_5f00:
 ELSE
+Data_3d_5f00:
 	INCBIN "data/bank_3d_5f00.bin", $0, $1
 ENDC
 	INCBIN "data/bank_3d_5f00.bin", $1, $20

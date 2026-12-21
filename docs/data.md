@@ -6,7 +6,10 @@ Toy Box, Mystery Room, printer, title and ending screens, the gameplay tables
 (collision, hitboxes, scores, camera triggers, water currents, red coins,
 timers), the sound-effect tables, the demo inputs, and the small tables and
 pointer tables that all this code reads. Bytes nothing reads any more are
-listed too, as `unused`, with what they look like. `tools/datamap.py` reads the list:
+listed too, as `unused`, with what they look like. The Japanese releases keep a map of their
+own, `tools/versions/jp.datamap.txt`, for the data they copy from their ROM (formats `level`
+and `music` there point at the level and sound decoders; see
+[versions.md](versions.md)). `tools/datamap.py` reads the list:
 
 ```bash
 python3 -I tools/datamap.py baserom.gbc list

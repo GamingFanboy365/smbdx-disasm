@@ -2,7 +2,7 @@
 """Draft a version's patch file from the differences between two ROMs.
 
 usage: DISASM_DUMP=state.pkl python3 tools/disasm.py baserom.gbc OUT ...   (once)
-       mkpatch.py [--trace KEY.cdl.gz] baserom.gbc baserom-KEY.gbc KEY state.pkl [extra.txt] > tools/versions/KEY.asm
+       mkpatch.py [--trace KEY.cdl.gz] [--code KEY.code.txt] [--labels KEY.labels.txt] baserom.gbc baserom-KEY.gbc KEY state.pkl [extra.txt] > tools/versions/KEY.asm
        (`make draft-KEY` does both, with tools/versions/KEY.extra.txt if there is one)
 
 The ROMs are aligned bank by bank (tools/versions.py).  Each stretch that
@@ -21,7 +21,10 @@ differs becomes a PATCH, widened to whole lines of the generated source:
 --trace gives a trace of the other ROM (tools/trace/KEY.cdl.gz, from
 tools/tracer): where a stretch holds code the other version changed, the
 code it ran is disassembled, with the far pointers and jump tables in it,
-instead of being kept as bytes.
+instead of being kept as bytes.  --code lists more entry points
+(`BB:AAAA ; why`) of code the trace never ran, such as routines reached
+only through a pointer table.  --labels gives the place (`Name BB:AAAA ;
+why`) of labels inside a patch whose place the shared code gets wrong.
 
 extra.txt lists base ROM ranges (`BB:SSSS BB:EEEE`) to patch even if they
 look like moved addresses, found by building and comparing (see
@@ -211,6 +214,19 @@ def main():
         cdl = gzip.open(sys.argv[i + 1]).read()
         executed = {o for o, x in enumerate(cdl) if x}
         del sys.argv[i:i + 2]
+    labels_file = None
+    if '--labels' in sys.argv:
+        i = sys.argv.index('--labels')
+        labels_file = sys.argv[i + 1]
+        del sys.argv[i:i + 2]
+    if '--code' in sys.argv:
+        # entry points of code the trace never ran (reached through tables)
+        i = sys.argv.index('--code')
+        for line in open(sys.argv[i + 1]):
+            f = line.split(';')[0].split()
+            if f:
+                executed.add(disasm.rom_off(int(f[0][:2], 16), int(f[0][3:], 16)))
+        del sys.argv[i:i + 2]
     base = open(sys.argv[1], 'rb').read()
     other = open(sys.argv[2], 'rb').read()
     key = sys.argv[3]
@@ -397,6 +413,18 @@ def main():
         c = [v for v in cands if v is not None]
         if c:
             placed[tgt] = max(set(c), key=c.count)
+    # labels whose place the shared code gets wrong (a table that grew or
+    # was reordered), checked by hand: tools/versions/KEY.labels.txt
+    overridden = set()
+    for line in open(labels_file) if labels_file else []:
+        f = line.split(';')[0].split()
+        if f:
+            want = disasm.rom_off(int(f[1][:2], 16), int(f[1][3:], 16))
+            for o, n in labels.items():
+                if n == f[0]:
+                    placed[o] = want
+                    wanted.setdefault(o, []).append(want)
+                    overridden.add(o)
 
     def raw_body(seg_t, seg_f):
         if seg_f <= seg_t:
@@ -649,7 +677,7 @@ def main():
         ncode = sum(1 for i in range(s, e) if kind[i] in (CODE, CODE_CONT))
         is_code = (e > s and ncode * 4 >= (e - s) * 3) or (e == s and kind[s % len(kind)] == CODE)
         marks = {k: list(v) for k, v in extra_marks.get(orig_index[id(m)], {}).items()}
-        for o in sorted(o for o in labels if s < o < e):
+        for o in sorted(o for o in labels if s < o < e or (o == s and o in overridden)):
             if o in placed and t <= placed[o] <= f:
                 marks.setdefault(placed[o], []).append(labels[o])
             elif o in wanted and not any(labels[o] in v for d in extra_marks.values() for v in d.values()) \

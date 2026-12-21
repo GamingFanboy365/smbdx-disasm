@@ -2146,10 +2146,88 @@ Jump_03_4e3c:
 	inc e
 	ld a, e
 IF DEF(_JP) || DEF(_JP1)
-	db $ea, $d5, $c1, $fe, $17, $20, $14, $fa, $da, $c1, $ea, $c2, $c1, $3e, $01, $ea
-	db $cf, $c1, $ea, $81, $c1, $3c, $ea, $d5, $c1, $18, $01
+	ld [wPowerUpAnimStep], a
+	cp $17
+	jr nz, Jump_03_4e68
+	ld a, [wPlayerSavedState]
+	ld [wPlayerState], a
+	ld a, $01
+	ld [wPlayerFire], a
+	ld [wTimerRunning], a
+	inc a
+	ld [wPowerUpAnimStep], a
+	jr @ + 3
 Jump_03_4e68:
-	INCBIN "data/{VDATA}/bank_03_4ea2.bin"
+	dec [hl]
+	ld a, $03
+	rst $10
+	dwb FarLoadPowerUpFlashPalette
+	ret
+	db $00, $00, $00, $0d, $00, $00, $00, $0e
+	ld a, [wVsCurrentPlayer]
+	xor $01
+	swap a
+	sla a
+	sla a
+	sla a
+	ld e, a
+	ld d, $00
+	ld hl, wVsRecordState
+	add hl, de
+	ld a, [hl]
+	cp $0a
+	jr nz, @ + 69
+	ld hl, wVsRecordSubState
+	add hl, de
+	ld a, [hl]
+	cp $01
+	jr nz, @ + 60
+	ld a, [wArea]
+	sub $3a
+	and $07
+	ld e, a
+	ld d, $00
+	ld hl, $4eaa
+	add hl, de
+	ldh a, [hPlayerXHi]
+	cp [hl]
+	jr c, @ + 41
+	ld a, [wPlayerAnimTimer]
+	dec a
+	ld [wPlayerAnimTimer], a
+	bit 7, a
+	ret z
+	ld a, $03
+	ld [wPlayerAnimTimer], a
+	ld a, [wPlayerAnimIndex]
+	inc a
+	cp $03
+	jp c, $4f00
+	xor a
+	ld [wPlayerAnimIndex], a
+	ld l, a
+	ld h, $00
+	ld de, $62d8
+	add hl, de
+	ld a, [hl]
+	ld [wPlayerAnimFrame], a
+	ret
+	ld a, [wPlayerSubState]
+	rst $00
+	dw $4f2b
+	dw Jump_03_4efc
+	dw Jump_03_4fa9
+	dw Jump_03_5000
+	dw Jump_03_5071
+	dw Jump_03_50c3
+	dw Jump_03_5349
+	dw Jump_03_53cf
+	dw Jump_03_53e6
+	dw CastleEndCountdown
+	dw Jump_03_5429
+	dw Jump_03_542a
+	xor a
+	ld [wLostLifeFlag], a
 ELSE
 	ld [wPowerUpAnimStep], a
 	cp $17
@@ -2879,7 +2957,29 @@ Jump_03_54e0:
 	ld a, [hl]
 	ldh [hTemp12], a
 IF DEF(_JP) || DEF(_JP1)
-	INCBIN "data/{VDATA}/bank_03_557c.bin"
+	ld a, [wPlayerBig]
+	ldh [hTemp13], a
+	ld a, [wPlayerFire]
+	ldh [hTemp14], a
+	ld a, [wCoins]
+	ldh [hTemp15], a
+	xor a
+	ld [hld], a
+	ld [hld], a
+	ld [hl], a
+	ld [wCoins], a
+	ld [wPlayerBig], a
+	ld [wPlayerFire], a
+	ld a, [wFortuneExtraLives]
+	and a
+	jr nz, @ + 6
+	ld a, $05
+	jr @ + 4
+	ld a, $0a
+	ld [wLives], a
+	ld a, $03
+	rst $10
+	dwb SaveGlobalSaveData
 ELSE
 	xor a
 	ld [hld], a
