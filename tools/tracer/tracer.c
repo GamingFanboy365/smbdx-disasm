@@ -26,6 +26,8 @@
  *   TRACER_READS=file  for every ROM byte read as data, two int32: the ROM
  *                     offset + 1 of the instruction that read it and of the
  *                     call site that led there (0 = never / unknown)
+ *   TRACER_CODEBANKS=02,03,...  ROMX banks that may hold code although the
+ *                     input trace has none there yet (first trace of a ROM)
  *   TRACER_STATES=file   a list of save-state files (one per line) to start
  *                     from as well, e.g. one per level
  */
@@ -726,6 +728,10 @@ int main(int argc, char** argv) {
 	 * overlap), that byte stays allowed */
 	gInterior = calloc(gRomSize, 1);
 	for (size_t o = 0; o < gRomSize; ++o) if (gCdl[o]) { markInterior(o); gCodeBank[(o >> 14) & 511] = 1; }
+	/* TRACER_CODEBANKS=02,03,...: banks allowed to hold code even before this
+	 * trace has seen any there (for a first trace of another version) */
+	const char* cb = getenv("TRACER_CODEBANKS");
+	for (char* e; cb && *cb; cb = *e ? e + 1 : e) gCodeBank[strtoul(cb, &e, 16) & 511] = 1;
 	int overlaps = 0;
 	for (size_t o = 0; o < gRomSize; ++o) if (gCdl[o] && gInterior[o] == 1) { gInterior[o] = 2; ++overlaps; }
 	fprintf(stderr, "%d known overlapping instructions\n", overlaps);

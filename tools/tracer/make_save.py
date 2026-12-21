@@ -17,7 +17,12 @@ little-endian right after it, with a "valid" byte = 1 inside the sum):
            $a37b  flags,  $a37c-$a383  flag bytes, $a384  $38 bytes
   $a3f2  extra record       $31 bytes, valid $a422, sum $a423
 
-usage: make_save.py OUT.sav [TITLE]
+The Japanese releases make two records longer: the file records sum $1d
+bytes (valid at +$1c, sum at +$1d, the fields from +$0f on 4 bytes later)
+and the extra record sums $41 (valid $a432, sum $a433).
+
+usage: make_save.py [--jp] OUT.sav [TITLE]
+  --jp   lay the save out for the Japanese releases
   TITLE  title-screen variant chosen after beating the game ($a3bf, 0 = default)
 """
 import sys
@@ -34,6 +39,10 @@ def checksum(buf, start, length, valid_at, sum_at):
 
 
 def main():
+    jp = '--jp' in sys.argv
+    if jp:
+        sys.argv.remove('--jp')
+    file_len, extra_len, extra_valid = (0x1d, 0x41, 0xa432) if jp else (0x19, 0x31, 0xa422)
     sav = bytearray(SRAM)
     # three save files, all with the game beaten, parked at different worlds
     for slot, level in enumerate((0x1f, 0x10, 0x1c)):
@@ -43,7 +52,7 @@ def main():
         sav[r + 0x06 - BASE] = 5         # lives
         sav[r + 0x07 - BASE] = 0x03      # flags (as set by the game on clear)
         sav[r + 0x08 - BASE] = 0x1f      # highest level reached
-        checksum(sav, r, 0x19, r + 0x18, r + 0x19)
+        checksum(sav, r, file_len, r + file_len - 1, r + file_len)
     # ranking tables: empty but valid
     checksum(sav, 0xa200, 0xab, 0xa2aa, 0xa2ab)
     # per-level records: 30,000 points and all medals on every level
@@ -63,7 +72,7 @@ def main():
     for i in range(8):
         sav[0xa37c + i - BASE] = 0xff
     checksum(sav, 0xa370, 0x50, 0xa3be, 0xa3c0)
-    checksum(sav, 0xa3f2, 0x31, 0xa422, 0xa423)
+    checksum(sav, 0xa3f2, extra_len, extra_valid, extra_valid + 1)
     with open(sys.argv[1], 'wb') as f:
         f.write(sav)
 
