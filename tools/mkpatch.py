@@ -29,7 +29,11 @@ why`) of labels inside a patch whose place the shared code gets wrong.
 extra.txt lists base ROM ranges (`BB:SSSS BB:EEEE`) to patch even if they
 look like moved addresses, found by building and comparing (see
 docs/versions.md).  Build the result and compare; where a byte is still
-wrong, add its range to extra.txt and draft again.
+wrong, add its range to extra.txt and draft again.  A line `RAM $start $end
++shift` (original addresses) fixes where this version's variables are when the
+vote over shared code gets it wrong; shared lines whose RAM operand then names
+another variable are patched by themselves.  `NAME name $address` names a
+variable only this version has (at this version's address).
 """
 import os
 import pickle
@@ -232,10 +236,16 @@ def main():
     key = sys.argv[3]
     st = pickle.load(open(sys.argv[4], 'rb'))
     extra = []
+    ram_fixed = []
+    own_names = {}                      # this version's address -> (name, why)
     if len(sys.argv) > 5:
         for line in open(sys.argv[5]):
             f = line.split(';')[0].split()
-            if f:
+            if f and f[0] == 'NAME':
+                own_names[int(f[2].lstrip('$'), 16)] = (f[1], line.split(';', 1)[1].strip() if ';' in line else '')
+            elif f and f[0] == 'RAM':
+                ram_fixed.append((int(f[1].lstrip('$'), 16), int(f[2].lstrip('$'), 16), int(f[3])))
+            elif f:
                 a = disasm.rom_off(int(f[0][:2], 16), int(f[0][3:], 16))
                 b = disasm.rom_off(int(f[1][:2], 16), int(f[1][3:], 16) - 1) + 1
                 extra.append((a, b))
@@ -327,6 +337,83 @@ def main():
         if ta is None or tb is None:
             sys.exit('extra range %s-%s is not inside shared code' % (addr(a), addr(b)))
         todo.append([a, b, ta, tb, a // BANK])
+    # where this version's RAM variables are: from the RAM operands of code
+    # (and RAM pointers in data) that both versions share
+    pairs = {}
+    for x, ln in insn.items():
+        op = base[x]
+        if op in (0xe0, 0xf0):
+            v = 0xff00 | base[x + 1]
+        elif ln == 3 and op in (0xea, 0xfa, 0x08, 0x01, 0x11, 0x21, 0x31):
+            v = base[x + 1] | base[x + 2] << 8
+        else:
+            continue
+        if not (0xa000 <= v < 0xe000 or 0xff80 <= v < 0xffff):
+            continue
+        x2 = to_other(x)
+        if x2 is None or other[x2] != op:
+            continue
+        w = (0xff00 | other[x2 + 1]) if ln == 2 else other[x2 + 1] | other[x2 + 2] << 8
+        pairs.setdefault(v, []).append(w)
+    for o, u in units.items():
+        if u[1] == 'ram':
+            x2 = to_other(o)
+            if x2 is not None:
+                pairs.setdefault(u[2], []).append(other[x2] | other[x2 + 1] << 8)
+    ram_shift = {}
+    for v, ws in sorted(pairs.items()):
+        w = max(set(ws), key=ws.count)
+        ram_shift[v] = w - v
+    # stretches checked by hand (`RAM $start $end +shift` in extra.txt): the
+    # vote is wrong where shared code clears or walks a block that moved, so
+    # that the same bytes name the variable next to the one they name here
+    for a0, b0, k0 in ram_fixed:
+        for v in range(a0, b0):
+            ram_shift[v] = k0
+    segs = []
+    for v, k in sorted(ram_shift.items()):
+        if segs and segs[-1][2] == k and (v < 0xc000) == (segs[-1][0] < 0xc000) and \
+                (v >= 0xff00) == (segs[-1][0] >= 0xff00):
+            segs[-1][1] = v + 1
+        else:
+            segs.append([v, v + 1, k])
+    # stretch each run of one shift up to the next known address
+    for a, b in zip(segs, segs[1:]):
+        if (a[0] < 0xc000) == (b[0] < 0xc000) and (a[0] >= 0xff00) == (b[0] >= 0xff00):
+            a[1] = b[0]
+    def ram_fwd(v):
+        return v + next((k for a, b, k in segs if a <= v < b), 0)
+
+    def ram_back(w):
+        for a, b, k in segs:
+            if k and a + k <= w < b + k and ram_fwd(w - k) == w:
+                return w - k
+        return w if ram_fwd(w) == w else None
+
+    # shared code whose RAM operand, with the shifts above, is a different
+    # variable in each version (the same number where the block moved, or a
+    # number that moved differently): patch it so each version names its own
+    ram_lines = 0
+    for x, ln in sorted(insn.items()):
+        op = base[x]
+        if op in (0xe0, 0xf0):
+            v = 0xff00 | base[x + 1]
+        elif ln == 3 and op in (0xea, 0xfa, 0x08, 0x01, 0x11, 0x21, 0x31):
+            v = base[x + 1] | base[x + 2] << 8
+        else:
+            continue
+        if not (0xa000 <= v < 0xe000 or 0xff80 <= v < 0xffff):
+            continue
+        x2 = to_other(x)
+        if x2 is None or other[x2] != op:
+            continue
+        w = (0xff00 | other[x2 + 1]) if ln == 2 else other[x2 + 1] | other[x2 + 2] << 8
+        if ram_fwd(v) != w and not any(g[0] <= x < g[1] for g in todo):
+            todo.append([x, x + ln, x2, x2 + ln, x // BANK])
+            ram_lines += 1
+    if ram_lines:
+        print('%d shared lines patched for RAM that moved under them' % ram_lines, file=sys.stderr)
+
     def other_target(x, tgt, how):
         x2 = to_other(x)
         if x2 is None:
@@ -491,49 +578,16 @@ def main():
         merged.append([y, y, None, None, y // BANK, names])
     merged.sort(key=lambda m: (m[0], m[1]))
 
-    # where this version's RAM variables are: from the RAM operands of code
-    # (and RAM pointers in data) that both versions share
-    pairs = {}
-    for x, ln in insn.items():
-        op = base[x]
-        if op in (0xe0, 0xf0):
-            v = 0xff00 | base[x + 1]
-        elif ln == 3 and op in (0xea, 0xfa, 0x08, 0x01, 0x11, 0x21, 0x31):
-            v = base[x + 1] | base[x + 2] << 8
-        else:
-            continue
-        if not (0xa000 <= v < 0xe000 or 0xff80 <= v < 0xffff):
-            continue
-        x2 = to_other(x)
-        if x2 is None or other[x2] != op:
-            continue
-        w = (0xff00 | other[x2 + 1]) if ln == 2 else other[x2 + 1] | other[x2 + 2] << 8
-        pairs.setdefault(v, []).append(w)
-    for o, u in units.items():
-        if u[1] == 'ram':
-            x2 = to_other(o)
-            if x2 is not None:
-                pairs.setdefault(u[2], []).append(other[x2] | other[x2 + 1] << 8)
-    ram_shift = {}
-    for v, ws in sorted(pairs.items()):
-        w = max(set(ws), key=ws.count)
-        ram_shift[v] = w - v
-    segs = []
-    for v, k in sorted(ram_shift.items()):
-        if segs and segs[-1][2] == k and (v < 0xc000) == (segs[-1][0] < 0xc000) and \
-                (v >= 0xff00) == (segs[-1][0] >= 0xff00):
-            segs[-1][1] = v + 1
-        else:
-            segs.append([v, v + 1, k])
-    # stretch each run of one shift up to the next known address
-    for a, b in zip(segs, segs[1:]):
-        if (a[0] < 0xc000) == (b[0] < 0xc000) and (a[0] >= 0xff00) == (b[0] >= 0xff00):
-            a[1] = b[0]
     if any(k for _, _, k in segs):
         out.append('; RAM: where variables moved ($start $end shift, from the code both share)')
         for a, b, k in segs:
             if k:
                 out.append('RAM ${:04x} ${:04x} {:+d}'.format(a, b, k))
+        out.append('')
+    if own_names:
+        out.append('; RAM only this version has: name it in its code ($address name)')
+        for a, (n, why) in sorted(own_names.items()):
+            out.append('RAMNAME ${:04x} {}'.format(a, n) + (' ; ' + why if why else ''))
         out.append('')
 
     # name operands of the drafted code from the labels and RAM names of the
@@ -548,15 +602,6 @@ def main():
         if to_other(y) is not None:
             at_pos.setdefault(to_other(y), names[0])
     ramnames = st.get('ramnames', {})
-
-    def ram_fwd(v):
-        return v + next((k for a, b, k in segs if a <= v < b), 0)
-
-    def ram_back(w):
-        for a, b, k in segs:
-            if k and a + k <= w < b + k and ram_fwd(w - k) == w:
-                return w - k
-        return w if ram_fwd(w) == w else None
 
     def strictly_inside(y):
         i = bisect.bisect_right(starts_m, y) - 1
@@ -585,6 +630,8 @@ def main():
 
     def sym(kind, x):
         if kind == 'ram':
+            if x in own_names:
+                return own_names[x][0]
             v = ram_back(x)
             return ramnames.get(v) if v is not None else None
         if x in at_pos:

@@ -1221,7 +1221,7 @@ Jump_0b_58da:
 	jr z, Jump_0b_58fa
 	or $b0
 IF DEF(_JP) || DEF(_JP1)
-	ld [wVRAMBufferPlus22], a
+	ld [wVRAMBufferPlus16], a
 	ld a, $06
 	ld [wVRAMBufferPlus15], a
 Jump_0b_58fa:
@@ -1243,7 +1243,7 @@ Jump_0b_58fa:
 	sla a
 	ld e, a
 	ld d, $00
-	ld hl, $c3e8
+	ld hl, wBooCourseTimeLeft
 	add hl, de
 	ld a, [hli]
 	ldh [hTemp14], a
@@ -2340,27 +2340,25 @@ IF DEF(_JP) || DEF(_JP1)
 	ld [wCoins], a
 	ld [wLives], a
 	ld [wTimerFrames], a
+	ld [wPipeIntroShown], a
+	ld [wPipeIntroShownPlus1], a
+	ld [wPipeIntroShownPlus2], a
+	ld [wPipeIntroShownPlus3], a
+	ld [wSoundResetRequest], a
+	ld [wGameInitUnused], a
+	ld [wLostLifeFlag], a
+	ld [wSaveFile], a
+	ld [wChallengeMode], a
 ELSE
 	ld [wCoins], a
 	ld [wLives], a
 	ld [wTimerFrames], a
 	ld [wPipeIntroShown], a
-ENDC
 	ld [wPipeIntroShownPlus1], a
 	ld [wPipeIntroShownPlus2], a
 	ld [wPipeIntroShownPlus3], a
-IF DEF(_JP) || DEF(_JP1)
-	ld [$c28b], a
-ELSE
 	ld [wSoundResetRequest], a
-ENDC
 	ld [wGameInitUnused], a
-IF DEF(_JP) || DEF(_JP1)
-	ld [$c28d], a
-	ld [wLostLifeFlag], a
-	ld [wSaveFile], a
-	ld [wChallengeMode], a
-ELSE
 	ld [wLostLifeFlag], a
 	ld [wSaveFile], a
 	ld [wChallengeMode], a

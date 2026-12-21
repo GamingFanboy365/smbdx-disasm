@@ -83,7 +83,7 @@ ENDC
 	ld a, $11
 IF DEF(_JP) || DEF(_JP1)
 	call DrawVRAMStripsThenBankswitch
-	ld a, [$c35d]
+	ld a, [wRankingReturnMode]
 	ldh [hGameSubState], a
 	and a
 	jr nz, VJp_11_410b
@@ -1930,7 +1930,7 @@ VJp_11_4b4f:
 	ld a, [hl]
 	sub $20
 	ld [hl], a
-	ld de, wVRAMBufferPlus22
+	ld de, wVRAMBufferPlus16
 	ld hl, $47f1
 	ld bc, $0025
 	call CopyBytes
@@ -2248,11 +2248,11 @@ VJp_11_4ce9:
 	dec b
 	jr nz, VJp_11_4ce9
 	xor a
-	ld [$c1b5], a
+	ld [wAlbumPictureUnseen], a
 	jr VJp_11_4cfe
 VJp_11_4cf9:
 	ld a, $01
-	ld [$c1b5], a
+	ld [wAlbumPictureUnseen], a
 VJp_11_4cfe:
 	xor a
 	ld [wTitleScrollSplit], a
@@ -2418,7 +2418,7 @@ Jump_11_4ccb:
 JumpTable_11_4ccf:
 IF DEF(_JP) || DEF(_JP1)
 	db $16, $4e, $7e, $50
-	ld a, [$c1b5]
+	ld a, [wAlbumPictureUnseen]
 	and a
 	jr z, @ + 5
 	call MainMenuPanelStrips0
@@ -2783,7 +2783,7 @@ Jump_11_4f2a:
 	ret
 Jump_11_4f32:
 IF DEF(_JP) || DEF(_JP1)
-	ld a, [$c1b5]
+	ld a, [wAlbumPictureUnseen]
 	and a
 	jr z, VJp_11_5087
 	call MainMenuPanelStrips0
@@ -3151,7 +3151,7 @@ IF DEF(_JP) || DEF(_JP1)
 	ld [wChallengeRedCoinLevels], a
 	ld [wChallengeScoreLevels], a
 	ld [wChallengeEggLevels], a
-	ld [$c199], a
+	ld [wChallengeRedCoinTotal], a
 ELIF DEF(_US1) || DEF(_US2)
 	ld [wChallengeRedCoinLevels], a
 	ld [wChallengeScoreLevels], a
@@ -3182,9 +3182,9 @@ Jump_11_53af:
 IF DEF(_JP) || DEF(_JP1)
 	ld a, [wChallengeRedCoins]
 	ld b, a
-	ld a, [$c199]
+	ld a, [wChallengeRedCoinTotal]
 	add a, b
-	ld [$c199], a
+	ld [wChallengeRedCoinTotal], a
 	ld a, [wChallengeScoreGoalMet]
 	ld b, a
 	ld a, [wChallengeScoreLevels]
@@ -3975,16 +3975,15 @@ ENDC
 	ld [wLives], a
 IF DEF(_JP) || DEF(_JP1)
 	ld [wPipeIntroShown], a
+	ld [wPipeIntroShownPlus1], a
+	ld [wPipeIntroShownPlus2], a
+	ld [wPipeIntroShownPlus3], a
+	call PlaySelectSound
 ELSE
 	ld [wPipeIntroShown], a
 	ld [wPipeIntroShownPlus1], a
-ENDC
 	ld [wPipeIntroShownPlus2], a
 	ld [wPipeIntroShownPlus3], a
-IF DEF(_JP) || DEF(_JP1)
-	ld [$c28b], a
-	call PlaySelectSound
-ELSE
 	call PlaySelectSound
 ENDC
 	ld a, $04
@@ -4420,7 +4419,7 @@ IF DEF(_JP) || DEF(_JP1)
 	ld hl, $61e7
 	add hl, de
 	ld a, [hl]
-	ld [$c1bb], a
+	ld [wWorldMapMarkerX], a
 	xor a
 	ld [wWorldMapMarkerFlip], a
 	ld a, [wLevel]
@@ -4505,8 +4504,8 @@ ENDC
 	inc hl
 	ld d, [hl]
 	ld a, [de]
-	ld [wWorldMapMarkerX], a
 IF DEF(_JP) || DEF(_JP1)
+	ld [wWorldMapMarkerY], a
 	inc de
 	ld a, [de]
 	ld [wWorldMapMarkerTargetY], a
@@ -4516,11 +4515,11 @@ IF DEF(_JP) || DEF(_JP1)
 	inc hl
 	ld d, [hl]
 	ld a, [de]
-	ld [$c1bb], a
+	ld [wWorldMapMarkerX], a
 	ld b, a
 	inc de
 	ld a, [de]
-	ld [wWorldMapPathIndex], a
+	ld [wWorldMapMarkerTargetX], a
 	cp b
 	jr c, VJp_11_5f0a
 	xor a
@@ -4531,7 +4530,7 @@ VJp_11_5f0a:
 	ld [wWorldMapMarkerFlip], a
 VJp_11_5f0f:
 	ld a, $01
-	ld [$c1c0], a
+	ld [wWorldMapPathIndex], a
 	ld a, $0e
 	ld b, $11
 	call LoadTilesetBothBanks
@@ -4541,6 +4540,7 @@ VJp_11_5f0f:
 	call LoadPalettes
 	call ClearBGMaps
 ELSE
+	ld [wWorldMapMarkerX], a
 	ld b, a
 	inc de
 	ld a, [de]
@@ -5215,7 +5215,7 @@ IF DEF(_JP) || DEF(_JP1)
 DrawWorldMapMarker:
 	ld a, [wWorldMapMarkerY]
 	ld d, a
-	ld a, [$c1bb]
+	ld a, [wWorldMapMarkerX]
 ELSE
 	call WalkWorldMapMarker
 	ret
@@ -5283,15 +5283,19 @@ ELSE
 	ld a, [wWorldMapMarkerX]
 ENDC
 	ld b, a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wWorldMapMarkerTargetY]
+ELSE
 	ld a, [wWorldMapMarkerTargetX]
+ENDC
 	cp b
 IF DEF(_JP) || DEF(_JP1)
-	jr nz, Jump_11_62d8
-	ld a, [$c1bb]
+	jr nz, VJp_11_6471
+	ld a, [wWorldMapMarkerX]
 	ld b, a
-	ld a, [wWorldMapPathIndex]
+	ld a, [wWorldMapMarkerTargetX]
 	cp b
-	jr nz, Jump_11_62d8
+	jr nz, VJp_11_6471
 	call GetWorldMapLevel
 	ld hl, $61c7
 	add hl, de
@@ -5300,7 +5304,7 @@ IF DEF(_JP) || DEF(_JP1)
 	jr nz, VJp_11_6432
 	ld hl, $61e7
 	add hl, de
-	ld a, [$c1bb]
+	ld a, [wWorldMapMarkerX]
 	cp [hl]
 	jr nz, VJp_11_6432
 	ld a, $01
@@ -5316,7 +5320,7 @@ VJp_11_6432:
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-	ld hl, $c1c0
+	ld hl, wWorldMapPathIndex
 ELSE
 	jr nz, Jump_11_62c2
 	call GetWorldMapLevel
@@ -5358,22 +5362,24 @@ IF DEF(_JP) || DEF(_JP1)
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-	ld a, [$c1c0]
+	ld a, [wWorldMapPathIndex]
 	ld l, a
 	ld h, $00
 	add hl, de
-	ld a, [wWorldMapPathIndex]
+	ld a, [wWorldMapMarkerTargetX]
 	ld b, a
 	ld a, [hl]
-	ld [wWorldMapPathIndex], a
+	ld [wWorldMapMarkerTargetX], a
 	cp b
 	jr c, VJp_11_646c
 	xor a
 	ld [wWorldMapMarkerFlip], a
-	jr Jump_11_62d8
+	jr VJp_11_6471
 VJp_11_646c:
 	ld a, $01
 	ld [wWorldMapMarkerFlip], a
+VJp_11_6471:
+	ld a, [wWorldMapMarkerY]
 ELSE
 	ld [wWorldMapMarkerTargetY], a
 	ld hl, WorldMapPathXPointers
@@ -5410,33 +5416,45 @@ Jump_11_62c2:
 Jump_11_62d4:
 	ld hl, wWorldMapMarkerY
 	inc [hl]
-ENDC
 Jump_11_62d8:
+	ld a, [wWorldMapMarkerX]
+ENDC
+	ld b, a
+IF DEF(_JP) || DEF(_JP1)
+	ld a, [wWorldMapMarkerTargetY]
+ELSE
+	ld a, [wWorldMapMarkerTargetX]
+ENDC
+	cp b
+	jr z, Jump_11_62ee
+	jr nc, Jump_11_62ea
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, wWorldMapMarkerY
+ELSE
+	ld hl, wWorldMapMarkerX
+ENDC
+	dec [hl]
+	jr Jump_11_62ee
+Jump_11_62ea:
+IF DEF(_JP) || DEF(_JP1)
+	ld hl, wWorldMapMarkerY
+ELSE
+	ld hl, wWorldMapMarkerX
+ENDC
+	inc [hl]
+Jump_11_62ee:
+IF DEF(_JP) || DEF(_JP1)
 	ld a, [wWorldMapMarkerX]
 	ld b, a
 	ld a, [wWorldMapMarkerTargetX]
 	cp b
-	jr z, Jump_11_62ee
-	jr nc, Jump_11_62ea
-	ld hl, wWorldMapMarkerX
-	dec [hl]
-	jr Jump_11_62ee
-Jump_11_62ea:
-	ld hl, wWorldMapMarkerX
-	inc [hl]
-Jump_11_62ee:
-IF DEF(_JP) || DEF(_JP1)
-	ld a, [$c1bb]
-	ld b, a
-	ld a, [wWorldMapPathIndex]
-	cp b
 	jr z, VJp_11_649d
 	jr nc, VJp_11_6499
-	ld hl, $c1bb
+	ld hl, wWorldMapMarkerX
 	dec [hl]
 	jr VJp_11_649d
 VJp_11_6499:
-	ld hl, $c1bb
+	ld hl, wWorldMapMarkerX
 	inc [hl]
 VJp_11_649d:
 ENDC
@@ -5737,7 +5755,7 @@ Jump_11_64cf:
 	ld a, [wMenuScreenTimer]
 	and $01
 	jr nz, VJp_11_66a4
-	ld hl, $c1bb
+	ld hl, wWorldMapMarkerX
 	inc [hl]
 	ld a, [wMenuScreenTimer]
 ELSE
@@ -5766,7 +5784,7 @@ Jump_11_64ed:
 	ld a, e
 Jump_11_64f2:
 IF DEF(_JP) || DEF(_JP1)
-	ld [$c1bb], a
+	ld [wWorldMapMarkerX], a
 VJp_11_66a4:
 	ld hl, wWorldMapMarkerY
 	ld a, [wWorldMapMarkerYSpeed]
@@ -5860,7 +5878,7 @@ IF DEF(_JP) || DEF(_JP1)
 	ldh [hGameState], a
 	ret
 DrawWorldMapMarkerTile:
-	ld a, [$c1bb]
+	ld a, [wWorldMapMarkerX]
 ELSE
 	ld a, [wMenuScreenTimer]
 	and a
@@ -6756,7 +6774,7 @@ VJp_11_6e86:
 	or $04
 	ld [wAlbumUnlocked2], a
 VJp_11_6e95:
-	ld a, [$c199]
+	ld a, [wChallengeRedCoinTotal]
 	cp $04
 	jr c, VJp_11_6ef8
 	cp $08

@@ -44,3 +44,26 @@
 1f:42b0 1f:42b2
 1f:43ac 1f:43ae
 1b:7740 1b:7752 ; widened so CGBOnlyTiles can be placed where Japan loads it (jp.labels.txt)
+
+; RAM stretches whose shift the vote over shared code gets wrong (RAM $start
+; $end +shift, in the original's addresses).  Japan moves $c1b5-$c35b up one
+; byte as a whole, but shared code that clears or walks part of it (the multi-
+; coin block in ResetPlayerState, the pipe-intro flags, the world-map marker
+; moving Y before X) is the same bytes in both, so it votes for no shift.
+RAM $c1b5 $c35c +1
+; one load of the receive buffer's end pairs with a load of the send buffer's
+; (06:51e7), but the receive buffer moves with its neighbours
+RAM $d9d6 $d9d8 +290
+; wVRAMBuffer stays put: Japan writes the VS digits 6 bytes earlier in it
+RAM $df17 $df18 +0
+
+; Variables only Japan has (NAME name $address, Japan's address): the source
+; names them in Japan's code; ram.asm defines them for Japan's builds only.
+NAME sSaveFileHideMetatile3F $a10f ; per save file (+$0f): wHideMetatile3F, kept with the file
+NAME sBooCourseTimeLeft $a422 ; You vs Boo time left per course: saved copy of wBooCourseTimeLeft
+NAME wChallengeRedCoinTotal $c199 ; red coins over all Challenge levels: unlocks 8 Album pictures
+NAME wAlbumPictureUnseen $c1b5 ; an Album picture unlocked but not yet viewed: main-menu marker
+NAME wRankingReturnMode $c35d ; set before the ranking screen; becomes its first substate
+NAME wBooCourseTimeLeft $c3e8 ; You vs Boo time left when the Boo was beaten, per course (16 bytes)
+NAME wPlayerAirborneCached $c3fd ; airborne flag kept for the running-jump speed limit
+NAME wPlayerOnSpring $c3fe ; set while a spring is pressed under the player: blocks jumping

@@ -3060,18 +3060,17 @@ IF DEF(_JP) || DEF(_JP1)
 	ld [wCoins], a
 	ld [wPlayerBig], a
 	ld [wPlayerFire], a
+	ld [wPipeIntroShown], a
+	ld [wPipeIntroShownPlus1], a
+	ld [wPipeIntroShownPlus2], a
+	ld [wPipeIntroShownPlus3], a
 ELSE
 	ld [wCoins], a
 	ld [wPlayerBig], a
 	ld [wPlayerFire], a
 	ld [wPipeIntroShown], a
-ENDC
 	ld [wPipeIntroShownPlus1], a
 	ld [wPipeIntroShownPlus2], a
-IF DEF(_JP) || DEF(_JP1)
-	ld [wPipeIntroShownPlus3], a
-	ld [$c28b], a
-ELSE
 	ld [wPipeIntroShownPlus3], a
 ENDC
 	ld [wClearedLevels], a
@@ -3163,7 +3162,7 @@ ENDC
 	ld [wFlyingCheepSpawnArea], a
 	ld [wCheepCheepSpawnArea], a
 IF DEF(_JP) || DEF(_JP1)
-	ld hl, $a10f
+	ld hl, sSaveFileHideMetatile3F
 	add hl, de
 	ld a, [hl]
 	ld [wHideMetatile3F], a
@@ -3269,7 +3268,7 @@ Jump_07_559b:
 IF DEF(_JP) || DEF(_JP1)
 	ld a, [wCarriedSpawners]
 	ld [hl], a
-	ld hl, $a10f
+	ld hl, sSaveFileHideMetatile3F
 	add hl, de
 	ld a, [wHideMetatile3F]
 ELSE
@@ -4157,7 +4156,7 @@ IF DEF(_JP) || DEF(_JP1)
 	ld de, $0000
 VJp_07_5cc7:
 	xor a
-	ld hl, $c3e8
+	ld hl, wBooCourseTimeLeft
 ELSE
 	ld hl, wBooLevels
 ENDC
@@ -4212,10 +4211,10 @@ IF DEF(_JP) || DEF(_JP1)
 	jr nz, Jump_07_5cb8
 	ld de, $0000
 VJp_07_5d11:
-	ld hl, $a422
+	ld hl, sBooCourseTimeLeft
 	add hl, de
 	ld a, [hl]
-	ld hl, $c3e8
+	ld hl, wBooCourseTimeLeft
 ELSE
 	ld hl, wBooLevels
 ENDC
@@ -4268,7 +4267,7 @@ IF DEF(_JP) || DEF(_JP1)
 	xor a
 	ld [hli], a
 	ld [hl], a
-	ld hl, $c3e8
+	ld hl, wBooCourseTimeLeft
 	add hl, de
 	ld [hli], a
 	ld [hl], a
@@ -4373,10 +4372,10 @@ Jump_07_5d64:
 IF DEF(_JP) || DEF(_JP1)
 	ld de, $0000
 VJp_07_5dd6:
-	ld hl, $c3e8
+	ld hl, wBooCourseTimeLeft
 	add hl, de
 	ld a, [hl]
-	ld hl, $a422
+	ld hl, sBooCourseTimeLeft
 	add hl, de
 	ld [hl], a
 	inc e

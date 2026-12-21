@@ -231,11 +231,11 @@ DEF wFileConfirmChoice EQU $c1b7
 DEF wWorldMapCastleCleared EQU $c1b8
 DEF wWorldMapMarkerArrived EQU $c1b9
 DEF wWorldMapMarkerY EQU $c1ba
-DEF wWorldMapMarkerX EQU $c1ba
+DEF wWorldMapMarkerX EQU $c1bb
 DEF wWorldMapMarkerYSpeed EQU $c1bc
 DEF wWorldMapMarkerTargetY EQU $c1be
-DEF wWorldMapMarkerTargetX EQU $c1be
-DEF wWorldMapPathIndex EQU $c1bf
+DEF wWorldMapMarkerTargetX EQU $c1bf
+DEF wWorldMapPathIndex EQU $c1c0
 DEF wWorldMapMarkerFlip EQU $c1c1
 DEF wPlayerState EQU $c1c2
 DEF wPlayerAnimFrame EQU $c1c3
@@ -356,19 +356,19 @@ DEF wBridgeTilesRemoved EQU $c26b
 DEF wPlayerOnLift EQU $c26c
 DEF wMultiCoinTimers EQU $c26d
 DEF wMultiCoinTimersHi EQU $c26e
-DEF wMultiCoinTimersPlus2 EQU $c26e
-DEF wMultiCoinTimersPlus3 EQU $c26f
-DEF wMultiCoinTimersPlus4 EQU $c270
-DEF wMultiCoinTimersPlus5 EQU $c271
+DEF wMultiCoinTimersPlus2 EQU $c26f
+DEF wMultiCoinTimersPlus3 EQU $c270
+DEF wMultiCoinTimersPlus4 EQU $c271
+DEF wMultiCoinTimersPlus5 EQU $c272
 DEF wMultiCoinBlockAddrs EQU $c273
-DEF wMultiCoinBlockAddrsHi EQU $c273
-DEF wMultiCoinBlockAddrsPlus2 EQU $c274
-DEF wMultiCoinBlockAddrsPlus3 EQU $c275
-DEF wMultiCoinBlockAddrsPlus4 EQU $c276
-DEF wMultiCoinBlockAddrsPlus5 EQU $c277
-DEF wMultiCoinCounts EQU $c278
-DEF wMultiCoinCounts1 EQU $c279
-DEF wMultiCoinCounts2 EQU $c27a
+DEF wMultiCoinBlockAddrsHi EQU $c274
+DEF wMultiCoinBlockAddrsPlus2 EQU $c275
+DEF wMultiCoinBlockAddrsPlus3 EQU $c276
+DEF wMultiCoinBlockAddrsPlus4 EQU $c277
+DEF wMultiCoinBlockAddrsPlus5 EQU $c278
+DEF wMultiCoinCounts EQU $c279
+DEF wMultiCoinCounts1 EQU $c27a
+DEF wMultiCoinCounts2 EQU $c27b
 DEF wSavedCameraX EQU $c27c
 DEF wSavedCameraXHi EQU $c27d
 DEF wSavedCameraY EQU $c27e
@@ -382,11 +382,11 @@ DEF wFileStartDelay EQU $c285
 DEF wFailScreenTimer EQU $c286
 DEF wFailScreenTimerHi EQU $c287
 DEF wPipeIntroShown EQU $c288
-DEF wPipeIntroShownPlus1 EQU $c288
-DEF wPipeIntroShownPlus2 EQU $c289
-DEF wPipeIntroShownPlus3 EQU $c28a
+DEF wPipeIntroShownPlus1 EQU $c289
+DEF wPipeIntroShownPlus2 EQU $c28a
+DEF wPipeIntroShownPlus3 EQU $c28b
 DEF wSoundResetRequest EQU $c28c
-DEF wGameInitUnused EQU $c28c
+DEF wGameInitUnused EQU $c28d
 DEF wCameraPan EQU $c28e
 DEF wLostLifeFlag EQU $c28f
 DEF wNameEntryCursor EQU $c290
@@ -970,7 +970,7 @@ DEF wLinkSendBufferEnd EQU $dac8
 DEF wLinkRecvBuffer EQU $dac9
 DEF wLinkRecvFrame EQU $daca
 DEF wLinkRecvJoypad EQU $dacb
-DEF wLinkRecvBufferEnd EQU $dac8
+DEF wLinkRecvBufferEnd EQU $daf8
 DEF wLinkLocalFrameDelayed EQU $dafa
 DEF wLinkLocalJoypadDelayed EQU $dafb
 DEF wIRSendScore0Hi EQU $d9dc
@@ -1136,7 +1136,7 @@ DEF wVRAMBufferPlus17 EQU $df12
 DEF wVRAMBufferPlus18 EQU $df13
 DEF wVRAMBufferPlus19 EQU $df14
 DEF wVRAMBufferPlus21 EQU $df16
-DEF wVRAMBufferPlus22 EQU $df11
+DEF wVRAMBufferPlus22 EQU $df17
 DEF wVRAMBufferPlus23 EQU $df18
 DEF wVRAMBufferPlus24 EQU $df19
 DEF wVRAMBufferPlus25 EQU $df1a
@@ -1242,6 +1242,15 @@ DEF hAreaStartMarker EQU $ffcb
 DEF hSFX1Request EQU $fff2
 DEF hSFX2Request EQU $fff3
 DEF hSFX3Request EQU $fff4
+; RAM only JP, JP1 has
+DEF sSaveFileHideMetatile3F EQU $a10f
+DEF sBooCourseTimeLeft EQU $a422
+DEF wChallengeRedCoinTotal EQU $c199
+DEF wAlbumPictureUnseen EQU $c1b5
+DEF wRankingReturnMode EQU $c35d
+DEF wBooCourseTimeLeft EQU $c3e8
+DEF wPlayerAirborneCached EQU $c3fd
+DEF wPlayerOnSpring EQU $c3fe
 ELSE
 SECTION "SRAM", SRAM[$a000]
 

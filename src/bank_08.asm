@@ -4179,7 +4179,7 @@ IF DEF(_JP) || DEF(_JP1)
 	ld [wPlayerAnimFrame], a
 VJp_08_5c90:
 	ld a, $01
-	ld [$c3fe], a
+	ld [wPlayerOnSpring], a
 ELSE
 	jr nz, Jump_08_5c55
 	ldh a, [hTemp0]
@@ -4380,7 +4380,7 @@ Jump_08_5d9e:
 IF DEF(_JP) || DEF(_JP1)
 	jp nz, Jump_08_5e45
 	xor a
-	ld [$c3fe], a
+	ld [wPlayerOnSpring], a
 	ld hl, wObjectVarH
 	add hl, bc
 	ld [hl], a

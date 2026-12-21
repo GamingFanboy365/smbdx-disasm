@@ -1014,7 +1014,7 @@ VJp_09_47aa:
 	ldh [hGameSubState], a
 	ld [wChallengeMode], a
 	xor a
-	ld [$c35d], a
+	ld [wRankingReturnMode], a
 ELSE
 	jr nz, Jump_09_479f
 	ld hl, wFailScreenTimer
@@ -1293,7 +1293,7 @@ Jump_09_4c3a:
 	and a
 	jr nz, VJp_09_4c5e
 	ld a, $01
-	ld [$c35d], a
+	ld [wRankingReturnMode], a
 	ld a, $1a
 	ldh [hGameState], a
 	ret

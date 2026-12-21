@@ -3053,7 +3053,7 @@ CheckPlayerJump:
 	ld a, [wPlayerOnGround]
 	and a
 	jp z, Jump_03_55e6
-	ld a, [$c3fe]
+	ld a, [wPlayerOnSpring]
 	and a
 	jp nz, Jump_03_55e6
 VJp_03_5622:
@@ -3437,11 +3437,11 @@ AcceleratePlayerX:
 	ld d, $00
 IF DEF(_JP) || DEF(_JP1)
 	ld a, d
-	ld [$c3fd], a
+	ld [wPlayerAirborneCached], a
 	call CheckPlayerAirborne
 	jr nc, VJp_03_5866
 	ld a, $01
-	ld [$c3fd], a
+	ld [wPlayerAirborneCached], a
 	jr Jump_03_57c2
 VJp_03_5866:
 	ld a, [wPlayerSpeedAbs]
@@ -3493,7 +3493,7 @@ Jump_03_57bf:
 	ldh [hPlayerXSpeed], a
 Jump_03_57c2:
 IF DEF(_JP) || DEF(_JP1)
-	ld a, [$c3fd]
+	ld a, [wPlayerAirborneCached]
 	and a
 	jr z, Jump_03_5809
 	ld a, [wPlayerInput]
@@ -3672,7 +3672,7 @@ Jump_03_5895:
 	jr z, VJp_03_59ad
 	cp $0f
 	jr z, VJp_03_59ad
-	ld a, [$c3fd]
+	ld a, [wPlayerAirborneCached]
 	and a
 	jr z, VJp_03_59a3
 	ldh a, [hTemp14]
@@ -5853,7 +5853,7 @@ Jump_03_667a:
 	ld a, [wBlockContacts]
 	and $03
 	jr nz, VJp_03_67be
-	ld a, [$c3fe]
+	ld a, [wPlayerOnSpring]
 	and a
 	jp nz, Jump_03_6833
 	ld a, [wPlayerAnimFrame]
@@ -6307,7 +6307,7 @@ Jump_03_6977:
 	ld [wObjectTemp5], a
 	srl e
 IF DEF(_JP) || DEF(_JP1)
-	ld hl, wMultiCoinCounts1
+	ld hl, wMultiCoinCounts
 ELSE
 	ld hl, wMultiCoinCounts
 ENDC
@@ -6616,7 +6616,7 @@ IF DEF(_JP) || DEF(_JP1)
 	ld hl, wMultiCoinBlockAddrs
 	add hl, de
 	ld b, [hl]
-	ld hl, wMultiCoinBlockAddrsPlus2
+	ld hl, wMultiCoinBlockAddrsHi
 ELSE
 	ld hl, wMultiCoinBlockAddrs
 	add hl, de
@@ -7487,36 +7487,12 @@ IF DEF(_JP) || DEF(_JP1)
 	ld [wCastleCameraFree], a
 	ld [wPlayerOnLift], a
 	ld [wMultiCoinTimers], a
-ELSE
-	ld [wPlayerYSpeedSub], a
-	ld [wPlayerSubState], a
-	ld [wPlayerXSpeedSub], a
-	ld [wPlayerOnGround], a
-	ld [wStarTimer], a
-	ld [wStarTimerHi], a
-	ld [wStarPaletteStep], a
-	ld [wPlayerDucking], a
-	ld [wCameraSlowScrollTimer], a
-	ld [wCameraLookBackMode], a
-	ld [wCameraLookBackFacing], a
-	ld [wCameraShiftMode], a
-	ld [wCameraLook], a
-	ld [wCameraScrollUpLeft], a
-	ld [wCameraLookAux1], a
-	ld [wCastleCameraFree], a
-	ld [wPlayerOnLift], a
-	ld [wMultiCoinTimers], a
 	ld [wMultiCoinTimersHi], a
-ENDC
 	ld [wMultiCoinTimersPlus2], a
 	ld [wMultiCoinTimersPlus3], a
 	ld [wMultiCoinTimersPlus4], a
 	ld [wMultiCoinTimersPlus5], a
-IF DEF(_JP) || DEF(_JP1)
-	ld [$c272], a
-ELSE
 	ld [wMultiCoinBlockAddrs], a
-ENDC
 	ld [wMultiCoinBlockAddrsHi], a
 	ld [wMultiCoinBlockAddrsPlus2], a
 	ld [wMultiCoinBlockAddrsPlus3], a
@@ -7525,8 +7501,6 @@ ENDC
 	ld [wMultiCoinCounts], a
 	ld [wMultiCoinCounts1], a
 	ld [wMultiCoinCounts2], a
-IF DEF(_JP) || DEF(_JP1)
-	ld [$c27b], a
 	ld [wPointsChain], a
 	ld [wPlayerBehindBG], a
 	ld [wPlayerOnVine], a
@@ -7549,8 +7523,40 @@ IF DEF(_JP) || DEF(_JP1)
 	ld [wAirBubbleTimer], a
 	ld [wVsP1CameraMaxX], a
 	ld [wVsP1CameraMaxXHi], a
-	ld [$c3fe], a
+	ld [wPlayerOnSpring], a
 ELSE
+	ld [wPlayerYSpeedSub], a
+	ld [wPlayerSubState], a
+	ld [wPlayerXSpeedSub], a
+	ld [wPlayerOnGround], a
+	ld [wStarTimer], a
+	ld [wStarTimerHi], a
+	ld [wStarPaletteStep], a
+	ld [wPlayerDucking], a
+	ld [wCameraSlowScrollTimer], a
+	ld [wCameraLookBackMode], a
+	ld [wCameraLookBackFacing], a
+	ld [wCameraShiftMode], a
+	ld [wCameraLook], a
+	ld [wCameraScrollUpLeft], a
+	ld [wCameraLookAux1], a
+	ld [wCastleCameraFree], a
+	ld [wPlayerOnLift], a
+	ld [wMultiCoinTimers], a
+	ld [wMultiCoinTimersHi], a
+	ld [wMultiCoinTimersPlus2], a
+	ld [wMultiCoinTimersPlus3], a
+	ld [wMultiCoinTimersPlus4], a
+	ld [wMultiCoinTimersPlus5], a
+	ld [wMultiCoinBlockAddrs], a
+	ld [wMultiCoinBlockAddrsHi], a
+	ld [wMultiCoinBlockAddrsPlus2], a
+	ld [wMultiCoinBlockAddrsPlus3], a
+	ld [wMultiCoinBlockAddrsPlus4], a
+	ld [wMultiCoinBlockAddrsPlus5], a
+	ld [wMultiCoinCounts], a
+	ld [wMultiCoinCounts1], a
+	ld [wMultiCoinCounts2], a
 	ld [wPointsChain], a
 	ld [wPlayerBehindBG], a
 	ld [wPlayerOnVine], a

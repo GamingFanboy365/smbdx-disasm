@@ -1321,6 +1321,10 @@ class Disassembler:
                     continue
                 shift = next((k for a, b, k in m if a <= v < b), 0)
                 out.append('DEF {} EQU ${:04x}'.format(self.ram_label(v), v + shift))
+            own = RAM_NAMES.get(keys[0], [])
+            if own:
+                out.append('; RAM only {} has'.format(', '.join(keys)))
+                out.extend('DEF {} EQU ${:04x}'.format(n, a) for a, n in sorted(own))
         if maps:
             out.append('ELSE')
         for name, spec, lo, hi in sections:
@@ -1368,6 +1372,10 @@ def load_patches(here):
                 # RAM $start $end shift: that version's RAM is moved by shift there
                 f = t.split(';')[0].split()
                 RAM_MAPS.setdefault(key, []).append((int(f[1][1:], 16), int(f[2][1:], 16), int(f[3])))
+            elif t.startswith('RAMNAME ') and cur is None:
+                # RAMNAME $address name: RAM only that version has
+                f = t.split(';')[0].split()
+                RAM_NAMES.setdefault(key, []).append((int(f[1][1:], 16), f[2]))
             elif t.startswith('ROM ') and cur is None:
                 # ROM BB:SSSS BB:EEEE shift: bytes of the BASED_ON version's ROM
                 # there are shift bytes later in this one (for its VINCBINs)
@@ -1411,6 +1419,8 @@ def load_patches(here):
         for parent in chain(key):
             if key not in RAM_MAPS and parent in RAM_MAPS:
                 RAM_MAPS[key] = RAM_MAPS[parent]
+            if key not in RAM_NAMES and parent in RAM_NAMES:
+                RAM_NAMES[key] = RAM_NAMES[parent]
             nearer = [key] + chain(key)[:chain(key).index(parent)]
             for start, p in files[parent].items():
                 if not any(q['start'] < max(p['end'], p['start'] + 1) and
@@ -1457,6 +1467,7 @@ def load_patches(here):
 
 VERSION_DATA = {}   # key -> {name: (start, end) in that version's ROM}
 RAM_MAPS = {}       # key -> [(start, end, shift)]: where that version's RAM differs
+RAM_NAMES = {}      # key -> [(address, name)]: RAM only that version has
 ROM_SHIFTS = {}     # key -> [(start, end, shift)]: where its parent's ROM bytes moved
 
 

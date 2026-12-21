@@ -2882,7 +2882,7 @@ IF DEF(_JP) || DEF(_JP1)
 	inc de
 	ld a, [de]
 	ld [hli], a
-	ld de, $daf8
+	ld de, wLinkRecvBufferEnd
 ELSE
 	ld de, wLinkRecvBufferEnd
 ENDC

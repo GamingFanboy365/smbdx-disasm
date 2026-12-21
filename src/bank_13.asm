@@ -381,7 +381,7 @@ IF DEF(_JP) || DEF(_JP1)
 	sla a
 	ld e, a
 	ld d, $00
-	ld hl, $c3e8
+	ld hl, wBooCourseTimeLeft
 	add hl, de
 	ld a, [wTime]
 	ld [hli], a

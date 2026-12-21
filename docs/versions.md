@@ -278,10 +278,23 @@ cartridge-writing service.
   * **Fixes.** A test in the popup-window code during the screen refresh (`00:0d93`) uses `or`
     where the original uses `and`; with the addresses involved both work. The Peach-scene
     float sprite clears `hTemp15` first, which the original could leave set.
-* **RAM layout.** Japan keeps its variables in a different place in 19 stretches of RAM: for
-  example the save data from `$a422` on sits 16 bytes later, and the work RAM from `$c3eb` to
-  `$cb03` 20 bytes later. Japan also uses a few addresses the original leaves alone, such as `$c199`
-  (the red coins of every Challenge level added up) and the new flags listed below.
+* **RAM layout.** Japan keeps its variables in a different place in 10 stretches of RAM (the
+  `RAM` lines of `tools/versions/jp.asm`): for example the save data from `$a422` on sits 16
+  bytes later, the work RAM from `$c1b5` to `$c35c` 1 byte later and from `$c3eb` to `$cb03` 20
+  bytes later.
+  * **Where the vote goes wrong.** `tools/mkpatch.py` finds these stretches from the RAM
+    operands of code both releases share. Code that clears or walks a block that moved is the
+    same bytes in both, but names the variable next door in Japan, so it votes for no move:
+    for example `ResetPlayerState` clearing the multi-coin block, and the world-map marker,
+    which Japan moves Y first and then X. `RAM` lines in `tools/versions/jp.extra.txt` fix
+    those stretches by hand, and mkpatch patches each shared line whose operand then names a
+    different variable in each release (42 of them).
+  * **Variables only Japan has** are named by `NAME` lines in `jp.extra.txt` and defined only
+    for the Japanese builds: `wChallengeRedCoinTotal` (`$c199`), `wAlbumPictureUnseen`
+    (`$c1b5`), `wRankingReturnMode` (`$c35d`), `wBooCourseTimeLeft` (`$c3e8`, saved as
+    `sBooCourseTimeLeft` at `$a422`), `wPlayerAirborneCached` (`$c3fd`), `wPlayerOnSpring`
+    (`$c3fe`) and `sSaveFileHideMetatile3F` (`$a10f`). About 20 addresses Japan uses in only one
+    or two places are left as numbers.
 * **Text.** Most of the words in levels stay in English. The Japanese text is
   in the Album captions, the calendar memos, the Toy Box fortunes (with a
   kana font of their own) and the infrared trade prompt. `tools/text.py`

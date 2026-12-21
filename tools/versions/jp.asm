@@ -7,23 +7,24 @@
 ; RAM: where variables moved ($start $end shift, from the code both share)
 RAM $a10f $a140 +4
 RAM $a422 $b6c6 +16
-RAM $c1b5 $c1ba +1
-RAM $c1bb $c1be +1
-RAM $c1c0 $c26e +1
-RAM $c272 $c273 +1
-RAM $c27b $c288 +1
-RAM $c28b $c28c +1
-RAM $c28d $c35c +1
+RAM $c1b5 $c35c +1
 RAM $c35c $c3e6 +2
 RAM $c3e6 $c3eb +18
 RAM $c3eb $cb03 +20
 RAM $d970 $d977 +288
-RAM $d977 $d9d6 +290
-RAM $d9d6 $d9d8 +242
-RAM $d9d8 $d9dc +290
+RAM $d977 $d9dc +290
 RAM $da08 $da0c +290
 RAM $da38 $dc00 +290
-RAM $df17 $df18 -6
+
+; RAM only this version has: name it in its code ($address name)
+RAMNAME $a10f sSaveFileHideMetatile3F ; per save file (+$0f): wHideMetatile3F, kept with the file
+RAMNAME $a422 sBooCourseTimeLeft ; You vs Boo time left per course: saved copy of wBooCourseTimeLeft
+RAMNAME $c199 wChallengeRedCoinTotal ; red coins over all Challenge levels: unlocks 8 Album pictures
+RAMNAME $c1b5 wAlbumPictureUnseen ; an Album picture unlocked but not yet viewed: main-menu marker
+RAMNAME $c35d wRankingReturnMode ; set before the ranking screen; becomes its first substate
+RAMNAME $c3e8 wBooCourseTimeLeft ; You vs Boo time left when the Boo was beaten, per course (16 bytes)
+RAMNAME $c3fd wPlayerAirborneCached ; airborne flag kept for the running-jump speed limit
+RAMNAME $c3fe wPlayerOnSpring ; set while a spring is pressed under the player: blocks jumping
 
 PATCH 00:0134 00:0150 ; replace -> 00:0134-00:0150 (28 -> 28 bytes)
 	db $4d, $41, $52, $49, $4f, $20, $44, $45, $4c, $55, $58, $41, $48, $59, $4a, $c0
@@ -1409,7 +1410,7 @@ CheckPlayerJump:
 	ld a, [wPlayerOnGround]
 	and a
 	jp z, Jump_03_55e6
-	ld a, [$c3fe]
+	ld a, [wPlayerOnSpring]
 	and a
 	jp nz, Jump_03_55e6
 VJp_03_5622:
@@ -1473,11 +1474,11 @@ ENDPATCH
 
 PATCH 03:5783 03:5798 ; replace -> 03:5856-03:5876 (21 -> 32 bytes)
 	ld a, d
-	ld [$c3fd], a
+	ld [wPlayerAirborneCached], a
 	call CheckPlayerAirborne
 	jr nc, VJp_03_5866
 	ld a, $01
-	ld [$c3fd], a
+	ld [wPlayerAirborneCached], a
 	jr Jump_03_57c2
 VJp_03_5866:
 	ld a, [wPlayerSpeedAbs]
@@ -1491,7 +1492,7 @@ VJp_03_5866:
 ENDPATCH
 
 PATCH 03:57c2 03:57ca ; replace -> 03:58a0-03:58a9 (8 -> 9 bytes)
-	ld a, [$c3fd]
+	ld a, [wPlayerAirborneCached]
 	and a
 	jr z, Jump_03_5809
 	ld a, [wPlayerInput]
@@ -1551,7 +1552,7 @@ Jump_03_5895:
 	jr z, VJp_03_59ad
 	cp $0f
 	jr z, VJp_03_59ad
-	ld a, [$c3fd]
+	ld a, [wPlayerAirborneCached]
 	and a
 	jr z, VJp_03_59a3
 	ldh a, [hTemp14]
@@ -1776,7 +1777,7 @@ Jump_03_667a:
 	ld a, [wBlockContacts]
 	and $03
 	jr nz, VJp_03_67be
-	ld a, [$c3fe]
+	ld a, [wPlayerOnSpring]
 	and a
 	jp nz, Jump_03_6833
 	ld a, [wPlayerAnimFrame]
@@ -1838,14 +1839,14 @@ VJp_03_69ef:
 ENDPATCH
 
 PATCH 03:6991 03:6994 ; replace -> 03:6ab7-03:6aba (3 -> 3 bytes)
-	ld hl, wMultiCoinCounts1
+	ld hl, wMultiCoinCounts
 ENDPATCH
 
 PATCH 03:6b96 03:6b9e ; replace -> 03:6cbc-03:6cc4 (8 -> 8 bytes)
 	ld hl, wMultiCoinBlockAddrs
 	add hl, de
 	ld b, [hl]
-	ld hl, wMultiCoinBlockAddrsPlus2
+	ld hl, wMultiCoinBlockAddrsHi
 ENDPATCH
 
 PATCH 03:6db4 03:6db5 ; replace -> 03:6eda-03:6edb (1 -> 1 bytes)
@@ -1867,7 +1868,7 @@ Jump_03_70a5:
 	dwb SpawnCoinBonusTally
 ENDPATCH
 
-PATCH 03:71ed 03:7226 ; replace -> 03:730b-03:7341 (57 -> 54 bytes)
+PATCH 03:71ed 03:728f ; replace -> 03:730b-03:73b0 (162 -> 165 bytes)
 	ld [wPlayerYSpeedSub], a
 	ld [wPlayerSubState], a
 	ld [wPlayerXSpeedSub], a
@@ -1886,14 +1887,20 @@ PATCH 03:71ed 03:7226 ; replace -> 03:730b-03:7341 (57 -> 54 bytes)
 	ld [wCastleCameraFree], a
 	ld [wPlayerOnLift], a
 	ld [wMultiCoinTimers], a
-ENDPATCH
-
-PATCH 03:7232 03:7235 ; replace -> 03:734d-03:7350 (3 -> 3 bytes)
-	ld [$c272], a
-ENDPATCH
-
-PATCH 03:724d 03:728f ; replace -> 03:7368-03:73b0 (66 -> 72 bytes)
-	ld [$c27b], a
+	ld [wMultiCoinTimersHi], a
+	ld [wMultiCoinTimersPlus2], a
+	ld [wMultiCoinTimersPlus3], a
+	ld [wMultiCoinTimersPlus4], a
+	ld [wMultiCoinTimersPlus5], a
+	ld [wMultiCoinBlockAddrs], a
+	ld [wMultiCoinBlockAddrsHi], a
+	ld [wMultiCoinBlockAddrsPlus2], a
+	ld [wMultiCoinBlockAddrsPlus3], a
+	ld [wMultiCoinBlockAddrsPlus4], a
+	ld [wMultiCoinBlockAddrsPlus5], a
+	ld [wMultiCoinCounts], a
+	ld [wMultiCoinCounts1], a
+	ld [wMultiCoinCounts2], a
 	ld [wPointsChain], a
 	ld [wPlayerBehindBG], a
 	ld [wPlayerOnVine], a
@@ -1916,7 +1923,7 @@ PATCH 03:724d 03:728f ; replace -> 03:7368-03:73b0 (66 -> 72 bytes)
 	ld [wAirBubbleTimer], a
 	ld [wVsP1CameraMaxX], a
 	ld [wVsP1CameraMaxXHi], a
-	ld [$c3fe], a
+	ld [wPlayerOnSpring], a
 ENDPATCH
 
 PATCH 03:736e 03:738f ; replace -> 03:748f-03:74b0 (33 -> 33 bytes)
@@ -2597,7 +2604,7 @@ PATCH 06:51e7 06:51ea ; replace -> 06:5302-06:5333 (3 -> 49 bytes)
 	inc de
 	ld a, [de]
 	ld [hli], a
-	ld de, $daf8
+	ld de, wLinkRecvBufferEnd
 ENDPATCH
 
 PATCH 06:5619 06:5661 ; replace -> 06:5762-06:576f (72 -> 13 bytes)
@@ -2722,15 +2729,14 @@ PATCH 07:54a2 07:54a8 ; replace -> 07:54a8-07:54b1 (6 -> 9 bytes)
 	ld [wHideMetatile3F], a
 ENDPATCH
 
-PATCH 07:54bd 07:54c9 ; replace -> 07:54c6-07:54cf (12 -> 9 bytes)
+PATCH 07:54bd 07:54d2 ; replace -> 07:54c6-07:54db (21 -> 21 bytes)
 	ld [wCoins], a
 	ld [wPlayerBig], a
 	ld [wPlayerFire], a
-ENDPATCH
-
-PATCH 07:54cf 07:54d2 ; replace -> 07:54d5-07:54db (3 -> 6 bytes)
+	ld [wPipeIntroShown], a
+	ld [wPipeIntroShownPlus1], a
+	ld [wPipeIntroShownPlus2], a
 	ld [wPipeIntroShownPlus3], a
-	ld [$c28b], a
 ENDPATCH
 
 PATCH 07:551c 07:552f ; replace -> 07:5525-07:5556 (19 -> 49 bytes)
@@ -2762,7 +2768,7 @@ PATCH 07:551c 07:552f ; replace -> 07:5525-07:5556 (19 -> 49 bytes)
 ENDPATCH
 
 PATCH 07:555a 07:555d ; replace -> 07:5581-07:558c (3 -> 11 bytes)
-	ld hl, $a10f
+	ld hl, sSaveFileHideMetatile3F
 	add hl, de
 	ld a, [hl]
 	ld [wHideMetatile3F], a
@@ -2772,7 +2778,7 @@ ENDPATCH
 PATCH 07:5610 07:5613 ; replace -> 07:563f-07:564a (3 -> 11 bytes)
 	ld a, [wCarriedSpawners]
 	ld [hl], a
-	ld hl, $a10f
+	ld hl, sSaveFileHideMetatile3F
 	add hl, de
 	ld a, [wHideMetatile3F]
 ENDPATCH
@@ -2828,7 +2834,7 @@ PATCH 07:5c82 07:5c85 ; replace -> 07:5cb9-07:5ccb (3 -> 18 bytes)
 	ld de, $0000
 VJp_07_5cc7:
 	xor a
-	ld hl, $c3e8
+	ld hl, wBooCourseTimeLeft
 ENDPATCH
 
 PATCH 07:5c8b 07:5c8d ; replace -> 07:5cd1-07:5cd3 (2 -> 2 bytes)
@@ -2845,10 +2851,10 @@ PATCH 07:5cbd 07:5cc0 ; replace -> 07:5d03-07:5d19 (3 -> 22 bytes)
 	jr nz, Jump_07_5cb8
 	ld de, $0000
 VJp_07_5d11:
-	ld hl, $a422
+	ld hl, sBooCourseTimeLeft
 	add hl, de
 	ld a, [hl]
-	ld hl, $c3e8
+	ld hl, wBooCourseTimeLeft
 ENDPATCH
 
 PATCH 07:5cc6 07:5cc8 ; replace -> 07:5d1f-07:5d21 (2 -> 2 bytes)
@@ -2877,7 +2883,7 @@ PATCH 07:5ce3 07:5d09 ; replace -> 07:5d3c-07:5d68 (38 -> 44 bytes)
 	xor a
 	ld [hli], a
 	ld [hl], a
-	ld hl, $c3e8
+	ld hl, wBooCourseTimeLeft
 	add hl, de
 	ld [hli], a
 	ld [hl], a
@@ -2890,10 +2896,10 @@ ENDPATCH
 PATCH 07:5d74 07:5d84 ; replace -> 07:5dd3-07:5df6 (16 -> 35 bytes)
 	ld de, $0000
 VJp_07_5dd6:
-	ld hl, $c3e8
+	ld hl, wBooCourseTimeLeft
 	add hl, de
 	ld a, [hl]
-	ld hl, $a422
+	ld hl, sBooCourseTimeLeft
 	add hl, de
 	ld [hl], a
 	inc e
@@ -3013,13 +3019,13 @@ PATCH 08:5c40 08:5c48 ; replace -> 08:5c7f-08:5c95 (8 -> 22 bytes)
 	ld [wPlayerAnimFrame], a
 VJp_08_5c90:
 	ld a, $01
-	ld [$c3fe], a
+	ld [wPlayerOnSpring], a
 ENDPATCH
 
 PATCH 08:5db8 08:5dc4 ; replace -> 08:5e05-08:5e14 (12 -> 15 bytes)
 	jp nz, Jump_08_5e45
 	xor a
-	ld [$c3fe], a
+	ld [wPlayerOnSpring], a
 	ld hl, wObjectVarH
 	add hl, bc
 	ld [hl], a
@@ -3159,7 +3165,7 @@ VJp_09_47aa:
 	ldh [hGameSubState], a
 	ld [wChallengeMode], a
 	xor a
-	ld [$c35d], a
+	ld [wRankingReturnMode], a
 ENDPATCH
 
 PATCH 09:4c2c 09:4c52 ; replace -> 09:4c2f-09:4c5e (38 -> 47 bytes)
@@ -3182,7 +3188,7 @@ Jump_09_4c3a:
 	and a
 	jr nz, VJp_09_4c5e
 	ld a, $01
-	ld [$c35d], a
+	ld [wRankingReturnMode], a
 	ld a, $1a
 	ldh [hGameState], a
 	ret
@@ -3635,7 +3641,7 @@ PATCH 0b:58bd 0b:58cb ; replace -> 0b:58e1-0b:58ef (14 -> 14 bytes)
 ENDPATCH
 
 PATCH 0b:58f2 0b:58fb ; replace -> 0b:5916-0b:595a (9 -> 68 bytes)
-	ld [wVRAMBufferPlus22], a
+	ld [wVRAMBufferPlus16], a
 	ld a, $06
 	ld [wVRAMBufferPlus15], a
 Jump_0b_58fa:
@@ -3657,7 +3663,7 @@ Jump_0b_58fa:
 	sla a
 	ld e, a
 	ld d, $00
-	ld hl, $c3e8
+	ld hl, wBooCourseTimeLeft
 	add hl, de
 	ld a, [hli]
 	ldh [hTemp14], a
@@ -3858,18 +3864,16 @@ PATCH 0b:5f4c 0b:5f7f ; replace -> 0b:5ff1-0b:600c (51 -> 27 bytes)
 	ret
 ENDPATCH
 
-PATCH 0b:60b4 0b:60c0 ; replace -> 0b:6141-0b:614a (12 -> 9 bytes)
+PATCH 0b:60b4 0b:60d8 ; replace -> 0b:6141-0b:6165 (36 -> 36 bytes)
 	ld [wCoins], a
 	ld [wLives], a
 	ld [wTimerFrames], a
-ENDPATCH
-
-PATCH 0b:60c9 0b:60cc ; replace -> 0b:6153-0b:6156 (3 -> 3 bytes)
-	ld [$c28b], a
-ENDPATCH
-
-PATCH 0b:60cf 0b:60d8 ; replace -> 0b:6159-0b:6165 (9 -> 12 bytes)
-	ld [$c28d], a
+	ld [wPipeIntroShown], a
+	ld [wPipeIntroShownPlus1], a
+	ld [wPipeIntroShownPlus2], a
+	ld [wPipeIntroShownPlus3], a
+	ld [wSoundResetRequest], a
+	ld [wGameInitUnused], a
 	ld [wLostLifeFlag], a
 	ld [wSaveFile], a
 	ld [wChallengeMode], a
@@ -4206,7 +4210,7 @@ ENDPATCH
 
 PATCH 11:4068 11:406b ; replace -> 11:40e8-11:4117 (3 -> 47 bytes)
 	call DrawVRAMStripsThenBankswitch
-	ld a, [$c35d]
+	ld a, [wRankingReturnMode]
 	ldh [hGameSubState], a
 	and a
 	jr nz, VJp_11_410b
@@ -4793,7 +4797,7 @@ VJp_11_4b4f:
 	ld a, [hl]
 	sub $20
 	ld [hl], a
-	ld de, wVRAMBufferPlus22
+	ld de, wVRAMBufferPlus16
 	ld hl, $47f1
 	ld bc, $0025
 	call CopyBytes
@@ -4868,11 +4872,11 @@ VJp_11_4ce9:
 	dec b
 	jr nz, VJp_11_4ce9
 	xor a
-	ld [$c1b5], a
+	ld [wAlbumPictureUnseen], a
 	jr VJp_11_4cfe
 VJp_11_4cf9:
 	ld a, $01
-	ld [$c1b5], a
+	ld [wAlbumPictureUnseen], a
 VJp_11_4cfe:
 	xor a
 	ld [wTitleScrollSplit], a
@@ -4884,7 +4888,7 @@ ENDPATCH
 
 PATCH 11:4ccf 11:4cd6 ; replace -> 11:4e12-11:4e22 (7 -> 16 bytes)
 	db $16, $4e, $7e, $50
-	ld a, [$c1b5]
+	ld a, [wAlbumPictureUnseen]
 	and a
 	jr z, @ + 5
 	call MainMenuPanelStrips0
@@ -4900,7 +4904,7 @@ PATCH 11:4e00 11:4e02 ; replace -> 11:4f4c-11:4f4e (2 -> 2 bytes)
 ENDPATCH
 
 PATCH 11:4f32 11:4f4d ; replace -> 11:507e-11:50a2 (27 -> 36 bytes)
-	ld a, [$c1b5]
+	ld a, [wAlbumPictureUnseen]
 	and a
 	jr z, VJp_11_5087
 	call MainMenuPanelStrips0
@@ -4988,15 +4992,15 @@ PATCH 11:53ad 11:53ad ; insert -> 11:5526-11:5532 (0 -> 12 bytes)
 	ld [wChallengeRedCoinLevels], a
 	ld [wChallengeScoreLevels], a
 	ld [wChallengeEggLevels], a
-	ld [$c199], a
+	ld [wChallengeRedCoinTotal], a
 ENDPATCH
 
 PATCH 11:53db 11:53db ; insert -> 11:5560-11:558c (0 -> 44 bytes)
 	ld a, [wChallengeRedCoins]
 	ld b, a
-	ld a, [$c199]
+	ld a, [wChallengeRedCoinTotal]
 	add a, b
-	ld [$c199], a
+	ld [wChallengeRedCoinTotal], a
 	ld a, [wChallengeScoreGoalMet]
 	ld b, a
 	ld a, [wChallengeScoreLevels]
@@ -5074,12 +5078,11 @@ PATCH 11:5878 11:5882 ; replace -> 11:5a2b-11:5a34 (10 -> 9 bytes)
 	ld [wFurthestScreen], a
 ENDPATCH
 
-PATCH 11:58b4 11:58ba ; replace -> 11:5a66-11:5a69 (6 -> 3 bytes)
+PATCH 11:58b4 11:58c3 ; replace -> 11:5a66-11:5a75 (15 -> 15 bytes)
 	ld [wPipeIntroShown], a
-ENDPATCH
-
-PATCH 11:58c0 11:58c3 ; replace -> 11:5a6f-11:5a75 (3 -> 6 bytes)
-	ld [$c28b], a
+	ld [wPipeIntroShownPlus1], a
+	ld [wPipeIntroShownPlus2], a
+	ld [wPipeIntroShownPlus3], a
 	call PlaySelectSound
 ENDPATCH
 
@@ -5100,7 +5103,7 @@ PATCH 11:5cd9 11:5d44 ; replace -> 11:5e8b-11:5ee3 (107 -> 88 bytes)
 	ld hl, $61e7
 	add hl, de
 	ld a, [hl]
-	ld [$c1bb], a
+	ld [wWorldMapMarkerX], a
 	xor a
 	ld [wWorldMapMarkerFlip], a
 	ld a, [wLevel]
@@ -5124,7 +5127,8 @@ PATCH 11:5cd9 11:5d44 ; replace -> 11:5e8b-11:5ee3 (107 -> 88 bytes)
 	ld hl, $62d9
 ENDPATCH
 
-PATCH 11:5d4c 11:5d78 ; replace -> 11:5eeb-11:5f27 (44 -> 60 bytes)
+PATCH 11:5d49 11:5d78 ; replace -> 11:5ee8-11:5f27 (47 -> 63 bytes)
+	ld [wWorldMapMarkerY], a
 	inc de
 	ld a, [de]
 	ld [wWorldMapMarkerTargetY], a
@@ -5134,11 +5138,11 @@ PATCH 11:5d4c 11:5d78 ; replace -> 11:5eeb-11:5f27 (44 -> 60 bytes)
 	inc hl
 	ld d, [hl]
 	ld a, [de]
-	ld [$c1bb], a
+	ld [wWorldMapMarkerX], a
 	ld b, a
 	inc de
 	ld a, [de]
-	ld [wWorldMapPathIndex], a
+	ld [wWorldMapMarkerTargetX], a
 	cp b
 	jr c, VJp_11_5f0a
 	xor a
@@ -5149,7 +5153,7 @@ VJp_11_5f0a:
 	ld [wWorldMapMarkerFlip], a
 VJp_11_5f0f:
 	ld a, $01
-	ld [$c1c0], a
+	ld [wWorldMapPathIndex], a
 	ld a, $0e
 	ld b, $11
 	call LoadTilesetBothBanks
@@ -5166,20 +5170,24 @@ PATCH 11:6203 11:620e ; replace -> 11:63b2-11:63bd (11 -> 11 bytes)
 DrawWorldMapMarker:
 	ld a, [wWorldMapMarkerY]
 	ld d, a
-	ld a, [$c1bb]
+	ld a, [wWorldMapMarkerX]
 ENDPATCH
 
 PATCH 11:6252 11:625f ; replace -> 11:6401-11:6404 (13 -> 3 bytes)
 	ld a, [wWorldMapMarkerY]
 ENDPATCH
 
+PATCH 11:6260 11:6263 ; replace -> 11:6405-11:6408 (3 -> 3 bytes)
+	ld a, [wWorldMapMarkerTargetY]
+ENDPATCH
+
 PATCH 11:6264 11:6294 ; replace -> 11:6409-11:6443 (48 -> 58 bytes)
-	jr nz, Jump_11_62d8
-	ld a, [$c1bb]
+	jr nz, VJp_11_6471
+	ld a, [wWorldMapMarkerX]
 	ld b, a
-	ld a, [wWorldMapPathIndex]
+	ld a, [wWorldMapMarkerTargetX]
 	cp b
-	jr nz, Jump_11_62d8
+	jr nz, VJp_11_6471
 	call GetWorldMapLevel
 	ld hl, $61c7
 	add hl, de
@@ -5188,7 +5196,7 @@ PATCH 11:6264 11:6294 ; replace -> 11:6409-11:6443 (48 -> 58 bytes)
 	jr nz, VJp_11_6432
 	ld hl, $61e7
 	add hl, de
-	ld a, [$c1bb]
+	ld a, [wWorldMapMarkerX]
 	cp [hl]
 	jr nz, VJp_11_6432
 	ld a, $01
@@ -5204,46 +5212,60 @@ VJp_11_6432:
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-	ld hl, $c1c0
+	ld hl, wWorldMapPathIndex
 ENDPATCH
 
-PATCH 11:629b 11:62d8 ; replace -> 11:644a-11:6471 (61 -> 39 bytes)
+PATCH 11:629b 11:62db ; replace -> 11:644a-11:6474 (64 -> 42 bytes)
 	ld [wWorldMapMarkerTargetY], a
 	ld hl, $6319
 	add hl, bc
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-	ld a, [$c1c0]
+	ld a, [wWorldMapPathIndex]
 	ld l, a
 	ld h, $00
 	add hl, de
-	ld a, [wWorldMapPathIndex]
+	ld a, [wWorldMapMarkerTargetX]
 	ld b, a
 	ld a, [hl]
-	ld [wWorldMapPathIndex], a
+	ld [wWorldMapMarkerTargetX], a
 	cp b
 	jr c, VJp_11_646c
 	xor a
 	ld [wWorldMapMarkerFlip], a
-	jr Jump_11_62d8
+	jr VJp_11_6471
 VJp_11_646c:
 	ld a, $01
 	ld [wWorldMapMarkerFlip], a
+VJp_11_6471:
+	ld a, [wWorldMapMarkerY]
+ENDPATCH
+
+PATCH 11:62dc 11:62df ; replace -> 11:6475-11:6478 (3 -> 3 bytes)
+	ld a, [wWorldMapMarkerTargetY]
+ENDPATCH
+
+PATCH 11:62e4 11:62e7 ; replace -> 11:647d-11:6480 (3 -> 3 bytes)
+	ld hl, wWorldMapMarkerY
+ENDPATCH
+
+PATCH 11:62ea 11:62ed ; replace -> 11:6483-11:6486 (3 -> 3 bytes)
+	ld hl, wWorldMapMarkerY
 ENDPATCH
 
 PATCH 11:62ee 11:62ee ; insert -> 11:6487-11:649d (0 -> 22 bytes)
-	ld a, [$c1bb]
+	ld a, [wWorldMapMarkerX]
 	ld b, a
-	ld a, [wWorldMapPathIndex]
+	ld a, [wWorldMapMarkerTargetX]
 	cp b
 	jr z, VJp_11_649d
 	jr nc, VJp_11_6499
-	ld hl, $c1bb
+	ld hl, wWorldMapMarkerX
 	dec [hl]
 	jr VJp_11_649d
 VJp_11_6499:
-	ld hl, $c1bb
+	ld hl, wWorldMapMarkerX
 	inc [hl]
 VJp_11_649d:
 ENDPATCH
@@ -5260,13 +5282,13 @@ Jump_11_64cf:
 	ld a, [wMenuScreenTimer]
 	and $01
 	jr nz, VJp_11_66a4
-	ld hl, $c1bb
+	ld hl, wWorldMapMarkerX
 	inc [hl]
 	ld a, [wMenuScreenTimer]
 ENDPATCH
 
 PATCH 11:64f2 11:64fb ; replace -> 11:66a1-11:66aa (9 -> 9 bytes)
-	ld [$c1bb], a
+	ld [wWorldMapMarkerX], a
 VJp_11_66a4:
 	ld hl, wWorldMapMarkerY
 	ld a, [wWorldMapMarkerYSpeed]
@@ -5286,7 +5308,7 @@ PATCH 11:6580 11:659b ; replace -> 11:672f-11:674a (27 -> 27 bytes)
 	ldh [hGameState], a
 	ret
 DrawWorldMapMarkerTile:
-	ld a, [$c1bb]
+	ld a, [wWorldMapMarkerX]
 ENDPATCH
 
 PATCH 11:69ea 11:69ec ; replace -> 11:6b99-11:6b9c (2 -> 3 bytes)
@@ -5342,7 +5364,7 @@ VJp_11_6e86:
 	or $04
 	ld [wAlbumUnlocked2], a
 VJp_11_6e95:
-	ld a, [$c199]
+	ld a, [wChallengeRedCoinTotal]
 	cp $04
 	jr c, VJp_11_6ef8
 	cp $08
@@ -5549,7 +5571,7 @@ PATCH 13:669c 13:66ae ; replace -> 13:669c-13:66d6 (18 -> 58 bytes)
 	sla a
 	ld e, a
 	ld d, $00
-	ld hl, $c3e8
+	ld hl, wBooCourseTimeLeft
 	add hl, de
 	ld a, [wTime]
 	ld [hli], a
