@@ -1524,7 +1524,7 @@ PrintLoadNextPage:
 Jump_15_57cf:
 	ld a, $00
 	ld [wPrinterState], a
-IF DEF(_US1)
+IF DEF(_US1) || DEF(_US2)
 	call PrinterSetErrorCode
 ENDC
 	ld a, $0c
@@ -1590,7 +1590,7 @@ Jump_15_5848:
 	jr z, Jump_15_5870
 	cp $ff
 	jr z, Jump_15_5886
-IF DEF(_US1)
+IF DEF(_US1) || DEF(_US2)
 	ld a, [wPrinterKeepAlive]
 	cp $81
 	jr nz, PrinterNotConnected
@@ -1624,7 +1624,7 @@ Jump_15_587c:
 	ld [wScreenTimer2], a
 	ld a, $12
 	ldh [hGameSubState], a
-IF DEF(_US1)
+IF DEF(_US1) || DEF(_US2)
 	ret
 
 PrinterNotConnected:
@@ -5953,7 +5953,7 @@ LoadCustomOpeningScreen:
 	ldh [hCameraYHi], a
 	rst $18
 	ds 1136, $00
-IF DEF(_US1)
+IF DEF(_US1) || DEF(_US2)
 ELSE
 	db $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 ENDC

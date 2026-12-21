@@ -211,7 +211,7 @@ CheckVsFireballHitPlayers:
 	jp z, Jump_07_4180
 	ld e, a
 	ld d, $00
-	ld hl, $1d1f
+	ld hl, Data_1d1f
 	add hl, de
 	ld e, [hl]
 	call LoadVsPlayerVars
@@ -228,7 +228,7 @@ Jump_07_4180:
 	jp z, Jump_07_41a3
 	ld e, a
 	ld d, $00
-	ld hl, $1d1f
+	ld hl, Data_1d1f
 	add hl, de
 	ld e, [hl]
 	call LoadVsPlayerVars
@@ -695,7 +695,7 @@ Jump_07_448a:
 	ld [wVsCheckPlayer], a
 	ld e, a
 	ld d, $00
-	ld hl, $1d1f
+	ld hl, Data_1d1f
 	add hl, de
 	ld e, [hl]
 	call LoadVsPlayerVars
@@ -708,7 +708,7 @@ Jump_07_44a5:
 	ld [wVsCheckPlayer], a
 	ld e, a
 	ld d, $00
-	ld hl, $1d1f
+	ld hl, Data_1d1f
 	add hl, de
 	ld e, [hl]
 	call LoadVsPlayerVars
@@ -1144,7 +1144,7 @@ GetSavedVsPlayerSlotOffset:
 Jump_07_484a:
 	ld e, a
 	ld d, $00
-	ld hl, $1d1f
+	ld hl, Data_1d1f
 	add hl, de
 	ld e, [hl]
 	ret
@@ -3520,7 +3520,7 @@ Jump_07_599f:
 	ld [hl], $ef
 	inc hl
 	inc hl
-IF DEF(_US1)
+IF DEF(_US1) || DEF(_US2)
 	ld a, $27
 ELSE
 	ld a, $44
@@ -3530,7 +3530,7 @@ ENDC
 	add a, $d0
 	ld [hli], a
 	inc hl
-IF DEF(_US1)
+IF DEF(_US1) || DEF(_US2)
 	ld a, $27
 ELSE
 	ld a, $44
@@ -3539,7 +3539,7 @@ ENDC
 	add a, $d0
 	ld [hli], a
 	inc hl
-IF DEF(_US1)
+IF DEF(_US1) || DEF(_US2)
 	ld a, $17
 ELSE
 	ld a, $21
@@ -3549,7 +3549,7 @@ ENDC
 	add a, $d0
 	ld [hli], a
 	inc hl
-IF DEF(_US1)
+IF DEF(_US1) || DEF(_US2)
 	ld a, $17
 ELSE
 	ld a, $21

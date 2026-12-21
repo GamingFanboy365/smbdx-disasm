@@ -1737,6 +1737,38 @@ UpdatePalettes:
 	ld a, $80
 	ldh [rBCPS], a
 	ldh [rOCPS], a
+IF DEF(_US2)
+	ld hl, wBGPalettes
+	ld de, $0000
+.bgLoop:
+	ld a, [hli]
+	ldh [rBCPD], a
+	ld a, [hli]
+	ldh [rBCPD], a
+	ld a, [hli]
+	ldh [rBCPD], a
+	ld a, [hli]
+	ldh [rBCPD], a
+	inc e
+	ld a, e
+	cp $10
+	jr nz, .bgLoop
+	ld hl, wObjPalettes
+	ld de, $0000
+.objLoop:
+	ld a, [hli]
+	ldh [rOCPD], a
+	ld a, [hli]
+	ldh [rOCPD], a
+	ld a, [hli]
+	ldh [rOCPD], a
+	ld a, [hli]
+	ldh [rOCPD], a
+	inc e
+	ld a, e
+	cp $10
+	jr nz, .objLoop
+ELSE
 	ld de, $0000
 Jump_0e3a:
 	ld hl, wBGPalettes
@@ -1751,6 +1783,7 @@ Jump_0e3a:
 	ld a, e
 	cp $40
 	jr nz, Jump_0e3a
+ENDC
 	ret
 
 UpdatePartialPalettes:
@@ -3405,7 +3438,10 @@ ResetPrinterLink:
 	pop af
 	ld [rROMB], a
 	ret
-	db $28, $70, $60, $80, $30, $50, $40, $90, $60, $70, $38, $80, $60, $50, $40, $90
+Data_1821:
+	db $28, $70, $60, $80, $30, $50, $40, $90
+Data_1829:
+	db $60, $70, $38, $80, $60, $50, $40, $90
 
 RunObjects:
 	xor a
@@ -3413,7 +3449,7 @@ RunObjects:
 	ld [wWaterCurrentXSpeed], a
 	ld [wWaterCurrentYSpeed], a
 	ld [wStompBounceCount], a
-	ld hl, $1829
+	ld hl, Data_1829
 	ld a, [wGameMode]
 	cp $07
 	jr z, Jump_187f
@@ -3445,7 +3481,7 @@ Jump_1876:
 	cp $0f
 	jr nz, Jump_1854
 Jump_187c:
-	ld hl, $1821
+	ld hl, Data_1821
 Jump_187f:
 	ldh a, [hFrameCounter]
 	and $07
@@ -3485,6 +3521,7 @@ JumpTable_18b7:
 	dw ObjectStateInit
 	dw ObjectStateUpdate
 	dw ObjectStateDefeatedFall
+Data_18bd:
 	db $02, $03, $31, $26, $27, $28, $29, $2a, $2b
 
 ObjectStateInit:
@@ -3496,7 +3533,7 @@ ObjectStateInit:
 	jr z, Jump_18f0
 	ld de, $0000
 Jump_18d4:
-	ld hl, $18bd
+	ld hl, Data_18bd
 	add hl, de
 	push hl
 	ld hl, wObjectType
@@ -3666,6 +3703,7 @@ LaunchDefeatedObject:
 	add hl, bc
 	ld [hl], $01
 	ret
+Data_19db:
 	db $04, $01, $02
 
 ObjectStateDefeatedFall:
@@ -3687,7 +3725,7 @@ Jump_19f8:
 Jump_19f9:
 	inc e
 Jump_19fa:
-	ld hl, $19db
+	ld hl, Data_19db
 	add hl, de
 	ld a, [hl]
 	ld hl, wObjectYSpeed
@@ -3820,9 +3858,11 @@ BlockCollisionTypes:
 	db $01, $00, $00, $00, $00, $00, $00, $01, $01, $01, $01, $01, $01, $02, $03, $01
 	db $00, $01, $01, $00, $01, $01, $00, $01, $01, $01, $01, $01, $00, $01, $01, $01
 	db $00, $00, $00, $00, $00, $00, $01, $01, $01, $01, $01, $01
-	ds 103, $00
-	db $07, $09, $04, $0c, $04, $04, $06, $0a, $08, $18, $08, $08, $00, $00, $10, $10
-	db $10, $10, $08, $08, $18, $18, $20, $20, $10, $10
+	ds 101, $00
+Data_1bb3:
+	db $00, $00, $07, $09, $04, $0c, $04, $04, $06, $0a, $08, $18, $08, $08
+Data_1bc1:
+	db $00, $00, $10, $10, $10, $10, $08, $08, $18, $18, $20, $20, $10, $10
 
 CheckObjectFloor:
 	push bc
@@ -3857,7 +3897,7 @@ Jump_1bfc:
 	ldh a, [hTemp3]
 	ld c, a
 	sla c
-	ld hl, $1bb3
+	ld hl, Data_1bb3
 	add hl, bc
 	add hl, de
 	ldh a, [hTemp0]
@@ -3874,7 +3914,7 @@ Jump_1bfc:
 	ld a, $00
 	adc a, [hl]
 	ldh [hTemp5], a
-	ld hl, $1bc1
+	ld hl, Data_1bc1
 	add hl, bc
 	add hl, de
 	ldh a, [hTemp2]
@@ -4033,7 +4073,14 @@ Jump_1d12:
 	and a
 	jr z, Jump_1d03
 	ret
-	db $1a, $14, $06, $0c, $14, $08, $00, $80
+Data_1d19:
+	db $1a, $14
+Data_1d1b:
+	db $06, $0c
+Data_1d1d:
+	db $14, $08
+Data_1d1f:
+	db $00, $80
 
 CheckPlayerCollision:
 	ld a, [wGameMode]
@@ -4044,7 +4091,7 @@ CheckPlayerCollision:
 	ld [wVsCheckPlayer], a
 	ld e, a
 	ld d, $00
-	ld hl, $1d1f
+	ld hl, Data_1d1f
 	add hl, de
 	ld e, [hl]
 	call LoadVsPlayerVars
@@ -4054,7 +4101,7 @@ CheckPlayerCollision:
 	ld [wVsCheckPlayer], a
 	ld e, a
 	ld d, $00
-	ld hl, $1d1f
+	ld hl, Data_1d1f
 	add hl, de
 	ld e, [hl]
 	call LoadVsPlayerVars
@@ -4118,14 +4165,14 @@ Jump_1dab:
 	ld d, $00
 Jump_1db1:
 	ldh a, [hPlayerY]
-	ld hl, $1d19
+	ld hl, Data_1d19
 	add hl, de
 	add a, [hl]
 	ld [wTestPointYOffsets], a
 	ldh a, [hPlayerYHi]
 	adc a, $00
 	ld [wTestPointYOffsetsHi], a
-	ld hl, $1d1b
+	ld hl, Data_1d1b
 	add hl, de
 	ld a, [hl]
 	ld [wTestPointCount], a
@@ -4313,7 +4360,7 @@ Jump_1f28:
 	ld d, $00
 Jump_1f2e:
 	ldh a, [hPlayerY]
-	ld hl, $1d1d
+	ld hl, Data_1d1d
 	add hl, de
 	add a, [hl]
 	ld [wPlayerEdgeY], a
@@ -4443,14 +4490,14 @@ Jump_2004:
 	ld d, $00
 Jump_200a:
 	ldh a, [hPlayerY]
-	ld hl, $1d19
+	ld hl, Data_1d19
 	add hl, de
 	add a, [hl]
 	ld [wTestPointYOffsets], a
 	ldh a, [hPlayerYHi]
 	adc a, $00
 	ld [wTestPointYOffsetsHi], a
-	ld hl, $1d1b
+	ld hl, Data_1d1b
 	add hl, de
 	ld a, [hl]
 	ld [wTestPointCount], a
@@ -4585,7 +4632,7 @@ Jump_2121:
 	ld d, $00
 Jump_2127:
 	ldh a, [hPlayerY]
-	ld hl, $1d1d
+	ld hl, Data_1d1d
 	add hl, de
 	add a, [hl]
 	ld [wPlayerEdgeY], a
@@ -6243,6 +6290,7 @@ PlaceCarriedSpawner:
 	bit 2, a
 	jr nz, Jump_2c2b
 	ret
+Data_2bed:
 	db $20, $07, $50, $0c, $50, $08
 Jump_2bf3:
 	ld a, [wLostLevels]
@@ -6264,7 +6312,7 @@ Jump_2c0e:
 	ld c, $04
 Jump_2c10:
 	ld b, $00
-	ld hl, $2bed
+	ld hl, Data_2bed
 	add hl, bc
 	ld a, [hli]
 	push hl
@@ -6277,6 +6325,7 @@ Jump_2c10:
 	add hl, de
 	ld [hl], a
 	ret
+Data_2c25:
 	db $ac, $d7, $ac, $d7, $ac, $d8
 Jump_2c2b:
 	ld a, [wLostLevels]
@@ -6327,7 +6376,7 @@ Jump_2c71:
 	ret
 Jump_2c73:
 	ld b, $00
-	ld hl, $2c25
+	ld hl, Data_2c25
 	add hl, bc
 	ld a, [hli]
 	push af
@@ -6508,7 +6557,9 @@ Jump_2d91:
 	ret
 
 RedCoinSounds:
-	db $38, $39, $3a, $3b, $3c, $03, $03, $03, $03, $01
+	db $38, $39, $3a, $3b, $3c
+Data_2d97:
+	db $03, $03, $03, $03, $01
 
 CollectRedCoin:
 	call MarkRedCoin
@@ -6537,7 +6588,7 @@ Jump_2db3:
 	add hl, de
 	ld a, [hl]
 	ldh [hSFX2Request], a
-	ld hl, $2d97
+	ld hl, Data_2d97
 	add hl, de
 	ld a, [hl]
 	ld de, $0008
@@ -6546,6 +6597,7 @@ Jump_2db3:
 	inc [hl]
 	pop bc
 	ret
+Data_2dd4:
 	db $01, $02, $04, $08, $10, $20, $40, $80
 
 MarkRedCoin:
@@ -6584,7 +6636,7 @@ Jump_2dff:
 	ld hl, hTemp0
 	cp [hl]
 	jr nz, Jump_2e27
-	ld hl, $2dd4
+	ld hl, Data_2dd4
 	add hl, de
 	ld a, [wRedCoinsFound]
 	or [hl]
@@ -7240,7 +7292,7 @@ DrawPipe:
 	ld a, [de]
 	ldh [hTemp15], a
 	push de
-	ld de, $3e9f
+	ld de, Data_3e9f
 Jump_32da:
 	ld b, $02
 Jump_32dc:
@@ -7287,7 +7339,7 @@ DrawEnterablePipe:
 	ld a, [de]
 	ldh [hTemp15], a
 	push de
-	ld de, $3ea3
+	ld de, Data_3ea3
 	jr Jump_32da
 Jump_331d:
 	pop de
@@ -7300,7 +7352,7 @@ DrawSidewaysPipe:
 	ld a, [de]
 	ldh [hTemp14], a
 	push de
-	ld de, $3ea7
+	ld de, Data_3ea7
 	ld b, $00
 Jump_3331:
 	call PutMetatileDown
@@ -7339,7 +7391,7 @@ DrawPipeJoint:
 	ld a, [de]
 	ld b, a
 	push de
-	ld de, $3eab
+	ld de, Data_3eab
 Jump_3364:
 	call PutMetatileDown
 	dec b
@@ -7362,7 +7414,7 @@ DrawCloud:
 	ld a, [de]
 	ldh [hTemp14], a
 	push de
-	ld de, $3eae
+	ld de, Data_3eae
 	call PutMetatileDown
 	inc de
 	ld a, [de]
@@ -7410,7 +7462,7 @@ DrawBush:
 	ld a, [de]
 	ldh [hTemp14], a
 	push de
-	ld de, $3eb4
+	ld de, Data_3eb4
 	ld a, [de]
 	ld [hli], a
 	call WrapToNextScreen
@@ -7439,7 +7491,7 @@ DrawHill:
 	ld a, [de]
 	ldh [hTemp14], a
 	push de
-	ld de, $3eb7
+	ld de, Data_3eb7
 	ldh a, [hTemp13]
 	and $f0
 	swap a
@@ -7527,7 +7579,7 @@ DrawTreetop:
 	ld a, $0f
 	sub b
 	ldh [hTemp13], a
-	ld de, $3ec6
+	ld de, Data_3ec6
 	ld a, [de]
 	ld [hli], a
 	call WrapToNextScreen
@@ -7578,7 +7630,7 @@ DrawTallTree:
 	call GetObjectAddress
 	inc de
 	push de
-	ld de, $3eca
+	ld de, Data_3eca
 	ld b, $03
 Jump_34ba:
 	call PutMetatileDown
@@ -7596,7 +7648,7 @@ DrawShortTree:
 	call GetObjectAddress
 	inc de
 	push de
-	ld de, $3ecd
+	ld de, Data_3ecd
 	call PutMetatileDown
 	inc de
 	ld a, [de]
@@ -7612,7 +7664,7 @@ DrawBillBlaster:
 	call GetObjectAddress
 	inc de
 	push de
-	ld de, $3ecf
+	ld de, Data_3ecf
 	call PutMetatileDown
 	inc de
 	ld a, [de]
@@ -7630,7 +7682,7 @@ DrawPulleyRope:
 	ld a, [de]
 	ld b, a
 	push de
-	ld de, $3ed1
+	ld de, Data_3ed1
 	ld a, [de]
 	ld [hli], a
 	inc de
@@ -7657,7 +7709,7 @@ DrawMushroomTop:
 	ld a, [de]
 	ldh [hTemp14], a
 	push de
-	ld de, $3ed4
+	ld de, Data_3ed4
 	ld a, [de]
 	ld [hli], a
 	call WrapToNextScreen
@@ -7690,7 +7742,7 @@ DrawMushroomStem:
 	ld a, $0f
 	sub b
 	ld b, a
-	ld de, $3ed7
+	ld de, Data_3ed7
 	call PutMetatileDown
 	inc de
 	ld a, b
@@ -8228,14 +8280,14 @@ Jump_3880:
 	call GetObjectAddress
 	inc de
 	push de
-	ld de, $3ed9
+	ld de, Data_3ed9
 	jr Jump_3894
 Jump_388b:
 	pop de
 	call GetObjectAddress
 	inc de
 	push de
-	ld de, $3edc
+	ld de, Data_3edc
 Jump_3894:
 	ld b, $03
 Jump_3896:
@@ -8639,7 +8691,10 @@ Jump_3ba4:
 	ld [hli], a
 	ld [hl], a
 	ret
-	db $24, $12, $10, $24, $16, $14, $04, $10, $12, $04, $14, $16, $9e, $9c
+Data_3bad:
+	db $24, $12, $10, $24, $16, $14, $04, $10, $12, $04, $14, $16
+Data_3bb9:
+	db $9e, $9c
 
 UpdateVsHUD:
 	ld hl, wHUDVsCoinTiles
@@ -8787,7 +8842,7 @@ DrawVsRivalMarker:
 	add a, c
 	ld c, a
 	ld b, $00
-	ld hl, $3bad
+	ld hl, Data_3bad
 	add hl, bc
 	pop bc
 	ld c, [hl]
@@ -8802,7 +8857,7 @@ DrawVsRivalMarker:
 	ld a, [wGameMode]
 	cp $07
 	jr nz, Jump_3cb3
-	ld de, $3bb9
+	ld de, Data_3bb9
 	ld c, $23
 Jump_3cb3:
 	ld hl, wShadowOAM12
@@ -9068,6 +9123,7 @@ Jump_3e14:
 	jr nz, Jump_3e14
 Jump_3e1f:
 	ret
+Data_3e20:
 	db $b0, $7b, $22, $20, $5c, $27, $f0, $5e
 	dw wShadowOAM9Attr
 	db $61, $27, $90, $64, $27
@@ -9092,7 +9148,7 @@ VBlankDrawEndingPictureRow:
 	add a, c
 	ld c, a
 	ld b, $00
-	ld hl, $3e20
+	ld hl, Data_3e20
 	add hl, bc
 	ld c, [hl]
 	inc hl
@@ -9136,8 +9192,40 @@ Jump_3e98:
 	xor a
 	ld [wVBlankJob], a
 	ret
-	db $05, $07, $06, $08, $22, $07, $23, $08, $28, $29, $2a, $2b, $07, $2c, $2d, $09
-	db $0c, $0a, $0d, $0b, $0e, $0f, $10, $11, $03, $03, $13, $03, $13, $14, $12, $14
-	db $15, $03, $17, $16, $03, $03, $17, $32, $33, $35, $34, $48, $49, $4b, $4a, $4b
-	db $46, $47, $44, $4d, $45, $4f, $50, $51, $52, $53, $90, $91, $92, $8f, $94, $94
-	ds 289, $00
+Data_3e9f:
+	db $05, $07, $06, $08
+Data_3ea3:
+	db $22, $07, $23, $08
+Data_3ea7:
+	db $28, $29, $2a, $2b
+Data_3eab:
+	db $07, $2c, $2d
+Data_3eae:
+	db $09, $0c, $0a, $0d, $0b, $0e
+Data_3eb4:
+	db $0f, $10, $11
+Data_3eb7:
+	db $03, $03, $13, $03, $13, $14, $12, $14, $15, $03, $17, $16, $03, $03, $17
+Data_3ec6:
+	db $32, $33, $35, $34
+Data_3eca:
+	db $48, $49, $4b
+Data_3ecd:
+	db $4a, $4b
+Data_3ecf:
+	db $46, $47
+Data_3ed1:
+	db $44, $4d, $45
+Data_3ed4:
+	db $4f, $50, $51
+Data_3ed7:
+	db $52, $53
+Data_3ed9:
+	db $90, $91, $92
+Data_3edc:
+	db $8f, $94, $94
+	ds 264, $00
+IF DEF(_US2)
+ELSE
+	ds 25, $00
+ENDC

@@ -2330,7 +2330,7 @@ SumChallengeTotalScore:
 	ld [wChallengeTotalScore], a
 	ld [wChallengeTotalScoreMid], a
 	ld [wChallengeTotalScoreHi], a
-IF DEF(_US1)
+IF DEF(_US1) || DEF(_US2)
 	ld [wChallengeRedCoinLevels], a
 	ld [wChallengeScoreLevels], a
 	ld [wChallengeEggLevels], a
@@ -2357,7 +2357,7 @@ Jump_11_53af:
 	ld a, [wChallengeTotalScoreHi]
 	adc a, b
 	ld [wChallengeTotalScoreHi], a
-IF DEF(_US1)
+IF DEF(_US1) || DEF(_US2)
 	ld a, [wChallengeScoreGoalMet]
 	ld b, a
 	ld a, [wChallengeScoreLevels]
@@ -5599,7 +5599,7 @@ Jump_11_6c94:
 	rst $10
 	dwb SaveLevelChallengeRecord
 	call SumChallengeTotalScore
-IF DEF(_US1)
+IF DEF(_US1) || DEF(_US2)
 	ld a, [wChallengeRedCoinLevels]
 	cp $20
 	jr c, .notAllRedCoins
@@ -6027,7 +6027,7 @@ ChallengeScoreTargets:
 	db $00, $40, $06, $00, $a0, $0f, $00, $f0, $0a, $00, $f0, $0a, $00, $08, $07, $00
 	db $c9
 	ds 4036, $00
-IF DEF(_US1)
+IF DEF(_US1) || DEF(_US2)
 ELSE
 	ds 87, $00
 ENDC

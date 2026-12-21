@@ -43,7 +43,12 @@ and the Makefile assembles with `-D _US1`. Code after a change moves, and everyt
 refers to it is a label, so those references need no patch. Addresses the disassembler can't
 see as addresses by itself (a table's address built from two `ld a, n` halves, an absolute
 load from ROM, a pointer inside data) are listed in `tools/operands.txt` and written as
-`LOW(Label)`, `HIGH(Label)` or the label.
+`LOW(Label)`, `HIGH(Label)` or the label. `ld hl` / `ld de` with the address of a table in the
+home bank are found automatically, since that bank is always mapped.
+
+A version can build on another: a patch file that starts with `BASED_ON us1` gets all of
+Rev 1's patches too, except where it has its own patch at the same address. A patch shared
+by several versions is emitted as `IF DEF(_US1) || DEF(_US2)`.
 
 ## USA, Europe (Rev 1)
 
@@ -69,15 +74,19 @@ bank `$09` only where code moved).
 
 ## USA, Europe (Rev 2)
 
-Not disassembled yet. Measured against the original it shares 99.5%, with changes in 14
-banks, but nearly all of those are the same few changes seen through moved code:
+**Builds byte-identically** (`make us2`). Its patch file, `tools/versions/us2.asm`, starts with
+`BASED_ON us1`: Rev 2 has every Rev 1 change, plus one more.
 
-* Rev 2 contains Rev 1's changes.
-* The home bank's `UpdatePalettes` copies the palette RAM to the hardware 4 bytes per loop
-  instead of one byte per loop, BG and OBJ palettes separately. That adds 25 bytes to bank
-  `$00`, so every home-bank routine after it moves, and every call to one of them from the
-  other banks changes. That is why 13 other banks show differences.
-* The rest (smaller changes in banks `$11` and `$15` against Rev 1) is not yet examined.
+* **Faster palette upload.** `UpdatePalettes`, which copies `wBGPalettes` and `wObjPalettes`
+  to the hardware when they have changed, originally sends one byte of each per loop and
+  works out both addresses again every time. Rev 2 sends the BG palettes and then the OBJ
+  palettes, 4 bytes per loop, stepping through them with `ld a, [hli]`. That is far fewer
+  instructions per frame in which the palettes change.
+* The new loop is 25 bytes longer. Those bytes come out of the zero padding at the end of the
+  home bank, and every home-bank routine after `UpdatePalettes` moves down by 25 bytes.
+
+Measured against the original, Rev 2 looks like changes in 14 banks (99.5% shared), but
+everything apart from those two changes and Rev 1's is a call or table address that moved.
 
 ## Japan (NP) and Japan (Rev 1) (NP)
 
@@ -87,3 +96,4 @@ These were released through the Nintendo Power cartridge-writing service.
 
 Japan (Rev 1) differs from Japan (NP) in the same 14 banks, and the same way, as Rev 2 differs
 from Rev 1: it has the same faster `UpdatePalettes`, adding the same 25 bytes to the home bank.
+Whether the Japanese releases also have Rev 1's changes is not yet checked.

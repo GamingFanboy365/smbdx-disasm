@@ -30,7 +30,8 @@ overwrites existing files, so you can edit a PNG and the next `make` puts the ch
 `make tidy` deletes the extracted files.
 
 The other releases (USA, Europe Rev 1 and Rev 2, and the two Japanese ones) build from the same
-sources once their changes are disassembled; Rev 1 already does (`make us1`). See
+sources once their changes are disassembled; Rev 1 and Rev 2 already do (`make us1`,
+`make us2`). See
 [docs/versions.md](docs/versions.md).
 
 ## How the sources are produced
@@ -127,7 +128,7 @@ against USA, Europe; `make versions` rebuilds this table.
 | --- | --- | --- | --- | --- | --- |
 | USA, Europe | `baserom.gbc` | – | – | 100.0% | yes (`smbdx.gbc`) |
 | USA, Europe (Rev 1) | `baserom-us1.gbc` | 99.9% (5 banks differ) | 1447 | 1447 of 1447 (100.0%) | yes (`make us1`) |
-| USA, Europe (Rev 2) / Europe (Rev 2) | `baserom-us2.gbc` | 99.5% (14 banks differ) | 5005 | 0 of 5005 (0.0%) | not yet |
+| USA, Europe (Rev 2) / Europe (Rev 2) | `baserom-us2.gbc` | 99.5% (14 banks differ) | 5005 | 5005 of 5005 (100.0%) | yes (`make us2`) |
 | Japan (NP) | `baserom-jp.gbc` | 89.8% (50 banks differ) | 107218 | 0 of 107218 (0.0%) | not yet |
 | Japan (Rev 1) (NP) / Japan (En) (Rev 1) (NP) | `baserom-jp1.gbc` | 89.8% (50 banks differ) | 107309 | 0 of 107309 (0.0%) | not yet |
 <!-- versions:end -->

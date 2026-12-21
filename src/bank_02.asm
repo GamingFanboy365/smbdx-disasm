@@ -5032,7 +5032,7 @@ VsCheckObjectHitsPlayers:
 	ld [wVsCheckPlayer], a
 	ld e, a
 	ld d, $00
-	ld hl, $1d1f
+	ld hl, Data_1d1f
 	add hl, de
 	ld e, [hl]
 	call LoadVsPlayerVars
@@ -5054,7 +5054,7 @@ Jump_02_620d:
 	ld [wVsCheckPlayer], a
 	ld e, a
 	ld d, $00
-	ld hl, $1d1f
+	ld hl, Data_1d1f
 	add hl, de
 	ld e, [hl]
 	call LoadVsPlayerVars

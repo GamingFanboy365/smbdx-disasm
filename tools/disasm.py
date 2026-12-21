@@ -791,6 +791,28 @@ class Disassembler:
             added += 1
         return added
 
+    def add_home_table_refs(self):
+        """`ld hl, n16` / `ld de, n16` with a home-bank address ($0150-$3fff)
+        that points at unclaimed data: a table in ROM0, which is always mapped, so the
+        address is unambiguous.  Written as a label so it moves with the code
+        (the other versions).  Returns how many were added."""
+        ext_at = getattr(self, 'ext_at', {})
+        added = 0
+        for off, (ln, target, ctx) in self.insn.items():
+            if ln != 3 or self.rom[off] not in (0x11, 0x21) or off in self.ptr_refs:
+                continue
+            v = self.rom[off + 1] | self.rom[off + 2] << 8
+            if not 0x150 <= v < BANK_SIZE or (off_bank(off), off_addr(off)) in NUMBER_OPERANDS:
+                continue
+            # only unclaimed data: an offset added to a pointer (ld de, $0240 /
+            # add hl, de) can look like an address of code or a jump table
+            if self.kind[v] != UNKNOWN or v in ext_at:
+                continue
+            self.ptr_refs[off] = v
+            self.add_label(v, 'Data')
+            added += 1
+        return added
+
     def prev_terminal(self, off):
         """True if the code instruction ending right before `off` never falls through."""
         for ln in (1, 2, 3):
@@ -1180,8 +1202,9 @@ class Disassembler:
         rom = self.rom
         off = start
         patches = getattr(self, 'patches', {})
-        bounds = {p['start'] for p in patches.values()} | {p['end'] for p in patches.values()}
+        bounds = {p[0]['start'] for p in patches.values()} | {p[0]['end'] for p in patches.values()}
         open_end = None
+        done = set()
         if b == 0:
             out.append('SECTION "ROM0", ROM0[$0000]')
         else:
@@ -1207,10 +1230,13 @@ class Disassembler:
                         off in self.symbols:
                     out.append('')
                 out.append(self.label_name(off) + ':')
-            p = patches.get(off)
-            if p and open_end is None and not out[-1].startswith('IF DEF'):
-                out.append('IF DEF(_{})'.format(p['key']))
-                out.extend(p['lines'])
+            alts = patches.get(off)
+            if alts and open_end is None and off not in done:
+                done.add(off)
+                for i, p in enumerate(alts):
+                    out.append(('IF ' if i == 0 else 'ELIF ') + patch_cond(p))
+                    out.extend(p['lines'])
+                p = alts[0]
                 if p['end'] == off:
                     out.append('ENDC')
                     if off >= end:
@@ -1282,33 +1308,67 @@ def load_patches(here):
         <that version's source for base ROM range [SSSS, EEEE)>
         ENDPATCH
     The range is in the base ROM (USA, Europe); an empty range is an
-    insertion.  The source is wrapped in IF DEF(_KEY) ... ELSE <base> ENDC."""
-    patches = {}
+    insertion.  A file may start with `BASED_ON other`: that version also
+    has all of the other's patches, except where it has its own patch at
+    the same address.  Returns {start: [patch, ...]}, each patch with a set
+    of version keys; the alternatives at one address share their range and
+    are emitted as IF DEF(_A) || DEF(_B) ... ELIF ... ELSE <base> ENDC."""
     vdir = os.path.join(here, 'versions')
+    files, based = {}, {}
     if not os.path.isdir(vdir):
-        return patches
+        return {}
     for fn in sorted(os.listdir(vdir)):
         if not fn.endswith('.asm'):
             continue
         key = fn[:-4].upper()
+        mine = files[key] = {}
         cur = None
         for n, line in enumerate(open(os.path.join(vdir, fn)), 1):
             t = line.rstrip('\n')
-            if t.startswith('PATCH '):
+            if t.startswith('BASED_ON '):
+                based[key] = t.split()[1].upper()
+            elif t.startswith('PATCH '):
                 a, b = t.split(';')[0].split()[1:3]
                 start = rom_off(int(a[:2], 16), int(a[3:], 16))
-                end = rom_off(int(b[:2], 16), int(b[3:], 16))
-                if b[3:] == '8000':
-                    end = rom_off(int(b[:2], 16), 0x7fff) + 1
-                cur = {'start': start, 'end': end, 'key': key, 'lines': [], 'where': '%s:%d' % (fn, n)}
+                ea = int(b[3:], 16)       # exclusive, so it may be $4000/$8000
+                end = start if b == a else rom_off(int(b[:2], 16), ea - 1) + 1
+                cur = {'start': start, 'end': end, 'keys': {key}, 'lines': [],
+                       'where': '%s:%d' % (fn, n)}
             elif t.startswith('ENDPATCH'):
-                if cur['start'] in patches:
+                if cur['start'] in mine:
                     raise SystemExit('%s: a patch already starts at that address' % cur['where'])
-                patches[cur['start']] = cur
+                mine[cur['start']] = cur
                 cur = None
             elif cur is not None:
                 cur['lines'].append(t)
+
+    def chain(key):
+        seen = []
+        while key in based:
+            key = based[key]
+            if key in seen or key not in files:
+                raise SystemExit('BASED_ON: unknown or circular version %s' % key)
+            seen.append(key)
+        return seen
+    for key in files:
+        for parent in chain(key):
+            for start, p in files[parent].items():
+                if start not in files[key] and not any(
+                        start in files[k] for k in chain(key)[:chain(key).index(parent)]):
+                    p['keys'].add(key)
+    patches = {}
+    for key in sorted(files):
+        for start, p in files[key].items():
+            alts = patches.setdefault(start, [])
+            if alts and alts[0]['end'] != p['end']:
+                raise SystemExit('%s: patches at one address must cover the same range (%s)'
+                                 % (p['where'], alts[0]['where']))
+            alts.append(p)
     return patches
+
+
+def patch_cond(p):
+    return ' || '.join('DEF(_{})'.format(k) for k in sorted(p['keys']))
 
 
 def load_operands(here, d):
@@ -1437,6 +1497,7 @@ def main():
             for off, n in mod.pointer_labels(rom).items():
                 if off in d.labels and off not in d.symbols and n not in taken:
                     d.auto_names[off] = n
+    d.add_home_table_refs()
     d.operands, op_ptrs = load_operands(here, d)
     if d.add_data_pointers(op_ptrs) != len(op_ptrs):
         raise SystemExit('operands.txt: a ptr entry is not a pointer in unclaimed data')

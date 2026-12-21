@@ -62,6 +62,8 @@ compare: $(ROM)
 # from baserom.gbc).  `make us1` builds smbdx_us1.gbc and compares it.
 SHA1_us1 := 07295cd60ae44183ebecb013930727e0404169d5
 VERSION_us1 := 1
+SHA1_us2 := 254f2254e9d54e2501e3e4ebe09491e03573a6a4
+VERSION_us2 := 2
 
 main_%.o: $(SOURCES) $(GFX) $(DATA)
 	$(RGBASM) -D _$(shell echo $* | tr a-z A-Z) -o $@ main.asm
@@ -70,9 +72,9 @@ smbdx_%.gbc: main_%.o
 	$(RGBLINK) -n $(@:.gbc=.sym) -m $(@:.gbc=.map) -o $@ $<
 	$(RGBFIX) -v -C -k 01 -l 0x33 -m 0x1b -r 0x02 -n $(VERSION_$*) -t "MARIO DELUXAHYE" $@
 
-.PHONY: us1 versions
-us1: smbdx_us1.gbc
-	@echo "$(SHA1_us1)  $<" | sha1sum -c -
+.PHONY: us1 us2 versions
+us1 us2: %: smbdx_%.gbc
+	@echo "$(SHA1_$*)  $<" | sha1sum -c -
 
 # Build every version that has patches and whose ROM is present, then
 # refresh the per-version table in README.md.
