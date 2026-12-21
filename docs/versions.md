@@ -149,7 +149,7 @@ cartridge-writing service.
   with `python3 -I tools/datamap.py baserom-jp.gbc --map tools/versions/jp.datamap.txt
   --layout layout-jp.txt check`. Besides the translated text and redrawn tiles, the map
   shows:
-  * **Mystery Room.** Item 1 design 1 is a different picture (a disk-system mascot), item 2
+  * **Mystery Room.** Item 4 design 1 is a different picture (a disk-system mascot), item 2
     has a new design (14 in all), item 5 a fifth design, and item 6 drops its first design.
     Some designs have more print pages (item 1 design 2 has 9, design 4 has 4). The banner font
     gains 3 glyphs, so its mark glyphs start at `$e3` instead of `$e0`.
@@ -186,10 +186,102 @@ cartridge-writing service.
     underwater sub-area `$4c` uses a new metatile, `$9e`, in place of `$2f` (the metatile table
     has one more entry, which moves `ChallengeOverlayPointers` 8 bytes later).
   * **Time limits** are unchanged.
+* **Every other change in behaviour.** Each Japanese block in the code banks (`src/*.asm`,
+  `IF DEF(_JP)`) was compared with the original, with moved addresses masked out. Most only
+  follow something that moved. These are the ones that change what the game does:
+  * **Mario's movement.**
+    * A standing jump starts at Y speed `$c1` instead of `$c0` (X speed below `$1c`), and
+      falling without having jumped uses gravity `$07.28` instead of `$08.aa` per frame.
+    * A running jump keeps the running top speed in the air while |X speed| is `$19` or more
+      (a new airborne flag at `$c3fd`).
+    * Swimming strokes clear the Y fractions; the swimming animation is slower, with two
+      frames swapped. Several skid and landing frames are fixed.
+    * Springs: a new flag at `$c3fe` is set while a spring is pressed under Mario; it blocks
+      an ordinary jump and shows the standing frame, and the spring clears it at the end of
+      its cycle.
+    * A dying player's Y speed isn't reset by a head bump; entering an area by walking in or
+      rising from a pipe faces right; in state `$14` the player can turn in the air; the
+      flagpole slide always ends on frame 7; grabbing a vine always snaps to it.
+  * **Objects and enemies.**
+    * Bowser starts walking right and his walking range moves `$30` to match his new place
+      (in VS, courses `$3d` and `$41` start him 32 pixels further left). His flame spawns 8
+      pixels further right with a smaller hitbox.
+    * Bumped coin blocks knock items above them like other bumped blocks, and the bumped-block
+      hitbox is narrower (half-width 3 instead of 7).
+    * Brick debris starts faster with a new gravity; player fireballs above the screen don't
+      bounce; a defeated object that is removed is no longer drawn for one more frame.
+    * The Goomba's code moved from bank `$02` to `$06`: its squashed sprite is 1 pixel lower,
+      and after a stomp or star kill it still runs that frame's floor check.
+    * Flying Cheep Cheep spawners: once two are passed, all are removed, so the fish stop for
+      good. Bullet Bill blasters are removed as soon as they fall behind the camera's furthest
+      point instead of `$80` pixels later.
+    * For Super Players 8-4's maze (area `$53`): going the wrong way removes its lifts.
+    * Piranha Plant score popups are placed differently; in Challenge mode, kicking a shell
+      by landing on it in mid-air scores 400 instead of 500.
+    * Metatile `$9e` is solid (for the For Super Players room `$4c`), and 6-3 is exempt from
+      the castle camera limit (it now has the castle area type).
+  * **Saving.**
+    * Continuing a file restores Mario's size and fire power, score and coins; the original
+      saves them but resets them to 0 when loading.
+    * Each file record has 4 more bytes (checksum over `$1d` bytes instead of `$19`). One holds
+      the flag that hides metatile `$3f` once it is bumped, which is now kept with the file.
+    * Beating the game saves the file small, without fire, with 0 coins, score 0 and 5 lives
+      (10 with the fortune bonus).
+    * Starting from the level select keeps the saved progress only if both level and quest
+      match; otherwise score, coins and lives are reset too.
+    * The 100,000 and 300,000-point unlocks of You vs Boo and For Super Players are also
+      checked on every level clear and when saving from the pause menu, not only at game over
+      and the end of the game.
+  * **Game over, continue and rankings.**
+    * GAME OVER works out the ranking place first, waits about 6 seconds instead of 1.9, and
+      always goes to the continue screen.
+    * The continue screen is one menu of three: continue, save (which goes to name entry when
+      the score ranks) and end (quit without saving).
+    * If the game hasn't been beaten, Japan skips the ranking search and goes straight to name
+      entry; a score that doesn't rank soft-resets. After beating the game the ranking
+      soft-resets too.
+    * The ranking table and records page play music `$77`; the infrared ranking merge skips a
+      received entry identical to one already there.
+  * **Menus.**
+    * File select: Up opens the level select when the file has finished quests (dead code in
+      the original), Down starts at once, and Select moves the cursor too.
+    * Copy and erase act on the file under the cursor when Start was pressed; copying an empty
+      file erases the destination.
+    * The main menu shows a blinking marker when an Album picture was unlocked but not yet
+      viewed (flag `$c1b5`).
+    * The Challenge pause menu has a third choice, retry; the VS pause retry waits 16 frames.
+      B on the Challenge world map plays the back sound.
+  * **Challenge.** Eight Album pictures that the original unlocks by defeating Bowser with
+    fireballs are unlocked instead by the red coins collected over all Challenge levels
+    (`$c199`), one picture per 4 coins up to 32. The meter on the Challenge menu is 19 tiles
+    long instead of 17.
+  * **VS and You vs Boo.**
+    * The losing player in VS, frozen at the end, walks in place once the winner reaches the
+      castle, and falls with the bridge (a new state `$17`) when Bowser's bridge collapses.
+    * You vs Boo keeps a new 16-byte record per course (`$c3e8`, saved at `$a422`): the time
+      left when the Boo was beaten, shown on the course select. The default Boo times are
+      about 512 frames longer, so the default Boo is slower.
+    * The race clock and the Boo stop when the level timer stops. Select past fire on the
+      course select also switches between Mario and Luigi.
+  * **Toy Box.**
+    * Message entry reaches all four keyboards (the original's kana keyboards could never be
+      shown), with new keys including a music row. Start plays the typed message as a melody
+      once that feature is unlocked; opening message entry stops the music.
+    * The melody player uses a new rest character and a repeat character that starts the tune
+      again.
+    * Calendar: a new memo view, B on the stamp page cancels the change, erasing a date blanks
+      its memo, leaving a memo edit with B discards it (END saves), and the first two preset
+      dates are swapped.
+    * Fortune: Up from row 2 goes to row 0. The Toy Box keeps its cursor row when re-entered.
+  * **Printing.** After printing from Album page 5, Japan goes back to where it was instead
+    of to the main menu. A printer error stays on screen 20 frames after a button press.
+  * **Fixes.** A test in the popup-window code during the screen refresh (`00:0d93`) uses `or`
+    where the original uses `and`; with the addresses involved both work. The Peach-scene
+    float sprite clears `hTemp15` first, which the original could leave set.
 * **RAM layout.** Japan keeps its variables in a different place in 19 stretches of RAM: for
   example the save data from `$a422` on sits 16 bytes later, and the work RAM from `$c3eb` to
-  `$cb03` 20 bytes later. Japan also uses a few addresses the original leaves alone, such as `$c199`,
-  where the Challenge recount adds up the red coins of every level.
+  `$cb03` 20 bytes later. Japan also uses a few addresses the original leaves alone, such as `$c199`
+  (the red coins of every Challenge level added up) and the new flags listed below.
 * **Text.** Most of the words in levels stay in English. The Japanese text is
   in the Album captions, the calendar memos, the Toy Box fortunes (with a
   kana font of their own) and the infrared trade prompt. `tools/text.py`
@@ -199,13 +291,16 @@ cartridge-writing service.
   (Rev 1), written slightly differently. So the Japanese release is at least as late as Rev 1.
 * **Sound.** The sound engine changed too:
   * the wave pattern several songs share (`1d:557f`) is shifted by one sample;
-  * one byte of song `$63`'s second square part (`1d:55bc`, a rest's envelope) is `$27` instead of `$00`;
+  * one byte of song `$63`'s (the underground music) second square part (`1d:55bc`, a rest's envelope) is `$27` instead of `$00`;
   * the wave-channel effect queue accepts ids `$3d`–`$4a` instead of `$3e`–`$48`, with about
     450 bytes of new sound-effect code and data behind it;
   * `InitSound` stops the music and effects instead of starting over when the sound hardware
-    is already on.
+    is already on;
+  * square-1 effect `$77` (looking down) no longer plays its rising slide: its start routine
+    just queues noise effect `$3d` and returns, leaving the slide code unused.
 * **Running out of time.** `KillPlayerTimeUp` throws the player up harder and holds the death
-  pose longer: Y speed `$c8` and death timer `$30`, against `$e0` and `$18`.
+  pose longer: Y speed `$c8` and death timer `$30`, against `$e0` and `$18`, and zeroes the
+  sub-pixel fractions.
 * **Save signature.** The save check still looks for the same `XAHYE` signature as the other
   releases.
 

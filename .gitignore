@@ -20,5 +20,6 @@ data/
 *.zip
 preview/
 graphics/
+graphics-jp/
 .extracted-*
 .draft/

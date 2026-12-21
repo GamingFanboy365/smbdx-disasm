@@ -15,6 +15,9 @@ Output:
                                       of banks without code (may contain
                                       tilemaps or other non-tile data)
   OUTDIR/index.txt                    every PNG with its ROM range
+--original-pals (another release only): tiles.pal of USA, Europe; a tile that
+release's own trace never saw takes USA, Europe's colours when it lies in a
+stretch the two ROMs share unchanged (index.txt says how many).
 
 Without --pals, PNGs are 2-bit grayscale, 16 tiles wide (white = colour 0,
 black = colour 3), the usual convention for `rgbgfx`.  Trailing padding tiles
@@ -161,6 +164,48 @@ PRINTED = re.compile(r'Print|^MysteryRoomItem5Design[01]Tiles$')
 MONOCHROME = {'CGBOnlyTiles'}
 
 
+def map_regions(rom):
+    """The data map's regions for this ROM: tools/datamap.txt for USA, Europe;
+    for another release, those of its regions that release kept unchanged
+    (moved to where they are in it; needs baserom.gbc beside it) plus its own
+    data map (tools/versions/KEY.datamap.txt)."""
+    import datamap
+    import versions
+    key = (versions.identify(rom) or ('us',))[0]
+    if key == 'us':
+        return datamap.load()
+    base = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'baserom.gbc'), 'rb').read()
+    blocks = versions.align(base, rom)
+    out = []
+    for r in datamap.load():
+        for bs, ot, n in blocks.get(r['start'] // BANK, []):
+            if bs <= r['start'] and r['end'] <= bs + n:
+                r = dict(r, start=r['start'] - bs + ot, end=r['end'] - bs + ot)
+                out.append(r)
+                break
+    return out + versions.version_map(key)
+
+
+def borrow_pals(rom, obs, orig):
+    """For another release: give a tile its own trace never saw the colours
+    USA, Europe was seen drawing it with, when the tile lies in a stretch the
+    two ROMs share unchanged (versions.align; baserom.gbc beside this tool's
+    folder).  Adds to obs; returns the tile offsets given colours this way."""
+    import versions
+    base = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'baserom.gbc'), 'rb').read()
+    import bisect
+    keys = sorted(orig)
+    out = set()
+    for blocks in versions.align(base, rom).values():
+        for bs, ot, n in blocks:
+            for t in keys[bisect.bisect_left(keys, bs):bisect.bisect_left(keys, bs + n - TILE + 1)]:
+                mine = t - bs + ot
+                if not obs.get(mine):
+                    obs[mine] = orig[t]
+                    out.add(mine)
+    return out
+
+
 def tile_colours(obs, off):
     c = obs.get(off)
     if not c:
@@ -260,7 +305,7 @@ def main():
     rom = open(sys.argv[1], 'rb').read()
     outdir = sys.argv[2]
     args = sys.argv[3:]
-    opts = {'--code': [], '--pals': []}
+    opts = {'--code': [], '--pals': [], '--original-pals': []}
     keep_all = '--all' in args
     args = [a for a in args if a != '--all']
     cur = None
@@ -274,14 +319,16 @@ def main():
             maps.append(a)
     args, code_paths = maps, opts['--code']
     obs = load_pals(opts['--pals']) if opts['--pals'] else None
+    borrowed = set()
+    if obs is not None and opts['--original-pals']:
+        borrowed = borrow_pals(rom, obs, load_pals(opts['--original-pals']))
     gmap = load_map(args, len(rom))
     # tiles that tools/datamap.txt lists (loaded through pointer tables the
     # trace didn't reach) are graphics too; its other regions are not
     notgfx = bytearray(len(rom))
     gray_kind = {}      # tile offset -> 'printer' / 'monochrome'
     try:
-        import datamap
-        for r in datamap.load():
+        for r in map_regions(rom):
             if r['format'] == 'tiles':
                 kind = ('printer' if PRINTED.search(r['name']) else
                         'monochrome' if r['name'] in MONOCHROME else None)
@@ -362,6 +409,9 @@ def main():
                 rows.append(row)
             write_png_rgba(path, rows)
             extra = ', {} with observed palette'.format(seen)
+            nb_ = sum(1 for t in range(ntiles) if a + t * TILE in borrowed)
+            if nb_:
+                extra += ' ({} of them seen in USA, Europe)'.format(nb_)
             for kind, n in sorted(kinds.items()):
                 extra += ', {} {} tiles (grays)'.format(n, kind)
         index.append('{}/{}.png  rom ${:06x}-${:06x}  {} tiles{}'.format(

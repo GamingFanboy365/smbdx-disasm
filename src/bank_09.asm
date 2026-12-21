@@ -2515,12 +2515,25 @@ Jump_09_5c86:
 SuperPlayersNextWorld:
 	db $fa
 IF DEF(_JP) || DEF(_JP1)
-	db $05, $c4, $c6, $04, $e6, $1f, $c3, $ca, $5c, $fa, $05, $c4, $d6, $04, $e6, $1f
-	db $c3, $ca, $5c
+	db $05, $c4
+	add a, $04
+	and $1f
+	jp $5cca
+	ld a, [wSuperPlayersLevel]
+	sub $04
+	and $1f
+	jp $5cca
 SuperPlayersNextLevel:
-	db $fa, $05, $c4, $3c, $e6, $1f, $c3, $ca, $5c
+	ld a, [wSuperPlayersLevel]
+	inc a
+	and $1f
+	jp $5cca
 SuperPlayersPrevLevel:
-	db $fa, $05, $c4, $3d, $e6, $1f, $c3, $ca, $5c, $ea, $05, $c4
+	ld a, [wSuperPlayersLevel]
+	dec a
+	and $1f
+	jp $5cca
+	ld [wSuperPlayersLevel], a
 ELSE
 	db $f1, $c3, $c6, $04, $e6, $1f, $c3, $ad, $5c
 

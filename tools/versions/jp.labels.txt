@@ -8,3 +8,4 @@ RankingTableInit 14:6cd5 ; called from 14:6bc2; 14:6c7e is data
 Data_3d_5f00 3d:6820 ; MysteryRoomItem5Design0Preview: pointer at 15:7590
 Data_3f_6490 3f:6760 ; MysteryRoomItem4Design0Map: pointers at 15:73ad, 15:73fb
 CGBOnlyTiles 1b:7750 ; loaded from 1b:7750 (the shared alignment says 1b:7740)
+DrawPlayerSprites 03:74a5 ; jumped to from 03:7491 and 03:749d (the shared alignment names it VJp_03_74a5)

@@ -282,6 +282,12 @@ for the sheets and sprites, the traces in `tools/trace/`). Neither is committed.
   picture galleries show every picture that was seen, once each: every Mystery Room item and
   design, the Album, and the VS and Challenge results.
 
+For Japan (NP), `make jp` and then `make graphics-jp` write the same export as `graphics-jp/`
+and `graphics-jp.zip`, from `baserom-jp.gbc` and its own traces (`tools/trace/jp.*`). A tile
+those traces never saw takes the colours USA, Europe was seen drawing it with, but only when
+the tile sits in a stretch the two ROMs share byte for byte (`gfx.py --original-pals`; where
+both traces saw a tile, they agree 98% of the time).
+
 **How the colours and frames are found:**
 * **Which bytes are graphics:** `tools/trace/gfx.map.gz` records the ROM bytes that were seen
   being copied into VRAM tile memory while the game ran. The tracer follows copies through

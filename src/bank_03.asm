@@ -7659,18 +7659,18 @@ IF DEF(_JP) || DEF(_JP1)
 	db $66, $c3
 FarDrawPlayerSprites:
 	ldh a, [hTemp0]
-	call VJp_03_74a5
+	call DrawPlayerSprites
 	rst $18
 DrawPlayer:
 	xor a
 	ld [wPlayerSpriteSlot], a
-	jr VJp_03_74a5
+	jr DrawPlayerSprites
 DrawPlayerSpritesVs:
 	push af
 	ld a, [wPlayerBehindBG]
 	ld [wPlayerSpriteSlot], a
 	pop af
-VJp_03_74a5:
+DrawPlayerSprites:
 	ld [wPlayerSpriteSet], a
 	ld a, [wPlayerBlinkTimer]
 	and $01

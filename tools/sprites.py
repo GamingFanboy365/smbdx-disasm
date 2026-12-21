@@ -124,10 +124,20 @@ def sheet(images, gap=4, per_row=16):
     return out
 
 
-def load_symbols():
-    """(bank, address) -> name, from tools/symbols.txt."""
+def load_symbols(rom=None):
+    """(bank, address) -> name, from tools/symbols.txt; for another release
+    (`rom` given), from the smbdx_KEY.sym that `make KEY` writes, if there."""
     syms = {}
-    for line in open(os.path.join(HERE, 'symbols.txt')):
+    path = os.path.join(HERE, 'symbols.txt')
+    if rom is not None:
+        import versions
+        key = (versions.identify(rom) or ('us',))[0]
+        alt = os.path.join(HERE, '..', 'smbdx_{}.sym'.format(key))
+        if key != 'us':
+            if not os.path.exists(alt):
+                sys.exit('{} is missing: run `make {}` first for its names'.format(alt, key))
+            path = alt
+    for line in open(path):
         m = re.match(r'([0-9a-f]{2}):([0-9a-f]{4})\s+(\S+)', line)
         if m:
             syms[(int(m.group(1), 16), int(m.group(2), 16))] = m.group(3)
@@ -141,7 +151,8 @@ def object_names(rom, syms):
     """Object type -> name: the level reader's name, else the name of the
     type's update routine (UpdateBulletBillShot -> BulletBillShot)."""
     names = {}
-    b, a = OBJECT_UPDATE_TABLE
+    b, a = next(((b, a) for (b, a), n in syms.items() if n == 'ObjectUpdatePointers'),
+                OBJECT_UPDATE_TABLE)
     base = b * 0x4000 + a - 0x4000
     for t in range(1, 101):
         p = base + 3 * (t - 1)
@@ -194,7 +205,7 @@ def main(argv):
     outdir = args[1]
     paths = args[2:] or [os.path.join(HERE, 'trace', 'sprites.txt.gz')]
     owners = load_groups(paths)
-    syms = load_symbols()
+    syms = load_symbols(rom)
     onames = object_names(rom, syms)
     snames = state_names(rom, syms)
     index = []

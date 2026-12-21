@@ -21,7 +21,7 @@ include layout.mk
 SOURCES := main.asm $(wildcard src/*.asm include/*.inc)
 GFX_PNG := $(GFX:.2bpp=.png)
 
-.PHONY: all compare extract clean tidy disasm graphics wiki
+.PHONY: all compare extract clean tidy disasm graphics graphics-jp wiki
 
 all: $(ROM) compare
 
@@ -140,6 +140,23 @@ graphics: $(BASEROM)
 	$(PYTHON) tools/screens.py $(BASEROM) graphics/screens tools/trace/screens.txt.gz
 	cd graphics && zip -qr ../graphics.zip .
 
+# The same for Japan (NP), from baserom-jp.gbc and the tools/trace/jp.* traces
+# (needs `make jp` first, for its names).  Output: graphics-jp/ and graphics-jp.zip.
+JPT = tools/trace/jp
+graphics-jp: baserom-jp.gbc smbdx_jp.sym
+	@echo "$(SHA1_jp)  baserom-jp.gbc" | sha1sum -c --quiet -
+	rm -rf graphics-jp graphics-jp.zip
+	$(PYTHON) tools/pictures.py baserom-jp.gbc graphics-jp/pictures --pals graphics-jp/.pictures.pal
+	$(PYTHON) tools/gfx.py baserom-jp.gbc graphics-jp/sheets $(JPT).gfx.map.gz \
+		--code $(JPT).cdl.gz --pals $(JPT).tiles.pal.gz graphics-jp/.pictures.pal \
+		--original-pals tools/trace/tiles.pal.gz
+	rm -f graphics-jp/.pictures.pal
+	$(PYTHON) tools/sprites.py baserom-jp.gbc graphics-jp/sprites $(JPT).sprites.txt.gz
+	$(PYTHON) tools/levelmaps.py baserom-jp.gbc graphics-jp/levels
+	$(PYTHON) tools/screens.py baserom-jp.gbc graphics-jp/screens $(JPT).screens.txt.gz
+	cp tools/graphics-jp-readme.txt graphics-jp/README.txt
+	cd graphics-jp && zip -qr ../graphics-jp.zip .
+
 # ---- housekeeping --------------------------------------------------------
 clean:
 	rm -f main.o $(ROM) $(ROM:.gbc=.sym) $(ROM:.gbc=.map) $(GFX)
@@ -147,7 +164,7 @@ clean:
 
 # also removes the extracted files (and any edits you made to them)
 tidy: clean
-	rm -rf gfx data .extracted .extracted-* .draft graphics graphics.zip
+	rm -rf gfx data .extracted .extracted-* .draft graphics graphics.zip graphics-jp graphics-jp.zip
 
 # Regenerate src/, layout.txt and layout.mk from baserom.gbc with the current
 # tools, names (tools/symbols.txt) and traces.  Overwrites src/.

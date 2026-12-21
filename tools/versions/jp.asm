@@ -1923,18 +1923,18 @@ PATCH 03:736e 03:738f ; replace -> 03:748f-03:74b0 (33 -> 33 bytes)
 	db $66, $c3
 FarDrawPlayerSprites:
 	ldh a, [hTemp0]
-	call VJp_03_74a5
+	call DrawPlayerSprites
 	rst $18
 DrawPlayer:
 	xor a
 	ld [wPlayerSpriteSlot], a
-	jr VJp_03_74a5
+	jr DrawPlayerSprites
 DrawPlayerSpritesVs:
 	push af
 	ld a, [wPlayerBehindBG]
 	ld [wPlayerSpriteSlot], a
 	pop af
-VJp_03_74a5:
+DrawPlayerSprites:
 	ld [wPlayerSpriteSet], a
 	ld a, [wPlayerBlinkTimer]
 	and $01
@@ -3267,12 +3267,25 @@ VJp_09_5c60:
 ENDPATCH
 
 PATCH 09:5c88 09:5cb0 ; replace -> 09:5ca5-09:5ccd (40 -> 40 bytes)
-	db $05, $c4, $c6, $04, $e6, $1f, $c3, $ca, $5c, $fa, $05, $c4, $d6, $04, $e6, $1f
-	db $c3, $ca, $5c
+	db $05, $c4
+	add a, $04
+	and $1f
+	jp $5cca
+	ld a, [wSuperPlayersLevel]
+	sub $04
+	and $1f
+	jp $5cca
 SuperPlayersNextLevel:
-	db $fa, $05, $c4, $3c, $e6, $1f, $c3, $ca, $5c
+	ld a, [wSuperPlayersLevel]
+	inc a
+	and $1f
+	jp $5cca
 SuperPlayersPrevLevel:
-	db $fa, $05, $c4, $3d, $e6, $1f, $c3, $ca, $5c, $ea, $05, $c4
+	ld a, [wSuperPlayersLevel]
+	dec a
+	and $1f
+	jp $5cca
+	ld [wSuperPlayersLevel], a
 ENDPATCH
 
 PATCH 09:7fe3 09:8000 ; replace -> 09:8000-09:8000 (29 -> 0 bytes)

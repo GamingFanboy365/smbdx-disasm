@@ -182,7 +182,7 @@ def ending(rom):
         # (the Album's pictures 0-4) row by row, so one award is enough here
         for t in range(1):
             s = Screen(rom)
-            s.copy(far(rom, off(0x06, 0x59cf) + 3 * t), 0x8800, 0x800)
+            s.copy(far(rom, off(*ADDR['EndingTilePtrs']) + 3 * t), 0x8800, 0x800)
             tiles, tmap = maps[ch]
             s.screen_tilemap(off(0x20, tmap), 0x9800)
             s.screen_tilemap(off(0x20, tmap + 0x2d0), 0x99c0)
@@ -201,8 +201,8 @@ def roulette(rom):
         s = Screen(rom)
         s.copy(off(0x25, 0x7000), 0x8000, 0x800)
         s.copy(off(0x17, 0x6000), 0x8800, 0x1000)
-        s.screen_tilemap(far(rom, off(0x14, 0x51a2) + 3 * n))
-        s.palettes(far(rom, off(0x14, 0x5202) + 3 * n))
+        s.screen_tilemap(far(rom, off(*ADDR['RouletteCourseTilemaps']) + 3 * n))
+        s.palettes(far(rom, off(*ADDR['RouletteCoursePalettes']) + 3 * n))
         yield 'course_%d-%d' % (n // 4 + 1, n % 4 + 1), s.render(), s
 
 
@@ -211,6 +211,28 @@ FAMILIES = {
     'album': album,
     'ending': ending,
 }
+
+
+# Tables that moved in other releases (tools/versions.py keys); select()
+# picks the set for the ROM being read.
+ADDRS = {
+    'us': {'EndingTilePtrs': (0x06, 0x59cf), 'RouletteCourseTilemaps': (0x14, 0x51a2),
+           'RouletteCoursePalettes': (0x14, 0x5202)},
+    'jp': {'EndingTilePtrs': (0x06, 0x5b17), 'RouletteCourseTilemaps': (0x14, 0x51b1),
+           'RouletteCoursePalettes': (0x14, 0x5211)},
+}
+ADDRS['us1'] = ADDRS['us2'] = ADDRS['us']
+ADDRS['jp1'] = ADDRS['jp']
+ADDR = ADDRS['us']
+
+
+def select(rom):
+    global ADDR
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import versions
+    key = (versions.identify(rom) or ('us',))[0]
+    ADDR = ADDRS.get(key, ADDRS['us'])
+    return key
 
 
 def main(argv):
@@ -223,6 +245,7 @@ def main(argv):
     if len(args) < 2:
         sys.exit(__doc__)
     rom = open(args[0], 'rb').read()
+    select(rom)
     out = args[1]
     fams = args[2:] or list(FAMILIES)
     index = []

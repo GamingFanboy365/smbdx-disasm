@@ -29,6 +29,13 @@ The Japanese release (according to Nintendo's public record, sold through the Ni
 * All the text is in Japanese, with the fonts and title graphics it needs.
 * The [[Challenge mode|Challenge]] score goals are lower in 14 of the first 16 levels (worlds 1–4); those of worlds 5–8 are the same.
 * A few levels were touched up: [[Bowser]] stands three tiles further left in every castle; [[World 6-3]] uses the castle graphics for its ground but keeps its usual music; [[World 8-1]] loses a small cloud; the flying [[Cheep Cheep]]s of [[World 8-4]]'s second part start at different places; two [[You vs. Boo]] courses have blocks moved; and in [[For Super Players]] a Goomba in 4-1 and a group of Koopas in 5-1 are moved and one underwater room uses a new ground block.
+* Mario handles a little differently: a slightly higher standing jump, a gentler fall when walking off a ledge, a running jump that keeps its speed in the air, and fixed skid, landing and swimming animations.
+* [[Bowser]] walks the other way first and his flames fly from a different spot; flying [[Cheep Cheep]]s stop for good once two of their spawn points are passed; bumped coin blocks knock enemies above them like other blocks.
+* Continuing a saved game brings back Mario's size, fire power, score and coins, which the first release saved but threw away when loading.
+* The continue screen offers continue, save or end, and GAME OVER always leads there; the file select gains shortcuts (Up for the level choice, Down to start at once).
+* In [[Challenge mode|Challenge]], eight [[Album]] pictures are earned by collecting red coins instead of by defeating Bowser with fireballs.
+* [[You vs. Boo]] remembers the time left on the clock for each course, and the default Boo is slower.
+* In the [[Toy Box]], the message writer reaches its kana keyboards (unreachable in the first release) and can play a message as a tune; the calendar gets a memo view and lets B cancel a change.
 * The game's variables sit at slightly different places in memory.
 * The sound effects were reworked: the third effect queue accepts three more effects, and some effect routines were added or rewritten. In the underground theme, rests on one channel now fade out instead of letting the last note ring.
 * It already contains all three Rev 1 changes, including the build number 2717, so it was finished no earlier than Rev 1.

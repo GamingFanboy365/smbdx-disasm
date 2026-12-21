@@ -130,7 +130,7 @@ def main(argv):
     here = os.path.dirname(os.path.abspath(__file__))
     paths = args[2:] or [os.path.join(here, 'trace', 'screens.txt.gz')]
     states = load(paths)
-    names = sprites.state_names(rom, sprites.load_symbols())
+    names = sprites.state_names(rom, sprites.load_symbols(rom))
     cache = {}
     index = []
     total = 0

@@ -28,6 +28,10 @@
  *                     call site that led there (0 = never / unknown)
  *   TRACER_CODEBANKS=02,03,...  ROMX banks that may hold code although the
  *                     input trace has none there yet (first trace of a ROM)
+ *   TRACER_ADDRS=RunObjects=1833,DrawPlayerSprites=03:74a5,wCurrentObject=c428,...
+ *                     where another release keeps what the sprite and screen
+ *                     recorders watch (also wObjectType, wPlayerSpriteSet,
+ *                     hGameState); defaults are USA, Europe's
  *   TRACER_STATES=file   a list of save-state files (one per line) to start
  *                     from as well, e.g. one per level
  */
@@ -284,9 +288,29 @@ static void gfxStore8(struct SM83Core* cpu, uint16_t a, int8_t v) {
  * set wPlayerSpriteSet), O (arg = object type), S (arg = hGameState; screen
  * sprites are grouped by the address of the instruction that wrote them, which
  * is not recorded). */
-enum { RUN_OBJECTS = 0x1831, DRAW_PLAYER_BANK = 0x03, DRAW_PLAYER = 0x7384,
+/* USA, Europe addresses; TRACER_ADDRS overrides them for other releases */
+static unsigned RUN_OBJECTS = 0x1831, DRAW_PLAYER_BANK = 0x03, DRAW_PLAYER = 0x7384,
        W_CURRENT_OBJECT = 0xc414, W_OBJECT_TYPE = 0xd00f, W_PLAYER_SPRITE_SET = 0xc363,
-       H_GAME_STATE = 0xffb5 };
+       H_GAME_STATE = 0xffb5;
+static void parseAddrs(const char* s) {
+	struct { const char* k; unsigned* v; } keys[] = {
+		{"RunObjects", &RUN_OBJECTS}, {"DrawPlayerSprites", &DRAW_PLAYER},
+		{"wCurrentObject", &W_CURRENT_OBJECT}, {"wObjectType", &W_OBJECT_TYPE},
+		{"wPlayerSpriteSet", &W_PLAYER_SPRITE_SET}, {"hGameState", &H_GAME_STATE} };
+	while (s && *s) {
+		const char* eq = strchr(s, '=');
+		if (!eq) break;
+		char* e;
+		unsigned v = strtoul(eq + 1, &e, 16);
+		if (*e == ':') {                 /* BB:AAAA */
+			if (eq - s == 17 && !strncmp(s, "DrawPlayerSprites", 17)) DRAW_PLAYER_BANK = v;
+			v = strtoul(e + 1, &e, 16);
+		}
+		for (size_t i = 0; i < sizeof keys / sizeof *keys; ++i)
+			if ((size_t) (eq - s) == strlen(keys[i].k) && !strncmp(s, keys[i].k, eq - s)) *keys[i].v = v;
+		s = *e ? e + 1 : e;
+	}
+}
 static int gObjScopeSP = -1, gPlayerScopeSP = -1;
 #define SPR_SLOTS (1 << 18)
 struct SprEntry { uint64_t hash; char* text; uint32_t count; int32_t iter; int dead; };
@@ -730,6 +754,7 @@ int main(int argc, char** argv) {
 	for (size_t o = 0; o < gRomSize; ++o) if (gCdl[o]) { markInterior(o); gCodeBank[(o >> 14) & 511] = 1; }
 	/* TRACER_CODEBANKS=02,03,...: banks allowed to hold code even before this
 	 * trace has seen any there (for a first trace of another version) */
+	parseAddrs(getenv("TRACER_ADDRS"));
 	const char* cb = getenv("TRACER_CODEBANKS");
 	for (char* e; cb && *cb; cb = *e ? e + 1 : e) gCodeBank[strtoul(cb, &e, 16) & 511] = 1;
 	int overlaps = 0;
