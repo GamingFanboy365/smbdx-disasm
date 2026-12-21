@@ -1,0 +1,54 @@
+Technical details for the [[Koopa Paratroopa]].
+
+== Object ==
+* Object types '''$26'''–'''$2b'''. Init <code>InitParatroopa</code> (<code>08:4582</code>), update <code>UpdateParatroopa</code> (<code>08:462d</code>), motion and contact <code>MoveParatroopa</code> (<code>08:46b1</code>).
+* <code>InitParatroopa</code> stores type − $26 in <code>wObjectVarC</code> and takes the sub-state from it ((<code>wObjectVarC</code> & $0e) / 2). <code>wObjectVarB</code> = $10 selects the green sprites for $29 and $2b. An X offset by kind comes from <code>Data_08_457c</code>. <code>InitParatroopaMotion</code> (<code>08:45c8</code>) then sets up the sub-state.
+
+{| class="wikitable"
+! Type !! Colour !! Sub-state !! Motion !! Used in
+|-
+| $26 || red || 0 || up and down || both games
+|-
+| $27 || red || 0 || up and down (same as $26) || Original 1985 only
+|-
+| $28 || red || 1 || hopping || unused
+|-
+| $29 || green || 1 || hopping || both games
+|-
+| $2a || red || 2 || back and forth || unused
+|-
+| $2b || green || 2 || back and forth || both games
+|}
+
+* Property bytes: hitbox id $10, <code>wObjectProps3</code> $04 (fireballs defeat it), score class 2.
+* <code>UpdateParatroopa</code> flaps the wings every 9 frames (<code>wObjectTimer</code> reloaded with 8) and deletes the object behind the camera or below the screen (<code>DeleteObjectOffBottom</code>).
+
+== Sub-state 0: up and down ==
+* <code>wObjectHomeY</code> is the starting Y; <code>wObjectVarE</code> (±1) is the acceleration.
+* When <code>wObjectVarE</code> has the same sign as the Y speed (speeding up), it is added only once every 8 frames, and the speed is held at $10 or $f0 (1 pixel per frame) once it gets there. When the signs differ (braking), it is added every frame.
+* Going down, <code>wObjectVarE</code> flips once its Y passes <code>wObjectHomeY</code> + $60; going up, once it is at or above <code>wObjectHomeY</code> + 8. Braking from full speed takes 16 frames (about 8 pixels), and the climb back to full speed takes 128 frames, so it travels between about <code>wObjectHomeY</code> and <code>wObjectHomeY</code> + $68.
+* Contact: in an underwater area, or from below, it hurts the player. While its Y speed is negative (rising), any other touch counts as a stomp; while sinking, only a stomp from above does.
+
+== Sub-state 1: hopping ==
+* X speed $f8 (−0.5 pixels per frame). Gravity adds 2/16 per frame up to $20. Each time it lands (<code>CheckObjectFloor</code>, <code>hTemp14</code>) the Y speed is set to $cc (−3.25 pixels per frame).
+* It turns at walls (point 12 pixels down at the leading edge) and on <code>CheckObjectBumpsObject</code> with any object except a [[Lakitu]] ($2e), with a 16-frame <code>wObjectTurnCooldown</code>.
+* There is no underwater check here: a stomp always works. Hurting the player also sets the hit delay and turns it toward him.
+
+== Sub-state 2: back and forth ==
+* Every 4 frames the Y position moves 1 pixel, down when bit 6 of <code>hFrameCounter</code> is set and up otherwise (16 pixels each way over 128 frames).
+* Every 4 frames <code>wObjectVarE</code> counts up from 0 to $12 and back to 0; it is the X speed (up to 1.125 pixels per frame), signed by <code>wObjectFacing</code>. <code>wObjectStep</code> tracks the half of the cycle, and the facing flips after every full cycle (144 frames).
+* Contact as for sub-state 0, but a sinking or rising Paratroopa both need a stomp from above.
+
+== Stomp ==
+* <code>TurnParatroopaIntoKoopa</code> (<code>08:476d</code>): X speed $08 or $f8 toward the player, Y speed 0, sub-state 0; the type becomes $02 or $03 from <code>Data_08_46bd</code> ($02, $02, $02, $03, $02, $03 by <code>wObjectVarC</code>), and <code>wObjectVarA</code> 0 or 1 from <code>Data_08_47c0</code>. <code>wObjectHitDelay</code> = 8.
+* <code>AwardStompPoints</code> runs before <code>ReloadObjectProperties</code> (<code>00:2707</code>) loads the Koopa Troopa's properties, so the chain's first value is the Paratroopa's base: class 2, index 3, 400 points.
+* A [[Starman]] knocks it out with <code>KickObject</code> (200 points, <code>KickScoreIndexes</code> class 2). A fireball gives 200 (class 2, byte 3).
+* In [[Challenge mode]], <code>ObjectStateInit</code> sets bit 7 of <code>wObjectVarD</code> for $26–$2b as it does for Koopa Troopas, and the bit stays after the change of type.
+
+== Groups ==
+* <code>SpawnParatroopaGroup</code> (<code>08:5904</code>) handles enemy-list types $4e (two) and $4f (three): type $26 Paratroopas 32 pixels apart, after which the marker removes itself. Only the [[For Super Players]] lists use them (7-2 and 8-1).
+
+== Type $40 ==
+* Object type $40 has property bytes $01, $10, $00, $01, $02: the Paratroopa's floor probe, hitbox id and score class. Its update pointer, <code>UpdateUnusedObject40</code> (<code>06:658e</code>), points into the zero-filled end of bank $06, and no enemy list uses the type (see [[Unused content/Technical]]).
+
+[[Category:Super Mario Bros. Deluxe technical]]

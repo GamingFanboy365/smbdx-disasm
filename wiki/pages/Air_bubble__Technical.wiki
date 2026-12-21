@@ -1,0 +1,10 @@
+Technical details for the [[Air bubble]].
+
+* Object type '''$35'''. Spawned by <code>SpawnAirBubble</code> (<code>08:51b7</code>), updated by <code>UpdateAirBubble</code> (<code>08:527b</code>) and <code>AnimateAirBubble</code> (<code>08:52a9</code>).
+* In underwater areas (area type 2 in <code>hAreaFlags</code>) the swimming branch of player state 0 (<code>03:4396</code>, reached from <code>03:4365</code>) counts <code>wAirBubbleTimer</code> (<code>C20D</code>) up by one each frame; at $48 (72 frames) it is reset and <code>SpawnAirBubble</code> is called through <code>FarCall</code>. <code>ResetPlayerState</code> (<code>03:71c9</code>) also clears the timer.
+* <code>SpawnAirBubble</code> does nothing if three type $35 objects already exist, or, in the [[VS Game]] (<code>wGameMode</code> 2), if this player already owns one (owner kept in <code>wObjectVarI</code> as <code>wVsCurrentPlayer</code>). It also does nothing when the player's Y is below $38 (at the surface).
+* Start position: player X plus 0 or 12 by facing (<code>Data_08_51b1</code>); player Y, or Y − 12 when he is big and not ducking (<code>Data_08_51b3</code>). Y speed $f4 (−0.75 pixels per frame); there is no X speed.
+* Each frame <code>UpdateAirBubble</code> returns early while objects are frozen (<code>CheckObjectsFrozen</code>, <code>00:25cb</code>: player growing, shrinking, getting fire, dying or entering a pipe downwards, never in the VS Game), deletes the bubble if it has fallen behind the camera (<code>DeleteObjectIfBehind</code>), and applies the Y speed. <code>AnimateAirBubble</code> flips <code>wObjectAnimFrame</code> between 0 and 1 every 3 frames; the sprite is drawn that many pixels lower, which gives the wobble. The bubble is deleted as soon as its Y is below $38.
+* The bubble has no collision handler: nothing in its update touches the player or other objects.
+
+[[Category:Super Mario Bros. Deluxe technical]]

@@ -1,0 +1,34 @@
+Technical details for [[Pipe|pipes]] and Warp Zones.
+
+== Level objects and metatiles ==
+* Pipes are drawn by level objects: <code>DrawPipe</code> (<code>00:32cf</code>, object $80), <code>DrawEnterablePipe</code> (<code>00:3310</code>, $87), <code>DrawSidewaysPipe</code> (<code>00:3324</code>, $84) and <code>DrawPipeJoint</code> (<code>00:335a</code>, $85).
+* Enterable pipe tops use metatiles '''$22''' (left) and '''$23''' (right), contact classes 9 and $0a in <code>BlockContactClasses</code> (<code>03:6d16</code>), which set <code>wPipeTopLeftContacts</code> and <code>wPipeTopRightContacts</code>. Side pipe mouths are '''$28''', '''$29''', '''$97''' and '''$98''' (class 5, <code>wSidePipeContacts</code>). All are solid.
+
+== Going down ==
+* While landing on the ground, if the left foot point touches $22, the right foot point touches $23 and Down is held, the bank 3 contact code sets <code>wPlayerState</code> to '''$0b''', the target Y (<code>wPipeTargetPos</code>) to 32 pixels below the player, stops the timer (<code>wTimerRunning</code> = 0), clears the input and X speed, plays sound $25 and starts a rumble.
+* <code>UpdatePlayerVerticalPipe</code> (<code>03:7528</code>) sub-state 0: the player is drawn behind the background (<code>wPlayerBehindBG</code>) and moves down at Y speed $18 (1.5 px/frame) to the target; then <code>wPlayerStateTimer</code> = $24 (36 frames) and sub-state 2.
+
+== Going sideways ==
+* On the ground, not jumping, with a side-pipe mouth at a side point and Right held: state '''8''', target X 16 pixels to the right, timer stopped, sound $25.
+* <code>UpdatePlayerSidePipe</code> (<code>03:74cf</code>): the player is forced to walk right (input $10) until the target, then waits <code>wPlayerStateTimer</code> = $24 frames, or $96 (150) in the pipe-intro area.
+
+== Where the pipe leads ==
+* When the wait ends (<code>Jump_03_75e4</code>, shared by both pipe states): outside Challenge mode the area and screen are checked against the Warp Zone lists below. Otherwise, in the pipe-intro area ($34, or $62 in For Super Players) the level proper is loaded; anywhere else the game goes to state $0d (<code>GameState_EnterSubArea</code>, <code>00:0473</code>), which uses the area's warp records through <code>TakeWarp</code> (<code>03:769f</code>).
+* <code>TakeWarp</code> picks the record whose source screen equals the player's screen (<code>hPlayerXHi</code>). When none matches it uses the first record, except in Challenge mode, where area $01 falls back to the second record and area $0d (away from screen 3) to the third.
+* Warp record byte 3, low nibble, read by <code>ApplyWarpEntryMode</code> (<code>03:7725</code>): 0 = appear in place (bonus rooms are entered from the top), 1 = rise out of a pipe (state $0b, sub-state 1), 2 = climb in on a vine (state $0e).
+* Rising out (sub-state 1): after the timer, sound $25 and a rumble, then Y speed $f0 (1 px/frame up) until the target; at the end the player's state is cleared and <code>wTimerRunning</code> = 1.
+
+== Pipe intro ==
+* <code>CheckPipeIntro</code> (<code>04:514d</code>) with <code>PipeIntroLevelLists</code> (<code>04:517b</code>): levels 1-2, 2-2, 4-2, 7-2 (original) and 1-2, 3-2, 5-2, 6-2 (For Super Players) start in area $34 / $62.
+* <code>StartAreaTimeAndMusic</code> (<code>04:49e7</code>) gives that area the level's own time limit and music $72.
+* <code>wPipeIntroShown</code> (<code>C287</code>, four bytes, one per pipe-intro level) makes the scene play once; it is cleared when a save file is loaded, on reset and when Challenge mode starts. Starting from the midpoint skips it.
+* Exit rooms: area $35 (original) and $63 (For Super Players) are the short outdoor areas reached from the end of the underground and underwater levels.
+
+== Warp Zones ==
+* Original game, <code>Data_03_75ae</code> (areas) with <code>Data_03_75b1</code> (screen, X limit pairs) and <code>Data_03_75c3</code> (levels): the player must be on the listed screen, and his X within it picks the pipe: below $48 the first, below $88 the second, otherwise the third. Area $01 (1-2) screen $0b → 4-1, 3-1, 2-1; area $30 (the 4-2 vine area) screen 3 → 8-1, 7-1, 6-1; area $0d (4-2) screen $0d → 5-1 whatever the X.
+* For Super Players, <code>Data_03_75cc</code> (areas), <code>Data_03_75d4</code> (screens), <code>Data_03_75dc</code> (levels): $01 (1-2) screen $0d → 2-1; $35 screen 3 → 3-1; $36 screen 5 → 4-1; $08 (3-1) screen $0f → 1-1; $43 screen 1 → 6-1; $11 (5-2) screen $0c → 7-1; $44 screen 3 → 8-1; $4d screen 1 → 5-1. Here each listed screen has a single destination.
+* A warp sets <code>wLevel</code> and goes to game state 7 (the world map for the new world), with <code>wFurthestScreen</code> cleared.
+* The "WARP ZONE" text is enemy type $34; <code>QueueWarpZoneTextStrips</code> (<code>08:63ad</code>) and <code>PutWarpZoneBlocks</code> (<code>08:646d</code>) draw the message and the pipe numbers (<code>WarpZonePipeNumberStrips</code>, <code>08:631c</code>).
+* In Challenge mode the list check is skipped and the overlays build walls over the Warp Zone rooms.
+
+[[Category:Super Mario Bros. Deluxe technical]]

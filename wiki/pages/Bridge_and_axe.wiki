@@ -1,0 +1,24 @@
+The '''bridge and axe''' end every castle in ''[[Super Mario Bros. Deluxe]]''. A chain bridge spans a pool of lava, [[Bowser]] guards it, and an axe stands on the solid ground at its far end. Touching the axe cuts the chain: the bridge falls apart and Bowser drops into the lava.
+
+== Behaviour ==
+* The axe only has to be touched with the feet, so the usual way to reach it is to jump over Bowser, or to run underneath him while he is in the air, and land on it.
+* As soon as the axe is touched the level timer stops, the axe disappears and the player can no longer be controlled.
+* If Bowser is still on the bridge, the chain goes first, then the bridge vanishes one block at a time from the axe end towards the left, with a crumbling sound. Bowser stops where he is, still animating, until the last block has gone, and then falls.
+* If Bowser has already been beaten with fireballs, the bridge is left as it is and the scene skips straight on.
+* Neither the axe nor Bowser's fall gives any points. Beating Bowser with fireballs instead gives points and counts towards the [[Album]] (see [[Bowser]]).
+* Afterwards the castle-clear tune plays and the player walks on by himself into the last room, where the [[Mushroom Retainer]] (worlds 1–7) or [[Princess Toadstool]] (world 8) is waiting. The camera, which until then would not scroll into the final room, is released at this point.
+
+== Game modes ==
+* '''Original 1985''' and '''[[For Super Players]]''': after the walk the captive's message appears line by line. In worlds 1–7 the level is then marked as cleared and saved, and the game returns to the world map, which plays its castle-cleared animation before moving on to the next world. In world 8 the game is recorded as beaten and the ending follows (see [[Ending and credits]]). There is no time bonus at the end of a castle in these modes: the remaining time is simply lost.
+* '''[[Challenge mode]]''': there is no message. Once the player has walked to the end, the remaining time is counted into the score (as at the [[Flagpole]]), and then the Challenge results screen is shown.
+* '''[[VS Game]]''' and '''[[You vs. Boo]]''': the axe is the goal of the castle race courses. The first player to touch it wins the round; in the VS Game the bridge falls in the same way (twelve blocks, thirteen on one course) before the round ends.
+
+== Other bridges ==
+The long bridges over water in levels such as 2-3 are ordinary platforms and cannot be cut.
+
+== See also ==
+* [[Bridge and axe/Technical]]
+* [[Bowser]]
+* [[Castle]]
+
+[[Category:Super Mario Bros. Deluxe objects]]

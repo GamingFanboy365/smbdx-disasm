@@ -1,0 +1,16 @@
+The '''Toy Box''' is a menu of ''[[Super Mario Bros. Deluxe]]'' that holds four small extras rather than games. It is the last entry on the bottom row of the main menu.
+
+== Contents ==
+The menu shows four items in a two-by-two grid:
+* '''[[Calendar]]''' (top left): a calendar of any month from year 1 to 3000, where dates can be marked with stamps and notes. Always available.
+* '''[[Fortune Teller]]''' (top right): draws a fortune card. Always available.
+* '''[[Mystery Room]]''' (bottom left): printable designs and a custom opening for the game. Opens once the castle of any world has been cleared in ''[[Original 1985]]''.
+* '''[[Yoshi roulette]]''' (bottom right): a spinning wheel that picks a [[Challenge mode]] level, favouring levels whose [[Yoshi Egg]] has not been found. Opens once any Yoshi Egg has been found in Challenge mode.
+Items that are not yet open cannot be selected, and trying to move onto one plays an error sound.
+
+Most of the Toy Box can be printed on the [[Game Boy Printer]].
+
+== See also ==
+* [[Toy Box/Technical]]
+
+[[Category:Super Mario Bros. Deluxe]]

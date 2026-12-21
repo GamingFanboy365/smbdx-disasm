@@ -1,0 +1,35 @@
+The '''Flagpole''' marks the end of every level that is not a castle in ''[[Super Mario Bros. Deluxe]]''. Touching it ends the level; the higher the player grabs it, the more points he scores.
+
+== Behaviour ==
+* When the player touches the pole, the timer stops, enemies on screen vanish, and he slides down while the flag at the top slides down too.
+* At the bottom he steps off and walks on his own to the door of the small castle beyond the pole.
+* There the time left is turned into points, 50 for each unit of time, counting down quickly with a ticking sound. Then a flag rises over the castle.
+* If the last digit of the time left when he grabbed the pole is 1, 3 or 6, that many fireworks go off over the castle, each worth 500 points. Seeing a fireworks display unlocks a picture in the [[Album]].
+
+== Points for the grab ==
+The points depend on how high the player grabs the pole:
+{| class="wikitable"
+! Height !! Points
+|-
+| top of the pole || 5000
+|-
+| upper part || 2000
+|-
+| middle || 800
+|-
+| lower part || 400
+|-
+| bottom || 100
+|}
+
+== In other modes ==
+* In [[For Super Players]] an invisible wall at the pole stops the player from getting past it without touching the pole.
+* In the [[VS Game]] and [[You vs. Boo]] the flagpole is the finish line of the race. Once one racer has taken it, the other is kept from passing the pole. You vs. Boo gives no points for the grab.
+
+== See also ==
+* [[Flagpole/Technical]]
+* [[Castle]]
+* [[Scoring]]
+* [[Time limit]]
+
+[[Category:Super Mario Bros. Deluxe objects]]

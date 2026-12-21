@@ -1,0 +1,23 @@
+The '''Springboard''' (jumping board) is a spring that launches the player high into the air in ''[[Super Mario Bros. Deluxe]]''.
+
+== Behaviour ==
+* Landing on a springboard squashes it and holds the player for a moment, then throws him upward.
+* Without pressing anything he is launched at 6 pixels per frame. Pressing A while the spring is squashed gives the high bounce, at about 7.6 pixels per frame.
+* He keeps his running speed through the bounce only if he was moving fast enough when he landed; otherwise he goes straight up.
+* Items such as the [[Super Mushroom]] turn around when they run into a springboard.
+
+== Green springboard ==
+[[For Super Players]] also has a green springboard. Taking it with A launches the player even higher (8 pixels per frame); at the top of the flight he floats in place for about five seconds, still able to move left and right, before he falls. Without A it acts like an ordinary springboard. Green springboards are in 2-1, 3-3 and 7-3.
+
+== Where they appear ==
+* Original 1985 (and Challenge mode): 2-1, 3-1, 5-2, 6-3 (two), 7-1 and 8-2.
+* For Super Players: 3-1, 4-1, 4-2, 4-3 (two), 8-2 and 8-3 (two), plus the green ones above.
+
+== Spring blocks ==
+One course of the [[VS Game]] and [[You vs. Boo]] uses spring blocks instead, which bounce a player who lands on them. See [[Face Block]].
+
+== See also ==
+* [[Springboard/Technical]]
+* [[Lift]]
+
+[[Category:Super Mario Bros. Deluxe objects]]

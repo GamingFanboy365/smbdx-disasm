@@ -1,0 +1,36 @@
+Technical details for [[Lakitu]].
+
+== Object ==
+* Object type '''$2e'''. Init <code>InitLakitu</code> (<code>08:4b2a</code>), update <code>UpdateLakitu</code> (<code>08:4ba5</code>), state machine <code>RunLakituState</code> (<code>08:4c03</code>: 0 chase and throw, 1 falling, 2 waiting to return, 3 height only, 4 hit by a fireball or shell), drawing <code>DrawLakitu</code> (<code>08:4c13</code>).
+* Property bytes: $00, $15, $00, $4c, $05. Hitbox id $15, or $21 while it holds an egg up (<code>Data_08_4c23</code> by <code>wObjectAnimFrame</code>). <code>wObjectProps3</code> $4c: a fireball or a sliding shell put it in sub-state 4. Score class 5.
+
+== Set-up ==
+* <code>InitLakitu</code> counts the type $2e objects. If there are two, the new one is a '''stopper''': <code>wObjectVarH</code> = 1, its slot goes in <code>wLakituStopperSlot</code> (<code>D2F3</code>), and <code>wObjectProps3</code> = 1. In area $1d (8-2) the stopper also clears <code>wCarriedSpawners</code>.
+* Otherwise it is the real Lakitu: Y + 8, <code>wObjectHomeY</code> = Y, its slot in <code>wEnemySpawnerSlot</code> (<code>D2F2</code>), <code>wArea</code> in <code>wLakituArea</code> (<code>C183</code>), and bit 0 of <code>wCarriedSpawners</code> (<code>C182</code>) set, which makes <code>LoadEnemies</code> (<code>00:2a18</code>) spawn a new Lakitu when the player comes back into the same area past its first screen (for example out of a bonus room); <code>CarriedSpawnerTypes</code> gives the type.
+* In [[For Super Players]] level $1e (8-3), <code>wObjectTimer2</code> starts at $70 so the first egg is thrown on the first frame.
+* The stopper does nothing until the player's X reaches its own; then it sets <code>wObjectVarC</code> = 1 on the real Lakitu. A Lakitu with <code>wObjectVarC</code> set flies left at X speed $15 and, once <code>DeleteObjectIfBehind</code> removes it, also clears the stopper.
+
+== Movement ==
+* <code>SetLakituHeight</code> (<code>08:4dd6</code>) sets Y = $69 − min($70 − <code>hCameraY</code>, $21) every frame; in For Super Players level $1e it is fixed at $89.
+* <code>GetLakituXSpeed</code> (<code>08:4e04</code>) takes the distance to the player, capped at 60 pixels. The speed is base − (distance / 4) − 1, so it is highest right over the player. The base comes from <code>Data_08_4e01</code>: $15 normally; $30 if the player is moving right (<code>hPlayerXSpeed</code> positive, <code>wPlayerDX</code> nonzero); $40 if he is also at $19 or more with <code>wPlayerDX</code> ≥ 2. The fast bases only apply while Lakitu is heading right.
+* <code>wObjectVarE</code> holds the side it is heading for, and only changes once it is 60 pixels or more from the player on the other side. When it changes from right to left, the speed first runs down to 0 one step per frame.
+
+== Throwing ==
+* <code>wObjectTimer2</code> counts down every frame. At 0 it is reloaded with $78 and the egg is raised (<code>wObjectAnimFrame</code> = 1). When it passes $70, Lakitu counts the objects of types $19 and $47 ([[Piranha Plant|Piranha Plants]]), $2f (egg) and $30 ([[Spiny]]). With fewer than four it calls <code>ThrowSpinyEgg</code> (<code>08:4f35</code>); otherwise the timer goes back to $78. One throw takes 121 frames.
+* A leaving Lakitu stops counting once it has raised an egg.
+
+== Contact ==
+* Starman: <code>AwardPoints</code> 1 (200) and <code>KnockOutLakitu</code> (<code>08:4d1a</code>): Y speed $dc.
+* Stomp: <code>CheckPlayerCollision</code> result 1, or any touch while <code>hPlayerYSpeed</code> is positive. <code>StompLakitu</code> (<code>08:4d17</code>) sets Y speed 0; then <code>RequestStompBounce</code> and <code>AwardStompPoints</code>, whose chain starts at class 5's base, 800.
+* Both routines clear the X speed and set <code>wObjectDefeated</code>, sub-state 1, sound $45, and bit 7 of <code>wAlbumUnlocked3</code> (<code>C42B</code>).
+* Any other touch calls <code>HurtPlayer</code> on every frame, not only odd ones.
+* Fireball: 200 points (class 5, byte 3). Sub-state 4 (<code>08:4d3d</code>) sets sub-state 1 and <code>wObjectDefeated</code> and starts the fall.
+
+== Falling and returning ==
+* Sub-state 1 adds 2/16 per frame to the Y speed up to $30. Once below the screen (Y high byte 1, or low byte $f0 or more) it moves to sub-state 2 with <code>wObjectTimer3</code> = $84 and <code>wObjectTimer4</code> = 3.
+* Sub-state 2 waits for both timers (133 + 3 × 256 = 901 frames) unless <code>wObjectVarC</code> is set, then puts Lakitu back in sub-state 0 at <code>hCameraX</code> + $b0 and its home height.
+
+== Spiny egg ==
+* <code>ThrowSpinyEgg</code> spawns type $2f at Lakitu's position with a Y speed from <code>Data_08_4f31</code> by Lakitu's Y: $e0 below Y $50, $dc below $58, $d8 below $60, $d4 otherwise. Sound $4f. See [[Spiny/Technical]].
+
+[[Category:Super Mario Bros. Deluxe technical]]

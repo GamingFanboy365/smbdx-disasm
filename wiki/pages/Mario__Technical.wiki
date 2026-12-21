@@ -1,0 +1,33 @@
+Technical details for [[Mario]] (and [[Luigi]], who uses the same code).
+
+== State ==
+* The main routine is <code>UpdatePlayer</code> (<code>03:41c2</code>). Its first lines are disabled debug code that would let Select + B cycle small, big and fire.
+* Form flags: <code>wPlayerBig</code> and <code>wPlayerFire</code>. <code>wPlayerCharacter</code> (<code>C383</code>) is 0 for Mario, 1 for Luigi.
+* <code>wPlayerState</code>: 0 on the ground, 1 jumping or falling, 2 debug flying (unused), 3 dying, 4 dead, 5 on the flagpole, 6 shrinking, 7 growing, 8 entering a side pipe, 9 getting fire, $0a castle end, $0b going down a pipe, $0c–$0e on a vine, $11 fallen into a pit, $12 returning from a cloud area, $13 bounce after a stomp, $14 VS spring block, $16 floating after a green spring.
+* Speeds are in 1/16 pixel per frame (4.4 fixed point), so $10 is one pixel per frame.
+
+== Walking and running ==
+* Top speeds come from <code>Data_03_5754</code>: walk $18 (1.5 px/frame), run with B $28 (2.5), on the ground underwater $10 (1.0). In the [[VS Game]] with a [[Starman]], <code>Data_03_575c</code> raises them to $20 and $30.
+
+== Jumping ==
+* <code>CheckPlayerJump</code> (<code>03:5548</code>) starts a jump when A is pressed while on the ground or on a lift: state 1, <code>wJumpHoldTimer</code> = $20, sound $42 when small and $4c when big.
+* The starting Y speed and the gravities depend on the absolute X speed at take-off, in five bands (below $09, $10, $19, $1c, and above). <code>Data_03_5541</code> gives Y speed $c0 (−4 px/frame) in the first four bands and $bc (−4.25) at full run.
+* While rising, a light gravity of $0180 (in 1/256 px/frame²) is used for the first 16 pixels and for as long as A is held and the hold timer runs; after that the heavier gravity from <code>Data_03_552d</code> ($0980, or $0a80 in the fastest band) applies, and while falling <code>Data_03_5537</code> ($0a00, or $09c0). Falling speed is capped at $40 (4 px/frame).
+* Walking off a ledge uses gravity $08aa.
+
+== Swimming ==
+* <code>CheckPlayerSwimStroke</code> (<code>03:55e7</code>): A sets the Y speed to $ec (−1.25 px/frame), or $e0 (−2) inside a water current, and plays sound $44.
+
+== Damage ==
+* Enemy contact calls <code>HurtPlayer</code> (<code>0b:4074</code>), which in the VS modes picks the touching player and otherwise falls into <code>HurtMainPlayer</code> (<code>0b:407c</code>).
+* Big or fire: state 6 (shrink), which clears both <code>wPlayerBig</code> and <code>wPlayerFire</code>; <code>wPlayerBlinkTimer</code> = $a0 (160 frames of safety); sound $25.
+* Small: state 3 (dying) with Y speed $c8 and sound $49.
+* Running out of time goes through <code>KillPlayerTimeUp</code> (<code>0b:4027</code>), which also makes the player small.
+
+== Powering up ==
+* <code>GivePlayerPowerUp</code> (<code>03:70e4</code>) handles both the [[Super Mushroom]] and the [[Fire Flower]]: small goes to state 7 (grow), big without fire to state 9 (fire), and fire gets nothing more. Sound $28.
+
+== Colours ==
+* <code>LoadPlayerPalette</code> (<code>0b:4222</code>) picks colours from <code>PlayerPaletteColours</code> (<code>0b:419a</code>) using <code>PlayerPaletteOffsets</code>: palette 2 for Mario, 6 for Luigi, 10 for fire Mario, 14 for fire Luigi. In the VS Game the choice follows <code>wLinkMaster</code> and the player being drawn, not <code>wPlayerCharacter</code>.
+
+[[Category:Super Mario Bros. Deluxe technical]]

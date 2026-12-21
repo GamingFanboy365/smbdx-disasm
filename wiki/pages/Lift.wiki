@@ -1,0 +1,22 @@
+'''Lifts''' are the moving platforms of ''[[Super Mario Bros. Deluxe]]''. The player can stand on them and is carried along; he can also bump his head on one from below.
+
+== Kinds ==
+* '''Elevator lifts''' rise or sink in an endless stream in some underground levels, castles and bonus rooms. A new lift appears every 128 frames (about two seconds; every 224 frames in the bonus rooms of 5-2 and 6-2) and disappears when it leaves the top or bottom of the screen. They move at one pixel per frame.
+* '''Up-and-down lifts''' rise and sink smoothly, slowing before they turn.
+* '''Side-to-side lifts''' swing left and right around their starting point. The short ones are the moving platforms near the end of the castles.
+* '''Falling lifts''' stay still until the player stands on one; then it drops, faster and faster, and stops again a moment after he steps off.
+* '''Riding lifts''' (drawn as clouds in the cloud bonus areas) stay still until the player lands on one; then it sets off to the right and carries him to the end of the area, where it disappears.
+* '''Balance lifts''' are two platforms hung from a rope over a pulley. The one the player stands on sinks and the other rises. If he stays on until the other side reaches the pulley, the rope snaps, both platforms fall, and he scores 1000 points.
+
+== Sizes ==
+Lifts come in a long size (three blocks wide) and a short size (two blocks wide), plus a small castle lift. In the [[Second quest]] the levels use the short version of each lift where the first quest has a long one, and the elevators in 1-2 and 4-2 are narrower. [[For Super Players]] mixes long and short lifts.
+
+== Where they appear ==
+* Original 1985: elevators in 1-2 and 4-2, in the castles 2-4 and 5-4 and in the bonus rooms of 5-2 and 6-2; up-and-down and side-to-side lifts in the tree-top levels (1-3, 3-3, 4-3, 5-3, 6-3); balance lifts in 3-3, 4-3 and 6-3; falling lifts in 3-3, 6-3 and 7-4; a side-to-side lift in each of the castles 1-4, 2-4, 3-4, 5-4, 6-4 and 8-4; riding lifts in the four cloud bonus areas.
+* For Super Players has lifts of every kind in many levels, including balance lifts in 1-3, 3-3, 4-3, 7-3 and 8-3.
+
+== See also ==
+* [[Lift/Technical]]
+* [[Springboard]]
+
+[[Category:Super Mario Bros. Deluxe objects]]

@@ -1,0 +1,17 @@
+Technical details for the [[Fortune Teller]].
+
+* Toy Box sub-states 3–8 of game state $2D, entered from <code>ToyBoxItemSubStates</code> (<code>14:418E</code>):
+** 3 <code>FortuneScreenInit</code> (<code>14:4373</code>): screen maps from bank $23, <code>FortunePalettes</code>, the pop-up window graphics.
+** 4 <code>FortuneSelectInput</code> (<code>14:4584</code>): Select or the D-pad move the card cursor, B goes back, A starts the shuffle and plays music $73.
+** 5 <code>FortuneShuffle</code> (<code>14:48C7</code>): while <code>wFortuneShuffleTimer</code> runs, colours 1–3 of background palette 2 are rotated, which makes the cards appear to move.
+** 6 <code>FortuneResultInput</code> (<code>14:4AE4</code>): B back to the menu, A opens the print pop-up (state $2E).
+** 7–8 <code>FortuneExtraLifeSlideIn</code> (<code>14:4B37</code>) and <code>FortuneExtraLifeHold</code> (<code>14:4B6C</code>): the bonus sprites slide up to Y $3C, wait, and return to sub-state 6.
+* <code>FortuneShowResult</code> (<code>14:4905</code>) takes one <code>Random</code> byte and compares it with the thresholds $00, $20, $60, $A0, $E0 (<code>14:48C2</code>), from the top down: ≥ $E0 gives result 4, ≥ $A0 result 3, ≥ $60 result 2, ≥ $20 result 1, otherwise result 0. Results 0 and 4 have 32 chances in 256, the others 64.
+* It then loads the card picture for the result from bank $14 and its attributes, and picks the text with a second random byte: index = random × 12 ÷ 256 (0–11), each text an 18 × 4 tile block in bank $31 found through <code>FortuneTextPointers</code> (<code>14:48AE</code>) and <code>FortuneAttrPointers</code> (<code>14:48B8</code>). <code>FortunePalettePtrs</code> (<code>14:473C</code>) gives each result one of three colour sets.
+* <code>FortunePlayResultEffect</code> (<code>14:4A8E</code>):
+** result 0: music $7B; if <code>wFortuneExtraLives</code> (<code>C1B2</code>) is 0, set it to 1 and go to the slide-in sub-state;
+** results 1 and 2: sound $24; result 3: sound $30; result 4: music $79.
+* <code>wFortuneExtraLives</code> is read by <code>LoadSaveFile</code> (<code>07:5485</code>, table <code>Data_07_5483</code> = 5, 10), <code>ContinueScreen</code> (<code>11:407E</code>) and <code>SuperPlayersTitleMenu</code> (<code>09:5B66</code>). It is not part of any save block, and the reset code clears it.
+* The pop-up's print context is 4 (<code>ToyBoxItemContexts</code>); see [[Game Boy Printer/Technical]].
+
+[[Category:Super Mario Bros. Deluxe technical]]

@@ -1,0 +1,20 @@
+Technical details for the [[VS Game]].
+
+== Connecting ==
+* Main-menu mode 2 calls <code>RequestLinkConnection</code> (<code>06:4CD3</code>): it sends $FE with the internal clock and sets <code>wLinkConnectRequest</code> to 1.
+* Menus call <code>PollLinkCable</code> (<code>06:4D0C</code>) every frame. A system that receives $FE replies $DD and becomes the clock slave; the one that receives $DD becomes the master (<code>wLinkMaster</code>, <code>DA6A</code> = 1). If no reply comes, the request lapses and sound $30 plays.
+* The handshake states ($23, $27, $28) exchange fixed byte pairs (<code>LinkHandshakeReady</code> $FA/$DA, <code>LinkHandshakeStart</code> $FC/$DC, <code>LinkHandshakeSync</code> $FB/$DB). During a race <code>TimerInterrupt</code> (<code>00:3032</code>) starts each serial transfer and <code>SerialInterrupt</code> (<code>00:3041</code>) exchanges whole packets of input and position. <code>MainLoop</code> waits for the partner each frame while <code>wGameMode</code> is 2 and the state is $23 or above.
+* <code>RaiseLinkError</code> (<code>06:5156</code>) stores an error code in <code>wLinkErrorCode</code> and the game state in <code>wLinkErrorState</code>; the first error also writes a 48-byte dump of the link state to SRAM at <code>A3C2</code>. States $29/$2A show the error screen, which prints both values in hexadecimal (<code>DrawLinkErrorCodes</code>, <code>06:4AD1</code>).
+
+== The race ==
+* Courses, time limits and starting power-ups are those of [[You vs. Boo]] (areas $3A–$41, <code>VsCourseTimeLimits</code> <code>04:4A84</code>, <code>VsCourseDefaultPowerUps</code> <code>0B:5FFA</code>). <code>PrepareVsRaceScreen</code> (<code>0B:6204</code>) loads the course; when <code>wGameMode</code> is not 7 and the race is not the title-screen demo it sets bit 7 of <code>wAlbumUnlocked2</code> (the link-cable picture of the [[Album]]).
+* Each Game Boy runs both players from two records, <code>wVsRecordX</code> and <code>wVsRecord2X</code> (<code>UpdateVsPlayers</code>, <code>03:4033</code>), using its own buttons for one and the partner's for the other. <code>LoadVsPlayerPalettes</code> (<code>0B:42B8</code>) gives them Mario's and Luigi's colours in an order set by <code>wLinkMaster</code>.
+* <code>VsFireballHitPlayer</code> (<code>07:41A4</code>) puts the player hit by a fireball into the stunned state $13 and plays sound $6C. <code>CheckVsKnockOpponent</code> (<code>03:4979</code>): while one player is down (states 3, 4 or $11), A makes a standing opponent hop (state $13), plays sound $43 and starts a screen shake (<code>UpdateVsScreenShake</code>, <code>03:5FFE</code>).
+* Toggle blocks: <code>InitToggleBlockTiles</code> (<code>07:40F4</code>) sets the starting <code>wToggleBlockState</code> from <code>wVsLastWinner</code> and the link side; <code>UpdateBlockToggler</code> (<code>07:4079</code>) animates and flips them.
+* <code>CheckVsGoalWinner</code> (<code>0B:5328</code>): the first player at the goal stops the other (state $15) and sets <code>wVsOutcome</code> (<code>C36A</code>). <code>BlockLoserAtGoalFlag</code> (<code>07:4BFC</code>) keeps the loser from passing the pole. When the time runs out <code>wVsOutcome</code> is 2 and <code>VsDrawTimeOutBanner</code> (<code>13:6A67</code>) adds a banner.
+* The pause window (<code>VsPauseMenu</code>, <code>04:4AC3</code>, state $24) reads the buttons of both players.
+
+== Results ==
+States $25/$26 (<code>VsResultScreen</code>, <code>13:685A</code>). <code>VsAddResultTally</code> (<code>13:683E</code>) adds one to <code>wVsWinsP1</code>, <code>wVsWinsP2</code> or <code>wVsDraws</code> (<code>C38F</code>–<code>C391</code>), each capped at 99; <code>DrawVsTallies</code> (<code>0B:5834</code>) shows them on the course screen. The tallies are cleared by <code>ResetVsTallies</code> (<code>0B:572E</code>) and are not saved. A on the result screen leads to state $27 (<code>VsLinkSyncThenLoadMenuStep</code>, <code>00:069F</code>), which resynchronises the two systems before the next screen; after a link error it goes to the main menu instead.
+
+[[Category:Super Mario Bros. Deluxe technical]]

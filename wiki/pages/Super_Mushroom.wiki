@@ -1,0 +1,23 @@
+The '''Super Mushroom''' is the power-up that turns small [[Mario]] or [[Luigi]] into Super Mario in ''[[Super Mario Bros. Deluxe]]''.
+
+== Behaviour ==
+* It comes out of [[Question Block|? blocks]], [[Brick Block|bricks]] and hidden blocks that hold a power-up, but only when the player hitting the block is small. A big player gets a [[Fire Flower]] from the same block.
+* It rises slowly out of the block, then slides to the right at one pixel per frame. It falls off ledges and turns around when it meets a wall or a [[Springboard]].
+* If the block underneath it is bumped from below, it is knocked up into the air and sent away from the middle of that block.
+* Hitting a ? block or brick that holds a power-up or a Starman removes any mushroom, flower or Starman already out, so only one is normally on screen at a time.
+* Touching it makes the player grow into Super Mario. Taken by a player who is already big, it gives fire power instead, as a Fire Flower would.
+
+== Points ==
+* 1000 points when collected, whether or not it changes the player.
+
+== In other modes ==
+* In the [[VS Game]] and [[You vs. Boo]] it gives no points. If it cannot make the player any stronger (he already has fire), it gives 5 coins instead.
+* In the VS Game a player cannot pick up a power-up while he is in the middle of growing or getting fire.
+
+== See also ==
+* [[Super Mushroom/Technical]]
+* [[Fire Flower]]
+* [[1-up Mushroom]]
+* [[Poison Mushroom]]
+
+[[Category:Super Mario Bros. Deluxe items]]

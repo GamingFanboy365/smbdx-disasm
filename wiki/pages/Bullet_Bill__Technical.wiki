@@ -1,0 +1,23 @@
+Technical details for the [[Bullet Bill]] and the Bill Blaster.
+
+== Bill Blaster ==
+* The cannon itself is level scenery: area object $8a, drawn by <code>DrawBillBlaster</code> (<code>00:34e1</code>). The enemy lists put an object of type '''$24''' on top of each one to do the firing. Property bytes $00, $00, $00, $01, $00: no hitbox, and objects do not collide with it.
+* Init <code>InitBulletBillBlaster</code> (<code>08:42b0</code>) sets <code>wObjectTimer</code> to a random 32–63 and asks <code>CheckBlasterFiresOnSpawn</code> (<code>08:42c8</code>) whether to fire at once. That routine looks down the blaster's column in the enemy map (WRAM bank 2 or 3) for another type $24 entry. With none, it fires. With one, the parity of <code>hFrameCounter</code> decides which of the two fires, and <code>wBlasterSpawnFire</code> carries the choice over to the second blaster's init. A shot fired this way skips the two-Bullet-Bill limit.
+* Update <code>UpdateBulletBillBlaster</code> (<code>08:4334</code>): the timer is only counted down on frames where <code>Random</code> AND the mask from <code>Data_08_4332</code> is below 3. The mask is $0f normally (3 frames in 16) and $07 when <code>wHardEnemies</code> (<code>D2F8</code>) is set (3 in 8). <code>wHardEnemies</code> is set by <code>GameState_LoadLevel</code> in the second quest or when <code>wLevel</code> is $12 (5-3) or more, in either game.
+* At 0 the timer is reloaded with 32–63, and the blaster fires unless the player's centre is less than 41 ($29) pixels from its own, horizontally. <code>FireBulletBillAtPlayer</code> (<code>08:43b7</code>) aims at the player's side.
+* <code>SpawnBulletBillLimited</code> (<code>08:43f3</code>) counts the type $25 objects and spawns none if there are two. The new object starts at the blaster's position, which is also stored in <code>wObjectHomeX</code>, with X speed $f0 or $10 (1 pixel per frame, <code>Data_08_43ec</code>) and sound $4b.
+* The Japanese releases also delete a blaster once its X + 16 is at or left of <code>wCameraMaxX</code>.
+
+== Bullet Bill ==
+* Object type '''$25'''. Update <code>UpdateBulletBillShot</code> (<code>08:4479</code>), state machine <code>UpdateBulletBillShotState</code> (<code>08:44fb</code>: 0 flying, 1 falling). Property bytes $00, $0f, $00, $02, $06: hitbox id $0f, fireball-immune, score class 6.
+* While <code>wObjectVarE</code> is 0 and it is within 16 pixels of <code>wObjectHomeX</code>, it is drawn from the second half of <code>Data_08_4469</code>, whose attributes ($a9, $89) add the background-priority bit, so the bullet is hidden behind the blaster's tiles.
+* Contact: <code>CheckPlayerCollision</code> result 1 is a stomp: X speed 0, Y speed 0, <code>RequestStompBounce</code>. With a [[Starman]], X speed ±$12 away from the player and Y speed $cc. Both then give <code>AwardPoints</code> 1 (200, not chained), sub-state 1, sound $45 and bit 4 of <code>wAlbumUnlocked3</code> (<code>C42B</code>). Other touches call <code>HurtPlayer</code> on odd frames.
+* Sub-state 1 adds 4/16 per frame to the Y speed up to $40; <code>DeleteObjectIfFallen</code> removes it.
+* A fireball that hits it bursts, and because the type is $25 the fireball code plays sound $43.
+
+== Bullet Bill spawner ==
+* Object type '''$36'''. Init <code>InitBulletBillSpawner</code> (<code>08:52d2</code>): the first one stores its slot in <code>wEnemySpawnerSlot</code> and the area in <code>wBulletBillSpawnArea</code>, and sets bit 1 of <code>wCarriedSpawners</code>. A second one deletes itself and the first, which ends the barrage; the lists always give them in pairs.
+* Update <code>UpdateBulletBillSpawner</code> (<code>08:5335</code>): every 193 frames (timer $c0, and once at once) it calls <code>SpawnBulletBillLimited</code> at <code>hCameraX</code> + $b0 and a Y from <code>Data_08_532d</code> ($40, $60, $80, $a0, $c0, $40, $c0, $60) picked at random, flying left, and sets the new object's <code>wObjectVarE</code> to 1 so it is never drawn at a barrel.
+* That write is made even when no Bullet Bill was spawned. When two already exist, the counting loop leaves the index at $0f, which is one past the last slot, so the 1 lands in slot 0's <code>wObjectVarF</code> instead.
+
+[[Category:Super Mario Bros. Deluxe technical]]

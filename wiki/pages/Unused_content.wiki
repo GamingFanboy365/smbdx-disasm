@@ -1,0 +1,40 @@
+'''Unused content''' in ''[[Super Mario Bros. Deluxe]]'' is everything the cartridge holds that a normal game never shows, plays or runs. Most of it is debug code switched off by a test that can never pass, half-finished levels, and sound effects and data left behind from development. Everything listed here is present in all five [[Releases|releases]] unless stated otherwise.
+
+== Debug features ==
+* '''Level select.''' A screen headed "MARIO 2" lets the player pick any area number from 1-1 to D-4 with Up and Down and start it with A, with the lives counter shown underneath. It counts up to D-4, which matches the numbering of ''[[For Super Players]]'' (worlds 9 and A–D included), and loads the area from whichever game is currently selected. The game has a slot for it among its screens, but no menu, button or event ever switches to it.
+* '''Free movement.''' While playing, holding Select and pressing A would switch Mario into a mode in which he floats in any direction at four pixels per frame, ignoring gravity and passing through blocks; pressing Select + A again switches back. Select + B would cycle him between small, big and fire form. Each switch plays a short warbling sound. The code is still in place at the start of every player update, but it is skipped by a test that is always false. This project used the mode to fly through every level while mapping the game.
+* '''Open all Challenge levels.''' On the [[Challenge mode|Challenge]] menu, pressing Select would have opened all 32 levels. Like the free-movement switch, it sits behind a test that is never true.
+* '''Erase data from the title screen.''' Holding Up and pressing B on the title screen would play the coin sound, mark the saved ranking table as invalid and reset the [[Album]] unlocks and the message slots to their defaults. The check returns before reading the buttons.
+* '''Input recorder.''' On every frame Mario is updated, the game still writes the buttons being held into a spare bank of work memory, up to 1,200 frames, exactly as long as the recorded level demo that the title screen shows. Nothing ever reads the recording back; it looks like the tool used to record the demo.
+* '''Link-cable display.''' A routine that writes the two players' positions, the link error code, the partner's input and a frame count as hexadecimal digits across the status bar is still in the ROM, along with a second set-up routine for the link cable. Neither is called.
+
+== Rumble ==
+The game was written for a cartridge with a rumble motor. Sixty-five places in the code ask for a rumble (menu selections, red coins, Bowser's flames, knocking down a VS opponent and more), each with a strength and a length, and a routine called every frame would switch the motor on and off in a pattern chosen by the strength. Both routines were cut by placing a return instruction at their very start, so the motor code after it never runs. The cartridge header names a cartridge type without a motor.
+
+== Levels ==
+* '''Test level.''' ''Super Mario Bros.'' area $20, right after 8-4 in the area list, is a small four-screen level with a few rows of bricks, two short pipes and four red Koopa Troopas; in Challenge mode three special blocks are added. Apart from the level select, nothing leads to it.
+* '''Worlds 9 and A–D of For Super Players.''' The data for twenty more levels, 9-1 to D-4, and thirteen sub-areas that belong to them, sits in a bank of its own. The level counter goes back to 1-1 after 8-4, and no pipe, vine or [[Warp Zone]] in worlds 1–8 leads to any of them, so they can only be reached with the level select above. Their pipes and vines lead only to each other and to their own sub-areas. They are unfinished: eight of the above-ground levels (B-1, B-3, C-1 to C-3 and D-1 to D-3) have a flagpole but no flag object, which every finished level with a flagpole has.
+* '''Extra screens.''' Five ''For Super Players'' areas carry one more screen of objects than their header lets the game draw. The one after 7-1 would fill a whole screen with a single kind of block.
+* '''Course placeholders.''' The ''Super Mario Bros.'' area list has eight entries after the last [[You vs. Boo]] course that all point at that course's data.
+
+== Sound ==
+* '''Unused sound effects.''' Twenty-six sound effects are never requested by any part of the game: fifteen on the first square channel (among them rising and falling scales, a long dive-and-rise and a pair of variants of the pause and unpause sounds), eight on the second (plus two duplicate entries), and three on the wave channel, including a bass figure and a short melody. One more, a warble, is used only by the disabled free-movement switch.
+* '''Silent drum parts.''' The underground theme, the death jingle and one of the VS result jingles each have a complete drum part in the ROM that their song header leaves switched off.
+* '''Hurry version of the pipe intro.''' The pipe-intro tune is marked to speed up like the level music when time is running out, but the game always switches the faster mode off just before starting it.
+* '''Song size list.''' The end of the music bank holds a list with the size of each song's data. The sound engine never reads it; it was probably left by the tool that built the bank.
+* '''Old engine leftovers.''' The music engine still contains the handlers for seven song commands that its command reader no longer recognises (set the note-length table, set the transposition, lock and unlock sound effects on the second square channel, and switch two volume effects for the wave channel), an older start-up routine, and four note-length tables that no song uses.
+
+== Graphics and colours ==
+* '''Palette-editor files.''' Six blocks of colours were included straight from a palette editor's save files, 544 bytes each, still ending with the editor's name, ''S-CG-CAD'', version 1.23. The game uses only the first part of each file (the colours of the five VS result pictures and of the course roulette in the [[Toy Box]]); the rest, including the signature, is never read.
+* '''Placeholder tiles.''' Several stretches of graphics banks are filled with copies of a single "X" tile, used as filler. Five such stretches sit between the placeholder pictures of the [[Album]], and three in the bank that holds the animated background tiles.
+* '''Date tiles.''' Among the graphics of the [[Toy Box]] calendar memos is a frozen copy of eight date tiles showing the digits 1, 9, 9, 9, a blank, then 3, 1, 3. Nothing loads it.
+
+== Build stamp ==
+The routine that resets the ranking table contains code, skipped by a test that is never true, which would write a "V" and four hexadecimal digits into the first ranking name: 4421 in the first release and 2717 in every later one. It looks like a version or build number. See [[Releases]].
+
+== See also ==
+* [[Unused content/Technical]]
+* [[Glitches]]
+* [[Releases]]
+
+[[Category:Super Mario Bros. Deluxe]]

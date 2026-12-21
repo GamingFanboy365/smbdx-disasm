@@ -1,0 +1,20 @@
+The '''Vine''' (beanstalk) grows out of certain [[Brick Block|bricks]] in ''[[Super Mario Bros. Deluxe]]'' and lets the player climb up to an area above the clouds.
+
+== Behaviour ==
+* Hitting a vine brick from below makes a vine sprout from it and grow straight up, with its own sound, until it reaches above the top of the screen. The view scrolls up to follow it if needed.
+* The player grabs the vine when he touches it. Up climbs at one pixel per frame and Down slides down at two. Pressing the direction he is facing makes him hop off; pressing the other way moves him round to the other side of the vine.
+* Climbing to the top of the screen takes him to the area above. There he climbs up a vine that grows out of the bottom of the screen, and hops off when it stops.
+* In the area above, falling off the bottom of the screen does not cost a life: it drops the player back into the main level, further on than where he climbed.
+
+== Where vines lead ==
+* Original 1985: vine bricks in 2-1, 3-1, 5-2 and 6-2 lead to cloud bonus areas full of coins, carried along by a cloud lift (see [[Lift]]); the vine in 4-2 leads to a Warp Zone (see [[Pipe#Warp Zones|Warp Zones]]).
+* [[For Super Players]]: vine bricks in 1-2, 2-1, 3-1, 4-1, 5-1, 5-2, 8-2 and 8-3. Several of them lead to Warp Zones.
+* In [[Challenge mode]], collecting every coin in a cloud bonus area before dropping back gives a 10,000-point bonus (see [[Scoring]]).
+
+The first vine that sprouts unlocks a picture in the [[Album]].
+
+== See also ==
+* [[Vine/Technical]]
+* [[Brick Block]]
+
+[[Category:Super Mario Bros. Deluxe objects]]

@@ -1,0 +1,20 @@
+Technical details for the [[Spiny]] and its egg.
+
+== Spiny egg ==
+* Object type '''$2f''', update <code>UpdateSpinyEgg</code> (<code>08:4fa9</code>), contact and landing <code>UpdateSpinyEggLanding</code> (<code>08:4ffa</code>). Property bytes $06, $16, $00, $04, $11: hitbox id $16, fireballs defeat it, score class 1.
+* <code>ThrowSpinyEgg</code> (<code>08:4f35</code>, called by [[Lakitu/Technical|Lakitu]]) spawns it with X speed 0, a Y speed of $e0, $dc, $d8 or $d4 (<code>Data_08_4f31</code>, higher Lakitus throw harder), <code>wObjectTimer2</code> = 8, and sound $4f.
+* Gravity adds 2/16 per frame up to $20 (2 pixels per frame). <code>DeleteObjectOffBottom</code> removes it below the screen. It spins every 5 frames.
+* Touch: with a [[Starman]], <code>KickObject</code> (200); otherwise <code>HurtPlayer</code> on odd frames. The egg also has the walkers' wall test, which would reverse its X speed, but as thrown its X speed is 0, so it rises and falls straight up and down from where Lakitu released it.
+* When <code>CheckObjectFloor</code> reports ground in <code>hTemp14</code>, it becomes a Spiny on the spot: type $30, X speed $f8 or $08 toward the player, <code>wObjectProps2</code> = $3c, <code>wObjectProps3</code> = $2c, <code>wObjectScoreClass</code> = $11.
+
+== Spiny ==
+* Object type '''$30''', update <code>UpdateSpiny</code> (<code>08:509e</code>), state machine <code>RunSpinyState</code> (<code>08:5124</code>). Property bytes $06, $16, $3c, $2c, $11.
+* Gravity adds 4/16 per frame up to $30 (3 pixels per frame). The walking frame changes every 8 frames.
+* Sub-state 0 turns it on <code>TurnAroundOnObjectBump</code> and at walls (point 8 pixels down at the leading edge). On landing (<code>wObjectOnGround</code> = 1) its speed is set to ±$08 toward the player and then negated when <code>hFrameCounter</code> & 3 is 0.
+* Contact: with a Starman, object state 3 and <code>KickObject</code> (200 points, <code>KickScoreIndexes</code> class 1) and bit 2 of <code>wAlbumUnlocked3</code> (<code>C42B</code>). Without one, every touch calls <code>HurtPlayer</code> on odd frames and turns it toward the player. There is no stomp.
+* Fireball or sliding shell: <code>wObjectProps3</code> $2c puts it in sub-state 2. <code>UpdateSpiny</code> turns that into Y speed $cc, <code>wObjectDefeated</code> = 1 and sub-state 1 (which does nothing), so it falls out of the level. A fireball gives 200 (class 1, byte 3).
+* Block bump: <code>wObjectProps2</code> $3c makes <code>BumpObjectOnBlock</code> (<code>02:45df</code>) give it Y speed $cc and a sideways speed and put it in sub-state 3 instead of defeating it. <code>RunSpinyState</code> sets sub-state 3 straight back to 0, so the Spiny keeps walking after it lands. <code>AwardObjectBasePoints</code> still gives 100 (class 1, byte 0), and no sound is played for type $30.
+* <code>CheckBumpSkipsObject</code> (<code>02:4686</code>) ignores a Spiny whose Y speed is negative.
+* <code>SetEnemyDefeatFlag</code> maps $30 to bit 2 of <code>wAlbumUnlocked3</code>, so a shell kill also counts for the [[Album]].
+
+[[Category:Super Mario Bros. Deluxe technical]]

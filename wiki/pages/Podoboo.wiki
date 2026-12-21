@@ -1,0 +1,21 @@
+The '''Podoboo''' is a fireball that leaps out of the lava in [[Bowser]]'s castles in ''[[Super Mario Bros. Deluxe]]''.
+
+== Behaviour ==
+* It shoots straight up out of the lava, slows down, and falls back in, turning upside down on the way down.
+* After it drops below the screen it waits a random time of up to about four seconds, then leaps again.
+* Each leap reaches a different height, between about five and eight blocks.
+
+== Defeating it ==
+* A Podoboo cannot be defeated. It cannot be stomped, fireballs burst against it, and it gives no points.
+* Even a [[Starman]] does not protect against it: touching a Podoboo always hurts the player.
+
+== Where it appears ==
+* '''[[Original 1985]]''': the castles of worlds 2 to 7 and the last part of 8-4.
+* '''[[Second quest]]''': also [[World 1-4]].
+* '''[[For Super Players]]''': the castles from 2-4 onward.
+
+== See also ==
+* [[Podoboo/Technical]]
+* [[Fire Bar]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

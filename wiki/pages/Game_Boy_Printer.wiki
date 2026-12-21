@@ -1,0 +1,19 @@
+''[[Super Mario Bros. Deluxe]]'' supports the '''Game Boy Printer''', the small thermal printer sold for the Game Boy, connected through the link cable. Many screens of the game can be printed as stickers.
+
+== What can be printed ==
+* '''[[Album]]''': every picture that has been earned, either on its own or as a card with its caption and a frame, and the extra message page once all the pictures have been collected.
+* '''[[Rankings]]''': the top-ten table and the Challenge records page.
+* '''[[Calendar]]''': the memo page of a marked date, with its stamp and note.
+* '''[[Fortune Teller]]''': the card that has just been drawn.
+* '''[[Mystery Room]]''': the designs of every unlocked item, including banners and multi-page designs.
+
+== Printing ==
+* On these screens A opens a small pop-up window at the bottom of the screen. Its right-hand choice prints; the left-hand choice depends on the screen (for example editing a message, or trading the rankings).
+* Captions and messages are written on an on-screen keyboard with Latin letters, symbols and two sets of Japanese kana.
+* Longer prints, such as banners, are printed page by page; pressing B during the print cancels the pages still to come.
+* If the print fails, an error notice shows the cause: low printer batteries, no printer connected, a paper jam, or another fault.
+
+== See also ==
+* [[Game Boy Printer/Technical]]
+
+[[Category:Super Mario Bros. Deluxe]]

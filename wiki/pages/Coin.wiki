@@ -1,0 +1,21 @@
+'''Coins''' are the most common collectable in ''[[Super Mario Bros. Deluxe]]''. They float in the open, sit inside blocks, and fill the bonus rooms and cloud areas.
+
+== Getting coins ==
+* '''Free coins''' are taken by touching them. A coin resting on top of a block is also taken if the block is bumped from below.
+* '''Coin blocks.''' Hitting a [[Question Block|? block]] or a hidden block that holds a coin sends a spinning coin up out of it; the coin counts at once.
+* '''Multi-coin blocks''' are [[Brick Block|bricks]] that give a coin each time they are hit, for a limited time.
+
+== Points and lives ==
+* Every coin is worth 200 points.
+* Collecting 100 coins gives an extra life (see [[Lives and continues]]), and the counter goes back to 0.
+
+== In other modes ==
+* In [[Challenge mode]] the counter still rolls over at 100, but no life is given; only the 1-up sound plays. The coins of the cloud bonus areas count towards a 10,000-point bonus: see [[Scoring]].
+* In the [[VS Game]] and [[You vs. Boo]] the counter stops at 99 and never gives a life, and block coins give no points. A power-up that cannot make the player any stronger gives 5 coins there, paid out one at a time.
+
+== See also ==
+* [[Coin/Technical]]
+* [[Red coin]]
+* [[Brick Block]]
+
+[[Category:Super Mario Bros. Deluxe items]]

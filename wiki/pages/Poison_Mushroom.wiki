@@ -1,0 +1,21 @@
+The '''Poison Mushroom''' is a harmful item found only in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]''. It looks like a mushroom, but touching it hurts the player.
+
+== Behaviour ==
+* It comes out of [[Question Block|? blocks]], [[Brick Block|bricks]] and hidden blocks. Like a [[Super Mushroom]] it rises out of the block, then slides to the right at one pixel per frame, falling off ledges and turning at walls.
+* Touching it has the same effect as touching an enemy: a big or fire player shrinks to small, and a small player loses a life.
+* A player with a [[Starman]] can touch it safely; it simply disappears.
+* It gives no points.
+
+== Where it is found ==
+In the For Super Players levels:
+* ? blocks: 1-1 (two), 2-1, 3-1, 4-1, 4-2, 5-2, 6-1 and 8-1.
+* Bricks: 5-2 (two), 8-2 (five) and 8-3 (three).
+* Hidden blocks: 8-1 and 8-4.
+* More are in some of the bonus rooms and other side areas, and in the unreachable worlds A to D (see [[Unused content]]).
+None appear in the Original 1985 game or in [[Challenge mode]].
+
+== See also ==
+* [[Poison Mushroom/Technical]]
+* [[Super Mushroom]]
+
+[[Category:Super Mario Bros. Deluxe items]]

@@ -1,0 +1,16 @@
+'''Air bubbles''' rise from [[Mario]] or [[Luigi]] while he is underwater in ''[[Super Mario Bros. Deluxe]]''. They are purely for show: they cannot be touched, collected or used, and they do not affect anything around them.
+
+== Behaviour ==
+* A new bubble appears at the player's head a little over once a second while he is in an underwater level (every 72 frames), whether he is swimming upward or sinking.
+* It floats straight up at three quarters of a pixel per frame, wobbling slightly as it goes, and disappears when it reaches the surface of the water near the top of the screen.
+* No more than three bubbles can be on screen at once. None appear when the player is already up at the surface.
+* Outside the VS Game, bubbles stop in place while the action is frozen, for example while the player grows or shrinks.
+
+== Game modes ==
+The bubbles behave the same in every mode. In the [[VS Game]] each player can have only one bubble at a time.
+
+== See also ==
+* [[Air bubble/Technical]]
+* [[Mario]]
+
+[[Category:Super Mario Bros. Deluxe objects]]

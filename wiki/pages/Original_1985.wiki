@@ -1,0 +1,34 @@
+'''Original 1985''' is the main mode of ''[[Super Mario Bros. Deluxe]]'': the 32 levels of ''Super Mario Bros.'', from 1-1 to 8-4, with saving, a world map between levels, and a choice of [[Mario]] or [[Luigi]]. It is the first entry of the main menu, and progress in it opens most of the rest of the game.
+
+== Files ==
+* There are three save files. Choosing an empty one starts a new game at 1-1; choosing a used one resumes at the level where it was last saved.
+* Pressing Start on the file screen opens a dialog for copying or erasing a file. Holding Select and pressing A in that dialog asks instead whether to erase ''all'' the game's data; answering yes clears every save file and record and restarts the game.
+* Once a file's game has been beaten, choosing that file lets the player pick any level of the first quest to start from, and levels of the [[Second quest|second quest]] up to the furthest one reached there. When both quests have been beaten, every level of both is open. A star by the file's label shows that it is in the second quest.
+
+== Lives and continues ==
+* A new game starts with five lives, or ten after the best result of the [[Fortune Teller]] has been drawn since the game was switched on.
+* Every 100 coins gives a life. Lives are capped at 127.
+* After a game over the player may enter the [[Rankings]] if the score is in the top ten. The game then offers to continue: continuing restarts at the current level with a fresh set of lives and no points or coins. Declining leads to a question about saving before returning to the main menu.
+
+== World map and pause ==
+* Between levels a map of the current world shows the player's marker walking to the next level. Pressing Select on the map swaps between Mario and Luigi; the two play the same and differ only in colours and some lines of text.
+* The pause menu offers to go on playing, to save, or to quit to the main menu. Saving stores the level being played and the lives; points, coins and power-ups are not kept, so a saved game always resumes with a small Mario and 0 points.
+
+== Unlocking other modes ==
+When a game ends, by a game over or by beating 8-4, the final score unlocks other modes for good:
+* 100,000 points or more opens ''[[You vs. Boo]]''.
+* 300,000 points or more opens ''[[For Super Players]]''.
+Because loading a file resets the score, the points must be scored in one sitting.
+
+Clearing levels here also opens them in [[Challenge mode]]; clearing each world's castle opens an item in the [[Mystery Room]]; and beating the game and the second quest earn pictures in the [[Album]].
+
+== Differences from the original game ==
+* The game is saved on the cartridge and can be resumed by level.
+* Beating 8-4 saves the file at 1-1 of the second quest; after the ending and the ranking the game returns to its opening, and loading the file goes on with the second quest.
+* The world map, the choice of Luigi, and an ending picture with an award are added (see [[Ending and credits]]).
+
+== See also ==
+* [[Original 1985/Technical]]
+* [[Second quest]]
+
+[[Category:Super Mario Bros. Deluxe modes]]

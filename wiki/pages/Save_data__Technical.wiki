@@ -1,0 +1,73 @@
+Technical details for the [[Save data]].
+
+The cartridge has 8 KiB of battery-backed SRAM at <code>A000</code>–<code>BFFF</code>. The game enables it by writing $0A to <code>0000</code> before each access and disables it again by writing $FF. Every block is checked with a valid byte ($01) and a 16-bit sum of its bytes.
+
+== Layout ==
+{| class="wikitable"
+! Address !! Size !! Contents
+|-
+| <code>A100</code> || 4 × $40 || Save files: <code>wSaveFile</code> 0–2 for [[Original 1985]] (<code>A100</code>, <code>A140</code>, <code>A180</code>), 3 for [[For Super Players]] (<code>A1C0</code>)
+|-
+| <code>A200</code> || $AD || [[Rankings]]: names $78 bytes, scores at <code>A278</code>, levels at <code>A296</code>, quest flags at <code>A2A0</code>, valid <code>A2AA</code>, checksum <code>A2AB</code>
+|-
+| <code>A2AD</code> || $C3 || [[Challenge mode]]: best scores 32 × 3, red coins <code>A30D</code>, eggs <code>A32D</code>, score goals <code>A34D</code>, valid <code>A36D</code>, checksum <code>A36E</code>
+|-
+| <code>A370</code> || $52 || Shared block: open Challenge levels (4), Challenge total (3, at <code>A374</code>), <code>sUnlockedModes</code> <code>A37B</code>, [[Album]] unlocked (4, <code>A37C</code>) and viewed (4, <code>A380</code>), [[Calendar]] entries $38 at <code>A384</code>, valid <code>A3BE</code>, custom opening <code>A3BF</code>, checksum over $50 bytes at <code>A3C0</code>
+|-
+| <code>A3C2</code> || $30 || Link-error dump, written on the first [[VS Game]] link error (starts "ERR", ends "END")
+|-
+| <code>A3F2</code> || $33 || [[You vs. Boo]]: record goal X (8 words), record times (8 words, <code>A402</code>), Boo levels (16 bytes, <code>A412</code>), valid <code>A422</code>, checksum <code>A423</code>
+|-
+| <code>A425</code> || 44 × $6C || Message slots: 0–22 Album pictures, 23–29 by Album page (<code>ADD9</code>; the [[Mystery Room]] uses 26–29), 30–43 calendar notes (<code>B0CD</code>)
+|-
+| <code>B6B5</code> || 1 || Message slots initialised
+|-
+| <code>B6B7</code> || 14 || Calendar stamps
+|-
+| <code>B6C5</code> || 5 || Signature
+|}
+
+=== Save file ===
+{| class="wikitable"
+! Offset !! Contents
+|-
+| +$00 || <code>wLevel</code> (also used as the area)
+|-
+| +$01 || <code>wSecondQuest</code>
+|-
+| +$02 || score, 3 bytes (written, not loaded back in the USA/Europe versions)
+|-
+| +$05 || coins (written, not loaded back)
+|-
+| +$06 || lives
+|-
+| +$07 || <code>wFileQuestsBeaten</code>: bit 0 game beaten, bit 1 second quest beaten
+|-
+| +$08 || <code>wFileSecondQuestBest</code>
+|-
+| +$09–$10 || furthest screen, carried enemy spawners, size and fire (written, not loaded back)
+|-
+| +$11 || <code>wClearedLevels</code>, 4 bytes
+|-
+| +$15 || <code>wFileHighScore</code>, 3 bytes (shown for For Super Players)
+|-
+| +$18 || valid
+|-
+| +$19 || checksum of +$00–$18 (<code>CheckSaveFile</code>, <code>00:0FF6</code>)
+|}
+
+== Routines ==
+* Files: <code>LoadSaveFile</code> (<code>07:5485</code>), <code>WriteSaveFileProgress</code> (<code>07:5588</code>, far wrapper <code>SaveFileProgress</code> <code>07:5584</code>), <code>SaveFileHighScore</code> (<code>07:5669</code>).
+* Shared block: <code>LoadGlobalSaveData</code> (<code>07:56D9</code>, which fills in defaults when <code>CheckGlobalSaveChecksum</code> fails) and <code>SaveGlobalSaveData</code> (<code>07:57EF</code>); both also handle the calendar stamps at <code>B6B7</code>.
+* Rankings: <code>LoadRankingTable</code> (<code>07:588C</code>), <code>SaveRankingTable</code> (<code>07:59EA</code>), <code>ResetRankingTable</code> (<code>07:5997</code>).
+* Challenge: <code>LoadLevelChallengeRecord</code> (<code>07:5B10</code>), <code>SaveLevelChallengeRecord</code> (<code>07:5BB7</code>).
+* You vs. Boo: <code>LoadBooCourseRecords</code> (<code>07:5C36</code>), <code>SaveBooCourseRecord</code> (<code>07:5D06</code>), <code>ResetBooCourseRecord</code> (<code>07:5CCE</code>), <code>WriteBooRecordsToSRAM</code> (<code>07:5D36</code>).
+* Calendar notes: <code>LoadCalendarMemo</code> (<code>07:5E6D</code>), <code>StoreCalendarMemo</code> (<code>07:5EB7</code>).
+
+== Start-up checks and erasing ==
+* <code>InitGameOnReset</code> (<code>0B:6074</code>) compares the five bytes at <code>B6C5</code> with "XAHYE". If they differ it writes the signature and clears <code>B6B5</code>. It then calls <code>InitSRAMDefaultTable</code> (<code>0B:7580</code>), which copies the 44 default messages of <code>SRAMDefaultTable</code> (<code>0B:62F0</code>, $1290 bytes) into the slots unless <code>B6B5</code> is already 1, and <code>ClearInvalidSaveData</code> (<code>07:53BB</code>), which zeroes each save file or block whose checksum fails.
+* Erasing one file clears its valid byte (<code>+$18</code>).
+* Erasing everything (file screen, Select + A in the copy/erase dialog) calls <code>EraseAllSaveData</code> (<code>07:539C</code>), which zeroes <code>A100</code>–<code>A424</code>, and <code>ResetSRAMDefaultTable</code> (<code>0B:75A6</code>), which clears <code>B6B5</code> and <code>sAlbumUnlocked</code> and reloads the default messages; the game then resets itself.
+* The title screen holds an unreachable routine, <code>DebugEraseSaveData</code> (<code>09:4624</code>, Up + B), which would invalidate the rankings and reset the messages.
+
+[[Category:Super Mario Bros. Deluxe technical]]

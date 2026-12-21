@@ -1,0 +1,18 @@
+The '''Yoshi Egg''' is a hidden item of [[Challenge mode]] in ''[[Super Mario Bros. Deluxe]]''. Every one of the 32 levels hides one, and finding it is one of the level's three Challenge goals, along with the five [[Red coin|red coins]] and the score target.
+
+== Behaviour ==
+* The egg is inside a block. In most levels the block is invisible (a hidden block that must be found by jumping into empty space); in 2-1, 3-1 and 6-2 it is a [[Brick Block|brick]] instead. In 8-4 it is in the underwater part of the castle.
+* Hitting the block makes the egg rise out and sit on top of it until the player touches it.
+* Taking it plays a jingle and gives 2000 points. An egg icon appears on the status bar and under the pause window.
+* Like the red coins, it must be found again on every run of the level.
+* When a level with the egg found is finished, the results screen shows the egg, and pressing A then leads to a separate Yoshi screen.
+* Finding an egg also opens one of the [[Toy Box]] features.
+
+Yoshi Eggs do not appear outside Challenge mode.
+
+== See also ==
+* [[Yoshi Egg/Technical]]
+* [[Challenge mode]]
+* [[Red coin]]
+
+[[Category:Super Mario Bros. Deluxe items]]

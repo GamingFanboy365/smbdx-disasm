@@ -1,0 +1,15 @@
+Technical details for the [[Question Block]].
+
+== Metatiles ==
+* '''$01''' coin (contents index 0), '''$26''' power-up by size (1), '''$76''' Poison Mushroom (14, For Super Players data only), '''$77''' red coin (9, Challenge overlays only). The index is the metatile's position in <code>BumpableBlockMetatiles</code> (<code>02:4407</code>); <code>BlockItemKinds</code> (<code>02:48a3</code>) gives the item.
+* In <code>BlockContactClasses</code> (<code>03:6d16</code>) $01, $26, $76 and $77 are class 2 (bumpable, solid). The used block is metatile '''$02'''.
+
+== Hitting it ==
+* The head-bump code in bank 3 runs while the player is rising and a test point above his head finds a bumpable block. It sets the player's Y speed to $18 (falling at 1.5 px/frame; after the block is spawned a small player's Y speed is set to $02 instead), starts a rumble, plays sound $43 and calls <code>SpawnBumpedBlock</code> (<code>02:442b</code>).
+* <code>SpawnBumpedBlock</code>: object type '''$01''' at the block, Y speed $e0 (−2 px/frame), contents in <code>wObjectSubState</code>. Contents 0 and 8 (coins) are paid at once with <code>SpawnBlockCoin</code> (<code>02:4797</code>) and <code>CollectCoin</code> (<code>00:2d66</code>).
+* <code>UpdateBumpedBlock</code> (<code>02:44f5</code>): <code>BumpObjectOnBlock</code> (<code>02:45df</code>) knocks any object touching it (Y speed $cc, X speed ±$10 away from the block from <code>BumpKnockXSpeeds</code>), marks it defeated unless its <code>ObjectProperties3</code> bit 3 gives it its own state, plays sound $45 and awards <code>AwardObjectBasePoints</code> (the stomp value). Bumping a Goomba or a Hammer Bro this way sets an [[Album]] bit (<code>wAlbumUnlocked2</code> bit 1, <code>wAlbumUnlocked3</code> bit 5).
+* When <code>MoveBumpedBlock</code> (<code>02:4775</code>) has brought it back down, <code>ReleaseBlockContents</code> (<code>02:470c</code>) runs and the used metatile is written back.
+* <code>CollectItemAboveBumpedBlock</code> (<code>03:6c06</code>) takes a coin ($27) or red coin ($56) sitting on the block.
+* Items on top (type $0c walkers) touching the bumped block get Y speed $cc and X speed ±$10; see [[Super Mushroom/Technical]].
+
+[[Category:Super Mario Bros. Deluxe technical]]

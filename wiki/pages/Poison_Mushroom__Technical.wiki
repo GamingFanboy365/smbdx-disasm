@@ -1,0 +1,10 @@
+Technical details for the [[Poison Mushroom]].
+
+* Object type '''$0c''', item kind 5. Blocks (<code>BumpableBlockMetatiles</code>, <code>02:4407</code>): ? block '''$76''' (contents 14), hidden block '''$75''' (contents 16) and brick '''$96''' (contents 17); <code>BlockItemKinds</code> (<code>02:48a3</code>) maps all three to kind 5. All three are only in the For Super Players level data.
+* In <code>BlockContactClasses</code> (<code>03:6d16</code>), $76 and $96 are bumpable blocks (class 2) and $75 is a hidden block (class 7).
+* Movement is the mushroom walk (state 1 of <code>RunBlockItemState</code>, <code>02:4a69</code>), X speed $10 (1 px/frame right); see [[Super Mushroom/Technical]].
+* <code>GiveItemEffect</code> (<code>02:4ce2</code>), kind 5: if the star timer (<code>wStarTimer</code>) is running it does nothing; otherwise it calls <code>HurtPlayer</code> (<code>0b:4074</code>). No points.
+* Releasing it does not delete power-ups already out (<code>ReleaseBlockContents</code>, <code>02:470c</code>, only clears them for contents 1, 3 and 4).
+* Main-area census: $76 in 1-1 (×2), 2-1, 3-1, 4-1, 4-2, 5-2, 6-1, 8-1, A-1 (×2), B-1, C-1 (×2), D-1 (×2); $96 in 5-2 (×2), 8-2 (×5), 8-3 (×3); $75 in 8-1 and 8-4. Sub-areas: $75 in $34, $3a, $40, $53, $5f; $76 in $53, $58, $5c.
+
+[[Category:Super Mario Bros. Deluxe technical]]

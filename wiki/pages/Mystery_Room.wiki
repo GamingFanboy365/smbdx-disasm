@@ -1,0 +1,20 @@
+The '''Mystery Room''' is one of the four items of the [[Toy Box]] in ''[[Super Mario Bros. Deluxe]]''. It holds eight items, mostly designs meant for the [[Game Boy Printer]], that are earned by clearing the castles of ''[[Original 1985]]''.
+
+== Unlocking ==
+* The room itself opens in the Toy Box once the castle of any world (x-4) has been cleared in ''Original 1985'', in either quest.
+* Each of the eight items is tied to one world: clearing the castle of world 1 opens the first item, world 2 the second, and so on up to world 8. Locked items are not shown and cannot be selected.
+
+== Items ==
+Each item offers a set of designs, from four to fifteen, which are flipped through with Left and Right. Select jumps from item to item. Most designs can be printed, and many carry a short message that the player can rewrite with an on-screen keyboard before printing. Among the designs are:
+* a '''banner''' (the first item), which prints the player's message in large letters across as many printer pages as the message needs, with a choice of five end pieces;
+* cards with a speech bubble, character portraits, greeting cards and fill-in forms;
+* the '''custom opening''' (the eighth item, from the world 8 castle): the chosen picture and message replace the opening screen shown when the game is switched on.
+
+== Melodies ==
+Once the castle of world 6 or world 8 has been cleared, pressing Start on an item's screen plays the item's message as a tune. The message is read one character at a time: note letters play notes, a mark above a letter raises or lowers it, and three special characters set the length of the notes that follow. The tune stops at the first character that is none of these, or when any key is pressed. Some of the greeting-card designs come with a melody already written in this way.
+
+== See also ==
+* [[Mystery Room/Technical]]
+* [[Toy Box]]
+
+[[Category:Super Mario Bros. Deluxe]]

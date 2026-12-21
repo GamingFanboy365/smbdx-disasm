@@ -1,0 +1,76 @@
+'''Scoring''' in ''[[Super Mario Bros. Deluxe]]'' follows the original game: points for defeating enemies, collecting items, breaking bricks, grabbing the [[Flagpole]] and finishing with time to spare. The score stops at 9,999,990, and every amount is a multiple of 10.
+
+== Enemies ==
+How many points an enemy gives depends on how it is beaten.
+{| class="wikitable"
+! Enemy !! First stomp !! Fireball !! Starman or shell
+|-
+| [[Goomba]] || 100 || 100 || 100
+|-
+| [[Koopa Troopa]] || 100 || 200 || 200
+|-
+| [[Buzzy Beetle]] || 100 || – || 200
+|-
+| [[Spiny]] || – || 200 || 200
+|-
+| [[Koopa Paratroopa]] || 400 || 200 || 200
+|-
+| [[Hammer Bro]] || 1000 || 1000 || 1000
+|-
+| [[Lakitu]] || 800 || 200 || 200
+|-
+| [[Cheep Cheep]] || 200 (flying ones) || 200 || 200
+|-
+| [[Bullet Bill]] || 200 || – || 200
+|-
+| [[Blooper]] || 1000 (only out of water) || 200 || 200
+|-
+| [[Piranha Plant]] || – || 200 || 200
+|}
+A dash means the enemy cannot be beaten that way, or gives nothing for it. Hitting a block from below while an enemy stands on it also knocks the enemy out for points. [[Bowser]] gives 5000 when beaten with fireballs and nothing when dropped with the axe.
+
+=== Stomp chains ===
+Stomping several Goombas, Koopa Troopas, Buzzy Beetles, Paratroopas or Lakitus without touching the ground raises the value of each stomp. The first gives the enemy's own value; after that each stomp is worth the next step in the series 200, 400, 500, 800, 1000, 2000, 4000, 5000 and 8000, and the chain then stays at 8000. Stomps never give a 1-up. Landing on the ground starts the chain again, and so does stomping a Paratroopa (which turns it into an ordinary Koopa Troopa): it is scored from the chain, and the chain then starts over. When two enemies are stomped in the same frame, the second is scored one step higher. The other enemies that can be stomped always give their fixed value and do not move the chain.
+
+Kicking a shell while in the air is scored two steps further along the same chain, so a long chain can end in a 1-up (in Challenge mode that 1-up gives nothing).
+
+=== Shells ===
+A kicked shell that knocks out one enemy after another scores more for each: normally 500, 800, 1000, 2000, 4000, 5000, 8000, and then a 1-up for each further enemy. In [[Challenge mode]], where no lives can be gained, the shell gives 10,000 points instead of each 1-up.
+
+== Items and blocks ==
+{| class="wikitable"
+! Source !! Points
+|-
+| [[Coin]] (in the open or from a block) || 200
+|-
+| [[Red coin]] (Challenge) || 200
+|-
+| [[Super Mushroom]], [[Fire Flower]], [[Starman]] || 1000
+|-
+| [[1-up Mushroom]] in Challenge mode || 2000
+|-
+| [[Yoshi Egg]] (Challenge) || 2000
+|-
+| Breaking a [[Brick Block|brick]] || 50
+|-
+| Riding a [[Lift|balance lift]] until its rope snaps || 1000
+|}
+In the [[VS Game]] and [[You vs. Boo]], power-ups and block coins give no points.
+
+== End of a level ==
+* '''Flagpole''': 5000, 2000, 800, 400 or 100 points by the height of the grab (see [[Flagpole]]).
+* '''Time bonus''': 50 points for each unit of time left, counted at the flagpole. At the end of a [[Castle|castle]] it is only counted in Challenge mode.
+* '''Fireworks''': 500 points each when the last digit of the time is 1, 3 or 6 at the flagpole.
+
+== Challenge mode ==
+* Each level has a score target, one of its three Challenge goals; the targets range from 12,000 (6-4) to 85,000 (3-2).
+* '''Cloud bonus''': in the four cloud areas reached by a [[Vine|vine]], collecting every coin and then dropping out of the bottom of the area at its end gives a 10,000-point bonus, counted up on screen.
+
+== Extra lives ==
+A 1-up comes from a [[1-up Mushroom]], from 100 [[Coin|coins]], or from a long shell or mid-air kick chain. See [[Lives and continues]].
+
+== See also ==
+* [[Scoring/Technical]]
+* [[Time limit]]
+
+[[Category:Super Mario Bros. Deluxe]]

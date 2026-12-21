@@ -1,0 +1,28 @@
+Technical details for the [[Castle]].
+
+== Castle areas ==
+* An area is a castle when the low nibble of its header byte 2 (<code>hAreaFlags</code>, <code>FFC2</code>) is '''4'''. In the original game these are areas $03, $07, $0b, $0f, $13, $17, $1b and $1f (1-4 to 8-4), the 8-4 sub-areas $36, $37 and $39, and the race courses $3d and $41; in the Lost Levels the x-4 areas and most of their sub-areas (the 8-4 sub-area $51 is underwater).
+* The axe (metatile $54) is in the x-4 areas themselves, except in 8-4: original 8-4 has it in sub-area $39, the last room, and the Lost Levels 8-4 in a sub-area as well. See [[Bridge and axe/Technical]].
+
+== What the castle type changes ==
+* <code>LoadAreaTypeTiles</code> (<code>00:036b</code>) loads the same three tiles at $8800 as in underground areas (type 1).
+* <code>PlayAreaTypeMusic</code> (<code>04:4a27</code>) plays music $68 from <code>AreaTypeMusic</code>.
+* <code>UpdateBumpedBlock</code> (<code>02:44f5</code>) leaves metatile $8c instead of $02 behind bricks with contents and hidden blocks (also in type 1).
+* <code>CheckCastleCameraLimit</code> (<code>03:60ed</code>) keeps the camera out of the last screens until <code>wCastleCameraFree</code> (<code>C264</code>) is set after the axe (except in 8-4).
+* The start height does not come from the type: <code>PlacePlayerAtAreaStart</code> (<code>03:7178</code>) puts the player at X $20, Y $70 in any area below $20 whose number ends in 3 (the x-4 levels), outside the [[VS Game]].
+
+== Maze checks ==
+* The looping castles use object type '''$37''' (<code>InitMazeCheck</code>, <code>08:5ef2</code>; update <code>UpdateMazeCheck</code> / <code>RunMazeCheck</code>, <code>08:5fac</code> / <code>08:5fb0</code>). It is placed in original 4-4, 7-4, 8-4 and the 8-4 sub-areas $36 and $37, and in Lost Levels 3-4, 6-4, 8-4 and sub-area $53; the same type also appears in Lost Levels 5-3 and 7-2.
+* <code>InitMazeCheck</code> looks the object up by area and screen in <code>MazeCheckAreas</code> (<code>08:5e89</code>, 15 entries, area numbers with $40 added for the Lost Levels) and <code>Data_08_5e98</code>; an object not in the table deletes itself. Every entry except the last first copies one screen of the WRAM 6 block map over another (<code>CopyMazeBlockScreen</code>, <code>08:5f3e</code>). The starting sub-state comes from <code>Data_08_5ea7</code>.
+* '''Sub-state 0''' (original 4-4 and 8-4, Lost Levels 5-3, 7-2, 8-4 and sub-area $53): when the camera reaches the check point (<code>Data_08_5f8e</code>), the player's Y is compared with a window $24 pixels tall starting at the value in <code>Data_08_5f70</code>. Inside it, sound $2f (the chime) plays and the object deletes itself.
+* '''Sub-state 1''' (original 7-4) and '''sub-state 2''' (Lost Levels 3-4 and 6-4): the object checks the height each time the player passes one of several X positions (<code>Data_08_6127</code> and <code>Data_08_611f</code>, three points; <code>Data_08_61e2</code> and <code>Data_08_61da</code>, two points). Each one passed in the window plays the chime; after the last the object deletes itself. A miss plays sound $30 at once and sets <code>wObjectVarA</code>, and the loop then happens when the camera reaches the check point.
+* The loop (<code>08:601d</code>): sound $30 in original 4-4, Lost Levels 8-4 and sub-area $53; <code>PatchMazeBlockMap</code> (<code>08:60bc</code>) writes fixed blocks for some entries; then the player, the camera (<code>hCameraXHi</code>, <code>wCameraMaxXHi</code>) and every object are moved back by the same number of screens, to the screen given in <code>Data_08_5f7f</code>. The enemy spawn column (<code>wEnemySpawnColumn</code>) is reset to match, so the stretch repeats with its enemies. Objects of types $32 and $5f are deleted in the move.
+
+== Captives and the end room ==
+* The captive is object type $1c (<code>InitCaptive</code>, <code>06:44c6</code>); see [[Mushroom Retainer/Technical]] and [[Princess Toadstool/Technical]].
+* In [[Challenge mode]] the overlay of each castle adds special objects 14 (castle pillar) and 15 (castle door) in the end room, and the walk after the bridge stops further right (the second half of <code>Data_03_4fe8</code>).
+
+== Small castles ==
+* The small castle behind a flagpole is part of the level map. When the player walks in, <code>SpawnCastleFlag</code> (<code>06:499f</code>) spawns object type $0a, which rises behind the castle (<code>UpdateCastleFlag</code>, <code>06:49e0</code>; <code>RaiseCastleFlag</code>, <code>06:49ea</code>). See [[Flagpole/Technical]].
+
+[[Category:Super Mario Bros. Deluxe technical]]

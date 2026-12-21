@@ -1,0 +1,29 @@
+The '''Fortune Teller''' is one of the four items of the [[Toy Box]] in ''[[Super Mario Bros. Deluxe]]''. The player picks one card from a spread, the cards are shuffled, and a card with a fortune is turned over.
+
+== Results ==
+There are five grades of fortune, from very lucky to unlucky, each with its own picture, colours and sound. Each grade has twelve different fortune texts, and one of them is chosen at random along with the grade. The chances of each grade are:
+{| class="wikitable"
+! Grade !! Chance
+|-
+| Best || 1 in 8
+|-
+| Second || 1 in 4
+|-
+| Third || 1 in 4
+|-
+| Fourth || 1 in 4
+|-
+| Worst || 1 in 8
+|}
+
+== Extra lives ==
+The first time the best grade is drawn after the game is switched on, an extra animation is shown and a bonus is granted: new games and continues of ''[[Original 1985]]'' and ''[[For Super Players]]'' start with ten lives instead of five. The bonus is not saved and is lost when the game is switched off or reset.
+
+== Printing ==
+After a card has been turned over, the fortune can be printed on the [[Game Boy Printer]].
+
+== See also ==
+* [[Fortune Teller/Technical]]
+* [[Toy Box]]
+
+[[Category:Super Mario Bros. Deluxe]]

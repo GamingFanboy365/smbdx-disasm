@@ -1,0 +1,23 @@
+Technical details for the [[Mystery Room]].
+
+== Access ==
+* The [[Toy Box]] enables the room when <code>wChallengeOpenLevels4</code> (<code>C191</code>) is non-zero. That byte is the level-4 row of the [[Challenge mode]] open-level list: <code>MarkLevelCleared</code> (<code>03:4D36</code>) sets bit ''n'' when the castle of world ''n'' + 1 is cleared in [[Original 1985]], either quest. Clearing castles in [[For Super Players]] does not set it.
+* Choosing the room switches to game state '''$41''' (<code>MysteryRoom</code>, <code>15:635D</code>); music $7F.
+
+== Item selection ==
+* <code>MysteryRoomInit</code> (<code>15:63EA</code>, sub-state 0) reloads the shared save block and starts on the lowest unlocked item. <code>MysteryRoomDrawUnlockedItems</code> (<code>15:6646</code>) draws an icon for each set bit.
+* Item ''n'' (<code>wMysteryRoomItem</code>, <code>C500</code>) is unlocked when <code>wChallengeOpenLevels4</code> AND the mask table at <code>15:67E5</code> ($01, $02, $04 … $80) is non-zero.
+* <code>MysteryRoomSelectItem</code> (<code>15:6855</code>, sub-state 2): B returns to the Toy Box (state $2D), A opens the item, the D-pad moves through neighbour tables, and Select steps through <code>MysteryRoomItemOrder</code> (<code>15:66DD</code>: 0, 5, 7, 3, 4, 6, 1, 2), skipping locked items.
+
+== Item screens ==
+* <code>MysteryRoomLoadItemScreen</code> (<code>15:6AEC</code>, sub-state 3) loads the print tiles, preview tiles, tilemaps and palettes for <code>wMysteryRoomItem</code> and design <code>wMysteryRoomDesign</code> (<code>C4DF</code>); the data is spread over banks $1E, $22 and $33–$3F (see <code>docs/data.md</code>).
+* <code>MysteryRoomItemScreen</code> (<code>15:7483</code>, sub-state 4) calls <code>PlayMessageAsMelody</code>, then B saves the shared block and goes back to the item list. <code>MysteryRoomItemInput</code> (<code>15:74C4</code>) jumps by item: Left and Right step the design through per-item limit tables, and A opens the pop-up (state $2E, <code>wPopupContext</code> 5) with the print and message choices.
+* Designs per item in the USA/Europe versions: item 0, 5; item 1, 5; item 2, 13; item 3, 10; item 4, 8; item 5, 4; item 6, 15; item 7, 4.
+* Item 0, the banner: <code>BuildBannerTilemap</code> (<code>15:6E9A</code>), <code>BannerMeasureMessage</code> (<code>15:6FF9</code>, page count from the message length into <code>wPrintPageCount</code>), <code>BannerDrawDesign</code> (<code>15:7078</code>) and <code>BannerRenderPrintPage</code> (<code>15:76F9</code>). The letters are built from a large font: tile numbers in bank $3E and attributes in bank $33, 64 bytes per character.
+* Items 1 and 5 can have more than one page (<code>LoadItem1FirstPage</code>, <code>15:7191</code>; <code>LoadItem5FirstPage</code>, <code>15:72D0</code>).
+* Item 7, the opening: changing the design writes <code>wMysteryRoomDesign</code> + 1 into <code>wCustomOpening</code> (<code>C4FB</code>, saved at <code>sCustomOpening</code>, <code>A3BF</code>). <code>LoadOpeningLogo</code> (<code>09:4000</code>) shows the custom screen (<code>LoadCustomOpeningScreen</code>, <code>15:7B13</code>; palettes <code>CustomOpeningPalettes</code>, <code>15:6A04</code>) instead of the normal one when bit 7 of <code>wChallengeOpenLevels4</code> is set and <code>wCustomOpening</code> is non-zero.
+
+== Melody ==
+<code>PlayMessageAsMelody</code> (<code>15:7A3B</code>) returns at once unless <code>wChallengeOpenLevels4</code> AND $A0 is non-zero (world 6 or world 8 castle). Start sets <code>wMelodyPlaying</code>. The message buffer <code>wMessageText</code> holds two bytes per character, and the routine steps through it with <code>wMelodyCharIndex</code>, up to $36 characters. One of the three characters at <code>15:7A19</code> sets <code>wMelodyNoteLength</code> from the table after it (a message must start with one); a character found among the eight <code>MelodyNoteChars</code> (<code>15:7A1F</code>) is mapped through <code>15:7A27</code> to a plain-note sound effect of the first square channel ($82–$A6, or $81 for silence), and its second byte is checked against <code>MelodyAccidentalChars</code> (<code>15:7A2F</code>) to raise or lower the note. Any other character ends the tune, as does any key; both play sound $80.
+
+[[Category:Super Mario Bros. Deluxe technical]]

@@ -1,0 +1,31 @@
+'''Challenge mode''' is a mode of ''[[Super Mario Bros. Deluxe]]'' in which the player replays the levels of ''[[Original 1985]]'' one at a time, hunting for hidden items and trying to reach a score goal in each. It is the second entry of the main menu.
+
+== Opening levels ==
+* The menu shows a grid of the 32 levels, four per world. A level can be chosen only after it has been cleared in ''Original 1985'', on any file and in either quest. Until 1-1 has been cleared there, the menu cannot start anything.
+* Each run is a single level with a single life. Losing the life ends the run with nothing recorded; clearing the level leads to a results screen.
+
+== Goals ==
+Every level has three goals, shown as marks on the grid once earned:
+* '''Red coins.''' Five [[Red coin|red coins]] are placed in each level, some inside blocks. The goal is met by collecting all five in one run.
+* '''Score.''' Each level has its own target, from 12,000 points (6-4) to 85,000 points (3-2). The goal is met when a run ends the level with at least that many points.
+* '''[[Yoshi Egg]].''' One block in each level holds a Yoshi Egg. Taking it and clearing the level hatches a Yoshi on a short scene after the results, and the level's egg is recorded.
+
+A run does not have to meet every goal at once: the game keeps the best number of red coins, the best score, and whether the egg was found, for each level separately.
+
+== Scoring in Challenge mode ==
+* A [[1-up Mushroom]] gives 2,000 points instead of a life, and the Yoshi Egg also gives 2,000 points.
+* In the four coin heavens, collecting at least 41 coins (in two of them) or 52 coins (in the other two) before dropping out of the area adds a bonus of 10,000 points.
+
+== Total score and awards ==
+The best scores of all 32 levels are added up into a total, shown on the menu with a meter that fills as the total grows; it changes colour at two points along the way and again when it is full. The total is capped at 9,999,990.
+* Filling the meter, at a total of 1,160,000 points, earns the '''Toad Award''' picture in the [[Album]] and shows its ending scene.
+* Meeting all 96 goals earns the '''Peach Award''' picture and its ending scene.
+* Completing each kind of goal on all 32 levels also earns an Album picture: one for all red coins, one for all score goals and one for all eggs.
+
+Found Yoshi Eggs also open the [[Yoshi roulette]] in the [[Toy Box]].
+
+== See also ==
+* [[Challenge mode/Technical]]
+* [[Rankings]] — the records page sums up the Challenge goals.
+
+[[Category:Super Mario Bros. Deluxe modes]]

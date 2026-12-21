@@ -1,0 +1,40 @@
+The '''Koopa Troopa''' is a turtle that walks along the ground in ''[[Super Mario Bros. Deluxe]]''. Stomping it makes it hide in its shell, and the shell can then be kicked to slide along the ground and knock out other enemies. There are two kinds: the '''green''' Koopa Troopa and the '''red''' Koopa Troopa.
+
+== Behaviour ==
+* Walks at half a pixel per frame (three quarters of a pixel per frame in the [[Second quest]]).
+* A '''red''' Koopa Troopa turns around at the edge of a platform. A '''green''' one walks off and falls.
+* Both turn around at walls and when they bump into another enemy. When one lands after a fall it turns to walk toward the player.
+* A [[Koopa Paratroopa]] that is stomped loses its wings and becomes an ordinary Koopa Troopa of the same colour.
+* Some green Koopa Troopas come in groups of two or three.
+
+== The shell ==
+* '''Stomping''' a Koopa Troopa makes it retreat into its shell, which stays still. After about four seconds the shell starts to shake, and about a second and a half later the Koopa comes out and walks toward the player.
+* Touching a resting shell '''kicks''' it away from the player. A kicked shell slides at 3 pixels per frame, bounces off walls, and knocks out every enemy it meets.
+* A sliding shell hurts the player if he walks into it (but not in the first few frames after kicking it). Jumping on it stops it.
+* If two sliding shells meet, both are knocked out.
+* Hitting the block under a Koopa Troopa flips it over onto its back. The flipped shell rests where it lands; kicking it while it is still in the air is worth 8000 points.
+
+== Defeating it ==
+* Stomping, a fireball, a [[Starman]], a sliding shell or a block hit all work. A fireball, a Starman or a sliding shell knock it out completely; a stomp or a block hit only turn it into a shell.
+* Koopa Troopas cannot be stomped in underwater levels: touching one there hurts the player.
+
+== Points ==
+* Stomp: 100 for the first enemy of a stomp chain, then rising points (see [[Scoring]]).
+* Fireball or Starman: 200. Block hit: 100.
+* Kicking a resting shell from the ground: 400. If the shell was already shaking, the kick is worth more the longer it had been shaking: 500, then 1000, and 8000 in the very last frames before the Koopa comes out.
+* Kicking a shell from the air: worth more the longer the current stomp chain is, and can give a 1-up. Bouncing repeatedly on a shell and kicking it again is a way to collect points and lives in [[Original 1985]].
+* Enemies knocked out by one sliding shell give 500, 800, 1000, 2000, 4000, 5000 and 8000, and then a 1-up for each further enemy.
+
+== In each mode ==
+* '''[[Original 1985]]''': red Koopa Troopas appear in 1-2, 1-3, 3-3, 4-3, 5-2, 5-3 and 7-3; green ones in most other above-ground levels of worlds 1–8.
+* '''[[Second quest]]''': they walk faster (see above), and [[World 2-3]] gains three red Koopa Troopas and a green one.
+* '''[[Challenge mode]]''': a shell can no longer be used to farm lives. Each time the player stops a shell within a few frames of kicking it and kicks it again, the kick is worth more (800, 1000, 2000, 4000, 5000, 8000), and at 8000 the shell is knocked out. Where a sliding shell would give a 1-up, it gives 10,000 points instead.
+* '''[[For Super Players]]''': both colours appear in many levels.
+* The [[Bowser]] of [[World 2-4]] is a green Koopa Troopa in disguise; defeated with fireballs, he falls as a Koopa shell.
+
+== See also ==
+* [[Koopa Troopa/Technical]]
+* [[Koopa Paratroopa]]
+* [[Buzzy Beetle]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

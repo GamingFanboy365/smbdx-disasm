@@ -1,0 +1,34 @@
+Technical details for the [[Time limit]].
+
+== Variables ==
+* <code>wTime</code> (<code>C17D</code>, high byte <code>wTimeHi</code> <code>C17E</code>): the time left, a 16-bit binary number. <code>DrawHUDTime</code> (<code>00:3d0d</code>) draws it as three digits; while <code>wHUDHideTime</code> (<code>C170</code>) is set (pipe and vine entries, demos) the digits are blank.
+* <code>wTimerRunning</code> (<code>C181</code>): the clock only runs while this is nonzero. <code>wTimerFrames</code> (<code>C180</code>) counts frames between ticks.
+
+== Setting the time ==
+* <code>GameState_LoadLevel</code> (<code>00:02ea</code>, game states $06, $09, $0a) calls <code>StartAreaTimeAndMusic</code> (<code>04:49e7</code>). Areas $34 and $62 (the pipe intro scenes) go through <code>StartPipeIntroTimeAndMusic</code>, which sets the time of <code>wLevel</code> and plays music $72; every other area calls <code>SetLevelTime</code> (<code>04:4a64</code>) with the area number.
+* <code>SetLevelTime</code> reads a word from <code>LevelTimeLimits</code> (<code>04:493f</code>, 32 entries) or, in the Lost Levels, <code>LostLevelTimeLimits</code> (<code>04:497f</code>, 52 entries for areas $00–$33), and clears <code>wMusicHurry</code> (<code>DED0</code>). The original table has 300 for 1-3, 1-4, 2-3, 2-4, 3-2, 3-3, 3-4, 4-3, 5-1, 5-3, 5-4, 6-3, 6-4, 7-3, 8-1 and 8-3 and 400 elsewhere. The first 32 entries of the Lost Levels table are identical; of the 20 entries for the unreachable worlds 9 and A–D, only B-4 and C-4 have 300.
+* Entering a sub-area (<code>GameState_EnterSubArea</code>, state $0d) does not touch the time.
+* <code>SetVsCourseTime</code> (<code>04:4a94</code>) sets the race courses from <code>VsCourseTimeLimits</code> (<code>04:4a84</code>), indexed by (<code>wArea</code> − $3a) AND 7: 280, 300, 300, 250, 300, 300, 300, 250.
+
+== Ticking ==
+* <code>UpdateTimer</code> (<code>00:3ab0</code>) adds one to <code>wTimerFrames</code> each frame; at $18 (24 frames) it resets it and handles one tick:
+** if the time is exactly 100, music $71 (hurry up) is requested, then the time goes down by one;
+** if the time is 0, <code>wTimerRunning</code> is cleared, sound $49 plays and <code>KillPlayerTimeUp</code> (<code>0b:4027</code>) is called;
+** otherwise the time goes down by one.
+* So the clock shows 0 for one full tick before the player dies.
+* Starting $71 sets <code>wMusicHurry</code>; while it is set, songs whose <code>MusicHurryFlags</code> byte is 1 use faster note-length tables. When $71 ends (after 168 frames) the song that was playing before is started again, in hurry mode if its flag allows it. See the music notes in <code>docs/music.md</code>.
+
+== What stops the clock ==
+<code>wTimerRunning</code> is cleared by the flagpole grab (<code>CheckPlayerGrabsFlagpole</code>), the axe (<code>03:6713</code>), pipe entry (<code>FindPlayerBlockContacts</code>), falling into a pit or out of a cloud area (<code>CheckPlayerFellOut</code>, <code>03:7043</code>), a vine entry (<code>ApplyWarpEntryMode</code>, <code>03:7725</code>, mode 2), and, outside the [[VS Game]], the shrink, grow and fire states (6, 7, 9), which set it again when they end. Pipe exits, vine climbs and those power-up states set it back to 1.
+
+== Time up ==
+* <code>KillPlayerTimeUp</code>: outside the VS Game, player state 3 (dying), Y speed $e0, <code>wPlayerDeathTimer</code> $18, X speed 0, <code>wPlayerBig</code> 0 (small) and <code>wPlayerLocked</code> set. In the VS Game both player records get state 3 and the same treatment; a race that ends this way has outcome 2, a draw, and <code>VsDrawTimeOutBanner</code> (<code>13:6a67</code>) shows a banner.
+* In the Japanese builds the single-player version uses Y speed $c8 and a death timer of $30 instead.
+* When the dying state ends (<code>03:48c6</code>), a time of 0 sends the game to state $10 (<code>LoadTimeUpScreen</code>, <code>09:47ce</code>) instead of taking a life directly. <code>TimeUpScreen</code> (<code>09:481f</code>, state $11) waits, then on A or Start or after its timer: in [[Challenge mode]] it goes to state $1d (the Challenge menu); otherwise it takes one life and goes to the world map (state $04) or, with no lives left, to game over.
+* In [[You vs. Boo]] (<code>wGameMode</code> 7) the end of the dying state skips the life handling.
+
+== Time bonus ==
+* <code>CountTimeBonus</code> (<code>03:4c07</code>): every 2 frames (timer <code>wPlayerStateTimer</code>) it takes up to 2 from <code>wTime</code>, plays sound $47 and returns 5 score units (50 points) per unit taken for the caller to add. It runs in the flagpole sequence and, in Challenge mode only, at the end of a castle (see [[Bridge and axe/Technical]]).
+* <code>ReduceToLastDigit</code> (<code>00:2efe</code>) takes the last digit of the time at the flagpole for the fireworks check (see [[Flagpole/Technical]]).
+
+[[Category:Super Mario Bros. Deluxe technical]]

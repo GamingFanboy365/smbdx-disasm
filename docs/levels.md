@@ -70,7 +70,7 @@ player enters a pipe, climbs a vine or reaches the end of a room.
 | 0 | Destination area |
 | 1 | Destination screen |
 | 2 | `y << 4 \| x` where the player appears |
-| 3 | `source screen << 4 \| mode`: the screen the record belongs to; mode 0 drop in, 1 rise out of a pipe, 2 walk out of a sideways pipe |
+| 3 | `source screen << 4 \| mode`: the screen the record belongs to; mode 0 drop in, 1 rise out of a pipe, 2 climb in on a vine (`ApplyWarpEntryMode`) |
 
 ### Objects
 
@@ -144,7 +144,7 @@ the row, the column across the whole area (screen × 16 + column) and the object
 type. The high bytes of row and type are always 0. `LoadEnemies` (`$2a18`) copies
 them into a map in WRAM banks 2 and 3 laid out like the metatile map, and
 `SpawnEnemyColumn` spawns each column as it scrolls into view. In the second
-quest, type `$04` (Goomba) is replaced by `$31` (Buzzy Beetle) as it loads.
+quest, type `$04` (Goomba) is replaced by `$31` (Buzzy Beetle) as each enemy spawns (`SpawnEnemyColumn`); the lists themselves are copied unchanged.
 
 The type is the game's object type. Each type has an init routine and an update
 routine, found through `ObjectInitPointers` and `ObjectUpdatePointers`

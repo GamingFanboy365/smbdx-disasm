@@ -1,0 +1,83 @@
+The '''music''' of ''[[Super Mario Bros. Deluxe]]'' consists of 30 songs and jingles and 96 sound effects, plus 37 plain notes on the first effect channel that the message melody uses. Besides the tunes of the original ''Super Mario Bros.'', the game has new music for its menus, the [[Toy Box]], the [[Album]], [[Challenge mode]] and the [[VS Game]].
+
+== Songs ==
+Songs are numbered from $62 to $7f. Some loop for as long as their screen is shown; the jingles play once and then fall silent.
+
+{| class="wikitable"
+! Id !! Song !! Where it plays
+|-
+| $62 || Overworld theme || Above-ground, treetop and bridge levels.
+|-
+| $63 || Underground theme || Underground levels.
+|-
+| $64 || Course clear || After touching the flagpole.
+|-
+| $65 || Starman || While invincible (afterwards the area's own song starts again), and in the coin-heaven bonus areas above the clouds in both games.
+|-
+| $66 || Underwater theme || Underwater levels.
+|-
+| $67 || Death || When Mario or Luigi loses a life.
+|-
+| $68 || Castle theme || Castle levels, and VS race courses 4 and 8.
+|-
+| $69 || Game over || The game over screen.
+|-
+| $6a || Princess rescued || Later in the ending of world 8's castle.
+|-
+| $6b || Castle clear || After Bowser is defeated.
+|-
+| $6c || For Super Players title || The title screen of ''[[For Super Players]]''.
+|-
+| $6d || Album || The [[Album]]. Leaving the Album pauses it, and it continues from the same place when the player comes back.
+|-
+| $6e || Congratulations || The congratulations screen after the ending, the longest piece in the game at about 95 seconds.
+|-
+| $6f || Ending || The ending scene.
+|-
+| $70 || Challenge miss || The Challenge screen shown after losing a life.
+|-
+| $71 || Hurry up || When the time reaches 100.
+|-
+| $72 || Pipe intro || The short scene before an underground or underwater level, in which the player walks into a pipe.
+|-
+| $73 || Toy Box jingle || A [[Toy Box]] sub-menu, when A is pressed.
+|-
+| $74 || Challenge results (2) || On the Challenge results after A is pressed.
+|-
+| $75 || File select || The file select, the Challenge menu and the Toy Box.
+|-
+| $76 || Title || The title screen.
+|-
+| $77 || Name entry || Entering a name for the high-score table, and while printing.
+|-
+| $78 || Challenge results || The Challenge results screen.
+|-
+| $79 || VS result || One of the VS Game results; also a fortune result in the Toy Box.
+|-
+| $7a || VS result || The VS Game result screen for one outcome; a draw stops the music instead.
+|-
+| $7b || VS result || The other VS Game result; also a fortune result in the Toy Box.
+|-
+| $7c || VS course select || Choosing a course for the [[VS Game]].
+|-
+| $7d || Main menu || The main menu, the infrared high-score exchange and the Toy Box calendar.
+|-
+| $7e || VS race || The VS Game and [[You vs. Boo]] courses other than 4 and 8.
+|-
+| $7f || Fortune teller || The Toy Box fortune teller and the Mystery Room.
+|}
+
+=== Hurry up ===
+When the timer reaches 100 the level music stops and the hurry-up jingle plays. Afterwards the level's song starts again at a faster tempo. The overworld theme is the exception: instead of starting over it carries on from the part after the one that was playing.
+
+== Sound effects ==
+Sound effects are played on three queues, each with its own sound channel: one for the first square-wave channel (jumps, kicks, springs, menu sounds and most others), one for the second (coins, power-ups, 1-ups, pipes, red-coin chimes) and one for the noise or wave channel (breaking bricks, Bowser's fire). While an effect plays, the music on that channel goes silent and keeps time, so the song continues in step when the effect ends. Some effects start a partner effect on another queue to play chords, and a few stop all sound first. Messages typed with the game's keyboard can also be played back as a melody: letters A to G given a melody mark become notes, played through the first effect queue.
+
+== Unused music and sounds ==
+Twenty-six sound effects are never used, the underground theme, the death jingle and one VS jingle have drum parts that are switched off, and the music engine still holds a list of song sizes and handlers for commands no song can use. See [[Unused content]].
+
+== See also ==
+* [[Music/Technical]]
+* [[Unused content]]
+
+[[Category:Super Mario Bros. Deluxe]]

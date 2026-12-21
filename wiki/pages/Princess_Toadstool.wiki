@@ -1,0 +1,15 @@
+'''Princess Toadstool''' (Peach) is the princess of the Mushroom Kingdom, held by [[Bowser]] in the last castle, world 8-4, of ''[[Super Mario Bros. Deluxe]]''. Rescuing her ends the game.
+
+== Behaviour ==
+* After the bridge in 8-4 is cut (see [[Bridge and axe]]) and the player walks into the last room, the princess waits, blinks, and then walks to the left until she reaches the player.
+* She takes a pose that depends on whether the player is small or big, and a small sprite then appears just above the player's head and drifts away, swaying, before the scene moves on.
+* Her message thanks [[Mario]] or [[Luigi]] by name at the end of the first quest. After the [[Second quest]] and in [[For Super Players]] she gives a different closing message that names neither brother.
+* After her scene the game moves on to the ending. In the first quest the next game starts the [[Second quest]].
+* In [[Challenge mode]] there is no rescue scene: the captive at the end of 8-4 is the same still figure used in every Challenge castle (see [[Mushroom Retainer]]).
+
+== See also ==
+* [[Princess Toadstool/Technical]]
+* [[Mushroom Retainer]]
+* [[Castle]]
+
+[[Category:Super Mario Bros. Deluxe characters]]

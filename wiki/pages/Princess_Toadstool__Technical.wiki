@@ -1,0 +1,16 @@
+Technical details for [[Princess Toadstool]].
+
+* Object type '''$1c''', shared with the [[Mushroom Retainer]]. It acts as the princess when <code>wLevel</code> is $1f (8-4) or the game state is $3a, and Challenge mode is off. It is placed in the last part of 8-4: area $39 in the original game, sub-area $54 in For Super Players.
+* Setup <code>InitCaptive</code> (<code>06:44c6</code>): places her $20 pixels right of the castle end point (<code>wCastleEndX</code>), sets her walking target (<code>wObjectHomeX</code>) $10 pixels right of it, and sets <code>wObjectTimer</code> to $17.
+* <code>UpdatePeachScene</code> (<code>06:466c</code>), a jump table on <code>wObjectSubState</code>:
+** 0: wait until the player's castle-end sequence reaches <code>wPlayerSubState</code> 6, then count the timer down; next wait $c0 frames.
+** 1: blink (frame 0/1 changes every 8 frames) until the timer runs out.
+** 2: after $10 more frames, start walking with X speed $f6 (−0.625 px/frame).
+** 3: walk, stepping the frame every $0a frames, until reaching the target; then pick a pose from <code>Data_06_4728</code> (small player) or <code>Data_06_472b</code> (big) and wait $28 frames.
+** 4: every $28 frames step through the pose frames of the same table; on the second step <code>SpawnPeachFloatSprite</code> (<code>06:482c</code>) creates object type $48 just above the player's head (the height depends on <code>wPlayerBig</code>), and on the third she returns to frame 0. <code>SwayPeachFloatSprite</code> (<code>06:4888</code>) makes the floating sprite sway about its start point and, when its timer ends, deletes it and advances <code>wPlayerSubState</code>.
+** 5: nothing more.
+* Drawing: <code>DrawPeach</code> (<code>06:47ba</code>) with <code>PeachSpriteTopRows</code>, <code>PeachSpriteBottomRows</code>, <code>PeachFrameXOffsets</code> and <code>PeachFrameYOffsets</code>.
+* Afterwards <code>AfterCastleScreen</code> (<code>06:5c84</code>, state $3a) shows the text and goes on to the ending (state $1c); For Super Players goes to state $39 instead.
+* Her text is chosen through <code>CastleEndingFirstMessage</code> (<code>03:5339</code>); world 8 of the second quest and of For Super Players switches to a separate closing message. The ending picture is chosen by <code>wEndingType</code> (2 first quest, 4 second quest, 5 For Super Players), set by <code>SetCompletedQuestCode</code> (<code>03:5513</code>).
+
+[[Category:Super Mario Bros. Deluxe technical]]

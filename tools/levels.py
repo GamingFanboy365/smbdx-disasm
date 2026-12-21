@@ -92,7 +92,7 @@ ENEMY_NAMES = {
 
 AREA_TYPES = {0: 'overground', 1: 'underground', 2: 'underwater', 3: 'treetops',
               4: 'castle', 5: 'bridge'}
-WARP_MODES = {0: 'drop in', 1: 'rise from pipe', 2: 'walk out of pipe'}
+WARP_MODES = {0: 'drop in', 1: 'rise from pipe', 2: 'climb in on vine'}
 LOST_WORLDS = '123456789ABCD'
 
 

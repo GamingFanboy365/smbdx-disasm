@@ -1,0 +1,17 @@
+Technical details for the [[Coin]].
+
+== Metatiles ==
+* '''$27''': free coin (contact class 4 in <code>BlockContactClasses</code>, <code>03:6d16</code>).
+* '''$01''': ? block with a coin (contents index 0 in <code>BumpableBlockMetatiles</code>, <code>02:4407</code>).
+* '''$3e''': hidden coin block (contents 8; class 7).
+* '''$24''': multi-coin brick (class 8); '''$7a''': the Challenge ten-coin block (class $0c). See [[Brick Block/Technical]].
+
+== Collecting ==
+* <code>CollectCoin</code> (<code>00:2d66</code>): sound $24. Outside the VS modes <code>wCoins</code> + 1, and at 100 (<code>$64</code>) it calls <code>GiveOneUp</code> (<code>00:2d4e</code>) and stores 0. <code>GiveOneUp</code> adds a life (capped at 127) and plays sound $29; in Challenge mode it only plays the sound. In game modes 2 (VS) and 7 (You vs. Boo) <code>wCoins</code> + 1 is capped at 99 and there is no 1-up.
+* Free coins: <code>CollectTouchedCoins</code> (<code>03:6a4f</code>) handles coin blocks touched by the player's side or head points: it replaces the metatile with $03, calls <code>CollectCoin</code> (or <code>CollectRedCoin</code> for a [[Red coin]]), adds 1 to <code>wAreaCoinCount</code> and 200 points (<code>AddScore</code> with $14).
+* Coin blocks: <code>SpawnBumpedBlock</code> (<code>02:442b</code>) pays contents 0 and 8 at once with <code>SpawnBlockCoin</code> (<code>02:4797</code>) and <code>CollectCoin</code>. The coin is object type '''$0b''' (<code>UpdateBlockCoin</code>, <code>02:480f</code>): it rises and falls while spinning, then shows a 200 popup. The 200 points are given outside the VS modes only.
+* <code>CollectItemAboveBumpedBlock</code> (<code>03:6c06</code>): after a head bump, a coin ($27) or block red coin ($56) on top of the bumped block is collected.
+* Pending coins: <code>PayOutPendingCoins</code> (<code>03:79ad</code>) pays one coin from <code>wPendingCoins</code> every 8 frames (<code>wCoinPayoutTimer</code>); used for the 5-coin reward of a useless power-up in the VS modes.
+* <code>wAreaCoinCount</code> is cleared when a vine warp (warp record mode 2) is entered and is compared with the per-area totals of the Challenge cloud areas; see [[Scoring/Technical]].
+
+[[Category:Super Mario Bros. Deluxe technical]]

@@ -1,0 +1,26 @@
+'''Face Blocks''' and the other switching blocks are found only in the eight race courses shared by the [[VS Game]] and [[You vs. Boo]] in ''[[Super Mario Bros. Deluxe]]''. They do not appear in the main game. Most of them come in two sets that take turns being solid, so the route through a course keeps changing during a race.
+
+== Switch blocks ==
+* The pink '''Face Block''' is a solid block with a face. Hitting it from below plays a switching sound, and after a short animation every switching block in the course changes over: the solid ones become passable and the passable ones become solid.
+* Switch blocks are used in courses 1, 2, 4 and 5.
+
+== Switching blocks ==
+* '''Pink blocks''' come in two sets. At any moment one set is solid and the other can be passed through freely. While the blocks are changing over, both sets are briefly solid.
+* In the VS Game the two players always see opposite sets: a block that Mario can stand on is one that Luigi passes through, and the other way round. Which set each player starts with depends on who won the previous race.
+* '''White blocks''' with green corners (courses 6, 7 and 8) are always solid, but in one of the two states they hurt the player who touches them.
+
+== Timer block ==
+* Courses 3, 6, 7 and 8 have a white block with a smiling face that works as a timer. The blocks switch by themselves about every three and a third seconds; before each switch two beeps sound, a second apart. Hitting the timer block from below makes the switch happen at once.
+* In You vs. Boo, the other courses (1, 2, 4 and 5) have a different timer as well: every four seconds or so, after a warning sound, the blocks are switched over to their second arrangement. Hitting a switch block changes them back.
+
+== Other course blocks ==
+* '''Spike balls''' line course 4 and hurt on contact.
+* '''Spring blocks''' (course 5) squash for a moment when a player lands on them and then launch him high into the air with a springing sound.
+
+== See also ==
+* [[Face Block/Technical]]
+* [[VS Game]]
+* [[You vs. Boo]]
+* [[Springboard]]
+
+[[Category:Super Mario Bros. Deluxe objects]]

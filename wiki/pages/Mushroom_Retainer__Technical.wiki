@@ -1,0 +1,10 @@
+Technical details for the [[Mushroom Retainer]].
+
+* Object type '''$1c''', the same type as [[Princess Toadstool]]; the level decides which one is shown. It is placed by the castle's enemy list.
+* Setup <code>InitCaptive</code> (<code>06:44c6</code>): outside world 8 (level $1f) and outside Challenge mode it moves the object 4 pixels to the right and sets <code>wObjectTimer</code> to $0a.
+* Update <code>UpdateCaptive</code> (<code>06:4565</code>): draws two sprite pairs (head and body) from <code>Data_06_4541</code>. Once the castle-end sequence reaches <code>wPlayerSubState</code> 6 (the message), it runs <code>UpdateCaptiveHop</code> (<code>06:4618</code>) and alternates the drawn frame every 8 frames.
+* <code>UpdateCaptiveHop</code>: waits <code>wObjectTimer</code> frames, jumps with Y speed $d0 (−3 px/frame) and lands back at Y $d0; <code>SetCaptiveHopDelay</code> (<code>06:4655</code>) sets the wait to $20 plus a random 0–31 frames.
+* In Challenge mode (<code>wChallengeMode</code> set) <code>InitCaptive</code> only adds a per-world X offset from <code>Data_06_44b6</code> (all zero in this release), and <code>UpdateCaptive</code> draws three rows of tiles from <code>Data_06_4559</code> instead, with no hop.
+* The message comes from <code>CastleEndingFirstMessage</code> (<code>03:5339</code>), chosen by world and by <code>wPlayerCharacter</code>.
+
+[[Category:Super Mario Bros. Deluxe technical]]

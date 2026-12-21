@@ -1,0 +1,61 @@
+This page describes how the five releases of ''[[Super Mario Bros. Deluxe]]'' differ at the level of code and data, and how this disassembly builds each of them from one source. For the player's view see [[Releases]].
+
+== Identifying a ROM ==
+{| class="wikitable"
+! Key !! Version !! Title (<code>$0134</code>) !! Destination (<code>$014a</code>) !! Version (<code>$014c</code>) !! Header checksum (<code>$014d</code>) !! SHA-1
+|-
+| <code>us</code> || USA, Europe || <code>MARIO DELUXAHYE</code> || <code>$01</code> || <code>$00</code> || <code>$2f</code> || <code>f84f26f22751b58ed57bd332274e18131660729a</code>
+|-
+| <code>us1</code> || USA, Europe (Rev 1) || <code>MARIO DELUXAHYE</code> || <code>$01</code> || <code>$01</code> || <code>$2e</code> || <code>07295cd60ae44183ebecb013930727e0404169d5</code>
+|-
+| <code>us2</code> || USA, Europe (Rev 2) || <code>MARIO DELUXAHYE</code> || <code>$01</code> || <code>$02</code> || <code>$2d</code> || <code>254f2254e9d54e2501e3e4ebe09491e03573a6a4</code>
+|-
+| <code>jp</code> || Japan || <code>MARIO DELUXAHYJ</code> || <code>$00</code> || <code>$00</code> || <code>$2b</code> || <code>94466f48d8b4f811608ce8641de5f82315cd60b5</code>
+|-
+| <code>jp1</code> || Japan (Rev 1) || <code>MARIO DELUXAHYJ</code> || <code>$00</code> || <code>$01</code> || <code>$2a</code> || <code>e61d564e1ff19eb4b7c62a6cd96214f2bca4b01d</code>
+|}
+The title field holds the 11-character name <code>MARIO DELUX</code> followed by the 4-character product code (<code>AHYE</code> or <code>AHYJ</code>). All five have CGB flag <code>$c0</code> (Game Boy Color only), new licensee <code>01</code>, cartridge type <code>$1b</code> (MBC5 + RAM + battery), ROM size <code>$05</code> (1 MiB, 64 banks) and RAM size <code>$02</code> (8 KiB). <code>InitGameOnReset</code> (<code>0b:6074</code>) checks the save memory for the 5-byte signature <code>XAHYE</code> (<code>sSignature</code>, <code>$b6c5</code> in USA, Europe), the last letter of the name plus the American product code, and rewrites it if it does not match; the Japanese releases check the same <code>XAHYE</code>, not their own product code. <code>tools/versions.py identify</code> names a ROM by its SHA-1.
+
+== USA, Europe (Rev 1) ==
+99.9% of the ROM is the same; the changes are in banks <code>$07</code>, <code>$11</code> and <code>$15</code> (bank <code>$00</code> differs only in the checksum, bank <code>$09</code> only where code moved).
+* '''Challenge recount.''' <code>SumChallengeTotalScore</code> (<code>11:539e</code>), which adds up the best scores of the 32 Challenge levels, also clears and recounts <code>wChallengeRedCoinLevels</code> (<code>$c198</code>), <code>wChallengeScoreLevels</code> (<code>$c19c</code>) and <code>wChallengeEggLevels</code> (<code>$c19d</code>) from each level's saved record: <code>wChallengeScoreGoalMet</code> and <code>wChallengeHasEgg</code> are added, and a level counts for red coins when <code>wChallengeRedCoins</code> ≥ 5. After the Challenge results are saved (inserted at <code>11:6ca5</code>), a count of <code>$20</code> sets bit 4 (red coins), 3 (scores) or 2 (eggs) of <code>wAlbumUnlocked2</code> (<code>$c42a</code>). The 87 added bytes come out of the zero fill at the end of bank <code>$11</code>.
+* '''Printer.''' A <code>call PrinterSetErrorCode</code> (<code>15:60ee</code>) is inserted at <code>15:57d4</code>, and at <code>15:5853</code> the status handling checks <code>wPrinterKeepAlive</code> (<code>$cb06</code>): if it is not <code>$81</code> it jumps to new code that sets <code>wPrinterErrorCode</code> (<code>$cb5d</code>) to 1, "no printer". The 15 bytes come out of the end of bank <code>$15</code>.
+* '''Build stamp.''' The four <code>ld a, n</code> operands in the disabled code of <code>ResetRankingTable</code> (<code>07:59b1</code>, <code>07:59bb</code>, <code>07:59c3</code>, <code>07:59cd</code>) change from <code>$44</code>, <code>$44</code>, <code>$21</code>, <code>$21</code> to <code>$27</code>, <code>$27</code>, <code>$17</code>, <code>$17</code>: the stamp 4421 becomes 2717 (see [[Unused content/Technical]]).
+
+== USA, Europe (Rev 2) ==
+All of Rev 1, plus a new loop in <code>UpdatePalettes</code> (<code>00:0e29</code>). The original copies <code>wBGPalettes</code> (<code>$df80</code>) and <code>wObjPalettes</code> (<code>$dfc0</code>) to <code>rBCPD</code> and <code>rOCPD</code> together, one byte of each per pass, recomputing both addresses with <code>add hl, de</code> 64 times. Rev 2 copies the BG palettes and then the OBJ palettes, four <code>ld a, [hli]</code> / <code>ldh</code> pairs per pass, 16 passes each. The loop is 25 bytes longer; the bytes come from the zero fill at the end of the home bank, and every home-bank routine after <code>UpdatePalettes</code> moves down by 25 bytes. Measured against the original, Rev 2 looks different in 14 banks, but apart from these changes and Rev 1's they are only moved call and table addresses.
+
+== Japan ==
+89.8% of the ROM is shared with USA, Europe; the rest is spread over 50 banks.
+* '''Text and graphics.''' Most of the difference is Japanese text and the fonts and title graphics it uses, about 66 KB of the 81 KB of replaced data. Code and tables around them move to make room.
+* '''RAM.''' 19 stretches of RAM are laid out differently. For example the save data from <code>$a422</code> on sits 16 bytes later, and work RAM from <code>$c3eb</code> to <code>$cb03</code> 20 bytes later. Japan also uses some addresses the original leaves alone, such as <code>$c199</code>, where the Challenge recount adds up the red coins of every level.
+* '''Challenge goals.''' <code>ChallengeScoreTargets</code> (3 bytes per level; <code>11:6f84</code> in USA, Europe, <code>11:71d4</code> in Japan) has lower values in 14 of levels 1-1 to 4-4 (all but 2-3 and 3-4); the entries for worlds 5–8 are identical.
+* '''Sound.''' In bank <code>$1f</code>, <code>UpdateNoiseWaveSFX</code> accepts queue-3 ids <code>$3d</code>–<code>$4a</code> instead of <code>$3e</code>–<code>$48</code>, the queue-1 and queue-3 pointer tables are replaced, about 450 bytes of new effect code and data are added, and <code>InitSound</code> (<code>1f:4000</code>), after clearing the sound RAM, jumps to <code>StopMusicAndSFX</code> if the sound hardware is already on (NR52 bit 7) instead of setting up the registers again. In bank <code>$1d</code> two things change: the wave pattern at <code>1d:557f</code>, used by 14 songs, holds the same shape shifted by one sample, and the rest-envelope operand at <code>1d:55bc</code> in song <code>$63</code>'s first square-2 section is <code>$27</code> instead of <code>$00</code>, so rests fade out instead of letting the note ring.
+* '''Rev 1 changes.''' The Challenge recount, the Album unlocks, the printer check and build stamp <code>$2717</code> are all present, written slightly differently.
+
+== Japan (Rev 1) ==
+Japan plus the faster <code>UpdatePalettes</code> of USA, Europe (Rev 2). As in Rev 2 the 25 bytes come out of the padding at the end of the home bank (which in Japan starts 19 bytes earlier), and the home-bank routines after it move.
+
+== How this repository builds them ==
+The source is generated from USA, Europe. Each other version's changes are kept in <code>tools/versions/KEY.asm</code> as <code>PATCH</code> blocks, each naming a range of the original ROM and the source that replaces it. <code>tools/disasm.py</code> writes each patch into the generated source as
+<pre>
+IF DEF(_US1)
+	; Rev 1 source
+ELSE
+	; original source
+ENDC
+</pre>
+and the Makefile assembles with <code>-D _US1</code> (and so on). Because every reference to code or a table is a label, code that moves needs no patch of its own. Addresses the disassembler cannot see as addresses (a table address built from two <code>ld a, n</code> halves, an absolute load, a pointer inside data) are listed in <code>tools/operands.txt</code> and written as <code>LOW(Label)</code>, <code>HIGH(Label)</code> or the label.
+
+* A patch file that starts with <code>BASED_ON us1</code> inherits all of Rev 1's patches. Rev 2 and Japan (Rev 1) are built this way, on Rev 1 and Japan respectively. A patch shared by several versions is emitted as <code>IF DEF(_US1) || DEF(_US2)</code>.
+* A version whose RAM is laid out differently lists <code>RAM $start $end shift</code> lines; <code>src/ram.asm</code> then defines every RAM name at that version's address.
+* The Japanese versions need bytes of their own ROM (text and its graphics). A patch can say <code>VINCBIN BB:SSSS BB:EEEE</code>; the build extracts that range of <code>baserom-KEY.gbc</code> into <code>data/KEY/</code>, which is never committed.
+* Rev 1's and Rev 2's patches are written by hand. Japan's, about 1,350 of them, were drafted by <code>tools/mkpatch.py</code>, which aligns the two ROMs bank by bank, disassembles the other ROM's code with the original's names, and turns data into <code>db</code> or <code>VINCBIN</code> lines.
+
+To build a version, put its ROM in the repository root as <code>baserom-KEY.gbc</code> next to <code>baserom.gbc</code> and run <code>make KEY</code> (for example <code>make us1</code>). All four build byte-identically. <code>make versions</code> builds every version and refreshes the comparison table in the README; <code>tools/versions.py diff OTHER.gbc</code> lists what changed.
+
+== See also ==
+* [[Releases]]
+* [[History]]
+
+[[Category:Super Mario Bros. Deluxe technical]]

@@ -1,0 +1,12 @@
+Technical details for the [[Yoshi Egg]].
+
+* Object type '''$0c''', item kind 4. Blocks (added by the Challenge overlays): brick '''$7e''' (contents 12 in <code>BumpableBlockMetatiles</code>, <code>02:4407</code>) and hidden block '''$7f''' (contents 13, contact class 7); <code>BlockItemKinds</code> (<code>02:48a3</code>) maps both to kind 4.
+* Census of the overlays: $7f in the main area of 28 levels, $7e in 2-1, 3-1 and 6-2, and for 8-4 a $7f in area $38 (its underwater part).
+* After rising the egg stays in place (state 2 of <code>RunBlockItemState</code>, <code>02:4a69</code>).
+* <code>GiveItemEffect</code> (<code>02:4ce2</code>), kind 4: <code>wYoshiEggFound</code> = 1, sound $62, a rumble, 2000 points (<code>AddScore</code> with $c8, popup index 6).
+* <code>wYoshiEggFound</code> is cleared by <code>LoadChallengeRedCoins</code> (<code>00:397c</code>) at the start of each Challenge level.
+* HUD: <code>wHUDYoshiEggTile</code>. Pause screen: <code>DrawPauseChallengeItem</code> (<code>04:4fb5</code>) draws two sprites (tiles $90/$92) under the window when <code>wYoshiEggFound</code> is set.
+* Results: <code>ChallengeResults</code> (<code>11:68f5</code>) draws the egg with <code>DrawResultsEggSprites</code> (<code>11:6d15</code>); with the egg found, A leads to game state $1f (<code>YoshiHatchScreen</code>, <code>11:6e2f</code>). The level's record (<code>wChallengeHasEgg</code>, saved in <code>sChallengeEggs</code>) is written by <code>SaveLevelChallengeRecord</code> (<code>07:5bb7</code>), which only <code>ChallengeResults</code> calls.
+* <code>wToyBoxEggFound</code> is set if any Challenge egg has been found; it enables the fourth Toy Box item.
+
+[[Category:Super Mario Bros. Deluxe technical]]

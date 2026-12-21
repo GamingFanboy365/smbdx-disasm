@@ -1,0 +1,60 @@
+Technical details for the [[Ending and credits]].
+
+== Castle end ==
+* Touching the castle-end contact (<code>wCastleEndContacts</code>) sets player state $0A. Its sub-states (<code>wPlayerSubState</code>) remove the bridge, walk the player to the captive, and then, when <code>wCastleEndTimer</code> runs out, move to the message sub-state.
+* At that moment, outside [[Challenge mode]], the level's world is checked. In worlds 1–7 the level is marked cleared: <code>MarkLevelCleared</code> (<code>03:4D36</code>) followed by <code>SaveGlobalSaveData</code>, or only <code>SetLevelClearedBit</code> in the Lost Levels. In world 8 <code>SetCompletedQuestCode</code> (<code>03:5513</code>) sets <code>wEndingType</code> (<code>C1B0</code>) to 2 for the first quest, 4 for the second quest and 5 for the [[For Super Players|Lost Levels]], and <code>RecordGameCompletion</code> (<code>03:5457</code>) records the win (<code>wFileQuestsBeaten</code>, the [[Album]] bit, the mode unlocks) and saves; <code>wLevel</code> and <code>wSecondQuest</code> are pushed around the two calls and restored. So the game is recorded as beaten before the message appears. The details for each mode are on [[Original 1985/Technical]], [[Second quest/Technical]] and [[For Super Players/Technical]]. In Challenge mode the sub-state jumps to the time bonus instead, and after it to state $20.
+* The message is three strips with $50 frames between them. The first is picked from <code>CastleEndingFirstMessage</code> (<code>03:5339</code>): 8 bytes for [[Mario]] then 8 for [[Luigi]], by world. Entries $12 and $1E (the world-8 messages) are replaced by $0C when <code>wSecondQuest</code> or <code>wLostLevels</code> is set. The strips come from <code>CastleEndingStrips</code> (<code>03:513E</code>) through <code>CastleEndingStripPointers</code> and <code>CastleEndingStripLengths</code>; see <code>docs/text.md</code>.
+* After the message, worlds 1–7 wait $F0 frames and go on to the next level. World 8 goes to <code>CastleEndCountdown</code> (<code>03:540B</code>) from $F0 instead; music $6A is requested when the timer reaches $80. The next sub-state does nothing itself: it ends when the floating sprite of object type $48 (<code>SpawnPeachFloatSprite</code>, <code>06:482C</code>) times out and <code>SwayPeachFloatSprite</code> (<code>06:4888</code>) advances <code>wPlayerSubState</code>.
+* The last sub-state waits for A or B (<code>hJoypadPressed</code> and $03). Outside Challenge mode it calls <code>AdvanceToNextLevel</code> (<code>03:4D26</code>) and clears the coins, then sets <code>wFadeTimer</code> = $20 and game state '''$3A'''.
+
+== After-castle screen (state $3A) ==
+<code>AfterCastleScreen</code> (<code>06:5C84</code>), four sub-states:
+# Fade the palettes; when <code>wFadeTimer</code> runs out, go to state '''$39''' if <code>wLostLevels</code> is set, else to the next sub-state.
+# <code>LoadAfterCastleScreenTiles</code> (<code>06:6280</code>) copies <code>AfterCastleTiles</code> ($300 bytes) to $8800, and <code>LoadAfterCastleScreenTilemap</code> (<code>06:62B2</code>) places the text at $99C0.
+# Fade in with <code>FarFadeBGPalettesToTarget</code>.
+# Wait for A. If <code>wEndingType</code> is 0, go to state '''$14''' (ranking); otherwise stop the music and go to state '''$1C'''. A disabled branch (<code>ld a,$00 / and a / jr nz</code>) would instead have set <code>wEndingType</code> to 2 or 4 from bit 7 of <code>wGameBeaten</code>.
+
+== Staff roll (state $39) ==
+<code>CongratulationsScreen</code> (<code>04:681B</code>), eight sub-states:
+* Turns the screen off, loads the staff-roll font and palettes (<code>LoadCongratsGraphics</code>, <code>StoreCongratsTargetPalettes</code>), sets <code>wVBlankMode</code> = 3 and fades in from white over $20 frames, then requests music '''$6E'''.
+* Lines are taken from <code>CongratsTextLines</code> (<code>04:5AE2</code>, 64 lines of 20 tiles) in the order given by <code>CongratsLineOrder</code> (<code>04:6722</code>), where 0 is a blank line. <code>SetCongratsLineSource</code> (<code>04:69D9</code>) points <code>wCongratsLineSrc</code> at the next line and the VBlank handler writes it into the row below the screen as <code>wCongratsScrollY</code> advances. The text layout is described in <code>docs/text.md</code>.
+* The last sub-state clears <code>wScreenStep</code> and goes to state '''$1C''' with <code>wEndingType</code> still 5. In the US builds a disabled branch would have set <code>wEndingType</code> to 5 here; the bytes after it are <code>nop</code>s. <code>CongratsUnreachableTail</code> (<code>04:69D5</code>) follows the routine's <code>ret</code> and is never run.
+Because only the Lost Levels branch of <code>AfterCastleScreen</code> leads here, the staff roll is seen only after beating [[For Super Players]].
+
+== Ending scene (state $1C) ==
+<code>EndingScene</code> (<code>06:59AE</code>) runs on <code>wScreenStep</code>:
+* '''0''': brighten the old screen until <code>wFadeTimer</code> runs out.
+* '''1''': with the LCD off, copy $800 bytes of picture tiles to $8800 from <code>EndingTilePtrs</code> (<code>06:59CF</code>, 3-byte far pointers indexed by <code>wEndingType</code> − 1); copy the scene's tile map and attributes from bank $20 (one set for Mario and one for Luigi, by <code>wPlayerCharacter</code>); load <code>EndingTargetPalettes</code> (<code>20:7B40</code>, 128 bytes per character) as the fade target and set 44 colours to white. The camera starts at Y = $70.
+* '''2''': fade in BG and OBJ colours over $20 frames while <code>DrawEndingSprites</code> (<code>06:5C52</code>) copies <code>EndingMarioSprites</code> or <code>EndingLuigiSprites</code> (<code>06:5C15</code>) to OAM, shifted by <code>hCameraY</code>. Sets <code>wMenuScreenTimer</code> = $D0.
+* '''3''', five sub-states:
+** Count <code>wMenuScreenTimer</code> down; music '''$6F''' is requested when it reaches $6D.
+** Scroll up one pixel a frame (<code>hCameraY</code> − 1), writing new tile rows through <code>wVRAMBuffer</code>, until <code>hCameraY</code> = $D8; then wait $02BC (700) frames.
+** Scroll on. At <code>hCameraY</code> = $70 the award picture's palettes are loaded from <code>EndingPalettePtrs</code> (<code>06:59DE</code>), which point at [[Album]] pictures 0–4 in <code>AlbumPicturePalettes</code>; rows are redrawn through VBlank job 3. At $E0 the scroll stops and <code>wStateTimer</code> = $0168 (360 frames).
+** Count <code>wStateTimer</code> down.
+** Wait for A, then by <code>wEndingType</code>:
+{| class="wikitable"
+! <code>wEndingType</code> !! Set by !! Picture !! On A
+|-
+| 1 || <code>ChallengeMenu</code>, meter ≥ $88 || Toad Award || state $1D (Challenge menu)
+|-
+| 2 || <code>SetCompletedQuestCode</code>, first quest || Mario Award || state $14 (ranking)
+|-
+| 3 || <code>ChallengeMenu</code>, all 96 goals || Peach Award || state $1D
+|-
+| 4 || <code>SetCompletedQuestCode</code>, second quest || Bowser Award || state $14
+|-
+| 5 || <code>SetCompletedQuestCode</code>, Lost Levels || Yoshi Award || stop music, set <code>wSoftResetRequest</code> (<code>C1B1</code>)
+|}
+For the first four, <code>hGameSubState</code> and <code>wEndingType</code> are cleared on the way out.
+
+== After the ranking ==
+State $14 (<code>LoadRankingFindPlace</code>) enters the score into the [[Rankings]] if it qualifies. In the US builds the ranking screen, on finding <code>wGameBeaten</code> set, sets <code>wLevel</code> = 0 and <code>wSecondQuest</code> = 1 and goes to state $1A; <code>LoadContinueScreen</code> (<code>11:4026</code>) then sees <code>wGameBeaten</code> and sets <code>wSoftResetRequest</code> instead of showing the continue prompt, so the game restarts at the opening. A score that does not qualify goes from $14 straight to $1A with the same result. The file itself was already saved at 1-1 of the second quest by <code>RecordGameCompletion</code>.
+
+== Challenge awards ==
+<code>ChallengeMenu</code> (<code>11:54C6</code>) sets bit 7 of <code>wAlbumUnlocked</code> and <code>wEndingType</code> = 1 when the total-score meter (<code>wChallengeMeterShown</code>) reaches $88, and bit 5 with <code>wEndingType</code> = 3 when <code>wChallengeRedCoinLevels</code>, <code>wChallengeScoreLevels</code> and <code>wChallengeEggLevels</code> are all $20. After <code>wMenuScreenTimer</code> runs out it calls <code>SaveGlobalSaveData</code>, sets <code>wFadeTimer</code> = $20 and goes to state $1C. See [[Challenge mode/Technical]].
+
+== Notes ==
+* The symbol comment for <code>wEndingType</code> lists only 2, 4 and 5; the Challenge awards also use 1 and 3.
+* State $1C is entered with <code>wScreenStep</code> = 0 from both routes; <code>hGameSubState</code> is cleared by the ending's step 1.
+
+[[Category:Super Mario Bros. Deluxe technical]]

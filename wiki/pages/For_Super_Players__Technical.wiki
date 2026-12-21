@@ -1,0 +1,30 @@
+Technical details for [[For Super Players]].
+
+== Unlock ==
+* Bit 0 of <code>wUnlockedModes</code> (<code>C192</code>, saved at <code>A37B</code>). It is set by <code>LoadGameOverScreen</code> (<code>09:465D</code>) and by <code>RecordGameCompletion</code> (<code>03:5457</code>) when an [[Original 1985]] game ends with <code>wScore</code> ≥ $007530 (30,000 units, 300,000 points). Both checks are skipped while <code>wLostLevels</code> is set.
+* <code>LoadMainMenu</code> (<code>11:4B60</code>) draws the mode's icon from <code>LostLevelsIconParams</code> when the bit is set. Slot 3 of the menu holds this icon and the [[You vs. Boo]] icon side by side; <code>UpdateMainMenuUnlockCursor</code> (<code>11:4ECF</code>) moves between them. A disabled line in <code>LoadMainMenu</code> would set <code>wUnlockedModes</code> to 3.
+
+== Entry ==
+* Choosing the icon (mode 3) plays sound $25, clears <code>wSecondQuest</code> and <code>wChallengeMode</code>, sets <code>wLostLevels</code> (<code>C160</code>) to 1 and <code>wSaveFile</code> to 3, and goes to state '''$38''' (<code>SuperPlayersTitle</code>, <code>09:5AE9</code>).
+* The title calls <code>LoadSaveFile</code> (<code>07:5485</code>) for file 3 (<code>sSaveFile4</code>, <code>A1C0</code>), uses VBlank mode 4 and plays music $6C. <code>SuperPlayersTitleMenu</code> (<code>09:5B66</code>):
+** New game: <code>wLevel</code> and <code>wArea</code> 0, the cleared-level bytes cleared, <code>wLives</code> 5, or 10 when <code>wFortuneExtraLives</code> is set.
+** Continue: if <code>wFileQuestsBeaten</code> is 0 the saved level is used; otherwise <code>SuperPlayersPickLevel</code> (<code>09:5C00</code>) lets the D-pad change <code>wSuperPlayersLevel</code> over the 32 levels (wrapping with <code>and $1F</code>).
+** After a short wait the state moves to $04, the world map. B returns to the main menu (state $18).
+* <code>DrawSuperPlayersTopScore</code> (<code>09:5CFE</code>) prints the file's <code>wFileHighScore</code>; a new file's value is $0007D0 (20,000 points).
+
+== Differences in play ==
+* <code>LoadArea</code> (<code>00:375A</code>) and the palette, music and time-limit routines (<code>LoadAreaPalettes</code>, <code>PlayAreaMusic</code>, <code>SetLevelTime</code> in bank $04) pick separate tables when <code>wLostLevels</code> is set. The sequel's areas are numbered $00–$1F for 1-1 to 8-4, $20–$33 for worlds 9 and A–D, then the sub-areas. <code>GetWorldMapLevel</code> (<code>11:66AF</code>) reuses the world map layouts, swapping worlds 2–3, 4–5 and 6–7.
+* Enemy lists: <code>EnemyPointers</code> and <code>EnemyPointersSecondQuest</code> are only used for the first game; the sequel has its own, <code>LostEnemyPointers</code> (<code>12:6B14</code>), with no second-quest swap (see <code>docs/levels.md</code>).
+* Item kind 5 of <code>GiveItemEffect</code> (<code>02:4CE2</code>), from block contents $0E, $10 and $11 in <code>BlockItemKinds</code> (<code>02:48A3</code>), calls <code>HurtPlayer</code> unless the star timer is running: the Poison Mushroom.
+* The coin-heaven bonus in <code>CheckPlayerFellOut</code> (<code>03:7043</code>) returns early when <code>wLostLevels</code> is set.
+* Clearing a level uses <code>SetLevelClearedBit</code> (<code>03:4D41</code>) only, so the sequel's levels never open in [[Challenge mode]] or the [[Mystery Room]].
+* Areas $20–$33 are unreachable: <code>AdvanceToNextLevel</code> (<code>03:4D26</code>) wraps to level 0 after $1F, and <code>docs/levels.md</code> lists them as present but unfinished.
+
+== Game over and top score ==
+<code>LoadGameOverScreen</code> calls <code>SaveSuperPlayersTopScore</code> (<code>09:46FB</code>): if <code>wScore</code> is higher than <code>wFileHighScore</code> it is copied and saved with <code>SaveFileHighScore</code> (<code>07:5669</code>). <code>GameOverScreen</code> then goes to the continue screen (state $1A) without the ranking.
+
+== Ending ==
+* At the end of 8-4 <code>SetCompletedQuestCode</code> (<code>03:5513</code>) sets <code>wEndingType</code> to 5. <code>RecordGameCompletion</code> sets bit 0 of <code>wFileQuestsBeaten</code>, sets bit 3 of <code>wAlbumUnlocked</code> (the Yoshi Award, [[Album]] picture 4), calls <code>UpdateSuperPlayersTopScore</code> (<code>09:4736</code>), clears <code>wSecondQuest</code> and saves the file.
+* <code>AfterCastleScreen</code> (<code>06:5C84</code>) goes to state '''$39''' (<code>CongratulationsScreen</code>, <code>04:681B</code>): the scrolling staff roll, VBlank mode 3, music $6E. It ends in the ending scene (state $1C), and A there sets <code>wSoftResetRequest</code>. See [[Ending and credits/Technical]].
+
+[[Category:Super Mario Bros. Deluxe technical]]

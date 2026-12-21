@@ -1,0 +1,24 @@
+The '''Buzzy Beetle''' is a small beetle with a hard shell in ''[[Super Mario Bros. Deluxe]]''. It behaves like a green [[Koopa Troopa]], but fireballs cannot hurt it.
+
+== Behaviour ==
+* Walks at half a pixel per frame (three quarters of a pixel per frame in the [[Second quest]]), turns around at walls and other enemies, and walks off ledges.
+* Stomping it makes it hide in its shell. The shell works exactly like a Koopa Troopa's: it can be kicked to slide along the ground and knock out other enemies, and after a while the Buzzy Beetle comes back out and walks toward the player.
+* Fireballs burst on it with a bump sound.
+* Hitting the block under it flips it onto its back.
+
+== Defeating it ==
+* A [[Starman]] or a sliding shell knock it out. Stomps and block hits only put it in its shell.
+* Like Koopa Troopas, it cannot be stomped in underwater areas.
+* '''Points''': 100 for a stomp that starts a stomp chain (see [[Scoring]]), 200 with a Starman, 100 for a block hit. Kicking and sliding its shell scores as for a [[Koopa Troopa]].
+
+== Where it appears ==
+* '''[[Original 1985]]''': in 4-2, 5-2, 6-2, 7-1, 8-1, 8-2 and part of 8-4.
+* '''[[Second quest]]''': every single [[Goomba]] is replaced by a Buzzy Beetle, so they appear throughout the game.
+* '''[[For Super Players]]''': in several levels, including 1-2, 4-2, 5-1, 5-2, 6-1, 7-1, 7-4, 8-1 and 8-2.
+* The [[Bowser]] of [[World 3-4]] is a Buzzy Beetle in disguise; defeated with fireballs, he falls as a Buzzy Beetle.
+
+== See also ==
+* [[Buzzy Beetle/Technical]]
+* [[Koopa Troopa]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

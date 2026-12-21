@@ -1,0 +1,21 @@
+The '''Spiny''' is a small creature covered in spikes in ''[[Super Mario Bros. Deluxe]]''. Spinies are never placed in a level; they hatch from the eggs that [[Lakitu]] throws.
+
+== Behaviour ==
+* '''Spiny egg.''' Lakitu tosses it straight up from where it is floating. It falls to the ground and hatches into a Spiny the moment it lands.
+* '''Spiny.''' Walks at half a pixel per frame and turns around at walls and when it bumps into another enemy. When it lands it usually turns toward the player, but about one time in four it walks away from him instead.
+* Both the egg and the Spiny hurt the player on any touch: they cannot be stomped.
+
+== Defeating it ==
+* A fireball, a [[Starman]] or a sliding [[Koopa Troopa]] shell defeat both the egg and the Spiny, for 200 points.
+* Hitting the block under a Spiny knocks it into the air and gives 100 points, but does not defeat it: it lands and carries on walking. A Spiny that is still rising is not affected by a block hit.
+* Defeating a Spiny with a Starman unlocks its picture in the [[Album]].
+
+== Where it appears ==
+* Wherever [[Lakitu]] appears: 4-1, 6-1 and 8-2 in [[Original 1985]], and several levels of [[For Super Players]].
+* The [[Bowser]] of [[World 4-4]] is a Spiny in disguise.
+
+== See also ==
+* [[Spiny/Technical]]
+* [[Lakitu]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

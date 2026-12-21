@@ -1,0 +1,25 @@
+The '''Koopa Paratroopa''' is a winged [[Koopa Troopa]] in ''[[Super Mario Bros. Deluxe]]''. Stomping it knocks off its wings and leaves an ordinary Koopa Troopa of the same colour.
+
+== Kinds ==
+* '''Red, flying up and down.''' It rises and sinks over a fixed spot, about six and a half blocks from top to bottom. It gathers speed slowly, then stops quickly and turns back at each end.
+* '''Green, hopping.''' It walks toward the left in a series of high bounces, turning around at walls and when it bumps into another enemy.
+* '''Green, flying back and forth.''' It sways from side to side through the air, slowing to a stop at each end of its path before turning back, and bobs up and down a little as it goes.
+* The program also has a red hopping Paratroopa and a red one that flies back and forth, but no level uses them.
+
+== Defeating it ==
+* '''Stomping''' it turns it into a walking Koopa Troopa (red for the red kinds, green for the green ones) that heads toward the player. A second stomp then turns that into a shell.
+* While the up-and-down Paratroopa is rising, touching it anywhere except from below counts as a stomp.
+* In underwater areas the flying kinds cannot be stomped; touching them hurts the player.
+* A fireball, a [[Starman]] or a sliding shell knock it out at once.
+* '''Points''': 400 for a stomp that starts a stomp chain (see [[Scoring]]), 200 for a fireball or a Starman.
+
+== Where it appears ==
+* '''[[Original 1985]]''': the red up-and-down kind in 1-3, 3-3, 4-3 and 5-3; the green hopping kind in many levels from 2-1 onward; the green flying kind in 7-3.
+* '''[[Second quest]]''': the same, plus green Paratroopas in [[World 2-3]].
+* '''[[For Super Players]]''': red up-and-down Paratroopas appear in a large number of levels, and 7-2 and 8-1 also have groups of two or three of them spaced two blocks apart.
+
+== See also ==
+* [[Koopa Paratroopa/Technical]]
+* [[Koopa Troopa]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

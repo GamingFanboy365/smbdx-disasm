@@ -1,0 +1,32 @@
+Technical details for the [[Hammer Bro]].
+
+== Object ==
+* Object type '''$17'''. Init <code>InitHammerBro</code> (<code>02:5a7a</code>), update <code>UpdateHammerBro</code> (<code>02:5aff</code>), state machine <code>RunHammerBroState</code> (<code>02:5b2f</code>: 0 normal, 1 defeated, 2 chasing), drawing <code>DrawHammerBro</code> (<code>02:5d9f</code>), with <code>DrawDefeatedHammerBro</code> (<code>02:5ea0</code>) for the upside-down fall.
+* Property bytes: $04, $07, $1c, $1c, $14. Hitbox id 7. Both <code>wObjectProps2</code> and <code>wObjectProps3</code> are $1c, so a block bump, a fireball or a sliding shell put it in sub-state 1 rather than removing it. Score class 4.
+* Gravity (<code>Data_02_5afc</code> by sub-state): 2/16 per frame, 3/16 when defeated, up to $40.
+
+== Patience timer ==
+* <code>InitHammerBro</code> loads <code>wObjectTimer4</code> and <code>wObjectVarG</code> from <code>Data_02_5a76</code>, indexed by <code>wHardEnemies</code>: $80 and $0a normally, $90 and $06 when hard. <code>wObjectTimer4</code> counts down every frame, and each time it reaches 0 <code>wObjectVarG</code> goes down by one; when that goes below 0 the Hammer Bro switches to sub-state 2. That is 128 + 10 × 256 = 2688 frames normally and 144 + 6 × 256 = 1680 when hard.
+* In [[For Super Players]] from <code>wLevel</code> $18 (world 7), it starts in sub-state 2 with <code>wObjectTimer3</code> = $78 + (<code>hFrameCounter</code> & $3c).
+* <code>wHardEnemies</code> (<code>D2F8</code>) is set in the second quest or from <code>wLevel</code> $12 (5-3).
+
+== Movement ==
+* The X speed is $04 or $fc (0.25 pixels per frame), switching every 64 frames (<code>hFrameCounter</code> bit 6). It always faces the player. In sub-state 2, when the player is to its left, the X speed is $f8 (0.5 to the left) instead.
+* While chasing on the ground (<code>wObjectVarA</code> 0), it tests the block 16 pixels to its left; if solid, <code>wObjectTimer3</code> is cleared so it jumps on the next frame.
+* When <code>wObjectTimer3</code> is 0 and it is on the ground, it jumps. At Y $a0 or more the Y speed is $bc (−4.25 pixels per frame); below Y $98 it is $e8 (−1.5), a hop that drops it to the row below; in between it is chosen at random. For <code>wObjectStep</code> frames after the jump it skips <code>CheckObjectFloor</code> and passes through platforms: $20 frames, or a random choice of $20 or $37 when hard and the jump was eligible to go down (<code>Data_02_5b3d</code>). The next jump comes after $c0–$df frames.
+* The walking frame toggles every 8 frames.
+
+== Hammers ==
+* <code>wObjectTimer2</code> only runs while <code>wObjectTimer3</code> is nonzero. When it passes $0c, the Hammer Bro checks one random object slot (0–10), and if that slot is free it raises a hammer (<code>wObjectVarE</code> = 1). At 0 a raised hammer is thrown by <code>ThrowHammer</code> (<code>02:5ef4</code>) and the timer is reloaded from <code>Data_02_5b3b</code>: $30 normally, $1c when hard (49 or 29 frames per cycle).
+* <code>ThrowHammer</code> spawns object type '''$18''' 6 pixels above the thrower, with X speed $f0 or $10 (<code>HammerXSpeeds</code>, <code>02:5ef0</code>) by its facing, and Y speed $e0, or $e8 when <code>hFrameCounter</code> & 3 is 0 (<code>HammerYSpeeds</code>, <code>02:5ef2</code>). [[Bowser]] uses the same object.
+* <code>UpdateHammer</code> (<code>02:5f66</code>) keeps the hammer in the thrower's hand while its <code>wObjectTimer4</code> runs (only [[Bowser]] sets it), then adds 1/16 per frame to the Y speed up to $30. <code>UpdateHammerFlight</code> (<code>02:5f9b</code>) hurts the player on odd frames; with a [[Starman]] it reverses the hammer's X speed instead. It spins every 4 frames. Property bytes $00, $08, $00, $01, $00: fireballs and shells pass through it.
+* The object table also lists <code>ThrowHammer</code> as type $18's init routine. It never runs as one, because the hammer is created already in the update state.
+
+== Contact ==
+* Every touch other than a stomp calls <code>HurtPlayer</code> on every frame (there is no odd-frame test here).
+* Stomp: X and Y speed 0, sub-state 1, facing reversed, <code>RequestStompBounce</code>, <code>AwardPoints</code> 5 (1000, not chained), bit 5 of <code>wAlbumUnlocked3</code> (<code>C42B</code>).
+* Starman: sub-state 1 and <code>KickObject</code> (1000, <code>KickScoreIndexes</code> class 4), bit 5 of <code>wAlbumUnlocked3</code>.
+* Fireball: Y speed $ce and 1000 points (class 4, byte 3). Block bump: 1000 (class 4, byte 0); <code>BumpObjectOnBlock</code> sets the Album bit for type $17 too.
+* Sub-state 1 marks it defeated and waits for <code>DeleteObjectIfFallen</code> or <code>DeleteObjectIfBehind</code>.
+
+[[Category:Super Mario Bros. Deluxe technical]]

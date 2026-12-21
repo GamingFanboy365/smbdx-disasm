@@ -1,0 +1,82 @@
+Technical details for the [[Album]]. Picture numbers here count from 0 (picture ''n'' is number ''n'' + 1 in the table on the main page).
+
+== Unlock bits ==
+* <code>wAlbumUnlocked</code>–<code>wAlbumUnlocked4</code> (<code>C429</code>–<code>C42C</code>) hold one bit per picture: picture ''n'' is byte ''n'' >> 3, mask $80 >> (''n'' AND 7) (<code>Data_0A_5368</code>). <code>wAlbumViewed</code> (<code>C42D</code>–<code>C430</code>) has the same layout for pictures already looked at. Both are part of the shared save block (<code>sAlbumUnlocked</code>, <code>A37C</code>, and <code>A380</code>), written by <code>SaveGlobalSaveData</code> (<code>07:57EF</code>).
+* A disabled branch in <code>LoadGlobalSaveData</code> (<code>07:56D9</code>) would fill the four bytes with $FF, $FF, $FF, $FE.
+
+{| class="wikitable"
+! Picture !! Byte (0–3), mask !! Set by
+|-
+| 0 Toad Award || 0, $80 || <code>ChallengeMenu</code> (<code>11:54C6</code>) when the meter reaches $88; <code>wEndingType</code> 1
+|-
+| 1 Mario Award || 0, $40 || <code>RecordGameCompletion</code> (<code>03:5457</code>), first game, either quest; <code>wEndingType</code> 2
+|-
+| 2 Peach Award || 0, $20 || <code>ChallengeMenu</code> with all three goal counts at 32; <code>wEndingType</code> 3
+|-
+| 3 Bowser Award || 0, $10 || <code>RecordGameCompletion</code> in the second quest; <code>wEndingType</code> 4
+|-
+| 4 Yoshi Award || 0, $08 || <code>RecordGameCompletion</code> with <code>wLostLevels</code>; <code>wEndingType</code> 5
+|-
+| 5 fireworks || 0, $04 || <code>CountTimeBonus</code> (bank $03) when <code>wFireworksLeft</code> reaches 0
+|-
+| 6 1-up || 0, $02 || <code>SpawnBlockItem</code> (<code>02:48B5</code>) when the item kind is 3
+|-
+| 7 beanstalk || 0, $01 || <code>SpawnVine</code> (<code>02:779F</code>)
+|-
+| 8 link cable || 1, $80 || <code>PrepareVsRaceScreen</code> (<code>0B:6204</code>) when <code>wGameMode</code> ≠ 7, outside the demo
+|-
+| 9 Peach and Mario || 1, $40 || <code>RecordGameCompletion</code>, first game
+|-
+| 10 infrared trade || 1, $20 || <code>RankingTrade</code> (<code>06:5616</code>) after a successful exchange
+|-
+| 11 all red coins || 1, $10 || <code>ChallengeMenu</code> when <code>wChallengeRedCoinLevels</code> reaches 32 (also <code>ChallengeResults</code> in Rev 1/Rev 2)
+|-
+| 12 all score goals || 1, $08 || same, <code>wChallengeScoreLevels</code>
+|-
+| 13 all eggs || 1, $04 || same, <code>wChallengeEggLevels</code>
+|-
+| 14 Goomba || 1, $02 || enemy defeat
+|-
+| 15 Blooper || 1, $01 || enemy defeat
+|-
+| 16 Lakitu || 2, $80 || enemy defeat
+|-
+| 17 Cheep-Cheep || 2, $40 || enemy defeat
+|-
+| 18 Hammer Bro || 2, $20 || enemy defeat
+|-
+| 19 Bullet Bill || 2, $10 || enemy defeat
+|-
+| 20 Koopa Troopa || 2, $08 || enemy defeat
+|-
+| 21 Spiny || 2, $04 || enemy defeat
+|-
+| 22 Buzzy Beetle || 2, $02 || enemy defeat
+|-
+| 23 Bowser, quarter 1 || 2, $01 || Bowser defeated by fireballs in world 1
+|-
+| 24–30 Bowser quarters 2–4, handshake quarters 1–4 || 3, $80 … $02 || Bowser defeated by fireballs in worlds 2–8
+|-
+| (memory page) || 3, $01 || <code>AlbumInit</code> (<code>0A:4EC6</code>)
+|}
+
+=== Enemy defeats ===
+* <code>SetEnemyDefeatFlag</code> (<code>02:7C62</code>) is called from the fireball and shell code. It looks the object type up in <code>DefeatFlagEnemyTypes</code> (<code>02:7C2E</code>): $2C Blooper, $2E Lakitu, $05–$08 and $23 Cheep-Cheeps, $02/$03 Koopa Troopas, $30 Spiny, $04 Goomba, $31 Buzzy Beetle, $17 Hammer Bro; <code>DefeatFlagAddresses</code> and <code>DefeatFlagBits</code> give the byte and mask.
+* Stomps and other defeats set the same bits directly in the enemies' own code: <code>DrawGoomba</code>, <code>DrawKoopaTroopa</code>, <code>RunHammerBroState</code>, <code>BumpObjectOnBlock</code> and <code>CheckBumpSkipsObject</code> (bank $02), <code>UpdateFlyingCheepCheep</code>, <code>UpdateBulletBillShotState</code>, <code>UpdateBlooperMotion</code>, <code>KnockOutLakitu</code> and <code>RunSpinyState</code> (bank $08).
+
+=== Bowser ===
+Each fireball hit on Bowser adds one to its <code>wObjectVarC</code>; at 5 (<code>02:69AE</code>) the Album bit is chosen from <code>wLevel</code>: world 1 sets <code>wAlbumUnlocked3</code> bit 0, worlds 2–8 OR <code>Data_02_69A7</code> ($80, $40, $20, $10, $08, $04, $02) into <code>wAlbumUnlocked4</code>. In [[For Super Players]] area $54 the bit is not set while the camera is on its first four screens.
+
+The Japanese versions drop this and instead, on the Challenge results screen, sum the levels' red coins (<code>SumChallengeTotalScore</code> keeps the total at <code>C199</code>) and set one quarter per 4 coins: 4 → picture 23, 8 → 24, … 32 → 30.
+
+=== Memory page ===
+<code>AlbumInit</code> sets bit 0 of <code>wAlbumUnlocked4</code> and saves when byte 0 AND $07, bytes 1 and 2, and byte 3 AND $FE are all complete, that is pictures 5–30. With the bit set, page 0 is drawn differently and Left from page 0 opens <code>AlbumLoadMemoryPage</code> (<code>0A:7396</code>, sub-state 11), a message page that can be printed.
+
+== Screen ==
+* Game state '''$2C''' (<code>AlbumScreen</code>, <code>0A:4EA4</code>), main-menu mode 5; music $6D, which pauses rather than stops when left.
+* Pages (<code>wAlbumPage</code>): 0 pictures 0–4, 1 pictures 5–13, 2 pictures 14–22, 3 quarters 23–26, 4 quarters 27–30. <code>AlbumBuildPageTilemap</code> (<code>0A:4FE2</code>) gives pictures not yet earned palette 4 and unviewed ones palette 5; <code>AlbumBlankMissingQuarters</code> (<code>0A:6EF0</code>) blanks missing quarters.
+* <code>AlbumPageInput</code> (<code>0A:53F8</code>): B exits, A opens the picture view (<code>AlbumLoadPictureView</code>, <code>0A:6C67</code>), the D-pad moves or turns the page (<code>AlbumPageTurn</code>, 20 frames).
+* In the view A slides in a pop-up (<code>AlbumPopupInput</code>, <code>0A:7060</code>): the left choice opens the message card (<code>AlbumLoadMessageCard</code>, <code>0A:714B</code>; Left/Right cycle <code>wAlbumOverlayIndex</code> over three frames and none; A prints), the right choice goes to the print pop-up (state $2E, context 2).
+* Captions are message slots: slots 0–22 by picture, and slots 23–29 by page for the later pages (<code>sAlbumPageMessages</code>, <code>ADD9</code>). Their default text comes from <code>SRAMDefaultTable</code> (<code>0B:62F0</code>).
+
+[[Category:Super Mario Bros. Deluxe technical]]

@@ -1,0 +1,33 @@
+This page collects what is known about the development and release of ''[[Super Mario Bros. Deluxe]]''. Facts marked ''(public record)'' come from Nintendo's published release information and cannot be checked in the ROM; everything else was checked in the game's code and data.
+
+== Release ==
+* ''(public record)'' The game was developed and published by Nintendo, with development credited to its R&D2 department.
+* ''(public record)'' It was released in North America in May 1999 and in Europe in July 1999.
+* ''(public record)'' In Japan it was released on 1 March 2000, not on a shop cartridge but through the Nintendo Power service, which wrote games onto rewritable cartridges.
+* ''(public record)'' It was re-released on the Nintendo 3DS Virtual Console in 2014.
+
+Five different versions of the program exist: the first USA, Europe release, two revisions of it, and two Japanese versions. See [[Releases]] for what changed in each.
+
+== The cartridge ==
+The ROM header, the same in all five versions apart from the product code, region, revision and checksum bytes, describes:
+* a game for the Game Boy Color only (on an older Game Boy the game shows a warning screen instead);
+* an MBC5 cartridge with 1 MB of ROM and 8 KB of battery-backed save memory, and no rumble motor;
+* the name ''MARIO DELUX'' and the product code ''AHYE'' (North America and Europe) or ''AHYJ'' (Japan);
+* Nintendo as the licensee.
+
+The program also supports the Game Boy Printer, the Game Boy Color's infrared port (for exchanging high-score tables) and the link cable (for the two-player [[VS Game]]).
+
+== Traces of development ==
+* '''Rumble.''' The game was programmed to shake a rumble motor at sixty-five different moments, but the motor routines were switched off by a return instruction at their start, and the cartridge it shipped on has no motor. See [[Unused content]].
+* '''Debug features.''' A level select, a free-movement mode with a power-up switch, a switch that opens every Challenge level, a save-erase shortcut on the title screen and a hex display of the link-cable state are all still in the program, disabled. The level select is titled "MARIO 2" and numbers its levels the way ''[[For Super Players]]'' does, up to D-4.
+* '''Unfinished worlds.''' ''For Super Players'' carries twenty levels of worlds 9 and A–D that cannot be reached and are not finished.
+* '''Demo recorder.''' A routine that records the player's buttons for 1,200 frames still runs during play, and the level demo shown from the title screen stops after the same number of frames.
+* '''Palette tool.''' Six blocks of colours were included straight from the files of a palette editor that signed them ''S-CG-CAD'', version 1.23, with the date code 901226.
+* '''Build numbers.''' Disabled code in the ranking table reset holds what looks like a build or version number: 4421 in the first release, 2717 in the revisions and both Japanese versions.
+* '''Order of the versions.''' The Japanese release already contains every change made in USA, Europe Rev 1, including the build number 2717, so it was built from the Rev 1 program or a later one. Rev 2 and Japan Rev 1 share one further change, a faster colour upload.
+
+== See also ==
+* [[Releases]]
+* [[Unused content]]
+
+[[Category:Super Mario Bros. Deluxe]]

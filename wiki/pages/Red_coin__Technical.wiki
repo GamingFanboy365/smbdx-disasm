@@ -1,0 +1,26 @@
+Technical details for the [[Red coin]].
+
+== Metatiles ==
+All are placed by the Challenge overlays (<code>LoadChallengeOverlay</code>, <code>00:37ae</code>, with <code>ChallengeOverlayPointers</code>, <code>12:4b21</code>), so they exist only in Challenge mode.
+* '''$56''': free red coin, contact class $0b (<code>wRedCoinContacts</code>, also set in <code>wCoinContacts</code>).
+* '''$77''': ? block with a red coin, '''$78''': brick with a red coin, '''$79''': hidden red coin block (contents 9, 10 and 11 in <code>BumpableBlockMetatiles</code>, <code>02:4407</code>; item kind 6). $79 is not used by any overlay.
+* '''$7a''': ten-coin block, contact class $0c (<code>wTenCoinBlockContacts</code>).
+
+== Positions ==
+* <code>LoadChallengeRedCoins</code> (<code>00:397c</code>) runs when a Challenge level is started (A or Start on the Challenge world map). It copies the level's five (screen, column) pairs from <code>Data_12_4cd5</code> into <code>wRedCoinScreens</code> and <code>wRedCoinColumns</code>, and clears <code>wRedCoinCount</code>, <code>wRedCoinsFound</code> and <code>wYoshiEggFound</code>.
+* <code>MarkRedCoin</code> (<code>00:2ddc</code>) compares the taken coin's screen and column (not its area) with the five pairs and sets the matching bit of <code>wRedCoinsFound</code>; <code>MarkRedCoinFromBlock</code> (<code>00:2de0</code>) does the same for an item from a block. A match also sets <code>wRedCoinFlashTimer</code> = $70 so the HUD icons flash.
+* Some pairs point at coins in a level's bonus room, which share the screen/column check.
+* The overlays of 2-1 and 8-2 each hold one more $56 than the table, past the goal flagpole (2-1 column 209, 8-2 column 226); its position is not in the table.
+
+== Collecting ==
+* Free coins: <code>CollectTouchedCoins</code> (<code>03:6a4f</code>) calls <code>CollectRedCoin</code> (<code>00:2d9c</code>) instead of <code>CollectCoin</code>, so <code>wCoins</code> and <code>wAreaCoinCount</code> do not change, then gives 200 points.
+* Block red coins are item kind 6, which stays in place after rising (state 2 of <code>RunBlockItemState</code>, <code>02:4a69</code>). <code>GiveItemEffect</code> (<code>02:4ce2</code>) kind 6 calls <code>CollectRedCoin</code> and adds 200 points.
+* <code>CollectRedCoin</code>: plays <code>RedCoinSounds</code> (<code>00:2d92</code>: $38, $39, $3a, $3b, $3c) by the number of bits now set in <code>wRedCoinsFound</code>, starts a rumble (a different pattern for the fifth), and adds 1 to <code>wRedCoinCount</code>.
+* The results screen (<code>LoadChallengeResultsScreen</code>, <code>11:684e</code>) recounts the bits of <code>wRedCoinsFound</code>. The per-level record is <code>wChallengeRedCoins</code>, saved in <code>sChallengeRedCoins</code> by <code>SaveLevelChallengeRecord</code> (<code>07:5bb7</code>).
+
+== Ten-coin block ==
+* On a head bump the bank 3 bump code calls <code>FindMultiCoinBlockSlot</code> (<code>03:6b90</code>), shared with the multi-coin brick: one of three slots, timer $00ec (236 frames) from the first hit, counted down by <code>UpdateMultiCoinBlockTimers</code> (<code>03:6bdb</code>).
+* For $7a the slot's count (<code>wMultiCoinCounts</code>) goes up by one per hit. Hits 1–9 each give a coin (<code>SpawnBumpedCoinBlock</code>, <code>02:7560</code>, and <code>CollectCoin</code>). On the tenth, <code>wObjectTemp4</code> is set, so no coin is given; when the bump ends <code>UpdateBumpedCoinBlock</code> (<code>02:75e4</code>) releases item kind 6 (as contents 9) and the block becomes a used block ($02, or $8c in underground areas).
+* If the timer has run out before the tenth hit, that hit still gives a coin and turns the block into a used block, so the red coin is never released.
+
+[[Category:Super Mario Bros. Deluxe technical]]

@@ -1,0 +1,41 @@
+''[[Super Mario Bros. Deluxe]]'' was released in five different versions of the cartridge program: three for North America and Europe and two for Japan. They play the same game; the later ones fix a few problems and speed up one routine, and the Japanese ones are translated.
+
+{| class="wikitable"
+! Version !! Header title !! Version number !! Notes
+|-
+| USA, Europe || MARIO DELUXAHYE || 0 || The first release.
+|-
+| USA, Europe (Rev 1) || MARIO DELUXAHYE || 1 || Fixes the Challenge Album pictures and the printer check.
+|-
+| USA, Europe (Rev 2) || MARIO DELUXAHYE || 2 || Rev 1 plus a faster colour upload. The file circulated as "Europe (Rev 2)" is the same ROM.
+|-
+| Japan || MARIO DELUXAHYJ || 0 || Japanese text; already has the Rev 1 fixes.
+|-
+| Japan (Rev 1) || MARIO DELUXAHYJ || 1 || Japan plus the faster colour upload of Rev 2. The file circulated as "Japan (En) (Rev 1)" is the same ROM.
+|}
+
+All five are 1 MB Game Boy Color-only cartridges with 8 KB of battery-backed save memory, and all five keep the same [[Unused content|unused content]].
+
+== Rev 1 ==
+* '''Challenge Album pictures.''' Three [[Album]] pictures are awarded for collecting all the red coins, reaching all the score goals and finding all the Yoshi eggs in the 32 [[Challenge mode|Challenge]] levels. In the first release they depend on counts kept while playing; Rev 1 also recounts them from each level's saved record every time the Challenge total is worked out, and awards a picture as soon as a count reaches 32.
+* '''Printer check.''' While starting a print, Rev 1 checks that a [[Game Boy Printer]] actually answered and, if none did, reports error 1 (no printer connected) instead of carrying on.
+* '''Build stamp.''' A disabled piece of code that would write a version number into the ranking table holds 2717 instead of 4421.
+
+== Rev 2 ==
+Rev 2 has everything in Rev 1 and changes one more thing: the routine that copies the game's colour palettes to the screen hardware sends four bytes at a time instead of one, so a frame in which the colours change takes much less processor time. Nothing else in the game is different.
+
+== Japanese releases ==
+The Japanese release (according to Nintendo's public record, sold through the Nintendo Power service, which wrote games onto rewritable cartridges in shops) differs from the first USA, Europe release in about a tenth of the ROM:
+* All the text is in Japanese, with the fonts and title graphics it needs.
+* The [[Challenge mode|Challenge]] score goals are lower in 14 of the first 16 levels (worlds 1–4); those of worlds 5–8 are the same.
+* The game's variables sit at slightly different places in memory.
+* The sound effects were reworked: the third effect queue accepts three more effects, and some effect routines were added or rewritten. In the underground theme, rests on one channel now fade out instead of letting the last note ring.
+* It already contains all three Rev 1 changes, including the build number 2717, so it was finished no earlier than Rev 1.
+
+Japan (Rev 1) adds only the faster colour upload of USA, Europe (Rev 2).
+
+== See also ==
+* [[Releases/Technical]]
+* [[History]]
+
+[[Category:Super Mario Bros. Deluxe]]

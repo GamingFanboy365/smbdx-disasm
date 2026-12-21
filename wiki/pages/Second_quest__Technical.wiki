@@ -1,0 +1,20 @@
+Technical details for the [[Second quest]].
+
+== The flag ==
+* <code>wSecondQuest</code> (<code>C166</code>) is non-zero in the second quest. <code>AdvanceToNextLevel</code> (<code>03:4D26</code>) sets it when <code>wLevel</code> passes $1F (8-4) and wraps to 0.
+* It is saved at offset +$01 of the file record (<code>sSaveFileQuest</code>), and the furthest level reached in it at +$08 (<code>wFileSecondQuestBest</code>, <code>sSaveFileQuest2Level</code>). Bit 1 of <code>wFileQuestsBeaten</code> (+$07) records that it has been beaten.
+* The file screen draws tile $CD beside a second-quest level (<code>DrawFileLevelChoice</code>, <code>11:4507</code>), and <code>PauseDrawWindow</code> (<code>04:4C48</code>) puts tile $69 into the pause window. Each ranking entry keeps the flag too (<code>sRankingQuests</code>, <code>A2A0</code>).
+* [[Challenge mode]] clears the flag when a level starts, and [[For Super Players]] clears it when its game is beaten.
+
+== Enemies ==
+* Enemy lists: <code>LoadEnemies</code> (<code>00:2A18</code>) uses <code>EnemyPointersSecondQuest</code> (<code>05:6687</code>, $3A areas) instead of <code>EnemyPointers</code> (<code>05:5217</code>, $42 areas) when <code>wSecondQuest</code> is set and <code>wLostLevels</code> is clear. In <code>SpawnEnemyColumn</code> (<code>00:2CE2</code>), type $04 (Goomba) is replaced by $31 (Buzzy Beetle).
+* Walking speed: <code>InitKoopaTroopa</code> (<code>02:4E8D</code>), used for Koopa Troopas and Buzzy Beetles, takes its X speed from <code>Data_02_4ED7</code> = $F8, $08 (first quest, −0.5 and +0.5 pixels per frame) or $F4, $0C (second quest, ±0.75), indexed by <code>wSecondQuest</code> × 2 plus the direction. The Koopa update code in bank $02 reads the same table again when it sets a new speed.
+* <code>wHardEnemies</code> (<code>D2F8</code>) is set by the level-loading state (<code>GameState_LoadLevel</code>) if <code>wSecondQuest</code> is set or <code>wLevel</code> ≥ $12 (5-3). It selects:
+** <code>InitHammerBro</code> start timers from <code>Data_02_5A76</code> ($80, $0A or $90, $06), and the delay set after each hammer throw in <code>RunHammerBroState</code> from <code>Data_02_5B3B</code> ($30 or $1C frames);
+** for the Bullet Bill blaster (<code>UpdateBulletBillBlaster</code>, bank $08), a random mask from <code>Data_08_4332</code> ($0F or $07): the blaster's countdown advances on a frame only when the masked random number is below 3, so it runs at 3/16 or 3/8 of the frame rate.
+* <code>UpdateBlooper</code> (<code>08:4959</code>) re-aims a Blooper when a random number masked by <code>Data_08_494B</code> is 0: mask $3F (1 frame in 64) or $03 (1 in 4) by <code>wSecondQuest</code>.
+
+== Completion ==
+<code>SetCompletedQuestCode</code> (<code>03:5513</code>) sets <code>wEndingType</code> = 4. <code>RecordGameCompletion</code> (<code>03:5457</code>) ORs $03 into <code>wFileQuestsBeaten</code>, sets bit 7 of <code>wGameBeaten</code> and bit 4 of <code>wAlbumUnlocked</code> (the Bowser Award, [[Album]] picture 3). With <code>wFileQuestsBeaten</code> = 3 the file screen lifts the limit on second-quest start levels.
+
+[[Category:Super Mario Bros. Deluxe technical]]

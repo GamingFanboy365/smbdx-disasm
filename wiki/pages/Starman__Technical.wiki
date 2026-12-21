@@ -1,0 +1,16 @@
+Technical details for the [[Starman]].
+
+== The item ==
+* Object type '''$0c''', item kind 2. It comes only from the star brick, metatile '''$25''' (contents index 3 in <code>BumpableBlockMetatiles</code>, <code>02:4407</code>). Before it appears, <code>ReleaseBlockContents</code> (<code>02:470c</code>) deletes any mushroom, flower or star already out.
+* After rising, <code>RunBlockItemState</code> (<code>02:4a69</code>) state 3 (bounce): X speed $11 (about 1.06 px/frame to the right, from <code>BlockItemXSpeeds</code>); each frame the Y speed gains 1 and $6b/256 (in 1/16 px/frame), and while falling it is at least $10 (1 px/frame). On landing the Y speed is set to $d4 (−2.75 px/frame). A wall ahead reverses the X speed.
+* Drawn from <code>StarSprites</code> (<code>02:4a97</code>), frames changing with the frame counter.
+* VS Game: <code>VsDenyStarToLeader</code> (<code>02:4983</code>) changes the star into the size-based power-up of the player who hit the block when he is $80 (128) or more pixels ahead of the other player and <code>wLinkFrameCounter</code> & 3 is not 0.
+
+== Star power ==
+* <code>GiveItemEffect</code> (<code>02:4ce2</code>), kind 2: <code>wStarTimer</code> = $0300, music $65, 1000 points (popup index 5). In the VS Game it sets the collecting player's <code>wVsRecordStarTimer</code> instead and gives no points.
+* <code>UpdateStarPower</code> (<code>03:42af</code>) counts the 16-bit timer down each frame. At $60 left it restores the area music (<code>wAreaMusic</code>), unless the player is on the flagpole, at the castle end, in a pit or dead (in VS, also unless the other player has a star). At $18 left <code>EndStarPower</code> (<code>03:4328</code>) clears the timer, so the power lasts $0300 − $18 = 744 frames.
+* The colour cycle is loaded by <code>LoadStarPalette</code> (<code>0b:4343</code>) through <code>StarPaletteOffsets</code> (<code>0b:42e4</code>), by step, fire flag and character. The step advances every 2 frames, and every 4 frames near the end.
+* Contact with an enemy while the timer runs calls <code>KickObject</code> (<code>00:1965</code>): sound $45, points from <code>KickScoreIndexes</code> (<code>00:2f42</code>), and the enemy is sent flying.
+* VS Game top speeds with a star: <code>Data_03_575c</code>, walk $20 and run $30 (2 and 3 px/frame), instead of $18 and $28.
+
+[[Category:Super Mario Bros. Deluxe technical]]

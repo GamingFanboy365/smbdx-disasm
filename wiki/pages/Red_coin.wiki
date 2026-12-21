@@ -1,0 +1,18 @@
+'''Red coins''' are the collectables of [[Challenge mode]] in ''[[Super Mario Bros. Deluxe]]''. Each of the 32 levels of the Original 1985 game has five of them, and finding all five in one run is one of the level's three Challenge goals, along with the [[Yoshi Egg]] and the score target.
+
+== Behaviour ==
+* Most red coins float in plain sight and are taken by touch, like ordinary [[Coin|coins]]. Others are inside [[Question Block|? blocks]] or [[Brick Block|bricks]]; hitting the block makes the red coin rise out and stay on top until it is touched.
+* Some are the prize of a ten-coin block: a brick that gives an ordinary coin each time it is hit and a red coin on the tenth hit. The block stays active for only about four seconds after the first hit; if that time runs out before the tenth hit, the next hit gives a last ordinary coin, the block is used up, and its red coin is lost for that run.
+* A few are in the bonus rooms and other side areas of a level rather than in its main course.
+* Each red coin plays a chime that rises in pitch with each one found, and the matching icon on the status bar flashes.
+* Each is worth 200 points. Red coins do not add to the ordinary coin counter.
+* The count starts again from zero every time the level is started, so all five must be taken in a single run.
+
+Most levels keep all five red coins in the open; the outdoor levels hide more of them in blocks. Red coins do not appear outside Challenge mode.
+
+== See also ==
+* [[Red coin/Technical]]
+* [[Challenge mode]]
+* [[Yoshi Egg]]
+
+[[Category:Super Mario Bros. Deluxe items]]

@@ -1,0 +1,37 @@
+Technical details for [[You vs. Boo]].
+
+== Unlock and entry ==
+* Bit 1 of <code>wUnlockedModes</code> (<code>C192</code>), set by <code>LoadGameOverScreen</code> (<code>09:465D</code>) or <code>RecordGameCompletion</code> (<code>03:5457</code>) when an [[Original 1985]] game ends with <code>wScore</code> ≥ $002710 (10,000 units, 100,000 points).
+* Main-menu mode 7 goes to state '''$33''' (<code>VsCourseMenu</code>). <code>LoadVsCourseSelect</code> (<code>0B:575E</code>, music $7C) is shared with the [[VS Game]]; in this mode the Boo is set up in object slot 0 and <code>DrawBooTallies</code> (<code>0B:58AD</code>) shows <code>wVsWinsP1</code> (the player's wins) and <code>wVsWinsP2</code> (the Boo's).
+* <code>VsCourseSelect</code> (<code>0B:5A4D</code>): the D-pad sets <code>wVsCourse</code> (<code>C36B</code>, row in the high nibble, column in the low), Select cycles the power-up, A starts the race (states $35/$36), B goes back, and Start opens the reset dialog, which calls <code>ResetBooCourseRecord</code> (<code>07:5CCE</code>).
+
+== Courses ==
+* Areas $3A–$41 of the first game's area list. <code>SetVsCourseTime</code> (<code>04:4A94</code>) loads <code>wTime</code> from <code>VsCourseTimeLimits</code> (<code>04:4A84</code>): 280, 300, 300, 250, 300, 300, 300, 250. <code>RaceCourseMusic</code> (<code>07:42CC</code>) plays $68 on the fourth and eighth course and $7E on the others.
+* <code>VsCourseDefaultPowerUps</code> (<code>0B:5FFA</code>), 0 small, 1 big, 2 fire: 0, 0, 0, 2, 0, 1, 2, 2.
+* Each course carries one header byte more than a normal area, read into <code>wVsCourseFlags</code> (<code>C3A2</code>): bit 0 concerns the flip timer, bit 1 picks a second set of toggle-block tiles. In this mode <code>TickBooToggleTimer</code> (<code>07:52B8</code>) counts down, plays sound $73 when $40 frames remain, and then flips the toggle blocks. Springboards use <code>SpringBlockLaunchPlayer</code> (<code>07:455A</code>).
+
+== The Boo ==
+* Object type $46, spawned at the start by <code>SpawnBooRacer</code> (<code>07:50B0</code>) and run by <code>RunBooRacerState</code> (<code>07:513E</code>) once <code>wRaceStarted</code> is set.
+* <code>CalcBooRacerSpeed</code> (<code>07:532F</code>): speed = (record goal X − $20) ÷ record time, from <code>wBooRecordGoalX</code> and <code>wBooRecordTimes</code> (<code>C3B6</code>/<code>C3C6</code>, one word per course), so the Boo arrives at the goal when the record time runs out.
+* <code>CountBooRaceTime</code> (<code>0B:4000</code>) adds one to <code>wBooRaceTime</code> per frame of the race. When the player wins, <code>SaveBooCourseRecord</code> (<code>07:5D06</code>) stores the player's X position and <code>wBooRaceTime</code> as the course's new record and writes the block to SRAM.
+* Default records (<code>DefaultBooRecordTimes</code>, <code>07:5C26</code>), in frames: 3226, 3022, 2984, 3475, 3370, 3456, 3329, 3601.
+
+== Boo levels ==
+<code>UpdateBooRaceRank</code> (<code>13:68DC</code>) runs on the result screen. Starting from the course's current level in <code>wBooLevels</code> (<code>C3D6</code>), it raises the level by one for each of three limits the record time is below, stopping at the first one it is not; level 3 is the highest. A new level is saved. <code>LoadBooPalette</code> (<code>0B:5FA3</code>) colours the Boo from <code>BooPalettes</code> (<code>0B:5F7F</code>, one palette per level).
+
+Limits in frames (<code>BooRankTimeLimits1</code> <code>13:68AC</code>, then <code>13:68BC</code> and <code>13:68CC</code>):
+{| class="wikitable"
+! Course !! 1 !! 2 !! 3 !! 4 !! 5 !! 6 !! 7 !! 8
+|-
+| Level 1 below || 2847 || 2640 || 2594 || 2918 || 3010 || 3279 || 2786 || 3007
+|-
+| Level 2 below || 2467 || 2258 || 2204 || 2361 || 2650 || 3102 || 2243 || 2413
+|-
+| Level 3 below || 2088 || 1876 || 1814 || 1802 || 2288 || 2896 || 1699 || 1818
+|}
+<code>ResetBooCourseRecord</code> restores the default goal X and time and sets the course's level back to 0.
+
+== Results ==
+<code>wVsOutcome</code> (<code>C36A</code>) is 1 when the player wins and 0 when the Boo does. <code>VsResultScreen</code> (<code>13:685A</code>) adds the tally and returns to the course menu (state $33) on A. The records are kept in SRAM at <code>A3F2</code>–<code>A424</code> (see [[Save data/Technical]]); the win tallies are not saved.
+
+[[Category:Super Mario Bros. Deluxe technical]]

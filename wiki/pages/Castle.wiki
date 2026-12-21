@@ -1,0 +1,28 @@
+A '''castle''' is the fourth and last level of every world in ''[[Super Mario Bros. Deluxe]]'' (1-4, 2-4 and so on up to 8-4, in both the original game and [[For Super Players]]). Castles are dark stone fortresses over lava, and each one ends with [[Bowser]] guarding a [[Bridge and axe|bridge and axe]] instead of a [[Flagpole]].
+
+== Features ==
+* The player starts each castle a little higher up the screen than in other levels, and the castle theme plays.
+* Typical hazards are lava pits, [[Fire Bar|fire bars]], [[Podoboo]]s leaping out of the lava, Bowser's flames flying across the room and, in some castles, moving [[Lift|lifts]] over the lava.
+* Emptied bricks and hidden blocks use a different used-block tile in castles and underground levels.
+* The camera will not scroll into the last part of the castle until the bridge has been cut.
+* At the end, touching the axe drops the bridge and Bowser into the lava. The player then walks into the last room, where a captive waits: the [[Mushroom Retainer]] in worlds 1–7 and [[Princess Toadstool]] in world 8.
+* Clearing the castle of worlds 1–7 shows the world map's castle-cleared animation and moves the player to the next world. Clearing 8-4 finishes the game (see [[Ending and credits]]).
+
+=== Looping castles ===
+Some castles are mazes that repeat until the player takes the right path. At certain points the game checks the player's height; if he is at the right height a short chime plays and he carries on, otherwise he is moved back so that the same stretch of castle repeats, in some castles with a buzz. This happens in 4-4, 7-4 and 8-4 of the original game and in 3-4, 6-4 and 8-4 of [[For Super Players]].
+
+=== Small castles ===
+The levels that end with a [[Flagpole]] have a small castle beyond it. The player walks in through its door, the time left is counted into the score, and a flag rises above it.
+
+== Game modes ==
+* '''Original 1985''' and '''For Super Players''': the captive's message follows the walk; the time left at the axe earns nothing.
+* '''[[Challenge mode]]''': each castle's end room has an extra door between two pillars. The player walks up to it, the time left is counted into the score, and the results screen follows. There is no message.
+* '''[[VS Game]]''' and '''[[You vs. Boo]]''': two of the eight race courses are castles, and the axe is their finishing line.
+
+== See also ==
+* [[Castle/Technical]]
+* [[Bridge and axe]]
+* [[Bowser]]
+* [[Levels]]
+
+[[Category:Super Mario Bros. Deluxe objects]]

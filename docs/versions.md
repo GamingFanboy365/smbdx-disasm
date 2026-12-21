@@ -141,6 +141,17 @@ cartridge-writing service.
 * **Rev 1's changes are already there.** Japan has the Challenge recount and the Album
   pictures it unlocks, the printer error check and the build stamp `$2717` of USA, Europe
   (Rev 1), written slightly differently. So the Japanese release is at least as late as Rev 1.
+* **Sound.** The sound engine changed too:
+  * the wave pattern several songs share (`1d:557f`) is shifted by one sample;
+  * one byte of song `$63`'s second square part (`1d:55bc`, a rest's envelope) is `$27` instead of `$00`;
+  * the wave-channel effect queue accepts ids `$3d`–`$4a` instead of `$3e`–`$48`, with about
+    450 bytes of new sound-effect code and data behind it;
+  * `InitSound` stops the music and effects instead of starting over when the sound hardware
+    is already on.
+* **Running out of time.** `KillPlayerTimeUp` throws the player up harder and holds the death
+  pose longer: Y speed `$c8` and death timer `$30`, against `$e0` and `$18`.
+* **Save signature.** The save check still looks for the same `XAHYE` signature as the other
+  releases.
 
 ## Japan (Rev 1) (NP)
 

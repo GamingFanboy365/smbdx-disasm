@@ -1,0 +1,73 @@
+The '''Album''' is a collection of 31 pictures in ''[[Super Mario Bros. Deluxe]]'', earned by reaching goals throughout the game. Each picture can be viewed full-screen, given a caption, and printed on the [[Game Boy Printer]]. It is the middle entry of the bottom row of the main menu.
+
+== Pages ==
+* The pictures are spread over five pages: five awards on the first, nine pictures each on the second and third, and on the fourth and fifth two larger pictures that are each made of four quarters, earned one quarter at a time.
+* A picture not yet earned is shown as a dark placeholder. A newly earned picture is marked until it has been viewed.
+* Choosing a picture shows it full-screen. From there a pop-up offers to show it as a card with its caption, in one of three frames or none, or to print it. Captions can be rewritten with the on-screen keyboard.
+* When every picture except the five awards has been earned, the first page changes and a sixth page opens to the left of it with a printable message.
+
+== Pictures ==
+{| class="wikitable"
+! No. !! Picture !! How to earn it
+|-
+| 1 || Toad Award || Fill the total-score meter of [[Challenge mode]] (1,160,000 points)
+|-
+| 2 || Mario Award || Beat 8-4 in ''[[Original 1985]]''
+|-
+| 3 || Peach Award || Meet all 96 goals of Challenge mode
+|-
+| 4 || Bowser Award || Beat the [[Second quest|second quest]]
+|-
+| 5 || Yoshi Award || Beat ''[[For Super Players]]''
+|-
+| 6 || Mario with fireworks || See the fireworks at the end of a level
+|-
+| 7 || 1-up mushroom || Make a [[1-up Mushroom]] come out of a block
+|-
+| 8 || Beanstalk || Make a [[Vine|beanstalk]] grow
+|-
+| 9 || Mario and Luigi with a link cable || Play a [[VS Game]] race
+|-
+| 10 || Peach and Mario || Beat 8-4 in ''Original 1985''
+|-
+| 11 || Peach and Toad with a link cable || Trade [[Rankings]] by infrared
+|-
+| 12 || Coin || Collect all five red coins on all 32 Challenge levels
+|-
+| 13 || Mario || Reach the score goal on all 32 Challenge levels
+|-
+| 14 || Yoshi with eggs || Find the Yoshi Egg on all 32 Challenge levels
+|-
+| 15 || [[Goomba]] || Defeat a Goomba
+|-
+| 16 || [[Blooper]] || Defeat a Blooper
+|-
+| 17 || [[Lakitu]] || Defeat a Lakitu
+|-
+| 18 || [[Cheep Cheep]] || Defeat a Cheep-Cheep
+|-
+| 19 || [[Hammer Bro]] || Defeat a Hammer Bro
+|-
+| 20 || [[Bullet Bill]] || Defeat a Bullet Bill
+|-
+| 21 || [[Koopa Troopa]] || Defeat a Koopa Troopa
+|-
+| 22 || [[Spiny]] || Defeat a Spiny
+|-
+| 23 || [[Buzzy Beetle]] || Defeat a Buzzy Beetle
+|-
+| 24–27 || [[Bowser]], in four quarters || Defeat Bowser with fireballs at the end of worlds 1, 2, 3 and 4
+|-
+| 28–31 || Mario and Luigi shaking hands, in four quarters || Defeat Bowser with fireballs at the end of worlds 5, 6, 7 and 8
+|}
+An enemy is recorded when it is stomped, burnt with a fireball or hit by a kicked shell, and some also when knocked from below. Bowser must be finished off with fireballs (five hits) rather than by the axe; the quarter earned depends on the world number of the level being played.
+
+The five awards also appear as the final pictures of the matching endings (see [[Ending and credits]]).
+
+== Differences between versions ==
+In the Japanese versions the two four-part pictures are earned by collecting red coins in Challenge mode instead. The best red-coin counts of all levels are added up, and each four red coins in that total earn one more quarter, so all eight quarters need 32 red coins.
+
+== See also ==
+* [[Album/Technical]]
+
+[[Category:Super Mario Bros. Deluxe]]

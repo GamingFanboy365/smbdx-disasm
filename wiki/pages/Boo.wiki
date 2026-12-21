@@ -1,0 +1,22 @@
+The '''Boo''' is a ghost that races the player in the [[You vs. Boo]] mode of ''[[Super Mario Bros. Deluxe]]''. It is not an enemy in the usual sense: it never touches the player and only tries to reach the goal first.
+
+== Behaviour ==
+* The Boo starts at the left end of the course with the player and floats steadily to the right, bobbing gently up and down.
+* It passes straight through walls, blocks and enemies, and touching it does nothing.
+* Its speed is set at the start of each race so that it covers the course in the course's record time. Near the end of its run it speeds up slightly to make up the remaining distance. If it falls behind the left edge of the screen, it uses up some of that extra distance early to catch up.
+* A short warning sound plays when it starts its final burst.
+* In the castle courses the Boo wins if it gets far enough along the course before the player does.
+
+== Getting faster ==
+* When the player beats the Boo, his time and the place where he finished become the course's new record, so the next Boo on that course is faster.
+* The Boo on each course has four levels, shown by its colour. It moves up a level each time the course record beats one of three set times.
+* The default records give a Boo that moves at about 1 to 1.4 pixels per frame, slower than the player's top walking speed.
+
+== Switching blocks ==
+* On courses with switching blocks, the Boo also runs the timer that switches them, with a warning sound about a second before each switch.
+
+== See also ==
+* [[Boo/Technical]]
+* [[You vs. Boo]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

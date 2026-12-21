@@ -1,0 +1,36 @@
+The '''ending''' of ''[[Super Mario Bros. Deluxe]]'' follows the defeat of Bowser in 8-4 and differs with the mode being played. Each of the five endings closes on one of the five award pictures of the [[Album]], and only the ending of ''[[For Super Players]]'' has a staff roll.
+
+== The castle ==
+* As in ''Super Mario Bros.'', touching the axe in 8-4 drops the bridge and the hero walks on to find [[Princess Toadstool]]. A short tune plays and her message appears in three parts. The castle messages are different for [[Mario]] and [[Luigi]], and the final one changes in the [[Second quest|second quest]] and in For Super Players.
+* Pressing A or B after the message moves on to the ending.
+
+== Endings by mode ==
+{| class="wikitable"
+! Mode !! What follows the castle !! Award picture !! Afterwards
+|-
+| ''[[Original 1985]]'' || A still text screen, then the ending scene || Mario Award || [[Rankings|Ranking]] (name entry if the score is in the top ten), then back to the opening; the file now continues in the second quest
+|-
+| [[Second quest]] || A still text screen, then the ending scene || Bowser Award || Ranking, then back to the opening
+|-
+| ''[[For Super Players]]'' || The staff roll, then the ending scene || Yoshi Award || Back to the opening
+|-
+| ''[[Challenge mode]]'' (total-score meter filled) || The ending scene, shown from the Challenge menu || Toad Award || Back to the Challenge menu
+|-
+| ''Challenge mode'' (all 96 goals met) || The ending scene, shown from the Challenge menu || Peach Award || Back to the Challenge menu
+|}
+
+== Ending scene ==
+* The scene fades in on a picture of the player's character (Mario or Luigi, whichever was last chosen) with its own ending tune. The view then scrolls slowly upwards, pauses, and scrolls on until the award picture comes into view.
+* After a further pause, A ends the scene.
+* The award is written to the save data before the scene begins.
+
+== Staff roll ==
+* Beating 8-4 of For Super Players skips the text screen and goes to a scrolling staff roll with its own music. It names the developers of the Game Boy Color game and, under a separate heading, the staff of the original game, before the Yoshi Award scene.
+* Beating Original 1985 or its second quest shows no staff roll.
+
+== See also ==
+* [[Ending and credits/Technical]]
+* [[Album]]
+* [[Rankings]]
+
+[[Category:Super Mario Bros. Deluxe]]

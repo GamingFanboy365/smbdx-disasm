@@ -1,0 +1,41 @@
+This page gives the code behind the [[Glitches|glitches]] of ''[[Super Mario Bros. Deluxe]]'', with addresses in the USA, Europe release.
+
+== Palette loads longer than their table ==
+<code>LoadPalettes</code> (<code>00:0f28</code>; <code>a</code> = bank, <code>de</code> = source) always copies 128 bytes: 64 to <code>wBGPalettes</code> and 64 to <code>wObjPalettes</code>. Four callers point it at a 64-byte table of background palettes, so the eight OBJ palettes are built from the 64 bytes after it. Probe runs that log every ROM read by <code>LoadPalettes</code> show these are its only reads outside palette tables.
+
+{| class="wikitable"
+! Screen !! Table !! OBJ palettes taken from
+|-
+| Ranking table, name entry || <code>RankingScreenPalettes</code> (<code>09:50a7</code>) || the code of <code>LoadRankingFindPlace</code> (<code>09:50e7</code>); name entry then sets OBJ palette 0 colour 1 to white itself
+|-
+| Opening logo || <code>OpeningLogoPalettes</code> (<code>18:7850</code>) || tilemap bytes <code>18:7890</code>–<code>78cf</code>
+|-
+| File select || <code>FileSelectPalettes</code> (<code>19:7620</code>) || tilemap bytes <code>19:7660</code>–<code>769f</code>
+|-
+| Yoshi hatch || <code>YoshiHatchPalettes</code> (<code>1c:75e0</code>) || graphics at <code>1c:7620</code>–<code>765f</code>
+|}
+On these screens either no sprite uses the affected palettes or the colours that show are overwritten afterwards. (The ending pictures also load 128 bytes from 64-byte tables, through <code>EndingPalettePtrs</code> (<code>06:59de</code>), but there the second half is the next Album picture's palettes, which are real colours.)
+
+== For Super Players area $05 ==
+''For Super Players'' area <code>$05</code> (2-2) starts at <code>0d:473c</code>. Its header byte 0 is <code>$12</code>, so <code>DrawAreaData</code> (<code>00:319e</code>) reads 18 object lists, but only 17 are stored before area <code>$06</code> (2-3) begins at <code>0d:48ba</code>. The 18th list is the first four bytes of area <code>$06</code>: its header <code>0d 03 d0</code> and its empty warp list <code>ff</code>. As an object, <code>0d 03 d0</code> is a row of 13 copies of metatile <code>$d0</code> at column 3, row 0 of screen 17, ended by the <code>$ff</code>. <code>Metatiles</code> (<code>12:4000</code>) has only <code>$9e</code> entries, so drawing it reads tile data from beyond the table. <code>tools/levels.py</code> reproduces this row, and its maps match the ones the game builds in WRAM.
+
+== Star palette with fire ==
+<code>LoadStarPalette</code> (<code>0b:4343</code>) indexes <code>StarPaletteOffsets</code> (<code>0b:42e4</code>, 8 bytes) with <code>wStarPaletteStep</code> + <code>wPlayerFire</code> × 8 + character × 4. With <code>wPlayerFire</code> = 1 the index is 8–15, which reads <code>PowerUpFlashOffsets</code> (<code>0b:42ec</code>), the 4-step cycles used while growing into fire form. Those cycles include the fire palette (offsets 10 and 14 in <code>PlayerPaletteColours</code>), so at step 2 the fire player shows the fire colours where the plain cycle shows the normal ones. <code>EndStarPower</code> (<code>03:4328</code>) leaves the step at 2. The tables may well have been laid out to be read this way.
+
+== Run hold timer ==
+<code>TickRunHoldTimer</code> (<code>03:574c</code>), called every frame from <code>RunPlayerFrame</code>, is:
+<pre>
+ld hl, wRunHoldTimer
+ld a, [hl]
+and a
+ret nz
+dec [hl]
+ret
+</pre>
+It decrements <code>wRunHoldTimer</code> (<code>$c1fe</code>) only when it is 0, turning it into <code>$ff</code>; with <code>ret z</code> it would count down. The acceleration code at <code>03:5834</code> sets the timer to <code>$0a</code> while B is held at the speed it checks, and when B is not held it takes the running path if the timer is non-zero. Since <code>ResetPlayerState</code> (<code>03:71c9</code>) sets it to 0 and the next frame turns that into <code>$ff</code>, the running path is always taken. In an emulator test on 1-1 (Right + B for 120 frames, then Right alone) the speed fell to the walking maximum <code>$18</code> as quickly as with the instruction changed to <code>ret z</code>; the two runs differed by 1/16 pixel per frame in one sample only.
+
+== See also ==
+* [[Glitches]]
+* [[Unused content/Technical]]
+
+[[Category:Super Mario Bros. Deluxe technical]]

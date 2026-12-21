@@ -1,0 +1,12 @@
+Technical details for the [[1-up Mushroom]].
+
+* Object type '''$0c''', item kind 3. Blocks: hidden 1-up block metatile '''$3f''' (contents index 5 in <code>BumpableBlockMetatiles</code>, <code>02:4407</code>) and 1-up brick '''$41''' (index 6); <code>BlockItemKinds</code> (<code>02:48a3</code>) maps both to kind 3.
+* <code>SpawnBlockItem</code> (<code>02:48b5</code>) sets bit 1 of <code>wAlbumUnlocked</code> when it releases kind 3.
+* Movement is the mushroom walk (state 1 of <code>RunBlockItemState</code>, <code>02:4a69</code>) with X speed $10; see [[Super Mushroom/Technical]].
+* <code>GiveItemEffect</code> (<code>02:4ce2</code>), kind 3:
+** Normally <code>GiveOneUp</code> (<code>00:2d4e</code>): <code>wLives</code> + 1, capped at 127, sound $29; then a "1UP" popup (index $0a).
+** In Challenge mode (<code>wChallengeMode</code>): 2000 points (<code>AddScore</code> with $c8, popup index 6) and sound $28. <code>GiveOneUp</code> itself, if reached another way in Challenge mode, only plays the sound.
+* Hidden 1-up block: the head-bump code in bank 3 (just before it calls <code>SpawnBumpedBlock</code>, at <code>Jump_03_696f</code>) sets <code>wHideMetatile3F</code> (<code>C1B3</code>) when the bumped metatile is $3f. While it is set, map drawing (<code>DrawMapToBG</code>, <code>00:3593</code>, and <code>BuildMapColumnTiles</code>, <code>00:36b9</code>) turns every $3f into $03 (empty), so a rebuilt map (for example after returning from a bonus room) does not show the block again. It is cleared when the world map is loaded (<code>LoadWorldMapScreen</code>, <code>11:5cd6</code>, outside Challenge mode), when a Challenge level is started, on continuing, on a new game and on some menu paths.
+* Census of the level data (main areas): original game $3f in 1-1, 2-1, 3-1, 4-1, 5-1, 6-1, 7-1, 8-1 and $41 in 1-2, 8-2; For Super Players $3f in 1-1, 2-1, 3-1, 4-1, 5-1, 6-1, 7-1, 8-1 (and the unreachable B-1, C-1, D-1) and $41 in 1-2 (×2) and 5-2. The Challenge overlays add $41 to 4-2 (area $0d) and to area $30.
+
+[[Category:Super Mario Bros. Deluxe technical]]

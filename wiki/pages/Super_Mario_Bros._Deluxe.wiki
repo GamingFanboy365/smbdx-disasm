@@ -1,0 +1,24 @@
+'''''Super Mario Bros. Deluxe''''' is a 1999 Nintendo game for the Game Boy Color. It is a version of ''Super Mario Bros.'' (1985) for the handheld, built around a full copy of the original 32 levels and their [[Second quest|second quest]], with a set of extra modes and features. The cartridge runs only on the Game Boy Color; on an original Game Boy it shows a message screen and stops. It uses a battery-backed save memory, the link cable, the infrared port of the Game Boy Color and the [[Game Boy Printer]].
+
+The game was released five times, as three versions for North America and Europe and two for Japan; see [[Releases]].
+
+== Modes ==
+The [[Title screen and menus|main menu]] offers eight choices. Six are there from the start; the other two must be unlocked by scoring points in ''Original 1985''.
+* '''[[Original 1985]]''': the 32 levels of ''Super Mario Bros.'' from 1-1 to 8-4, played on three save files with a world map. Mario and Luigi can be swapped on the map. Beating 8-4 starts the [[Second quest|second quest]].
+* '''[[Challenge mode]]''': replay levels already cleared in ''Original 1985'' with one life, looking for five red coins and a hidden [[Yoshi Egg]] and trying to beat a score goal in each.
+* '''[[VS Game]]''': a race between two players over the link cable, on eight short courses.
+* '''[[For Super Players]]''': a version of ''Super Mario Bros.: The Lost Levels''. Unlocked by ending an ''Original 1985'' game with at least 300,000 points.
+* '''[[You vs. Boo]]''': a one-player race against a [[Boo]] on the eight VS courses. Unlocked by ending an ''Original 1985'' game with at least 100,000 points.
+* '''[[Rankings]]''': the top ten scores of ''Original 1985'' and a summary of Challenge records. The list can be traded with another Game Boy Color over infrared.
+* '''[[Album]]''': 31 pictures, earned by playing every mode, that can be viewed, captioned and printed.
+* '''[[Toy Box]]''': the [[Fortune Teller]], the [[Calendar]], the [[Mystery Room]] and the [[Yoshi roulette]].
+
+== Other subjects ==
+* [[Save data]] — what the game keeps on the cartridge.
+* [[Ending and credits]] — the ending scenes and the five awards.
+* [[Levels]], [[Scoring]], [[Mario]], [[Luigi]], [[Unused content]].
+
+== See also ==
+* [[Super Mario Bros. Deluxe/Technical]]
+
+[[Category:Super Mario Bros. Deluxe]]

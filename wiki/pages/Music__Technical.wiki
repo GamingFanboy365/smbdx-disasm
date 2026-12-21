@@ -1,0 +1,164 @@
+This page describes the sound engine of ''[[Super Mario Bros. Deluxe]]'': how songs are stored and played, how sound effects work, and the id of every song. Addresses are for the USA, Europe release. Banks <code>$1d</code> and <code>$1f</code> are identical in the three USA, Europe releases; the Japanese ones change a few things (see [[Releases/Technical]]). For the list of songs by where they play see [[Music]].
+
+== Overview ==
+All music code and all music data are in bank <code>$1d</code>; the sound effects, code and data, are in bank <code>$1f</code>. Once per frame <code>UpdateSound</code> (<code>00:0f13</code>) switches to bank <code>$1d</code> and calls <code>SoundEngineFrame</code> (<code>1d:4006</code>), then switches to <code>$1f</code> and calls <code>SFXEngineFrame</code> (<code>1f:4006</code>), which runs the three effect queues and clears all requests.
+
+* A song is requested by writing its id to <code>wMusicRequest</code>. Ids <code>$62</code>–<code>$7f</code> are songs, <code>$ff</code> stops the music, and anything else is ignored.
+* <code>StartMusic</code> does nothing if the requested song is already playing, except <code>$63</code>, <code>$65</code> and <code>$68</code>, which restart. <code>wMusicID</code> holds the id, <code>wPrevMusicID</code> the previous one.
+* Stopping normally silences everything (<code>StopMusicNow</code>, <code>1d:4da2</code>). Song <code>$6d</code> (Album) is paused instead (<code>wPausedMusic</code> = <code>$2d</code>), and a later request for <code>$6d</code> resumes it where it stopped.
+* If sound effect <code>$6e</code> is requested while song <code>$77</code> plays, the engine requests <code>$7d</code> again if that was the previous song, and otherwise stops the music.
+
+== Song format ==
+<code>MusicHeaderPointers</code> (<code>1d:40a2</code>) has one word per id <code>$41</code>–<code>$7f</code> (index id − <code>$41</code>); only <code>$62</code>–<code>$7f</code> can be started. A song header is 11 bytes:
+
+{| class="wikitable"
+! Bytes !! Meaning
+|-
+| 0 || Transposition, signed, in note-byte units (2 per semitone), added to every square and wave note; stored in <code>wDE00</code>
+|-
+| 1–2 || Pointer to the note-length table
+|-
+| 3–10 || Section lists for square 1, square 2, wave and noise; a pointer with high byte 0 leaves that channel off
+|}
+
+A '''section list''' is a list of words: the address of the next section to play, <code>$ffxx</code> followed by a new list position (a jump, used to loop), or <code>$00xx</code> for the end of the song. As soon as any channel reaches an end entry the song stops; only <code>$71</code> ends this way, and every other jingle instead loops a silent section forever (usually <code>1d:5000</code> or <code>1d:500a</code>).
+
+A '''section''' is a byte stream read by <code>MusicReadCommand</code> (<code>1d:4767</code>) until it reaches a note, which sets the channel's timer:
+
+{| class="wikitable"
+! Byte !! Meaning
+|-
+| <code>$00</code> || End of the section
+|-
+| <code>$01</code> || Rest on square or wave; on noise, the silent drum
+|-
+| <code>$02</code>–<code>$90</code> (even) || Note, using the current length
+|-
+| <code>$97</code>, <code>$98</code> || Pitch bend on (the frequency falls by <code>$20</code> every frame of every note) / off
+|-
+| <code>$99 xx</code> || Envelope used for rests on square 1 or 2
+|-
+| <code>$9a xx</code> || Master volume (NR50 = xx and <code>$77</code>)
+|-
+| <code>$9b nn</code>, <code>$9c</code> || Loop start (repeat nn times) and loop end; one loop per channel, no nesting
+|-
+| <code>$9d a b c</code> || Instrument
+|-
+| <code>$a0</code>–<code>$af nn</code> || Set the length from the low nibble, then play nn as a note
+|}
+
+'''Lengths.''' A note lasts <code>table[low nibble]</code> frames from the header's 15-byte table. Shared tables lie at <code>1d:4cf9</code>–<code>1d:4d8e</code>; most later songs carry their own right after the header. The default table <code>MusicDefaultNoteLengths</code> (<code>1d:4d62</code>) serves <code>$62</code>, <code>$63</code> and <code>$72</code>.
+
+'''Pitch.''' <code>MusicNoteFrequencies</code> (<code>1d:4c2f</code>) holds one 11-bit frequency word per even note byte. On the squares <code>$02</code> is C2 and <code>$90</code> B7; the wave channel plays the same register values an octave lower.
+
+'''Noise.''' On the noise channel the note byte is an offset into <code>MusicNoiseDrums</code> (<code>1d:4cc1</code>), five-byte records giving NR42, an optional envelope pointer, NR41, NR43 and NR44. The songs use four of them, one of which is silent.
+
+'''Instruments.''' On the squares, <code>a</code> is either the NRx2 envelope byte (when <code>b</code> = 0) or, with <code>b</code>, a pointer to a 48-byte volume table stepped once per frame (<code>UpdateMusicVolumeEnvelopes</code>); <code>c</code> is written to NRx1, its top bits giving the duty and its low nibble a pitch effect: vibrato from the 24th frame (1), vibrato from the 8th frame (2), or a slight detune (3 and up). The vibrato steps through the 20 words of <code>MusicVibratoTable</code> (<code>1d:4bd2</code>). On the wave channel <code>b:a</code> points to a 16-byte wave pattern and <code>c</code> is the NR32 output level plus the same pitch effects; 17 patterns exist, one of them (<code>1d:557f</code>) shared by 14 songs.
+
+'''Channel state.''' Each channel has a 16-byte block at <code>wDE10</code>, <code>wDE20</code>, <code>wDE30</code>, <code>wDE40</code>: list position, frames left, current length, data pointer, instrument bytes, frequency, rest state, loop address, frames since the note started, and flags (bit 7 set while a sound effect owns the channel; bits 0–6 the loop counter).
+
+== Hurry mode ==
+When the timer reaches 100, <code>UpdateTimer</code> requests song <code>$71</code>. Starting it sets <code>wMusicHurry</code> (<code>wDED0</code>) and remembers in <code>wDED5</code> what to return to: for song <code>$62</code> the position in its square-2 section list (<code>GetMusic62ResumeOffset</code>), otherwise the song id. While <code>wMusicHurry</code> is set every length is taken from a faster table chosen by song: <code>1d:4d17</code> for <code>$68</code> and <code>$7e</code>, <code>1d:4d80</code> for <code>$65</code>, and <code>1d:4d08</code> for the rest.
+
+At the end of <code>$71</code>, a saved song id is simply requested again. For <code>$62</code> the engine instead rebuilds the song by hand (<code>1d:4603</code>): the four section lists of <code>$62</code> are laid out in parallel from <code>1d:5132</code>, so adding the saved offset to each list start puts all four channels on the section after the one that was playing. Each song start reads one byte of <code>MusicHurryFlags</code> (<code>1d:421a</code>) and switches hurry mode off when it is 0; it is 1 for <code>$62</code>, <code>$63</code>, <code>$65</code>, <code>$66</code>, <code>$68</code>, <code>$72</code> and <code>$7e</code>. <code>SetLevelTime</code> and <code>SetVsCourseTime</code> (bank <code>$04</code>) clear it when a level starts.
+
+== Songs ==
+"Ch" lists the channels the header turns on (1, 2 = squares, 3 = wave, 4 = noise). Lengths are in frames (59.73 per second).
+
+{| class="wikitable"
+! Id !! Header !! Ch !! Length !! Requested by
+|-
+| <code>$62</code> || <code>1d:5125</code> || 1234 || 145 + loop of 5184 || <code>PlayAreaMusic</code> via <code>AreaTypeMusic</code> (<code>04:4939</code>) for area types 0, 3 and 5
+|-
+| <code>$63</code> || <code>1d:558f</code> || 123 || 756 + loop of 3456 || area type 1
+|-
+| <code>$64</code> || <code>1d:563c</code> || 123 || 320, then silence || flagpole sequence (<code>07:5083</code>)
+|-
+| <code>$65</code> || <code>1d:56e1</code> || 1234 || loop of 192 || star collected (<code>02:4da4</code>, VS <code>02:4dd5</code>); <code>PlayAreaMusic</code> for areas <code>$26</code>, <code>$27</code>, <code>$2a</code>, <code>$2d</code> and, in ''For Super Players'', <code>$39</code>, <code>$3c</code>, <code>$3f</code>, <code>$42</code>, <code>$50</code>
+|-
+| <code>$66</code> || <code>1d:57c9</code> || 1234 || loop of 1536 || area type 2
+|-
+| <code>$67</code> || <code>1d:594a</code> || 123 || 128, then silence || player death timer (<code>03:4866</code>, VS <code>03:4a3b</code>)
+|-
+| <code>$68</code> || <code>1d:59dd</code> || 123 || 5 + loop of 480 || area type 4; <code>RaceCourseMusic</code> (<code>07:42cc</code>) courses 4 and 8
+|-
+| <code>$69</code> || <code>1d:5ac6</code> || 123 || 240, then silence || <code>LoadGameOverScreen</code> (<code>09:465d</code>)
+|-
+| <code>$6a</code> || <code>1d:5b35</code> || 123 || 24 + loop of 384 || <code>CastleEndCountdown</code> (<code>03:540b</code>), reached only in world 8
+|-
+| <code>$6b</code> || <code>1d:5bc0</code> || 123 || 364, then silence || castle end once no Bowser object is left (<code>03:5039</code>)
+|-
+| <code>$6c</code> || <code>1d:578d</code> || 1234 || loop of 1536 || <code>SuperPlayersTitle</code> (<code>09:5ae9</code>)
+|-
+| <code>$6d</code> || <code>1d:5d49</code> || 1234 || loop of 1440 || <code>AlbumScreen</code> (<code>0a:4ea4</code>)
+|-
+| <code>$6e</code> || <code>1d:5ef4</code> || 1234 || 5664, then silence || <code>CongratulationsScreen</code> (<code>04:681b</code>)
+|-
+| <code>$6f</code> || <code>1d:669f</code> || 1234 || 870, then silence || <code>EndingScene</code> (<code>06:59ae</code>)
+|-
+| <code>$70</code> || <code>1d:6840</code> || 123 || 120, then silence || <code>ChallengeMissScreen</code> (<code>06:590e</code>)
+|-
+| <code>$71</code> || <code>1d:5014</code> || 123 || ends after 168 || <code>UpdateTimer</code> at time 100
+|-
+| <code>$72</code> || <code>1d:5094</code> || 1234 || 145, then silence || <code>StartPipeIntroTimeAndMusic</code> (<code>04:4a4c</code>) for areas <code>$34</code> and <code>$62</code>
+|-
+| <code>$73</code> || <code>1d:68ce</code> || 1234 || 120, then silence || <code>ToyBoxScreen</code> substate 4 (<code>14:4593</code>)
+|-
+| <code>$74</code> || <code>1d:6990</code> || 1234 || 168, then silence || <code>ChallengeResults</code>, A pressed (<code>11:6c80</code>)
+|-
+| <code>$75</code> || <code>1d:6a7f</code> || 1234 || 1 + loop of 672 || <code>FileSelect</code> (<code>11:42c2</code>), Challenge menu (<code>11:5811</code>), <code>ToyBoxScreen</code> (<code>14:4118</code>)
+|-
+| <code>$76</code> || <code>1d:6bb4</code> || 1234 || 541, then silence || <code>TitleScreen</code> (<code>09:4396</code>)
+|-
+| <code>$77</code> || <code>1d:6da1</code> || 1234 || loop of 2040 || <code>LoadNameEntryScreen</code> (<code>09:50f1</code>), <code>PrintCheckCancel</code> (<code>15:5bef</code>)
+|-
+| <code>$78</code> || <code>1d:70a4</code> || 1234 || loop of 672 || <code>LoadChallengeResultsScreen</code> (<code>11:684e</code>)
+|-
+| <code>$79</code> || <code>1d:723c</code> || 123 || 274, then silence || <code>LoadVsResultScreen</code> (<code>13:6520</code>) outcome 0; <code>FortunePlayResultEffect</code> result 4
+|-
+| <code>$7a</code> || <code>1d:7328</code> || 123 || 240, then silence || <code>LoadVsResultScreen</code> outcome 3 (outcome 2 stops the music)
+|-
+| <code>$7b</code> || <code>1d:7411</code> || 1234 || 225, then silence || <code>LoadVsResultScreen</code> outcome 1; <code>FortunePlayResultEffect</code> result 0
+|-
+| <code>$7c</code> || <code>1d:7587</code> || 1234 || 864 + loop of 768 || <code>LoadVsCourseSelect</code> (<code>0b:575e</code>)
+|-
+| <code>$7d</code> || <code>1d:77ef</code> || 1234 || 270 + loop of 1440 || <code>MainMenu</code> (<code>11:4cb9</code>), <code>RankingTrade</code> (bank <code>$06</code>), Toy Box calendar (<code>14:573c</code>)
+|-
+| <code>$7e</code> || <code>1d:7abd</code> || 1234 || 192 + loop of 1536 || <code>RaceCourseMusic</code> courses 1–3 and 5–7
+|-
+| <code>$7f</code> || <code>1d:7d7c</code> || 1234 || 656 + loop of 576 || Toy Box fortune card screen (<code>14:4fbd</code>), <code>MysteryRoom</code> (<code>15:635d</code>)
+|}
+
+Which VS outcome means which player won (songs <code>$79</code> and <code>$7b</code>) has not been worked out. The song data runs from <code>1d:5000</code> to <code>1d:7f9d</code>, mostly in id order; <code>$71</code> and <code>$72</code> come first and <code>$6c</code> sits inside <code>$66</code>'s area.
+
+== Sound effects ==
+Each effect is code: a start routine and an update routine per id, found through pointer tables per queue (<code>SFX1StartPointers</code> <code>1f:41c2</code> and <code>SFX1UpdatePointers</code> <code>1f:42b2</code>, <code>SFX2StartPointers</code> <code>1f:4509</code>, <code>SFX3StartPointers</code> <code>1f:4617</code> and so on). The update routine runs every frame, counts the step timer down and moves to the next step. The data they use are register blocks (NR10–NR14 plus a timer for square 1, NR21–NR24 plus a timer for square 2, NR30–NR34 or NR41–NR44 plus a timer for queue 3), frequency-only blocks, step tables, frequency lists for slides and arpeggios, and 16-byte wave patterns.
+
+{| class="wikitable"
+! Queue !! Request !! Channel !! Ids
+|-
+| 1 || <code>hSFX1Request</code> → <code>wSFXQueue1</code> || square 1 || <code>$42</code>–<code>$78</code> effects; <code>$80</code> ends the current effect, <code>$81</code> silences; <code>$82</code>–<code>$a6</code> play a plain note from <code>SFXNoteFreqs</code> (<code>1f:4132</code>)
+|-
+| 2 || <code>hSFX2Request</code> → <code>wSFXQueue2</code> || square 2 || <code>$01</code>–<code>$04</code> (partners started by queue-1 effects), <code>$24</code>–<code>$3d</code>
+|-
+| 3 || <code>hSFX3Request</code> → <code>wSFXQueue3</code> || noise or wave || <code>$3e</code>–<code>$48</code>
+|}
+
+The request bytes are passed to the queues by <code>FlushSoundRequests</code> (<code>07:4000</code>). Lower ids on each queue point at a default entry and are dropped. A priority per queue (<code>wSFX1Priority</code> and so on) decides whether a new effect may cut in. Starting an effect sets bit 7 of the music channel's flags, so the song keeps time but writes nothing there; ending it writes the queue's restore registers (<code>Square1RestoreRegs</code>, <code>Square2RestoreRegs</code>, <code>NoiseRestoreRegs</code>, <code>1f:4833</code> for wave) and clears the bit, and a wave instrument is reloaded if the effect used the wave channel (<code>wWaveReloadPending</code>). Some effects stop all sound first (<code>StopMusicAndSFX</code>); <code>$4d</code> and <code>$4e</code> pause and resume the song for the pause screen.
+
+Commonly used effects include <code>$42</code>/<code>$4c</code> (jump, small and big), <code>$44</code> (menu select), <code>$45</code> (kick), <code>$49</code> (time up), <code>$4b</code> (Bullet Bill), <code>$64</code>/<code>$65</code> (race countdown), <code>$68</code>–<code>$6b</code> (springs), <code>$74</code>/<code>$75</code> (skid) on queue 1; <code>$24</code> (coin), <code>$25</code> (pipe), <code>$28</code> (power-up), <code>$29</code> (1-up) and <code>$38</code>–<code>$3c</code> (red coins, from <code>RedCoinSounds</code>) on queue 2; <code>$41</code> (brick break) and <code>$42</code> (Bowser's fire) on queue 3. The message melody (<code>PlayMessageAsMelody</code>, <code>15:7a3b</code>) plays its notes as queue-1 note requests.
+
+== Quirks ==
+* <code>StartMusic</code> copies the first 6 bytes of <code>MusicPanningTable</code> (<code>1d:4267</code>) to <code>wDE55</code>. It loads the song number into <code>a</code> but never uses it as an index, and the first byte (1) tells <code>UpdateMusicPanning</code> to do nothing, so NR51 stays <code>$ff</code> and no song is panned.
+* The engine works out a cut-off value for every note (half, quarter or three quarters of its length, at least 2) and stores it in <code>wMusicNoteCut</code>; nothing reads it.
+* Noise note <code>$ff</code> would start a short built-in hit (<code>UpdateMusicNoiseHit</code>, registers at <code>1d:408b</code>); no song uses it.
+* Unused songs data, effects and engine code are listed on [[Unused content/Technical]].
+
+== Tools ==
+<code>tools/music.py</code> decodes everything from the ROM: <code>list</code> (every song), <code>dump ID</code> (one song's header, lists and notes), <code>sfx</code> (every effect, frame by frame, by running the ROM's own sound code), <code>ranges</code> and <code>verify</code> (compares the static decoder with the bytes the ROM's engine reads). <code>docs/music.md</code> has the full format.
+
+== See also ==
+* [[Music]]
+* [[Unused content/Technical]]
+
+[[Category:Super Mario Bros. Deluxe technical]]

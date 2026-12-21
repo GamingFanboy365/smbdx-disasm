@@ -1,0 +1,26 @@
+The '''Fire Flower''' is the power-up that gives [[Mario]] or [[Luigi]] the power to throw fireballs in ''[[Super Mario Bros. Deluxe]]''.
+
+== Behaviour ==
+* It comes out of the same blocks as the [[Super Mushroom]]: a power-up block hit by a big player releases a Fire Flower, and the same block hit by a small player releases a mushroom.
+* It rises out of the block and then stays where it is, flashing through its colours. It does not move.
+* Taken while big, it turns the player into Fire Mario (or Fire Luigi). Taken while small (for example after being hurt while it was rising), it only makes him big.
+* Fire power is lost with any hit, which returns the player straight to his small form.
+
+== Fireballs ==
+* With fire power, pressing B throws a fireball in the direction the player faces. He strikes a short throwing pose. Fireballs cannot be thrown while ducking.
+* At most two fireballs can be on screen at a time.
+* A fireball flies forward at 4 pixels per frame, drops, and bounces along the floor. It bursts when it hits a wall or an enemy, or simply leaves the screen.
+* Most enemies are defeated by one fireball and give points (see [[Scoring]]). [[Buzzy Beetle|Buzzy Beetles]], [[Bullet Bill|Bullet Bills]], [[Podoboo|Podoboos]] and [[Bowser]]'s flames are not harmed; the fireball just bursts. Fireballs that hit [[Bowser]] are passed to his own routine (see his page).
+
+== Points ==
+* 1000 points when collected.
+
+== In other modes ==
+* In the [[VS Game]] each player can have only one fireball out at a time, and a fireball that hits the other player stuns him. No points are given for power-ups in the VS Game or [[You vs. Boo]]; a flower that cannot improve the player gives 5 coins instead.
+* In both VS modes the player can choose to start the course with fire power.
+
+== See also ==
+* [[Fire Flower/Technical]]
+* [[Super Mushroom]]
+
+[[Category:Super Mario Bros. Deluxe items]]

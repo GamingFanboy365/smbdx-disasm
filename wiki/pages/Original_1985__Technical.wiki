@@ -1,0 +1,34 @@
+Technical details for [[Original 1985]].
+
+== Entry and files ==
+* Main-menu mode 0 (<code>wGameMode</code> = 0). <code>MainMenu</code> (<code>11:4CB9</code>) calls <code>ClearLinkSessionFlags</code> and sets game state '''$16''' (<code>LoadFileSelect</code>, <code>11:4200</code>), then '''$17''' (<code>FileSelect</code>, <code>11:42C2</code>).
+* Save files 0–2 (<code>wSaveFile</code>, <code>C16B</code>) are 64-byte records at <code>A100</code>, <code>A140</code> and <code>A180</code>; file 3 belongs to [[For Super Players]]. <code>DrawSaveFileLabel</code> (<code>11:462F</code>) shows a new-file label when <code>CheckSaveFile</code> (<code>00:0FF6</code>) finds a bad checksum, otherwise the saved world and level.
+* Start opens the copy/erase dialog. In it, holding Select and pressing A opens the erase-everything question; yes calls <code>EraseAllSaveData</code> (<code>07:539C</code>, zeroes <code>A100</code>–<code>A424</code>) and <code>ResetSRAMDefaultTable</code> (<code>0B:75A6</code>), stops the music and, after $20 frames, sets <code>wSoftResetRequest</code>.
+* <code>LoadSaveFile</code> (<code>07:5485</code>):
+** New file: level 0, first quest, score 0, high score $0007D0, and lives from the two-byte table <code>Data_07_5483</code> = 5, 10 indexed by <code>wFortuneExtraLives</code>.
+** Saved file: level and area, <code>wSecondQuest</code>, lives, <code>wFileQuestsBeaten</code>, <code>wFileSecondQuestBest</code> and the four <code>wClearedLevels</code> bytes. Score, coins, size and fire are set to 0 even though <code>WriteSaveFileProgress</code> stores them; the Japanese versions load them back.
+* Level choice: when <code>wFileQuestsBeaten</code> is non-zero the file screen sets <code>wFileLevelSelect</code> and shows <code>wFileLevelChoice</code> on the label (<code>DrawFileLevelChoice</code>, <code>11:4507</code>; the second quest adds tile $CD). Up and Down step one level, Left and Right one world, with key repeat; stepping past 8-4 or before 1-1 toggles <code>wSecondQuest</code>. Unless <code>wFileQuestsBeaten</code> = 3, a second-quest choice is held at or below <code>wFileSecondQuestBest</code>. A constant test in front of that limit, which never passes, would have lifted it.
+
+== Play ==
+* World map states $04/$05 (and $07/$08). <code>UpdateWorldMapScreen</code> (<code>11:61AD</code>) toggles <code>wPlayerCharacter</code> (<code>C383</code>, 0 Mario, 1 Luigi) on Select and reloads the player palette. No movement or collision code reads <code>wPlayerCharacter</code>; it chooses colours, the castle messages (<code>CastleEndingFirstMessage</code>, <code>03:5339</code>, eight per character) and the ending sprites.
+* Lives: <code>GiveOneUp</code> (<code>00:2D4E</code>) caps <code>wLives</code> at 127. <code>CollectCoin</code> (<code>00:2D66</code>) gives a life at 100 coins and clears the count.
+* Level progress: <code>ClearLevelAndAdvance</code> (<code>03:4D18</code>) calls <code>MarkLevelCleared</code> (<code>03:4D36</code>), which sets the world's bit in the level's byte of <code>wClearedLevels</code> and of <code>wChallengeOpenLevels</code> (<code>C18E</code>, the [[Challenge mode]] level list), then <code>AdvanceToNextLevel</code> (<code>03:4D26</code>). After level $1F (8-4) <code>wLevel</code> wraps to 0 and <code>wSecondQuest</code> is set.
+* Pause: <code>RunPauseScreenState</code> (<code>04:4C10</code>). Option 0 resumes; option 1 calls <code>SaveFileProgress</code> and <code>SaveGlobalSaveData</code> and redraws the menu without it; option 2 calls <code>SaveGlobalSaveData</code> and goes to the main menu (state $18), or to the For Super Players title (state $38) when <code>wLostLevels</code> is set. A disabled line would set the lives to 127 when Left or Right is pressed.
+
+== Game over and continue ==
+* <code>LoadGameOverScreen</code> (<code>09:465D</code>, state $0E): unless <code>wLostLevels</code> is set, a score of at least $002710 (100,000 points) sets bit 1 of <code>wUnlockedModes</code> (<code>C192</code>, [[You vs. Boo]]) and at least $007530 (300,000 points) sets bit 0 (For Super Players); then <code>SaveGlobalSaveData</code> (<code>07:57EF</code>). Game over music is $69.
+* <code>GameOverScreen</code> (<code>09:476B</code>, state $0F) moves to state $14. <code>LoadRankingFindPlace</code> (<code>09:50E7</code>) uses <code>FindRankingPlace</code> (<code>09:51D9</code>); a place under 10 leads to name entry (state $15, <code>NameEntryScreen</code>, <code>09:5370</code>), otherwise straight to the continue screen (state $1A). See [[Rankings/Technical]].
+* <code>ContinueScreen</code> (<code>11:407E</code>):
+** Continue: lives 5 (10 with <code>wFortuneExtraLives</code>), score and coins 0, back to the world map (state $04) with <code>wLevel</code> unchanged.
+** Do not continue: a save question. Yes saves the file through <code>SaveFileProgress</code> with 5 lives and score 0, then the main menu; no goes to the main menu without saving.
+* In the Japanese versions the score check also runs after each level is cleared, so the modes open as soon as the score passes the threshold.
+
+== Beating the game ==
+At the end of 8-4 <code>SetCompletedQuestCode</code> (<code>03:5513</code>) sets <code>wEndingType</code> to 2 (first quest) or 4 (second quest), and <code>RecordGameCompletion</code> (<code>03:5457</code>):
+* sets bit 0 of <code>wFileQuestsBeaten</code> (<code>C169</code>), or $03 in the second quest; stores <code>wLevel</code> in <code>wGameBeaten</code> with bit 7 for the second quest;
+* sets the [[Album]] bits (first quest: <code>wAlbumUnlocked</code> $40 and <code>wAlbumUnlocked2</code> $40; second quest also <code>wAlbumUnlocked</code> $10);
+* runs the same score check as the game-over screen;
+* saves the shared block with a score of 0 and the file through <code>SaveFileProgress</code>, after <code>ClearLevelAndAdvance</code> has moved it on to 1-1 of the second quest.
+The ending and name entry follow; with <code>wGameBeaten</code> set, <code>LoadContinueScreen</code> (<code>11:4026</code>) sets <code>wSoftResetRequest</code> instead of offering a continue, so the game returns to its opening. See [[Ending and credits/Technical]].
+
+[[Category:Super Mario Bros. Deluxe technical]]

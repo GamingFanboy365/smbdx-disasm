@@ -1,0 +1,10 @@
+Technical details for the [[Buzzy Beetle]].
+
+* Object type '''$31'''. It uses the [[Koopa Troopa/Technical|Koopa Troopa's code]]: <code>InitKoopaTroopa</code> (<code>02:4e8d</code>) sets <code>wObjectVarA</code> = 2, which picks its sprites and, like the green Koopa (1), means it does not turn at ledges.
+* Property bytes: $01, $02, $3c, $02, $11. They match the Koopa Troopa's except <code>wObjectProps3</code>: $02 instead of $04, so the fireball code treats it as immune. A fireball that touches it bursts, and because the type is $31 the fireball code also plays sound $43 (only type $25, [[Bullet Bill]], shares this).
+* Score class 1, as for Koopa Troopas: a first stomp and a block bump give 100, a [[Starman]] 200.
+* [[Album]]: a stomp or a Starman kill in the walking state sets bit 1 of <code>wAlbumUnlocked3</code> (<code>C42B</code>). Touching its shell (resting or sliding) with a Starman sets bit 3, the Koopa Troopa's bit, instead, because those two states do not check the type. <code>SetEnemyDefeatFlag</code> (<code>02:7c62</code>, used when a sliding shell hits it) maps $31 to bit 1.
+* In the second quest, <code>SpawnEnemyColumn</code> (<code>00:2ce2</code>) turns every type $04 ([[Goomba]]) entry into $31 as it spawns, when <code>wSecondQuest</code> (<code>C166</code>) is set. Its walking speed comes from the same second-quest entry of <code>Data_02_4ed7</code> ($f4/$0c) as the Koopa Troopa's.
+* A block bump goes through <code>CheckBumpSkipsObject</code> (<code>02:4686</code>), which sets bit 1 of <code>wAlbumUnlocked3</code> for a Buzzy Beetle and leaves one that is already flipped (sub-state 3) alone. Otherwise <code>BumpObjectOnBlock</code> (<code>02:45df</code>) flips it (sub-state 3, Y speed $cc) for 100 points.
+
+[[Category:Super Mario Bros. Deluxe technical]]

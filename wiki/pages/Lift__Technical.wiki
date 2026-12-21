@@ -1,0 +1,42 @@
+Technical details for [[Lift|lifts]].
+
+== Object types ==
+{| class="wikitable"
+! Type !! Kind (type − $56) !! Lift
+|-
+| $50–$55 || – || elevator generators: bit 0 of (type − $50) sends lifts down, bit 1 makes castle lifts ($57), bit 2 narrow lifts ($64); otherwise $56
+|-
+| $56 || 0 || elevator lift, long
+|-
+| $57 || 1 || castle elevator lift
+|-
+| $58 / $5c || 2 / 6 || up-and-down lift, long / short
+|-
+| $59 / $5d || 3 / 7 || side-to-side lift, long / short
+|-
+| $5a / $5f || 4 / 9 || riding lift (cloud), long / short
+|-
+| $5b / $5e || 5 / 8 || falling lift, long / short
+|-
+| $64 || $0a || narrow elevator lift
+|-
+| $60, $61 / $62, $63 || – || balance lift halves, long / short
+|}
+* The second-quest enemy table (<code>EnemyPointersSecondQuest</code>, <code>05:6687</code>) lists the short type wherever the first quest has a long one ($58→$5c, $59→$5d, $5a→$5f, $5b→$5e, $60/$61→$62/$63) and generators $54/$55 instead of $50/$51.
+* <code>InitLift</code> (<code>02:704a</code>) stores the kind in <code>wObjectSubState</code>; <code>UpdateLift</code> (<code>02:70d1</code>) runs <code>RunLiftMotion</code> (<code>02:7141</code>). <code>DrawLift</code> (<code>02:715d</code>) uses <code>DrawLongLift</code> (<code>02:7181</code>, three sprite pairs, 48 px), <code>DrawShortLift</code> (<code>02:71ef</code>, two pairs, 32 px) or the castle lift.
+* <code>CarryPlayerOnLift</code> (<code>02:7290</code>) calls <code>CollidePlayerWithLift</code> (<code>02:745c</code>: push out at the sides, bump from below, or stand on top, setting <code>wPlayerOnLift</code>), then moves a standing player by the lift's movement through <code>wPlayerDX</code>/<code>wPlayerDY</code>. A player on a lift can jump as on the ground (<code>CheckPlayerJump</code>, <code>03:5548</code>).
+
+== Motion ==
+* '''Generators''' (<code>InitLiftGenerator</code>, <code>02:6f03</code>; <code>UpdateLiftGenerator</code>, <code>02:6f5e</code>): every $80 frames ($e0 in areas $31 and $32) <code>SpawnGeneratedLift</code> (<code>02:6fe8</code>) makes a lift at the top or bottom of the screen with Y speed $10 (down) or $f0 (up), 1 px/frame. Elevator kinds 0, 1 and $0a delete themselves once they pass the bottom or the top.
+* '''Up-and-down''' (kinds 2, 6): every 4 frames the Y speed moves 1 (1/16 px/frame) toward ±$10. Moving down it turns once Y reaches $d0; moving up it turns once Y is above $a0. The gradual change of speed makes it overshoot both points.
+* '''Side-to-side''' (kinds 3, 7): the X speed changes step by step around the home X (<code>wObjectHomeX</code>), limited to ±$0e (0.875 px/frame), so the lift swings back and forth.
+* '''Riding''' (kinds 4, 9): from the first frame the player stands on it (<code>wObjectVarF</code> latched), the X speed rises by 1 per frame to $10 (1 px/frame to the right). The lift is deleted when it reaches the area's last screen (<code>wAreaLastScreen</code>).
+* '''Falling''' (kinds 5, 8): while the player stands on it the Y speed gains 4 per frame up to $20 (2 px/frame); 4 frames after he leaves, it stops dead.
+
+== Balance lifts ==
+* <code>InitBalanceLift</code> (<code>02:7c9a</code>) and <code>UpdateBalanceLift</code> (<code>02:7cf6</code>); the halves pair through an id (<code>wBalanceLiftCounter</code>, matched by id & $fe in <code>FindBalanceLiftPartner</code>, <code>02:7ed2</code>). <code>UpdateBalanceLiftRope</code> (<code>02:7f2e</code>) redraws the rope tiles; <code>DeleteBalanceLiftIfFar</code> (<code>02:7fc0</code>) removes halves far from the camera.
+* <code>RunBalanceLiftState</code> (<code>02:7e03</code>), state 0 (linked): the half the player stands on gains 1 Y speed every 4 frames up to $10, and its partner gets the opposite speed. A half nobody stands on loses its downward speed by 1 per frame. The partner cannot rise above Y $49.
+* When the rising partner sits at Y $49 on two successive checks while the player is still on the other half (<code>wObjectTimer4</code> reaches 2), both halves switch to state 1 and <code>AwardPoints</code> is called with index 5 (1000 points).
+* State 1 (rope snapped): Y speed +1 per frame up to $20 (2 px/frame); the player is still carried.
+
+[[Category:Super Mario Bros. Deluxe technical]]

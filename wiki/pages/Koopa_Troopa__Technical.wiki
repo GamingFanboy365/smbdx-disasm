@@ -1,0 +1,55 @@
+Technical details for the [[Koopa Troopa]]. The same code runs the [[Buzzy Beetle]].
+
+== Object ==
+* Object types '''$02''' (red) and '''$03''' (green); the Buzzy Beetle is $31. Init <code>InitKoopaTroopa</code> (<code>02:4e8d</code>), update <code>UpdateKoopaTroopa</code> (<code>02:4edf</code>), state machine <code>RunKoopaTroopaState</code> (<code>02:4f2a</code>), drawing <code>DrawKoopaTroopa</code> (<code>02:4f38</code>). <code>FarInitKoopaTroopa</code> (<code>02:4e89</code>) is the far-call wrapper used by the group spawner.
+* <code>wObjectVarA</code>: 0 red, 1 green, 2 Buzzy Beetle.
+* Property bytes for $02 and $03: $01, $02, $3c, $04, $11 (hitbox id 2; <code>wObjectProps2</code> $3c: a block bump sets sub-state 3; <code>wObjectProps3</code> $04: fireballs defeat it; score class 1).
+* Sub-states (<code>wObjectSubState</code>): 0 walking (<code>02:4f46</code>), 1 shell at rest (<code>02:50f1</code>), 2 sliding shell (<code>02:524e</code>), 3 flipped by a block bump (<code>02:546f</code>).
+
+== Walking ==
+* X speed from <code>Data_02_4ed7</code>, indexed by <code>wSecondQuest</code>: $f8/$08 (0.5 pixels per frame) in the first quest, $f4/$0c (0.75) in the second.
+* Gravity adds 4/16 pixel per frame each frame up to $40 (4 pixels per frame, <code>Data_02_4edb</code>). In sub-state 2 the Y speed is held at $40.
+* It turns at walls (<code>CheckObjectPoint</code> 8 pixels down at the leading edge) and when <code>CheckObjectBumpsObject</code> reports another object, except a flying Cheep Cheep ($23), type $0d, or a sliding shell.
+* Red only (<code>wObjectVarA</code> = 0): the floor result in <code>hTemp14</code> from <code>CheckObjectFloor</code> shows when only one of its two floor points is on ground, and it reverses; <code>wObjectVarF</code> stops it from reversing twice for the same edge. Green Koopas and Buzzy Beetles walk off.
+* On landing (<code>wObjectOnGround</code> = 1) the speed is set toward the player.
+* The walking frame toggles every 8 frames.
+
+== Stomp and contact ==
+* In underwater areas (<code>hAreaFlags</code> low nibble 2) every touch hurts; elsewhere a stomp (<code>CheckPlayerCollision</code> result 1) puts it in sub-state 1: <code>wObjectHitDelay</code> 8, X speed 0, <code>wObjectVarC</code> 2, <code>wObjectTimer2</code> $4a, <code>wObjectTimer3</code> 1, <code>wObjectTimer4</code> 2, then <code>RequestStompBounce</code> and <code>AwardStompPoints</code> (base 100). Bit 3 of <code>wAlbumUnlocked3</code> (<code>C42B</code>) is set (bit 1 for a Buzzy Beetle).
+* Any other touch hurts on odd frames and turns it toward the player.
+* With a [[Starman]] the object is knocked out by <code>KickObject</code>: 200 points (<code>KickScoreIndexes</code> class 1).
+
+== Shell at rest ==
+* <code>wObjectTimer2</code> runs down from $4a and then wraps for one more pass of 256 frames while <code>wObjectTimer3</code> runs out, so the shell lies still for about 331 frames. In the last 83 frames (<code>wObjectTimer3</code> 0 and <code>wObjectTimer2</code> below $53) <code>wObjectShellWobble</code> is set, the frame flips every 8 frames and <code>wObjectVarI</code> counts the flips.
+* When the time is up it returns to sub-state 0 with <code>wObjectVarG</code> = 2 and a walking speed toward the player.
+* <code>wObjectTimer4</code> (2 after a stomp, 8 after stopping a sliding shell) keeps the shell from being touched again at once.
+* Touching the resting shell calls <code>KickKoopaShell</code> (<code>02:5525</code>): sub-state 2, X speed $30 or $d0 (3 pixels per frame, away from the player's side, <code>Data_02_50e7</code>), <code>wObjectTimer2</code> = 4, <code>wObjectVarH</code> = 8 (no damage for 8 frames), sound $45.
+
+== Kick points ==
+* <code>UpdateKoopaTroopa</code> sets <code>wObjectVarC</code> to 2 on every frame the player stands on the ground.
+* Kick from the ground: <code>AwardPoints</code> with <code>wObjectVarC</code> (index 2, 400). If the shell was shaking, <code>wObjectVarC</code> is first replaced by <code>Data_02_50e9</code>[((<code>wObjectVarI</code> + 1) / 2) & 7] = $02, $02, $02, $03, $03, $05, $09, $09, so the kick gives 400, 500, 1000, or 8000 for an 11th flip, which only happens in the last frames before the Koopa comes out.
+* Kick from the air (not Challenge): index <code>wPointsChain</code> + 2, capped at 10. Index 10 is a 1-up. Then <code>wObjectVarC</code> goes up by one.
+
+== Sliding shell ==
+* <code>wObjectTimer4</code> counts up from 0 while it slides.
+* If the player is standing on the ground, or touches it from below, it hurts him on odd frames (not while <code>wObjectVarH</code> runs).
+* Otherwise, after <code>wObjectTimer2</code> has run out: within the first 7 frames any touch stops the shell; later only a stomp does. Stopping it gives 100 points if it had been moving for 16 frames or more, sets sub-state 1 (<code>wObjectTimer2</code> $4a, <code>wObjectTimer3</code> 1, <code>wObjectTimer4</code> 8), and bounces the player (state 1, Y speed $98, sound $44). <code>wPointsChain</code> goes up by one.
+* Another sliding shell: both are set to object state 3 and knocked away (Y speed $e8, X speed ±$10).
+* An object with bit 0 of <code>wObjectProps2</code>: the shell reverses.
+* Any other object: knocked out, or put in the sub-state in the high nibble of <code>wObjectProps3</code> when its bit 3 is set. The shell's <code>wObjectVarG</code> goes up by one (from 2) and is the <code>AwardPoints</code> index: 500, 800, 1000, 2000, 4000, 5000, 8000, then 10 (a 1-up) for every further enemy, or 11 (10,000 points) when <code>wChallengeMode</code> is set. Lakitu and flying Cheep Cheeps get Y speed $dc and X speed 0; others Y speed $cc and X speed ±$12, with sound $45. <code>SetEnemyDefeatFlag</code> (<code>02:7c62</code>) records the [[Album]] picture.
+* A wall reverses it with sound $43.
+
+== Flipped shell ==
+* A block bump (<code>BumpObjectOnBlock</code>, <code>02:45df</code>) gives Y speed $cc, an X speed away from the block, sub-state 3, and 100 points (<code>AwardObjectBasePoints</code>). Before that, <code>CheckBumpSkipsObject</code> (<code>02:4686</code>) sets the [[Album]] bit, leaves a shell that is already flipped alone, and gives a walking Koopa <code>wObjectShellWobble</code> = 1, so it shakes while it is upside down.
+* Without a Starman, any touch in sub-state 3 kicks the shell (<code>KickKoopaShell</code>) and gives 8000 points directly (<code>AddScore</code> with $0320).
+* On landing it becomes a resting shell (sub-state 1, <code>wObjectTimer2</code> $e0). The same code writes $02 to <code>wObjectTimer</code> without adding the slot offset, so it changes slot 0's timer instead of its own.
+
+== Challenge mode ==
+* <code>ObjectStateInit</code> sets <code>wObjectVarD</code> to $80 for types $02, $03, $31 and $26–$2b (<code>Data_18bd</code>) when <code>wChallengeMode</code> is set; <code>InitKoopaTroopa</code> keeps bit 7 and puts 3 in the low bits.
+* Stopping a sliding shell within 7 frames of the kick (while its Y position is below $e0) adds one to <code>wObjectVarD</code> and sets bit 6.
+* An air kick, or a ground kick with bit 6 set, clears bit 6 and awards index <code>wObjectVarD</code> & $3f instead of the usual value. At index 9 (8000) or more the shell itself is knocked out (<code>LaunchDefeatedObject</code>, X speed ±4).
+
+== Fireballs ==
+* Fireballs defeat red and green Koopa Troopas for 200 points (score class 1, byte 3). A Buzzy Beetle's <code>wObjectProps3</code> is $02 instead, so fireballs burst on it with sound $43.
+
+[[Category:Super Mario Bros. Deluxe technical]]

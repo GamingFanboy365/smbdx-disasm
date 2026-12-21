@@ -1,0 +1,11 @@
+Technical details for the [[Podoboo]].
+
+* Object type '''$1f'''. Init <code>InitPodoboo</code> (<code>06:4258</code>), update <code>UpdatePodoboo</code> (<code>06:4273</code>), motion <code>MovePodoboo</code> (<code>06:429b</code>: 0 in the air, 1 waiting), drawing <code>DrawPodoboo</code> (<code>06:42a5</code>).
+* Property bytes: $00, $0d, $00, $02, $00. Hitbox id $0d. <code>wObjectProps3</code> $02 makes fireballs burst on it without effect (no sound, as the type is neither $25 nor $31). Score class 0: no points of any kind.
+* <code>InitPodoboo</code> stores the starting position in <code>wObjectHomeY</code>/<code>wObjectHomeYHi</code> and sets the Y speed to $c2 (about −3.9 pixels per frame).
+* Sub-state 0: gravity is one step (1/16 pixel per frame) per frame, with no cap. Once the Y high byte is 1 or more (below the area), <code>wObjectTimer2</code> is set to a random byte and it moves to sub-state 1, where nothing is drawn.
+* Sub-state 1 counts the timer down (1–256 frames; a 0 gives the full 256). Then it returns to the home position with a Y speed of $c0 + (random & $0f), that is −4 to about −3.06 pixels per frame, which takes it about 128 to 75 pixels high.
+* Contact: <code>CheckPlayerCollision</code> and <code>HurtPlayer</code> on odd frames, with no test of <code>wStarTimer</code>, so a [[Starman]] gives no protection.
+* <code>DrawPodoboo</code> uses the second half of <code>Data_06_4314</code>, which adds the Y-flip bit, while the Y speed is positive (falling). The frame, which alternates between OBJ palettes 6 and 5, changes every 9 frames (<code>wObjectTimer</code> reloaded with 8).
+
+[[Category:Super Mario Bros. Deluxe technical]]

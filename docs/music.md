@@ -398,7 +398,7 @@ Named from the code that requests them; "song $xx" where the use isn't clear.
 | `$7c` | `1d:7587` | VS course select | `LoadVsCourseSelect` (`0b:575e`) |
 | `$7d` | `1d:77ef` | Main menu | `MainMenu` (`11:4cb9`), `RankingTrade` (IR, bank `$06`), Toy Box calendar (`14:573c`); also returned to from `$77` by effect `$6e` |
 | `$7e` | `1d:7abd` | VS race | `RaceCourseMusic` courses 1–3, 5–7 |
-| `$7f` | `1d:7d7c` | Fortune teller / Mystery Room | Toy Box fortune card screen (`14:4fbd`), `MysteryRoom` (`15:635d`) |
+| `$7f` | `1d:7d7c` | Fortune teller / Mystery Room | Toy Box roulette screen (`RouletteInit`, `14:4fbd`), `MysteryRoom` (`15:635d`) |
 
 Lengths (`list`): `$71` ends after 168 frames; jingles that loop silence:
 `$64` 320, `$67` 128, `$69` 240, `$6b` 364, `$6e` 5664, `$6f` 870, `$70` 120,

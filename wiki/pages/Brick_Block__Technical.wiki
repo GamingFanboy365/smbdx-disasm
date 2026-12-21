@@ -1,0 +1,59 @@
+Technical details for the [[Brick Block]], multi-coin bricks and hidden blocks.
+
+== Metatiles ==
+Contents indexes are positions in <code>BumpableBlockMetatiles</code> (<code>02:4407</code>); classes are from <code>BlockContactClasses</code> (<code>03:6d16</code>).
+{| class="wikitable"
+! Metatile !! Block !! Contents !! Class
+|-
+| $04 || plain brick || 2 (none) || 3
+|-
+| $25 || brick with a Starman || 3 || 2
+|-
+| $40 || brick with a power-up (by size) || 4 || 2
+|-
+| $41 || brick with a 1-up || 6 || 2
+|-
+| $55 || brick with a vine || 7 || 2
+|-
+| $96 || brick with a Poison Mushroom (For Super Players) || 17 || 2
+|-
+| $78 || brick with a red coin (Challenge) || 10 || 2
+|-
+| $7e || brick with a Yoshi Egg (Challenge) || 12 || 2
+|-
+| $24 || multi-coin brick || – || 8
+|-
+| $7a || ten-coin block (Challenge) || – || $0c
+|-
+| $3e || hidden coin || 8 || 7
+|-
+| $3f || hidden 1-up || 5 || 7
+|-
+| $74 || hidden power-up (For Super Players) || 15 || 7
+|-
+| $75 || hidden Poison Mushroom (For Super Players) || 16 || 7
+|-
+| $79 || hidden red coin (not placed anywhere) || 11 || 7
+|-
+| $7f || hidden Yoshi Egg (Challenge) || 13 || 7
+|}
+
+== Plain bricks ==
+* Class 3 is decided when the block is touched: if <code>wPlayerBig</code> is set the bit goes into <code>wBrickContacts</code>, otherwise the brick is treated as an ordinary bumpable block (class 2).
+* Breaking (bank 3, the brick branch of the head-bump code): Y speed, its fraction and <code>wJumpHoldTimer</code> are cleared, a rumble starts, the map entry becomes $03 (empty) via <code>SetBlockAtTestPoint</code>, <code>SpawnBrickDebris</code> (<code>02:5894</code>) creates object type '''$0e''' (<code>UpdateBrickDebris</code>, <code>02:5905</code>: two pairs of falling pieces, whose first frame knocks objects above), <code>CollectItemAboveBumpedBlock</code> (<code>03:6c06</code>) runs, sound $41 plays on queue 3, and 50 points are added (<code>AddScore</code> with $05).
+* A small player's bump goes through <code>SpawnBumpedBlock</code> (<code>02:442b</code>), as for a [[Question Block/Technical|? block]]; contents 2 releases nothing.
+
+== Multi-coin bricks ==
+* The head-bump code calls <code>FindMultiCoinBlockSlot</code> (<code>03:6b90</code>), which looks the block's map address up in three slots (<code>wMultiCoinBlockAddrs</code>). A new block takes a free slot and starts its timer (<code>wMultiCoinTimers</code>) at $00ec (236 frames). If all three slots are busy with other blocks, the hit does nothing but stop the jump.
+* <code>UpdateMultiCoinBlockTimers</code> (<code>03:6bdb</code>) counts the timers down each frame, except in game mode 2 (VS Game), where they never run.
+* Each hit calls <code>SpawnBumpedCoinBlock</code> (<code>02:7560</code>, object type $1d, which spawns the coin) and <code>CollectCoin</code> (<code>00:2d66</code>). When the timer has already reached 0, <code>FindMultiCoinBlockSlot</code> returns <code>hTemp12</code> = 1 and <code>UpdateBumpedCoinBlock</code> (<code>02:75e4</code>) writes a used block instead of restoring <code>CoinBlockMetatiles</code> (<code>02:75e2</code>: $24, $7a).
+* The ten-coin block works the same way with a hit count; see [[Red coin/Technical]].
+
+== Hidden blocks ==
+* Class 7 sets only <code>wHiddenBlockContacts</code>, not the solid bit, so a hidden block does not stop the player from the sides or from above. The head-bump code treats it as hit only when the head test point touches it and none of the side points do.
+* When the bumped metatile is $3f the code sets <code>wHideMetatile3F</code>; see [[1-up Mushroom/Technical]].
+
+== Used blocks ==
+* <code>UpdateBumpedBlock</code> (<code>02:44f5</code>) writes the used block $02. In underground and castle areas (area type 1 or 4, from <code>hAreaFlags</code>) the bricks with contents and the hidden blocks become $8c instead.
+
+[[Category:Super Mario Bros. Deluxe technical]]

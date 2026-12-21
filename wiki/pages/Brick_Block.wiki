@@ -1,0 +1,32 @@
+The '''Brick Block''' is the plain breakable block of ''[[Super Mario Bros. Deluxe]]''. This page also covers the bricks that hide items, the multi-coin bricks and the invisible (hidden) blocks.
+
+== Plain bricks ==
+* Super or Fire Mario breaks a brick by jumping into it from below. It shatters into four pieces, scores 50 points and stops his jump.
+* Small Mario cannot break bricks: the brick just bounces.
+* A bounced or broken brick knocks out an enemy standing on it and collects a coin resting on top.
+
+== Bricks with something inside ==
+Some bricks look ordinary but hold an item. Hitting one, small or big, releases the item and leaves an empty used block:
+* a [[Starman]];
+* a power-up ([[Super Mushroom]] or [[Fire Flower]], by the player's size);
+* a [[1-up Mushroom]];
+* a [[Vine]];
+* a [[Poison Mushroom]] (For Super Players only);
+* a [[Red coin]] or a [[Yoshi Egg]] ([[Challenge mode]] only).
+
+== Multi-coin bricks ==
+* A multi-coin brick gives a [[Coin]] every time it is hit. From the first hit the player has about four seconds (236 frames) of extra hits; the first hit after that time gives one last coin and turns the brick into a used block.
+* At most three multi-coin bricks can be counting down at once.
+* In the [[VS Game]] the timer does not run, so a multi-coin brick never runs out.
+* [[Challenge mode]] adds a ten-coin variant whose tenth hit releases a red coin; see [[Red coin]].
+
+== Hidden blocks ==
+* Hidden blocks are invisible and can only be hit from below; the player passes through them from any other side. Once hit they become visible used blocks.
+* They hold a coin, a [[1-up Mushroom]], a power-up (For Super Players), a Poison Mushroom (For Super Players) or a Yoshi Egg (Challenge mode).
+* A used hidden 1-up block is not put back if the level map is redrawn during the same attempt (for example after a bonus room).
+
+== See also ==
+* [[Brick Block/Technical]]
+* [[Question Block]]
+
+[[Category:Super Mario Bros. Deluxe objects]]

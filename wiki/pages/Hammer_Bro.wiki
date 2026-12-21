@@ -1,0 +1,26 @@
+The '''Hammer Bro''' is a helmeted Koopa in ''[[Super Mario Bros. Deluxe]]'' that throws a steady stream of hammers. Hammer Bros usually come in pairs, standing on rows of bricks in the later worlds.
+
+== Behaviour ==
+* It shuffles back and forth over a short distance, always facing the player.
+* It throws a hammer every 49 frames or so (when the game is not too busy). The hammer flies up in an arc toward the player and falls through the floor. Hammers cannot be destroyed; a [[Starman]] only makes one bounce back.
+* Every three to four seconds it jumps: up to the row of bricks above, or down through the floor to the row below, depending on how high it is standing.
+* If the player takes too long, it gives up waiting and starts walking toward him while still throwing and jumping. This happens after about 45 seconds, or about 28 seconds in harder stages. While chasing it jumps at once if a wall blocks its way.
+
+== Harder stages ==
+* From [[World 5-3]] onward (in both games), and everywhere in the [[Second quest]], Hammer Bros throw much faster (every 29 frames), give up waiting sooner, and may take longer drops when they jump down.
+* In [[For Super Players]], from world 7 onward, Hammer Bros chase the player from the moment they appear.
+
+== Defeating it ==
+* A stomp, a fireball, a [[Starman]], a sliding shell or hitting the block it stands on all defeat it. It falls upside down out of the level.
+* '''Points''': 1000 for a stomp (not part of a stomp chain), a fireball, a Starman or a block hit.
+* Defeating a Hammer Bro unlocks its picture in the [[Album]].
+
+== Where it appears ==
+* '''[[Original 1985]]''': 3-1, 5-2, 7-1, 8-3 and the last part of 8-4.
+* '''[[For Super Players]]''': many levels, including 3-1, 4-2, 4-4, 6-1, 6-4, 7-1, 8-1, 8-2 and 8-3.
+* The [[Bowser]] of [[World 7-4]] is a Hammer Bro in disguise. Bowser himself also throws hammers in worlds 6 to 8.
+
+== See also ==
+* [[Hammer Bro/Technical]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

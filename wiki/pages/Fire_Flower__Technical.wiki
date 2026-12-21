@@ -1,0 +1,17 @@
+Technical details for the [[Fire Flower]] and the player's fireballs.
+
+== The flower ==
+* Object type '''$0c''', item kind 1, from the same blocks as the [[Super Mushroom]]: <code>SpawnBlockItem</code> (<code>02:48b5</code>) turns a "by size" block's item into kind 1 when <code>wPlayerBig</code> is set (in the VS Game, when the hitting player is big). See [[Super Mushroom/Technical]] for spawning and collection.
+* After rising, <code>RunBlockItemState</code> (<code>02:4a69</code>) puts kinds 1, 4 and 6 into state 2, which only checks for collection. It is drawn from <code>FireFlowerSprites</code> (<code>02:4a77</code>), whose frames change with the frame counter to cycle the colours.
+* Collecting runs <code>GivePlayerPowerUp</code> (<code>03:70e4</code>) like the mushroom, so the effect depends on the player's size at that moment: small → state 7 (grow), big → state 9 (fire, sets <code>wPlayerFire</code>), fire → no change. 1000 points outside the VS modes.
+* While getting fire, <code>LoadPowerUpFlashPalette</code> (<code>0b:42f8</code>) flashes the player's colours.
+
+== Fireballs ==
+* <code>CheckPlayerFireball</code> (<code>03:5615</code>): needs <code>wPlayerFire</code>, not ducking (<code>wPlayerDucking</code>), and B newly pressed. Outside the VS Game it calls <code>ThrowFireball</code> (<code>02:4007</code>), which does nothing if two type $0d objects are already out; in the VS Game it allows one fireball per player (owner kept in <code>wObjectVarC</code>). A successful throw (sound $48) sets <code>wThrowPoseTimer</code> to 8 frames.
+* <code>SpawnPlayerFireball</code> (<code>02:4030</code>): object type '''$0d''' beside the player on the side he faces (<code>FireballXOffsets</code>), X speed ±$40 (4 px/frame, <code>FireballXSpeeds</code>), Y speed $40.
+* <code>UpdatePlayerFireball</code> (<code>02:40a6</code>) and <code>MovePlayerFireball</code> (<code>02:4183</code>): gravity +5 per frame (in 1/16 px/frame), capped at $30 (3 px/frame) downward, so it falls at 3 px/frame from the first frame. On a floor it snaps to the 8-pixel row and bounces with Y speed $d8 (−2.5 px/frame), or $e0 (−2) at random. A wall ahead (<code>CheckObjectPoint</code>) makes it burst with sound $43.
+* Enemy hits: every slot is tested (Bowser, type $1a, through <code>CheckFireballHitsBowser</code>, <code>02:40d6</code>, against his two hitboxes). Objects with bit 1 of <code>ObjectProperties3</code> (<code>05:6920</code>) set are not harmed: Podoboo ($1f), Bullet Bill ($25), Buzzy Beetle ($31) and Bowser's flame ($1b); the fireball just bursts. Others are knocked out with <code>LaunchDefeatedObject</code> (<code>00:19c1</code>, X speed ±$12) unless bit 3 of the same byte gives them their own hit state (among them Hammer Bro, Lakitu, Piranha Plants and Bowser). Points come from byte 3 of the object's <code>ObjectScoreIndexes</code> (<code>00:2f1e</code>) row; sound $45.
+* <code>AnimateFireballBurst</code> (<code>02:4359</code>) shows three burst frames, two frames each, then deletes the fireball.
+* VS Game: <code>CheckVsFireballHitPlayers</code> (<code>07:4155</code>) tests the fireball against the player who did not throw it; <code>VsFireballHitPlayer</code> (<code>07:41a4</code>) puts that player into state $13, deletes the fireball and plays sound $6c.
+
+[[Category:Super Mario Bros. Deluxe technical]]

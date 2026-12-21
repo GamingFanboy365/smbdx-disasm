@@ -1,0 +1,25 @@
+Technical details for the [[Blooper]].
+
+== Object ==
+* Object type '''$2c'''. Init <code>InitBlooper</code> (<code>08:494a</code>) is a bare <code>ret</code>; update <code>UpdateBlooper</code> (<code>08:4959</code>); motion and contact <code>UpdateBlooperMotion</code> (<code>08:4a2a</code>).
+* Property bytes: $00, $11, $00, $04, $07. Hitbox id $11, fireballs defeat it, score class 7.
+* It moves by whole pixels: <code>wObjectYSpeed</code> and <code>wObjectXSpeed</code> are pixel counts applied by <code>UpdateBlooper</code> itself, not 4.4 speeds. Y goes down by the Y speed only if the result stays at $40 or more. X goes right by the X speed when <code>wObjectFacing</code> is nonzero, left when it is 0.
+
+== Direction ==
+* Each frame <code>UpdateBlooper</code> calls <code>Random</code> and picks a new direction when <code>hRandom</code> AND a mask from <code>Data_08_494b</code> is 0. The mask is $3f in the first quest (one frame in 64) and $03 in the second (one in 4), indexed by <code>wSecondQuest</code>.
+* Odd slot numbers copy <code>wPlayerFacing</code> (except in [[For Super Players]] area $53, part of 8-4); even slots face toward the player.
+
+== Swimming ==
+* <code>wObjectSubState</code> 0: every 8 frames (<code>hFrameCounter</code> & 7 = 0) the Y and X speeds go up by one, and at 2 it moves to sub-state 1.
+* Sub-state 1: every 8 frames both go down by one; at 0 it moves to sub-state 2 with <code>wObjectTimer</code> = $20. One stroke covers about 32 pixels up and 32 sideways.
+* Sub-state 2: Y goes down 1 pixel every other frame. Its sprite switches to the second frame when the timer reaches $1a and back at 4. Once the timer is 4 or less and the Blooper's Y + 16 is at or below <code>hPlayerY</code>, it returns to sub-state 0.
+
+== Contact ==
+* <code>UpdateBlooperMotion</code> clears <code>wPlayerBig</code> around its <code>CheckPlayerCollision</code> call, so it always tests against the small player's box.
+* Starman: object state 3 and <code>KickObject</code> (200, <code>KickScoreIndexes</code> class 7).
+* In an underwater area (<code>hAreaFlags</code> low nibble 2), or when touched from the side or below, it calls <code>HurtPlayer</code> on odd frames.
+* Otherwise a stomp sets both speeds to 0, <code>wObjectDefeated</code> = 1, object state 3, calls <code>RequestStompBounce</code> and gives <code>AwardPoints</code> 5 (1000). The stomp chain is not used.
+* A stomp or Starman kill sets bit 0 of <code>wAlbumUnlocked2</code> (<code>C42A</code>).
+* Fireball: X speed 0, Y speed $ec, 200 points (class 7, byte 3).
+
+[[Category:Super Mario Bros. Deluxe technical]]

@@ -1,0 +1,39 @@
+The '''title screen and menus''' of ''[[Super Mario Bros. Deluxe]]'' lead from switching the game on to each of its modes.
+
+== Start-up ==
+* The game runs only on a Game Boy Color. On an original Game Boy or Game Boy Pocket it shows a notice saying so and goes no further.
+* An opening logo sequence plays first. Once the [[Mystery Room]] has been opened and a custom opening has been chosen there, that design is shown in its place.
+
+== Title screen ==
+* Pressing A or Start makes the title flash and, a moment later, opens the main menu.
+* If nothing is pressed for 1,264 frames (about 21 seconds), the game runs a demonstration and then returns to the title. The demonstrations take turns in a cycle of four: a gameplay demonstration, the [[Rankings|records]], a demonstration of the [[VS Game]], and the records again.
+
+== Main menu ==
+The main menu shows the modes as icons:
+* A column of three: ''[[Original 1985]]'', ''[[Challenge mode|Challenge]]'' and ''[[VS Game]]''.
+* Below them, a row holding ''[[For Super Players]]'' and ''[[You vs. Boo]]''. Each icon appears only once that mode has been unlocked.
+* A bottom row of three: [[Rankings]], [[Album]] and [[Toy Box]].
+B goes back to the title screen.
+
+A few entries check something before they open:
+* Challenge mode can be entered at any time, but no level can be started there until 1-1 has been cleared in Original 1985; until then an error sound plays.
+* The VS Game first looks for a second Game Boy Color on the link cable. If none answers, an error sound plays and the menu stays where it is.
+
+== File screen ==
+Original 1985 begins with a choice of three files.
+* Start opens a dialog for copying or erasing a file. Holding Select while pressing A in that dialog asks instead whether to erase all of the game's data.
+* B goes back to the main menu.
+* On a file whose game has been beaten, the player picks a starting level: Up and Down move one level, Left and Right one world.
+See [[Original 1985]] and [[Save data]] for what the files hold.
+
+== Pause menu ==
+Pressing Start during a level opens a pause window. In Original 1985 and For Super Players it offers three choices: carry on, save, and quit. In Challenge mode there are only two, with no save option, since that mode keeps its records automatically.
+
+== Unused ==
+* A level select from development survives in the program but is never reached in normal play (see [[Unused content]]).
+
+== See also ==
+* [[Super Mario Bros. Deluxe/Technical]]
+* [[Save data]]
+
+[[Category:Super Mario Bros. Deluxe]]

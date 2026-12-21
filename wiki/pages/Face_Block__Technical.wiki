@@ -1,0 +1,48 @@
+Technical details for the [[Face Block]] and the other blocks of the race courses (areas $3a–$41, courses 1–8).
+
+== Contact classes ==
+The blocks are ordinary metatiles; their behaviour comes from <code>BlockContactClasses</code> (<code>03:6d16</code>) and the class handlers in the jump table at <code>03:6e77</code>.
+{| class="wikitable"
+! Metatiles !! Class !! Handler !! Behaviour
+|-
+| $7b, $80, $84 || 13 || <code>03:6f13</code> || Switch block: solid; sets <code>wToggleSwitchContacts</code> (<code>C21B</code>)
+|-
+| $7c, $85 || 14 || <code>03:6f1c</code> || Toggle block, first set: solid or passable by state
+|-
+| $8b || 21 || <code>03:6fc3</code> || Toggle block, second set: the opposite of class 14
+|-
+| $7d, $86 || 15 || <code>03:6f4b</code> || Always solid; in one state also sets <code>wHurtContacts</code> (<code>C21C</code>)
+|-
+| $87 || 18 || <code>03:6fa1</code> || Flip switch (timer block): solid; sets <code>wFlipSwitchContacts</code> (<code>C21E</code>) unless a switch is in progress
+|-
+| $88 || 19 || <code>03:6fb1</code> || Spike ball: solid and sets <code>wHurtContacts</code>
+|-
+| $8a || 20 || <code>03:6fba</code> || Spring block: solid; sets <code>wSpringBlockContacts</code> (<code>C21F</code>)
+|-
+| $81, $83 / $82 || 16 / 17 || <code>03:6f85</code> / <code>03:6f8e</code> || Set <code>wBump81Contacts</code> (17 also <code>wHiddenBlockContacts</code>); a head bump uses <code>SpawnBumpedBlock81</code> (<code>02:7aae</code>, type $3e) and leaves metatile $81. Not placed in any course; purpose unclear
+|}
+
+Placement in the courses (from the area maps): course 1 ($3a) $84, $85, $8b; course 2 ($3b) $84, $85, $8b; course 3 ($3c) $85, $87, $8b; course 4 ($3d) $84, $85, $88, $8b; course 5 ($3e) $84, $85, $8a, $8b; courses 6–8 ($3f–$41) $86, $87. $7b–$7d and $80 are not placed.
+
+== Toggle state ==
+* <code>wToggleBlockState</code> (<code>C375</code>): bit 0 selects the solid set, bit 1 is set while a switch is in progress. With bit 1 set, classes 14, 15 and 21 are all plain solid.
+* The class 14, 15 and 21 handlers pick one of two tests from <code>wVsCurrentPlayer</code> and <code>wLinkMaster</code>. For player 0 on the link master, or player 1 on the other Game Boy, class 14 is solid when bit 0 is 0 and class 15 hurts when it is 1; for the other two combinations both are reversed. Class 21 is always the reverse of class 14. On one Game Boy the two players therefore always get opposite sets.
+* <code>InitToggleBlockTiles</code> (<code>07:40f4</code>): in [[You vs. Boo]] (<code>wGameMode</code> 7) the state and <code>wVsLastWinner</code> start at 0; in the [[VS Game]] the state is <code>wVsLastWinner</code> on the link master and <code>wVsLastWinner</code> XOR 1 on the other side. It then loads the tile frame with <code>LoadToggleBlockTileFrame</code> (<code>07:411c</code>): frame = (bit 0 XOR (<code>wLinkMaster</code> XOR 1)) × 4 + step, so the picture depends on the link side as well as on the state; the routine sets <code>wAnimTiles8800Src</code> from <code>ToggleBlockTileSources</code> (<code>07:40d4</code>) for <code>DMAAnimTilesVsMode</code> to copy. Bit 1 of the course flags (<code>wVsCourseFlags</code>, <code>C3A2</code>) chooses a second set of block tiles.
+
+== Switching ==
+* A head bump on a switch block plays sound $60 and calls <code>SpawnBlockTogglerFar</code> (<code>07:4022</code>) with <code>hTemp4</code> = 1. <code>SpawnBlockToggler</code> (<code>07:4026</code>) creates object type '''$41''' and sets bit 1 of <code>wToggleBlockState</code>.
+* <code>UpdateBlockToggler</code> (<code>07:4079</code>) steps the block tile frame every 5 frames (timer 4); after the fourth step it deletes itself, flips bit 0, clears bit 1 and loads step 0 of the new state. When it was spawned with <code>hTemp4</code> = 0 it also writes $84 back into the WRAM block map at the stored address.
+
+== Flip timer ==
+* Courses with bit 0 of <code>wVsCourseFlags</code> set (3, 6, 7, 8) run <code>UpdateVsFlipTimer</code> (<code>03:78f6</code>) once the race has started (<code>wRaceStarted</code> is set to $10 at the start and counted down to 1 before the timer runs), in both the VS Game (<code>03:4060</code>) and You vs. Boo. <code>InitVsFlipTimer</code> (<code>03:7981</code>) sets <code>wFlipTimerDelay</code> (<code>C384</code>) to $3c.
+* Each time the delay runs out, <code>wFlipTimerPhase</code> (<code>C385</code>) steps through 0–11. Phases 0–2 and 6–8 last 61 frames, phases 3–5 and 9–11 last 5 frames. Phases 1, 2, 7 and 8 play sound $47 (the beeps). <code>SetVsFlipTimerPhase</code> (<code>03:794c</code>) loads the timer tile frame from <code>Data_03_78dc</code> (offset by <code>Data_03_78f4</code>: 0 or 6, by <code>wVsLastWinner</code>) into <code>wFlipTimerTileSrc</code>, copied to VRAM bank 1 at $88c0; at phases 3 and 9 it plays sound $60 and spawns the toggler. The blocks therefore switch every 198 frames.
+* <code>HitVsFlipSwitch</code> (<code>03:6b67</code>), called with sound $60 when the timer block is bumped from below, sets the phase to 3 (if it was below 6) or 9, with the delay at 4, so the switch starts at once.
+
+== You vs. Boo timer ==
+* On courses without the flip timer (1, 2, 4, 5), <code>TickBooToggleTimer</code> (<code>07:52b8</code>), called from the Boo's state machine, counts a 16-bit timer in the Boo's <code>wObjectTimer3</code>/<code>wObjectTimer4</code>. When it passes below 0 it is reloaded with $00f0 (a period of 241 frames) and, only if <code>wToggleBlockState</code> is 0, plays sound $60 and spawns the toggler. Sound $73 warns when $40 frames remain, under the same condition. The timer therefore only ever switches the blocks out of state 0; a switch block hit is needed to bring them back.
+
+== Spring block ==
+* Standing on metatile $8a (<code>03:67b5</code>): the block is cleared to $03 in the block map and <code>SpawnSpringBlock</code> (<code>07:4412</code>) creates object type '''$44''' at its place; the player's vertical speed is zeroed.
+* <code>RunSpringBlock</code> (<code>07:445d</code>) counts 3 frames, holding the player on top, then restores the metatile (<code>RestoreSpringBlockTile</code>, <code>07:45a7</code>). On the third frame <code>SpringBlockLaunchPlayer</code> (<code>07:455a</code>; VS: <code>SpringBlockLaunchVsPlayer</code>, <code>07:44c1</code>, for each player on it) puts the player in state $14 with Y speed $c6 (−3.625 pixels per frame), <code>wJumpHoldTimer</code> $10, and sound $6c.
+
+[[Category:Super Mario Bros. Deluxe technical]]

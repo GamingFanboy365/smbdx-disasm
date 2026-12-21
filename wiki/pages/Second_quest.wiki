@@ -1,0 +1,21 @@
+The '''second quest''' of ''[[Super Mario Bros. Deluxe]]'' is the harder replay of the 32 levels of ''[[Original 1985]]'' that begins after 8-4 has been beaten. It keeps the level layouts of the first quest but changes the enemies.
+
+== Starting it ==
+Beating 8-4 saves the file at 1-1 of the second quest. After the ending and the [[Rankings|ranking]] screen the game returns to its opening, and loading the file goes on in the second quest. A star mark next to the level on the file screen and in the pause window shows that the file is in the second quest.
+
+Once the first quest has been beaten, the file screen also lets the player start the second quest at any level up to the furthest one reached in it.
+
+== Differences ==
+* Every [[Goomba]] is replaced by a [[Buzzy Beetle]].
+* Many levels of worlds 1 to 4 use a second set of enemy placements: the castles 1-4 and 2-4 get more [[Fire Bar|Fire Bars]] and [[Podoboo|Podoboos]], 2-2 has more Bloopers, 2-3 gains Koopa Troopas and Paratroopas, 1-3 gains Bullet Bills, and the lifts of 1-2, 1-3, 3-3, 4-2 and 4-3 are shorter.
+* [[Koopa Troopa|Koopa Troopas]] and Buzzy Beetles walk at three quarters of a pixel per frame instead of half a pixel.
+* [[Hammer Bro|Hammer Bros]] throw more often and [[Bullet Bill]] blasters fire about twice as often. (In the first quest these two changes also apply from 5-3 onward.)
+* [[Blooper|Bloopers]] turn towards the player far more often.
+
+== Completion ==
+Beating 8-4 of the second quest earns the '''Bowser Award''' picture in the [[Album]] and its ending scene. After that the file screen lets the player start from any level of either quest.
+
+== See also ==
+* [[Second quest/Technical]]
+
+[[Category:Super Mario Bros. Deluxe modes]]

@@ -1,0 +1,14 @@
+The '''Mushroom Retainer''' (often called Toad) is the captive waiting at the end of the castles of worlds 1 to 7 in ''[[Super Mario Bros. Deluxe]]''. After [[Mario]] or [[Luigi]] cuts the bridge with the axe (see [[Bridge and axe]]) and walks into the last room, the retainer thanks the player by name and says that the princess is being held in another castle.
+
+== Behaviour ==
+* He stands still while the player walks up to him.
+* Once the message is on screen he starts hopping in place, waiting a short random time between hops.
+* He appears in the castles of worlds 1 to 7 of the Original 1985 game, the [[Second quest]] and [[For Super Players]]. In world 8 the captive is [[Princess Toadstool]] instead.
+* In [[Challenge mode]] the captive is drawn differently, as a still figure, and does not hop.
+
+== See also ==
+* [[Mushroom Retainer/Technical]]
+* [[Princess Toadstool]]
+* [[Castle]]
+
+[[Category:Super Mario Bros. Deluxe characters]]

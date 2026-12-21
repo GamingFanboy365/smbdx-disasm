@@ -1,0 +1,20 @@
+The '''Starman''' (Super Star) is the item that makes [[Mario]] or [[Luigi]] invincible for a short time in ''[[Super Mario Bros. Deluxe]]''.
+
+== Behaviour ==
+* It is hidden in certain [[Brick Block|bricks]]. When the brick is hit it rises out, then bounces off to the right, hopping high each time it lands and turning around at walls.
+* Touching it starts the star music and makes the player flash through colours. While it lasts, any enemy he touches is knocked out (for points; see [[Scoring]]) and enemies cannot hurt him. Pits and running out of time still cost a life.
+* The power lasts about 12 seconds (744 frames). Shortly before the end the level's own music returns and the flashing slows down, as a warning.
+* It works in any form: small, big or fire.
+
+== Points ==
+* 1000 points when collected.
+
+== In other modes ==
+* In the [[VS Game]] each player has his own star timer, and taking a Starman gives no points. A player with a Starman also runs faster than normal: up to 2 pixels per frame walking and 3 running, against 1.5 and 2.5.
+* Also in the VS Game, a Starman is usually withheld from a player who is well in the lead: if the player who hits the block is at least 128 pixels ahead of the other, three times out of four the block gives his normal power-up instead.
+
+== See also ==
+* [[Starman/Technical]]
+* [[Super Mushroom]]
+
+[[Category:Super Mario Bros. Deluxe items]]

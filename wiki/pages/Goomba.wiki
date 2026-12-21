@@ -1,0 +1,28 @@
+The '''Goomba''' is the most common enemy in ''[[Super Mario Bros. Deluxe]]'', a mushroom-like creature that walks along the ground.
+
+== Behaviour ==
+* Walks at half a pixel per frame, starting toward the left.
+* Turns around when it walks into a wall or into another enemy.
+* Walks off the edges of platforms instead of turning back, and falls until it lands or drops out of the level.
+* Many Goombas come in groups of two or three, walking in a line a block and a half apart.
+* A Goomba that hurts the player turns to face him.
+
+== Defeating it ==
+* '''Stomping''' flattens it. The flattened Goomba stays on screen for about half a second and then disappears. The player must be falling onto it; touching it from the side or while jumping up into it hurts the player.
+* A fireball, a [[Starman]], a kicked [[Koopa Troopa]] shell, or hitting the block it is standing on from below also defeat it.
+* '''Points''': 100 for a single stomp, a fireball, a Starman or a block hit. Stomping several enemies in a row without landing gives rising points; see [[Scoring]].
+* Defeating a Goomba (or hitting one from below) unlocks its picture in the [[Album]].
+
+== In each mode ==
+* '''[[Original 1985]]''' and '''[[Challenge mode]]''': found in most levels of worlds 1, 2, 3, 5, 6 and 8, alone or in groups.
+* '''[[Second quest]]''': every single Goomba in the enemy lists is replaced by a [[Buzzy Beetle]] as it appears. The groups are not affected, but the second quest's lists contain no groups.
+* '''[[For Super Players]]''': found in 1-1, 2-1, 2-2 and 4-1 and in groups in several other levels.
+* Goombas do not appear in the courses of the [[VS Game]] or [[You vs. Boo]].
+* The [[Bowser]] of [[World 1-4]] is a Goomba in disguise: defeated with fireballs, he falls as a Goomba.
+
+== See also ==
+* [[Goomba/Technical]]
+* [[Koopa Troopa]]
+* [[Buzzy Beetle]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

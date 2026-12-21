@@ -668,7 +668,7 @@
 03:4d41 SetLevelClearedBit       ; wClearedLevels[level number] |= bit (world); de, c = index and bit for the caller
 03:540b CastleEndCountdown       ; castle end: count wCastleEndTimer down (music $6a at $80); at 0 go to the next substate
 03:5457 RecordGameCompletion     ; game beaten: set completion flags (wFileQuestsBeaten, wAlbumUnlocked, wUnlockedModes by final score), save, keep the score
-03:5513 SetCompletedQuestCode    ; wEndingType = 2 first quest, 4 second quest, 5 Lost Levels (purpose unclear)
+03:5513 SetCompletedQuestCode    ; wEndingType = 2 first quest, 4 second quest, 5 Lost Levels: picks the ending picture and where the ending leads
 03:5548 CheckPlayerJump          ; on the ground (or a lift) and A pressed: state 1, jump sound by size, Y speed and gravity from the X speed
 03:55e7 CheckPlayerSwimStroke    ; underwater, A pressed: sound $44, Y speed -$14 (-$20 in a current)
 03:5615 CheckPlayerFireball      ; fire Mario, B pressed: spawn a fireball (VS: one per player), throw pose timer wThrowPoseTimer
@@ -733,7 +733,7 @@
 03:7817 LoadPlayerRecord0        ; wVsRecordX -> hPlayerX..hPlayerYFraction and wPlayerState..
 03:781c LoadPlayerRecord1        ; wVsRecord2X -> hPlayerX..hPlayerYFraction and wPlayerState..
 03:7863 QueueLevelTileAnimations ; step three tile animations (one only in Challenge mode) and flag them for HDMA from bank $0f
-03:78f6 UpdateVsFlipTimer        ; VS course byte bit 0: every 60 frames step a 12-phase cycle (beeps); phases 3 and 9 flip the blocks
+03:78f6 UpdateVsFlipTimer        ; VS course byte bit 0: steps a 12-phase cycle; phases 0-2 and 6-8 last 61 frames (1, 2, 7, 8 beep), 3-5 and 9-11 last 5; phases 3 and 9 flip the blocks, so every 198 frames
 03:794c SetVsFlipTimerPhase      ; a = phase, e = offset: queue the timer tile frame; at phase 3/9 sound $60 and 07:4022
 03:7981 InitVsFlipTimer          ; VS course byte bit 0: reset the flip timer and its tile
 03:79ad PayOutPendingCoins       ; one coin from wPendingCoins every 8 frames
@@ -869,7 +869,7 @@
 07:4847 GetSavedVsPlayerSlotOffset ; e = struct offset for player wVsCheckPlayer
 07:4853 CheckPlayerInWaterCurrent  ; player X + 8 inside the current's range? carry = yes, e = side
 07:485f CheckXInWaterCurrent       ; hTemp6/E = X: carry if inside range from per-level table, e = 0 left / 1 right
-07:48e2 SpawnCoinBonusTally        ; far: spawn type $45 holding 1000 points (Challenge: enough coins in areas $26,$27,$2a,$2d)
+07:48e2 SpawnCoinBonusTally        ; far: spawn type $45 holding 1000 score units = 10,000 points (Challenge: enough coins in areas $26,$27,$2a,$2d)
 07:494e UpdateCoinBonusTally       ; type $45: count down, draw the remaining points as digits
 07:49e4 CountDownCoinBonus         ; wait, then move 20 points a frame into the score with SFX $47
 07:4a45 SplitBonusDigits           ; de = value -> hTemp0/99/9B = thousands/hundreds/tens, hTemp6 = rest
@@ -1308,7 +1308,7 @@
 00:c19d wChallengeEggLevels     ; levels with the Yoshi egg found
 00:c1a9 wClearedLevels          ; 4 bytes, one per level 1-4, bit per world
 00:c1af wPausedPlayerFire           ; wPlayerFire kept here while the pause window is open
-00:c1b0 wEndingType       ; 2 first quest, 4 second quest, 5 Lost Levels; picks the ending scene
+00:c1b0 wEndingType       ; 1 Toad, 3 Peach (Challenge awards), 2 first quest, 4 second quest, 5 Lost Levels; picks the ending scene
 00:c1b5 wCopyEraseChoice        ; file select: 0 copy, 1 erase
 00:c1b6 wFileConfirmChoice      ; file select yes/no cursor
 00:c1c2 wPlayerAnimFrame         ; frame DrawPlayer shows (3 skid, $0b duck, ...)
@@ -2429,7 +2429,7 @@
 00:d2f4 wStompBounceCount          ; objects stomped this frame (RequestStompBounce); ApplyStompBounce bounces the player
 00:d2f5 wVsCheckPlayer             ; VS: player (0/1) being tested by the collision routines
 00:d2f6 wAxeNoBowserFlag           ; set to 1 when the axe is reached with no live Bowser, cleared by InitBowser; never read (purpose unclear)
-00:d2f7 wPiranhaVariant            ; 0 normal, 8 in Lost Levels from level $0c: faster, higher Piranha Plants
+00:d2f7 wPiranhaVariant            ; 0 normal, 8 in Lost Levels from level $0c: red (OBJ palette 6), faster Piranha Plants that rise with the player closer (19 px, not 25)
 00:d2f8 wHardEnemies               ; 1 in the second quest or from level $12: harder Hammer Bros and Bullet Bill blasters
 00:d2f9 wBlasterSpawnFire          ; bit 7 = decided, bit 0 = fire at once: shared by Bullet Bill blasters as they spawn
 00:d300 wW2Tiles9300               ; WRAM 2 (fortune screen): copy of the tiles for VRAM $9300 ($480 bytes; WRAM 2 d000 mirrors $9000)

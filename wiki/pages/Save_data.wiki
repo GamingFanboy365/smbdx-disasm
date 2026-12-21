@@ -1,0 +1,21 @@
+''[[Super Mario Bros. Deluxe]]'' keeps its '''save data''' in battery-backed memory on the cartridge. There is no save menu of its own: each mode saves its own part, and everything is kept until it is erased.
+
+== What is saved ==
+* '''''[[Original 1985]]''''': three save files, each holding the level to resume from, whether it is in the [[Second quest|second quest]], the number of lives, the levels cleared, whether the first and second quests have been beaten, and the furthest level reached in the second quest. Points, coins and Mario's size and power are not restored when a file is loaded. Files are saved from the pause menu, after declining to continue, and when the game is beaten.
+* '''''[[For Super Players]]''''': one file of the same kind, plus the mode's best score.
+* '''[[Rankings]]''': the top-ten table of names and scores.
+* '''[[Challenge mode]]''': for each of the 32 levels, the best score, the most red coins collected, whether the score goal was met and whether the Yoshi Egg was found.
+* '''Shared progress''': which Challenge levels are open, the Challenge total score, which hidden modes are unlocked, which [[Album]] pictures have been earned and viewed, the [[Calendar]] dates and stamps, and the [[Mystery Room]]'s custom opening.
+* '''[[You vs. Boo]]''': each course's record and its Boo's level.
+* '''Messages''': the captions of the Album pictures, the messages of the Mystery Room items and the notes of the calendar dates.
+
+Not saved: the [[VS Game]] and You vs. Boo win counts, and the extra lives from the [[Fortune Teller]].
+
+== Protection and erasing ==
+* Every part has its own check value. When the game starts it checks them, and a part that fails is cleared or reset to its starting contents, so damage to one part does not affect the others.
+* On the [[Original 1985]] file screen, a single file can be erased, or copied over another, from the dialog opened with Start. Holding Select and pressing A in that dialog offers to erase all the game's data; this clears every file and record, unlocks and pictures, and brings back the starting captions and calendar dates.
+
+== See also ==
+* [[Save data/Technical]]
+
+[[Category:Super Mario Bros. Deluxe]]

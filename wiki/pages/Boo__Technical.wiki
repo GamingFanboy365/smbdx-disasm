@@ -1,0 +1,26 @@
+Technical details for the [[Boo]] racer of [[You vs. Boo]].
+
+== Object ==
+* Object type '''$46'''. It is created by <code>SpawnBooRacer</code> (<code>07:50b0</code>), which <code>LoadEnemies</code> calls when <code>wGameMode</code> is 7. Init <code>InitBooRacer</code> (<code>07:511a</code>) is a bare <code>ret</code>; update <code>UpdateBooRacer</code> (<code>07:512b</code>); state machine <code>RunBooRacerState</code> (<code>07:513e</code>: 0 racing, 1 stopped after winning, 2 stopped after losing); drawing <code>DrawBooRacer</code> (<code>07:530b</code>, sprites from <code>Data_07_511b</code> in OBJ palette 3).
+* Property bytes: $00, $00, $00, $00, $00 except <code>wObjectProps2</code> = $01. Hitbox id 0 and no call to <code>CheckPlayerCollision</code>: it never touches the player, and it moves by adding to its X directly, so no block test is made either.
+* <code>SpawnBooRacer</code> places it at X $20, Y $80 (Y $90 in the castle courses, areas $3d and $41), stores the Y in <code>wObjectVarG</code> as the centre of its bobbing, sets Y speed 7, <code>wObjectTimer3</code> = $a0 and <code>wObjectTimer4</code> = 0, clears <code>wBooLastStretch</code>, and calls <code>CalcBooRacerSpeed</code>.
+* <code>UpdateBooRacer</code> runs the state machine only once <code>wRaceStarted</code> is nonzero (in the Japanese releases, once <code>wTimerRunning</code> is also set).
+
+== Speed ==
+* <code>CalcBooRacerSpeed</code> (<code>07:532f</code>) divides the course's record goal X minus $20 (<code>wBooRecordGoalX</code>) by its record time in frames (<code>wBooRecordTimes</code>, copied to <code>wBooRecordTime</code>). The quotient goes to <code>wBooSpeed</code> (<code>C3B4</code>, whole pixels per frame) and the remainder to <code>wBooExtraSteps</code> (<code>C3B2</code>).
+* Each frame the Boo adds <code>wBooSpeed</code> to its X. <code>wObjectVarB</code>/<code>wObjectVarC</code> count the frames raced. Once that count passes record time − remaining extra steps, <code>wBooLastStretch</code> (<code>C3E6</code>) is set, sound $73 plays once, and from then on one extra pixel is added every frame while extra steps remain. An extra pixel (taken from the same extra steps) is also added on any frame where <code>CheckBooBehindCamera</code> (<code>07:5292</code>) finds its X + 16 left of <code>hCameraX</code>. So, left alone, it reaches the record goal X exactly at the record time.
+* On even frames the Y speed is moved by 1/16 back and forth between about −6/16 and +6/16 pixel per frame (<code>wObjectVarH</code> holds the direction). Each time the downward speed peaks, Y is reset to <code>wObjectVarG</code>, so the bobbing cannot drift.
+* The default records are <code>DefaultBooRecordGoalX</code> (<code>07:5c16</code>) and <code>DefaultBooRecordTimes</code> (<code>07:5c26</code>), eight words each. In the original release they give quotients of 1 on every course, with remainders from 17 to 1407 (the first course: goal X $1239, time $0c9a, 3226 frames). The Japanese releases have longer default times.
+
+== Finish ==
+* In areas $3d and $41 the Boo wins once its X passes <code>Data_07_514a</code> ($0dd0 or $0ed0): sub-state 1, <code>wVsOutcome</code> = 0 and game state $25.
+* When the player reaches the end of a castle course first, the castle-end code in bank $03 writes 2 to the sub-state of object slot 0 (normally the Boo, which stops and shows its other frame) and calls <code>SaveBooCourseRecord</code> (<code>07:5d06</code>); bank $13 also calls it. It stores the player's X (<code>hPlayerX</code>) and <code>wBooRaceTime</code> as the course's new record goal X and time and writes them to the save data.
+* <code>UpdateBooRaceRank</code> (<code>13:68dc</code>) compares the record time with three limit tables per course (<code>BooRankTimeLimits1</code> at <code>13:68ac</code>, then <code>13:68bc</code> and <code>13:68cc</code>) and raises <code>wBooLevels</code> (<code>C3D6</code>) for each limit the record is faster than, up to 3. <code>LoadBooPalette</code> (<code>0b:5fa3</code>) loads the Boo's OBJ palette 3 from <code>BooPalettes</code> (<code>0b:5f7f</code>) by that level.
+
+== Switching blocks ==
+* <code>TickBooToggleTimer</code> (<code>07:52b8</code>) runs every frame of the race unless bit 0 of <code>wVsCourseFlags</code> is set. It counts the 16-bit timer in <code>wObjectTimer3</code>/<code>wObjectTimer4</code> down from $00a0; at $0040 it plays sound $73, and when it goes below 0 it is reloaded with $00f0 and, if <code>wToggleBlockState</code> is 0, plays sound $60 and calls <code>SpawnBlockToggler</code> (<code>07:4026</code>).
+
+== Menu ==
+* The Boo that floats on the course select screen is a separate routine, <code>UpdateMenuBoo</code> (<code>0b:5dd1</code>).
+
+[[Category:Super Mario Bros. Deluxe technical]]

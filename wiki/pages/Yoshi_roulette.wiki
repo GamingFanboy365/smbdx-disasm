@@ -1,0 +1,17 @@
+The '''Yoshi roulette''' is one of the four items of the [[Toy Box]] in ''[[Super Mario Bros. Deluxe]]''. It is a spinning wheel of levels that points the player to a [[Challenge mode]] level where a [[Yoshi Egg]] is still waiting to be found.
+
+== Unlocking ==
+The roulette opens once at least one Yoshi Egg has been found in Challenge mode.
+
+== Use ==
+* On opening, the roulette flickers rapidly through random levels, showing each one's world and level number.
+* Pressing A starts a spin: it shows seven more random levels, each one for twice as long as the one before, and then stops on a level and shows a picture of it. A on the picture spins again.
+* The result leans towards levels whose egg has not yet been found: when the spin lands on a level whose egg is already recorded, it usually moves on to the next level, and keeps doing so until it reaches a level with its egg missing or the move is skipped (one time in four).
+* The roulette only suggests a level; it does not start it, and the level may not yet be open in Challenge mode.
+* B returns to the Toy Box menu.
+
+== See also ==
+* [[Yoshi roulette/Technical]]
+* [[Toy Box]]
+
+[[Category:Super Mario Bros. Deluxe]]

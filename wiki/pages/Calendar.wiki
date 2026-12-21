@@ -1,0 +1,19 @@
+The '''Calendar''' is one of the four items of the [[Toy Box]] in ''[[Super Mario Bros. Deluxe]]''. It shows a month at a time and lets the player mark dates with a stamp and a short note, like a diary.
+
+== Use ==
+* The calendar opens on May 1999. The year and month can be changed digit by digit, and any year from 1 to 3000 can be shown; leap years are taken into account. Moving the cursor past the first or last day of a month turns to the neighbouring month.
+* Choosing a day opens a memo page for it. The player chooses one of ten stamps to mark the day on the calendar and can write a note of three lines of 18 characters with an on-screen keyboard.
+* Up to 14 dates can be marked. When all 14 are in use, the memo pages of the marked dates can still be browsed, but no new date can be added until one is deleted.
+* A memo page can be printed on the [[Game Boy Printer]], and a marked date can be deleted from the same pop-up window.
+
+== Stamps ==
+Eight of the stamps are always available. One more becomes available once any of the five award pictures of the [[Album]] has been earned, and the last once all five have been earned.
+
+== Preset dates ==
+A new save already has three dates marked, each with a stamp and a short note: 15 July 1983, 21 April 1989 and 13 September 1985. The note on the last one marks the Japanese release of ''Super Mario Bros.''; the other two carry only a brief title.
+
+== See also ==
+* [[Calendar/Technical]]
+* [[Toy Box]]
+
+[[Category:Super Mario Bros. Deluxe]]

@@ -1,0 +1,16 @@
+Technical details for the [[Vine]].
+
+* Vine brick: metatile '''$55''' (contents index 7 in <code>BumpableBlockMetatiles</code>, <code>02:4407</code>; contact class 2). <code>ReleaseBlockContents</code> (<code>02:470c</code>) calls <code>SpawnVine</code> for it.
+* <code>SpawnVine</code> (<code>02:779f</code>): object type '''$20''' at the block, sound $27, and a camera pan up when needed. It sets an [[Album]] bit (<code>wAlbumUnlocked</code> bit 0).
+* <code>UpdateVine</code> (<code>02:7835</code>) draws <code>VineTopSprites</code> and as many <code>VineStemSprites</code> pairs as reach its base. <code>RunVineState</code> (<code>02:78ac</code>): state 0 grows with Y speed $f8 (0.5 px/frame up) until the top passes above the area; it tests the player against the stem (<code>CheckPlayerCollisionBox</code>) to let him grab it.
+* <code>SpawnVineAtPlayer</code> (<code>02:7806</code>) makes the vine that carries the player into the new area (state 2), which grows until Y $b0 and then advances <code>wPlayerSubState</code>.
+* Census (main areas): original 2-1, 3-1, 4-2, 5-2, 6-2; For Super Players 1-2, 2-1, 3-1, 4-1, 5-1, 5-2, 8-2, 8-3 (and unreachable 9-3, A-1, B-1, C-1, D-2).
+
+== Climbing ==
+* Player state $0c (<code>wPlayerOnVine</code> set; bank 3, <code>Jump_03_43c0</code>): Up gives Y speed $f0 (1 px/frame up), Down $20 (2 px/frame down), from <code>Data_03_43ba</code>; the climbing frames alternate $07/$0c every 4 frames. A newly pressed Left/Right in the facing direction stores it in <code>wVineHopInput</code> and enters state $0d (hop off); the other direction moves the player to the other side of the stem (<code>Data_03_43bc</code>, ±16 px), unless that would put him within $18 pixels of the left screen edge.
+* When the player's Y goes above $40 the state becomes $0e with the timer stopped. <code>UpdatePlayerVineClimb</code> (<code>03:44a0</code>) climbs him out of the top, then the area's warp record is taken.
+* The destination record uses entry mode 2 (<code>ApplyWarpEntryMode</code>, <code>03:7725</code>): state $0e in the new area, <code>wAreaCoinCount</code> cleared, <code>wFallExitsArea</code> set, and <code>wFurthestScreen</code> set to the level's midpoint screen from <code>LevelCheckpointScreens</code> (<code>03:4a46</code>). The player climbs up the new vine and hops off.
+* With <code>wFallExitsArea</code> set, falling below the area (<code>CheckPlayerFellOut</code>, <code>03:7043</code>) gives state $12 instead of a pit death, and the player returns through the area's own warp record to the main level.
+* Destinations: original 2-1 → area $26, 3-1 → $27, 4-2 → $30 (Warp Zone), 5-2 → $2a, 6-2 → $2d. For Super Players: 1-2 → $35, 3-1 → $3c, 5-1 → $42, 5-2 → $44, among others.
+
+[[Category:Super Mario Bros. Deluxe technical]]

@@ -1,0 +1,21 @@
+'''You vs. Boo''' is a hidden one-player mode of ''[[Super Mario Bros. Deluxe]]'' in which the player races a [[Boo]] to the flagpole on one of eight short courses, the same courses used by the two-player [[VS Game]].
+
+== Unlocking ==
+The mode's icon appears on the main menu, beside the ''[[For Super Players]]'' icon, once a game of ''[[Original 1985]]'' has ended with at least 100,000 points.
+
+== Courses ==
+* The eight courses are laid out in two rows of four on the course screen. The fourth and eighth are castle courses with castle music.
+* Each course has a time limit (280, 300, 300, 250, 300, 300, 300 and 250) and a power-up the player starts with: small Mario on courses 1, 2, 3 and 5, Super Mario on course 6, and Fire Mario on courses 4, 7 and 8. Select on the course screen changes the starting power-up.
+* The courses have features not found in the main game, among them springboards and blocks that flip between solid and empty on a timer, with a warning sound before each change.
+
+== Racing the Boo ==
+* The Boo floats along the course at a steady speed, set so that it reaches the goal in the course's record time.
+* Beating the Boo makes the player's time the new record for the course, so the next Boo on that course is faster.
+* Each course has its own Boo, which goes up a level, and changes colour, as the record time drops below fixed marks. There are four levels.
+* The course screen counts wins and losses. Pressing Start there offers to reset the selected course's record, which brings back the slowest Boo.
+
+== See also ==
+* [[You vs. Boo/Technical]]
+* [[VS Game]]
+
+[[Category:Super Mario Bros. Deluxe modes]]

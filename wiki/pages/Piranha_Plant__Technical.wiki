@@ -1,0 +1,33 @@
+Technical details for the [[Piranha Plant]].
+
+== Object ==
+* Object type '''$19'''. Init <code>InitPiranhaPlant</code> (<code>02:609f</code>), update <code>UpdatePiranhaPlant</code> (<code>02:616e</code>), state machine <code>RunPiranhaPlantState</code> (<code>02:6259</code>: 0 hidden, 1 rising, 2 out, 3 sinking, 4 delete), drawing <code>DrawPiranhaPlant</code> (<code>02:63b9</code>).
+* Property bytes: $00, $09, $00, $4c, $09. Hitbox id 9. <code>wObjectProps3</code> $4c: a fireball or a sliding shell set sub-state 4, which deletes it. Score class 9, whose only nonzero byte is byte 3 (200 points).
+* The sprites carry the background-priority bit (attributes $87/$a7 and $86/$a6 in <code>Data_02_63a1</code>), so the plant is hidden behind the pipe's tiles.
+
+== Set-up ==
+* <code>InitPiranhaPlant</code> moves it 8 pixels right (to the middle of the pipe), stores the starting Y (the bottom of its travel) in <code>wObjectHomeX</code> and Y − 24 (the top) in <code>wObjectHomeY</code>.
+* <code>wPiranhaVariant</code> (<code>D2F7</code>) is set to 8 when <code>wLostLevels</code> is set and <code>wLevel</code> is $0c (4-1) or more, and to 0 otherwise. The value is an offset into the drawing tables, where it selects OBJ palette 6 (red) instead of 7 (green), and it also selects the faster speeds and the smaller distance below.
+* In [[Challenge mode]] (<code>wChallengeMode</code>) the plant deletes itself if its X high byte matches <code>Data_02_609c</code> for the area: screen $0b of area $01 (1-2), screen $0d of area $0d (4-2), or screen $03 of area $30 (a bonus area entered from 4-2).
+* In the [[VS Game]] and [[You vs. Boo]] (<code>wGameMode</code> 2 or 7) its X is replaced from <code>Data_02_614e</code>, indexed by <code>wVsCourse</code> and by the plant's original X.
+
+== Cycle ==
+* Sub-state 0: <code>wObjectTimer2</code> counts down (it starts at 0, so a new plant checks at once). At 0, <code>CheckObjectNearX</code> (<code>02:62ef</code>) tests whether the player's X + 8 is within 25 ($19) pixels of the plant's X + 8, or 19 ($13) pixels for the red variant. If so the timer is held at 0 and the test repeats every frame; in the VS Game either player blocks it. Otherwise the Y speed is set to $f8 (−0.5 pixels per frame), or $f0 (−1) for red, and it moves to sub-state 1.
+* Sub-state 1 ends when Y reaches <code>wObjectHomeY</code>: Y speed 0, <code>wObjectTimer2</code> = $40.
+* Sub-state 2 waits for the timer (65 frames), then sets Y speed $08, or $10 for red.
+* Sub-state 3 ends at <code>wObjectHomeX</code>: Y speed 0, sub-state 0, <code>wObjectTimer2</code> = $40 (65 frames hidden).
+* A full cycle takes 65 + 48 + 65 + 48 frames for the green plant, and 65 + 24 + 65 + 24 for the red one, plus any time spent waiting for the player to move away.
+
+== Contact ==
+* Nothing is checked in sub-state 0. Otherwise <code>CheckPlayerCollision</code> is used; in the VS Game (<code>wGameMode</code> 2) <code>VsCheckObjectHitsPlayers</code> (<code>02:61e0</code>) tests both players, hurting each one without a star.
+* Without a [[Starman]], it calls <code>HurtPlayer</code> on odd frames. With one (or, in the VS Game, if a starred player touches it), sound $45, <code>AwardObjectDefeatPoints</code> (<code>00:192c</code>, 200) and the object is removed.
+* Fireballs give 200 points through the same score class.
+* The [[Lakitu]] counts type $19 objects together with Spinies and eggs when deciding whether to throw.
+
+== Upside-down Piranha Plant ==
+* Object type '''$47''', only in [[For Super Players]] lists. Init <code>InitUpsideDownPiranhaPlant</code> (<code>06:434c</code>), update <code>UpdateUpsideDownPiranhaPlant</code> (<code>06:4377</code>), motion <code>MoveUpsideDownPiranhaPlant</code> (<code>06:43d7</code>). Property bytes $00, $1d, $00, $4c, $09: hitbox id $1d, otherwise like type $19.
+* Init: X + 8; <code>wObjectHomeX</code> = Y (retracted), <code>wObjectHomeY</code> = Y + 24 (extended); <code>wObjectTimer2</code> = $10.
+* Sub-states: 0 wait (17 frames the first time, 33 afterwards), then Y speed $10 (1 pixel per frame down); 1 extend until <code>wObjectHomeY</code>, then wait $20 (33 frames); 2 then Y speed $f0; 3 retract until <code>wObjectHomeX</code>, then <code>wObjectTimer2</code> $20 and back to 0; 4 delete. There is no test of the player's position.
+* Contact as for type $19 (odd-frame <code>HurtPlayer</code>, or with a Starman sound $45 and 200 points), but it is not checked in sub-state 0.
+
+[[Category:Super Mario Bros. Deluxe technical]]

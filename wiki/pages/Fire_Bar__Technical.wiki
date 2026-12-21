@@ -1,0 +1,39 @@
+Technical details for the [[Fire Bar]].
+
+== Object ==
+* Object types '''$0f'''–'''$16'''. Init <code>InitFireBar</code> (<code>08:595b</code>), update <code>UpdateFireBar</code> (<code>08:59a2</code>), with <code>RotateFireBar</code> (<code>08:5a32</code>), <code>GetFireBarBallOffset</code> (<code>08:5ad8</code>) and <code>DrawFireBarBall</code> (<code>08:5b36</code>).
+* Type − $0f gives three flags: bit 0 the direction (<code>wObjectFacing</code>), bit 1 long (<code>wObjectVarE</code>), bit 2 fast. <code>InitFireBar</code> also moves the object 4 pixels right and 5 down, to the middle of its block.
+
+{| class="wikitable"
+! Type !! Length !! Speed !! Direction !! Used in
+|-
+| $0f || short || slow || clockwise || castles of both games
+|-
+| $10 || short || slow || anticlockwise || castles of both games
+|-
+| $11 || long || slow || clockwise || 5-4 (and 2-4 in the second quest); For Super Players 4-4, 5-4, 6-4
+|-
+| $12 || long || slow || anticlockwise || unused
+|-
+| $13 || short || fast || clockwise || 5-4 (and 2-4 in the second quest); For Super Players 5-4, 7-4, A-4
+|-
+| $14 || short || fast || anticlockwise || For Super Players A-4 only
+|-
+| $15 || long || fast || clockwise || For Super Players A-4, B-2, D-4 only
+|-
+| $16 || long || fast || anticlockwise || unused
+|}
+
+* Property bytes for $0f: $00, $06, $00, $01, $00. Hitbox id 6. <code>wObjectProps3</code> is $01; with bits 1 and 2 clear, fireballs fly on through it. Score class 0.
+
+== Rotation ==
+* The angle is a 5-bit value in <code>wObjectVarH</code> (32 steps per turn) with a fraction in <code>wObjectXSubpixel</code>. <code>wObjectXSpeed</code> holds the rate: $28 normally, $38 when fast, in 1/256 of a step per frame. A full turn takes 32 × 256 / 40 ≈ 205 frames, or about 146 when fast.
+* <code>RotateFireBar</code> adds the rate when <code>wObjectFacing</code> is 0 and subtracts it otherwise. Angle 0 points straight down and angle 8 points left, so increasing angles turn clockwise on screen.
+* <code>GetFireBarBallOffset</code> folds the angle into one quadrant and reads the X and Y offsets of each ball from <code>Data_08_5a65</code>, a quarter-circle table with one row per ball (row starts in <code>Data_08_5acc</code>), at radii 0, 8, 16, … pixels. <code>Data_08_5ac8</code> gives the signs for each quadrant.
+
+== Drawing and contact ==
+* <code>UpdateFireBar</code> draws the pivot, then balls 0 to 4 (or 0 to 10 when long, <code>Data_08_59a0</code>). Ball 0 sits on the pivot. The animation frame (<code>wObjectStep</code>, 4 frames) advances every 3 frames.
+* For each ball, <code>DrawFireBarBall</code> moves the object to the ball's position for the contact test and then puts it back. The pivot and every ball call <code>HurtPlayer</code> on odd frames, with no test of <code>wStarTimer</code>, so a [[Starman]] does not help.
+* A Fire Bar is deleted once it is 112 ($70) pixels or more to the left of <code>hCameraX</code>, as well as by <code>DeleteObjectIfBehind</code>.
+
+[[Category:Super Mario Bros. Deluxe technical]]

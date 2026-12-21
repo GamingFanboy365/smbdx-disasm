@@ -1,0 +1,30 @@
+The '''Piranha Plant''' is a biting plant that lives in pipes in ''[[Super Mario Bros. Deluxe]]''. It rises out of its [[Pipe|pipe]], waits, and sinks back in, over and over.
+
+== Behaviour ==
+* It stays hidden in the pipe for about a second, rises over about three-quarters of a second, stays out for about a second, and sinks back.
+* It will not come out while the player is standing on or right beside its pipe (within about a block and a half of its centre). It waits until he moves away.
+* It can only hurt the player while it is at least partly out of the pipe.
+* It cannot be stomped.
+
+== Defeating it ==
+* A fireball, a [[Starman]] or a sliding shell remove it, for 200 points.
+
+== Red Piranha Plants ==
+* In [[For Super Players]], from [[World 4-1 (Super Players)|world 4]] onward, every Piranha Plant is red. Red ones move twice as fast (about 0.4 seconds to rise or sink) and come out even when the player is a little closer to the pipe.
+
+== Upside-down Piranha Plants ==
+* Some pipes in For Super Players hang from the ceiling, and a red Piranha Plant hangs out of them upside down.
+* It comes down out of its pipe, stays for about half a second, goes back up and waits half a second, endlessly. Unlike the normal kind it does not wait for the player to move away.
+* It hurts the player whenever it is out, and a fireball or a Starman remove it for 200 points.
+* It appears in 5-1, 5-2, 6-1, 6-4, 7-1 and 8-1.
+
+== In each mode ==
+* '''[[Original 1985]]''': in most levels with pipes, from 1-2 on.
+* '''[[Challenge mode]]''': three particular Piranha Plants are removed: one in [[World 1-2]], one in [[World 4-2]] and one in a bonus area reached from 4-2.
+* '''[[VS Game]]''' and '''[[You vs. Boo]]''': some courses have Piranha Plants, whose positions come from a table of their own. In the VS Game a Piranha Plant can hurt either player, and stays down while either of them is near.
+
+== See also ==
+* [[Piranha Plant/Technical]]
+* [[Pipe]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

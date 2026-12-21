@@ -1,0 +1,21 @@
+'''For Super Players''' is a hidden mode of ''[[Super Mario Bros. Deluxe]]'' containing a version of ''Super Mario Bros.: The Lost Levels'', the harder sequel first released in Japan for the Famicom Disk System. It has its own title screen and its own save file.
+
+== Unlocking ==
+The mode appears on the main menu, beside the ''[[You vs. Boo]]'' icon, once a game of ''[[Original 1985]]'' has ended with at least 300,000 points, whether by a game over or by beating 8-4. The unlock is saved for good.
+
+== Playing ==
+* The mode's title screen offers a new game, starting at 1-1, or a continue from where the single save file was last saved. A new game starts with five lives, or ten after the best [[Fortune Teller]] result.
+* The levels are worlds 1 to 8 of the sequel, four levels each, played with the same world map, pause menu and saving as ''Original 1985''. Saving from the pause menu stores the level and lives in the mode's own file; quitting returns to the mode's title.
+* The [[Poison Mushroom]] appears in blocks; touching it hurts the player like an enemy unless he has a [[Starman|Star]].
+* The title screen shows the best score reached in the mode, which starts at 20,000.
+* There is no [[Second quest|second quest]] and no Challenge version of these levels, and the coin-heaven bonus of [[Challenge mode]] is not given.
+* Worlds 9 and A to D of the sequel are present in the cartridge but cannot be reached in play (see [[Unused content]]).
+
+== Finishing ==
+Beating 8-4 shows a staff roll followed by the '''Yoshi Award''' picture, which is added to the [[Album]]; the game then returns to its opening. From then on the mode's title screen lets the player choose any of the 32 levels to start from.
+
+== See also ==
+* [[For Super Players/Technical]]
+* [[Ending and credits]]
+
+[[Category:Super Mario Bros. Deluxe modes]]

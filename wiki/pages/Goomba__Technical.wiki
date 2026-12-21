@@ -1,0 +1,34 @@
+Technical details for the [[Goomba]].
+
+== Object ==
+* Object type '''$04'''. Init <code>InitGoomba</code> (<code>02:5758</code>), update <code>UpdateGoomba</code> (<code>02:5777</code>), state machine <code>RunGoombaState</code> (<code>02:579c</code>, sub-state 0 walking, 1 flattened), drawing <code>DrawGoomba</code> (<code>02:57a6</code>). <code>FarInitGoomba</code> (<code>02:5754</code>) is a far-call wrapper used by the group spawner.
+* <code>InitGoomba</code> sets the X speed to $f8 (−0.5 pixels per frame, toward the left), the floor probe to 2 and the hitbox id to 3.
+* Property bytes (<code>ObjectProperties0</code>–<code>4</code>, from <code>05:67f1</code>): $02, $03, $04, $04, $13. <code>wObjectProps2</code> = $04 lets a block bump defeat it; <code>wObjectProps3</code> = $04 lets a fireball defeat it; the score class is 3.
+
+== Movement ==
+* Every frame <code>UpdateGoomba</code> adds 1 to the Y speed and raises it to $20 if it is lower, so a Goomba that leaves the ground starts falling at 2 pixels per frame and speeds up by 1/16 pixel per frame each frame. <code>CheckObjectFloor</code> stops it on solid ground. <code>DeleteObjectIfFallen</code> removes it below the area.
+* The walking state negates the X speed when <code>CheckObjectBumpsObject</code> finds another object, and when <code>CheckObjectPoint</code> finds a solid block 8 pixels down at the leading edge (X offset 0 when walking left, $10 when walking right). There is no ledge check.
+* The walking frame toggles every 8 frames (<code>wObjectTimer</code> reloaded with 7).
+* While <code>CheckObjectsFrozen</code> reports a freeze, the Goomba is only drawn.
+
+== Player contact ==
+* <code>CheckPlayerCollision</code> (<code>00:1d21</code>) returns 1 for a stomp. For type $04 it requires the player to be falling.
+* With a [[Starman]] running (<code>wStarTimer</code>/<code>wStarTimerHi</code> nonzero) the Goomba is set to object state 3 and <code>KickObject</code> (<code>00:1965</code>) knocks it away for 100 points (<code>KickScoreIndexes</code> entry 1 for class 3).
+* Stomp: sub-state 1, <code>wObjectDefeated</code> = 2, X speed 0, <code>wObjectTimer2</code> = $20. The flattened state counts the timer down and then calls <code>DeleteObject</code>, about 33 frames later. <code>RequestStompBounce</code> bounces the player and <code>AwardStompPoints</code> (<code>00:2e64</code>) gives the class's base value (100) for the first stomp of a chain.
+* Any other touch calls <code>HurtPlayer</code> (<code>0b:4074</code>) on odd frames only (<code>hFrameCounter</code> bit 0) and turns the Goomba toward the player (<code>TurnObjectTowardPlayer</code>).
+* A stomp or a Starman kill sets bit 1 of <code>wAlbumUnlocked2</code> (<code>C42A</code>), the Goomba's [[Album]] picture. <code>BumpObjectOnBlock</code> (<code>02:45df</code>) sets the same bit for a type $04 it touches, and fireball and shell kills set it through <code>SetEnemyDefeatFlag</code> (<code>02:7c62</code>).
+
+== Points ==
+* Score class 3 in <code>ObjectScoreIndexes</code> (<code>00:2f1e</code>): bytes $01, $00, $01, $01, each an index + 1 into <code>ScoreValues</code> (<code>00:2f4b</code>). A first stomp, a fireball and a block bump all give 100.
+* In a stomp chain the counter <code>wPointsChain</code> (<code>C1DE</code>, capped at 10) picks the value: 100 (class base), then 200, 400, 500, 800, 1000, 2000, 4000, 5000, and 8000 for every stomp after that. If two objects are stomped in the same frame, the chain advances twice.
+
+== Groups ==
+* Enemy-list types $49–$4c are group markers handled by <code>SpawnEnemyGroup</code> (<code>06:48f4</code>): $49 and $4b spawn green [[Koopa Troopa|Koopa Troopas]] (type $03), $4a and $4c Goombas; $49/$4a give two and $4b/$4c three, 24 pixels apart. The group only spawns while fewer than five other objects exist, and the marker then removes itself.
+
+== Second quest ==
+* <code>SpawnEnemyColumn</code> (<code>00:2ce2</code>) changes type $04 to $31 ([[Buzzy Beetle]]) when <code>wSecondQuest</code> (<code>C166</code>) is set. The swap happens as each enemy spawns, not when the list is loaded. Group markers spawn Goombas directly, but the second-quest enemy lists (<code>EnemyPointersSecondQuest</code>, <code>05:6687</code>) contain none.
+
+== Versions ==
+* The Japanese releases keep a copy of the Goomba's routines in bank $06, and their object tables point type $04's init at <code>06:4a79</code> instead of at bank $02.
+
+[[Category:Super Mario Bros. Deluxe technical]]

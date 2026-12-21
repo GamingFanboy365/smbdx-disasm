@@ -1,0 +1,23 @@
+This page lists '''glitches''' in ''[[Super Mario Bros. Deluxe]]'': mistakes in the program or its data that can be shown from the code. Most of them have little or no visible effect, because the game happens to overwrite or never show what goes wrong.
+
+== Colours copied from past the end of a table ==
+The routine that loads a screen's colours always copies sixteen palettes, eight for the background and eight for sprites. On four screens it is pointed at a table that holds only the eight background palettes, so the sprite colours are made from whatever comes next in the cartridge:
+* the high-score table and name entry (the sprite colours come from program code);
+* the opening logo screen and the file select (from screen layout data);
+* the screen where a Yoshi egg hatches (from graphics).
+The screens either draw no sprites in the affected palettes or replace the colours that matter, so nothing looks wrong.
+
+== For Super Players 2-2 reads into 2-3 ==
+The header of ''[[For Super Players]]'' [[World 2-2 (Super Players)|2-2]] says the level has one more screen of objects than its data holds. When the level is built, the game reads the first four bytes of 2-3's data as that last screen. They are taken as a row of thirteen blocks along the very top row of the screen after the flagpole, using a block number past the end of the game's block table.
+
+== Star colours with a Fire Flower ==
+When Mario or Luigi has the Fire Flower and touches a Starman, the flashing colours are looked up past the end of the star colour list, in the list used for the Fire Flower growing animation. As a result the fire-powered player's flashing sequence differs from the normal one: one of its steps shows the fire colours. This may be deliberate.
+
+== Run timer that never counts down ==
+A timer appears meant to let the player keep running speed for a few frames after letting go of B, as in the original game. The routine that should count it down only changes it when it is already zero, so it never reaches zero again and the "B was just let go" case is always taken. In a test run the player still slowed to walking speed as normal, so the effect is hard to see.
+
+== See also ==
+* [[Glitches/Technical]]
+* [[Unused content]]
+
+[[Category:Super Mario Bros. Deluxe]]

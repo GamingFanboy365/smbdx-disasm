@@ -1,0 +1,24 @@
+The '''Blooper''' is a white squid in ''[[Super Mario Bros. Deluxe]]''. It swims after the player in a series of quick upward strokes.
+
+== Behaviour ==
+* It sinks slowly until it is about level with the player, then darts upward and to one side in a single stroke of about two blocks, and sinks again.
+* It never swims higher than a fixed point near the top of the screen.
+* It picks a new direction at random moments. Some Bloopers aim for the player's side; others simply copy the way the player is facing.
+* In the [[Second quest]] they change direction far more often, which makes them harder to predict.
+* Its body is checked against the player as if he were small, so a big player can pass a little closer to it.
+
+== Defeating it ==
+* In water a Blooper cannot be stomped: touching it hurts the player.
+* Out of water (only in [[For Super Players]]), stomping it defeats it for 1000 points and bounces the player.
+* A fireball, a [[Starman]] or a sliding shell defeat it anywhere. A fireball or a Starman gives 200 points.
+* Defeating a Blooper unlocks its picture in the [[Album]].
+
+== Where it appears ==
+* '''[[Original 1985]]''' and '''[[Second quest]]''': 2-2, 7-2, the underwater bonus areas of 5-2 and 6-2, and the underwater part of 8-4.
+* '''[[For Super Players]]''': underwater in 3-2 and 6-2, and in the air in 1-3, 2-3, 5-3 and part of 8-4.
+* The [[Bowser]] of [[World 6-4]] is a Blooper in disguise.
+
+== See also ==
+* [[Blooper/Technical]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

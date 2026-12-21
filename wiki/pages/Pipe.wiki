@@ -1,0 +1,34 @@
+'''Pipes''' are the green pipes that stand in the levels of ''[[Super Mario Bros. Deluxe]]''. Most are just obstacles to jump over, some hide a [[Piranha Plant]], and some can be entered to reach a bonus room, the next part of a level, or a '''Warp Zone'''.
+
+== Entering pipes ==
+* '''Down pipes.''' Standing on top of an enterable pipe with both feet on its mouth and pressing Down makes the player sink into it, with the pipe sound. The timer stops while he travels.
+* '''Sideways pipes.''' Walking on the ground into the mouth of a pipe that lies on its side while holding Right makes the player walk into it. These end the underground and underwater levels and lead out of most bonus rooms.
+* '''Coming out.''' The player often comes back out of a pipe by rising up through its mouth; the timer starts again when he is out.
+* Only some pipes can be entered; the rest are solid.
+
+== Where they lead ==
+* Most enterable pipes lead to an underground bonus room full of coins. A pipe in the bonus room brings the player back to the main level, a little further on.
+* The sideways pipe at the end of an underground or underwater level leads to a short outdoor area where the player rises from a pipe in front of the [[Flagpole]].
+* The levels that begin underground or underwater (Original 1985 1-2, 2-2, 4-2 and 7-2; For Super Players 1-2, 3-2, 5-2 and 6-2) start with a short outdoor scene in which the player walks into a sideways pipe, with its own short tune. The scene plays only the first time the level is started after the game is loaded, and not when starting from the level's midpoint.
+* In the final castle, some pipes move the player between the parts of 8-4.
+
+== Warp Zones ==
+A Warp Zone is a hidden room whose pipes send the player to the first level of another world, usually a later one. The pipes are labelled with their worlds.
+* Original 1985:
+** 1-2, past the exit pipe at the end of the level: worlds 4, 3 and 2.
+** 4-2, at the top of the vine: worlds 8, 7 and 6.
+** 4-2, past the exit pipe at the end: world 5.
+* [[For Super Players]]:
+** 1-2: the end of the level leads to world 2, the area at the top of its vine to world 3, and a side area to world 4.
+** 3-1: the Warp Zone at the end sends the player back to world 1.
+** 5-1: the area at the top of the vine leads to world 6.
+** 5-2: the end of the level leads to world 7, and the area at the top of its vine to world 8.
+** 8-1: a side area sends the player back to world 5.
+* In [[Challenge mode]] the Warp Zones are walled off: the overlay of extra blocks closes the room, and the warp code is not used.
+
+== See also ==
+* [[Pipe/Technical]]
+* [[Piranha Plant]]
+* [[Levels]]
+
+[[Category:Super Mario Bros. Deluxe objects]]

@@ -1,0 +1,20 @@
+Technical details for the [[Calendar]].
+
+== Screen ==
+* Toy Box sub-states from $09 (<code>ToyBoxItemSubStates</code>, <code>14:418E</code>) of game state $2D; the calendar requests music $7D. <code>ToyBoxInit</code> (<code>14:40B7</code>) sets the first view to May 1999 (<code>wCalendarYear</code> = $07CF, <code>wCalendarMonth</code> = 4; months are counted from 0).
+* <code>CalendarAdjustField</code> (<code>14:592B</code>) changes the field under <code>wSubMenuCursorX</code>: 0–3 the year's thousands, hundreds, tens and units, 4 the month. <code>CalendarChangeMonth</code> (<code>14:58AB</code>) carries into the year and holds it between 1 and 3000 ($0BB8).
+* <code>CalendarBuildMonth</code> (<code>14:5F36</code>) works out the leap year (<code>wCalendarLeapYear</code>), the weekday of the 1st (<code>CalendarFirstWeekdayTable</code>, <code>14:5A44</code>) and the month length (<code>CalendarMonthLengths</code>, <code>14:5A52</code>), fills the 42-cell <code>wCalendarDayGrid</code> and draws a stamp on each marked date (<code>CalendarDrawMonthStamps</code>, <code>14:5EBD</code>).
+* <code>CalendarMoveDayCursor</code> (<code>14:5B96</code>) moves the cursor in the grid; moving left or right onto a blank cell changes the month.
+
+== Marked dates ==
+* <code>wCalendarEntries</code> (<code>C439</code>): 14 entries of four bytes (year high, year low, month + 1, day); a month byte of 0 marks a free entry. <code>wCalendarStamps</code> holds one stamp number per entry.
+* <code>CalendarFindDateEntry</code> (<code>14:62D8</code>) finds the entry for the chosen date or the first free one, and sets <code>wCalendarStamp</code> to $FF when all 14 are in use; the memo page then only browses (<code>CalendarMemoDrawBobbingSign</code>, <code>14:6930</code>).
+* Stamps 0–9 are drawn from <code>CalendarStampTilePtrs</code> (<code>14:5E0D</code>). While choosing a stamp (<code>14:68AA</code> area) stamp 8 is skipped unless <code>wAlbumUnlocked</code> AND $F8 is non-zero (any of the five award pictures, [[Album]] pictures 0–4), and stamp 9 unless all five bits are set.
+* Each entry's note is one of the message slots (<code>sCalendarMessages</code>, <code>B0CD</code>, slot 30 onwards): $6C bytes each, 54 characters of two bytes, loaded and stored by <code>LoadCalendarMemo</code> (<code>07:5E6D</code>) and <code>StoreCalendarMemo</code> (<code>07:5EB7</code>). Editing goes through the message keyboard of the pop-up state $2E (<code>MessageEntrySaveMemo</code>, <code>15:5588</code>).
+* <code>CalendarMemoOpenPopup</code> (<code>14:68EB</code>) opens the pop-up with <code>wPopupContext</code> = 6 (memo: edit or print); the delete pop-up uses context 7, and <code>PrintPopupDeleteDate</code> (<code>15:43C5</code>) clears the entry's stamp, date and message and saves.
+* The entries are saved in the shared block at <code>sCalendarEntries</code> (<code>A384</code>, $38 bytes) and the stamps at <code>sCalendarStamps</code> (<code>B6B7</code>, 14 bytes), by <code>SaveGlobalSaveData</code> (<code>07:57EF</code>).
+
+== Defaults ==
+When the shared block is invalid, the entries are filled from <code>Data_07_56A1</code>: 15 July 1983, 21 April 1989 and 13 September 1985 (the Japanese versions store the first two the other way round), with the remaining 11 entries empty. Their notes are message slots 30–32 of the default message table <code>SRAMDefaultTable</code> (<code>0B:62F0</code>); the other memo slots hold a placeholder title.
+
+[[Category:Super Mario Bros. Deluxe technical]]

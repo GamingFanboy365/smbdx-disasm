@@ -1,0 +1,29 @@
+'''Mario''' is the hero of ''[[Super Mario Bros. Deluxe]]''. He runs and jumps through the [[Levels|levels]] of the Original 1985 game, [[Challenge mode]] and [[For Super Players]] to rescue [[Princess Toadstool]] from [[Bowser]]. His brother [[Luigi]] can take his place at any time on the world map.
+
+== Forms ==
+Mario has three forms:
+* '''Small Mario''', the form he starts in. Any hit from an enemy costs him a life.
+* '''Super Mario''', reached by taking a [[Super Mushroom]]. He is twice as tall, can break [[Brick Block|bricks]] by jumping into them from below, and can duck. A hit turns him back into small Mario and makes him blink for a while, during which enemies cannot hurt him.
+* '''Fire Mario''', reached by taking a [[Fire Flower]] while big. He can throw fireballs with the B button. A hit turns him straight back into small Mario, not into Super Mario.
+A [[Starman]] makes him invincible for a short time in any form. A [[Poison Mushroom]] hurts him like an enemy.
+
+== Moves ==
+* '''Walking and running.''' He walks at up to 1.5 pixels per frame; holding B lets him run at up to 2.5. On the floor of an underwater level he is limited to 1 pixel per frame.
+* '''Jumping.''' The A button makes him jump. Holding A keeps him rising for longer, so a short tap gives a low hop. He jumps slightly harder when moving at running speed.
+* '''Swimming.''' Underwater, each press of A gives one swimming stroke upward. While he swims, [[Air bubble|air bubbles]] rise from his head.
+* '''Stomping.''' Landing on most enemies defeats them and bounces him upward; stomping several in a row without touching the ground gives rising points (see [[Scoring]]).
+* He can also climb [[Vine|vines]], go down or sideways into [[Pipe|pipes]], ride [[Lift|lifts]], bounce on [[Springboard|springboards]] and slide down the [[Flagpole]].
+
+== Losing a life ==
+Mario loses a life when he is hit while small, falls into a pit or runs out of time (see [[Time limit]]). See [[Lives and continues]].
+
+== In each mode ==
+* In Original 1985, Challenge mode and For Super Players he plays the same way; only the levels and the extra goals of Challenge mode differ.
+* In the [[VS Game]], one Game Boy plays as Mario and the other as Luigi. On the course screen each player can pick whether to start small, big or with fire, and both race to the goal.
+* In [[You vs. Boo]] he races a Boo alone and can also pick his starting form.
+
+== See also ==
+* [[Mario/Technical]]
+* [[Luigi]]
+
+[[Category:Super Mario Bros. Deluxe characters]]

@@ -1,0 +1,53 @@
+'''Bowser''' is the main villain of ''[[Super Mario Bros. Deluxe]]''. He waits on a bridge over lava at the end of the castle in the fourth level of every world, guarding the [[Bridge and axe|axe]] that drops the bridge. In worlds 1 to 7 the Bowser on the bridge is a fake: an ordinary enemy in disguise.
+
+== Behaviour ==
+* He paces slowly back and forth over a short stretch of the bridge, turning at a slightly different point each time, and now and then makes a small jump.
+* '''Fire''': in worlds 1 to 5 and in world 8 he breathes flames that fly left across the room, aimed at one of three heights. After each flame he waits either about three and a half seconds or about a second and a half; from world 5 on the waits are a little shorter. He stops walking for half a second before each flame. At most two of his flames can be on screen at once.
+* '''Hammers''': in worlds 6, 7 and 8 he throws a rapid stream of hammers to the left for about a second after each jump.
+* If the player gets past him, he turns around and follows.
+* Touching Bowser always hurts, even with a [[Starman]]. His flames and hammers do not hurt a player who has a Starman.
+
+== Flames before Bowser ==
+* In the castles of worlds 1 to 7, single flames fly in from the right edge of the screen about every four seconds, at one of a few heights, long before Bowser himself appears. They stop once Bowser is on the scene.
+
+== Defeating him ==
+* '''The axe''': touching the axe at the end of the bridge makes the bridge crumble away block by block, and Bowser falls into the lava. This gives no points.
+* '''Fireballs''': five fireball hits defeat him. He then drops into the lava, worth 5000 points, and is revealed as the enemy he really was.
+* Stomping and Starmen have no effect on him.
+
+== The fake Bowsers ==
+Defeated with fireballs, each world's Bowser falls as a different enemy:
+{| class="wikitable"
+! World !! Falls as
+|-
+| 1 || [[Goomba]]
+|-
+| 2 || [[Koopa Troopa]]
+|-
+| 3 || [[Buzzy Beetle]]
+|-
+| 4 || [[Spiny]]
+|-
+| 5 || [[Lakitu]]
+|-
+| 6 || [[Blooper]]
+|-
+| 7 || [[Hammer Bro]]
+|-
+| 8 || Bowser himself, upside down
+|}
+
+== Album ==
+* Defeating the Bowser of each world with fireballs unlocks a picture for that world in the [[Album]]. Dropping him into the lava with the axe does not.
+
+== In each mode ==
+* '''[[Original 1985]]''' and '''[[Challenge mode]]''': at the end of 1-4 to 8-4.
+* '''[[For Super Players]]''': at the end of 1-4 to 7-4, and twice in the last part of 8-4. The first of the two in 8-4 is not shown in Bowser's own colours and unlocks no Album picture.
+* '''[[VS Game]]''' and '''[[You vs. Boo]]''': the two castle courses each have a Bowser. Here he only breathes fire while a player is near him, and in the VS Game only one of his flames can be on screen at once.
+
+== See also ==
+* [[Bowser/Technical]]
+* [[Bridge and axe]]
+* [[Princess Toadstool]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

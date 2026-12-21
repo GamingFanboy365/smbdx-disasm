@@ -1,0 +1,21 @@
+Technical details for the [[Super Mushroom]]. Mushrooms, flowers, stars, 1-ups, Poison Mushrooms, Yoshi Eggs and block red coins are all the same object.
+
+== Spawning ==
+* Object type '''$0c''', item kind 0 (in <code>wObjectVarE</code>).
+* A block's contents come from its metatile through <code>BumpableBlockMetatiles</code> (<code>02:4407</code>). Contents with power-up kind "by size" are $26 (? block), $40 (brick) and $74 (hidden block). <code>BlockItemKinds</code> (<code>02:48a3</code>) gives 0 for these, and <code>SpawnBlockItem</code> (<code>02:48b5</code>) then picks kind 0 (mushroom) when <code>wPlayerBig</code> is 0 and kind 1 ([[Fire Flower]]) otherwise; in the VS Game it uses the size of the player who hit the block.
+* <code>ReleaseBlockContents</code> (<code>02:470c</code>): before releasing the contents of a power-up ? block ($26), a star brick ($25) or a power-up brick ($40), it deletes every type $0c object of kind 0–2 already in play.
+* <code>SpawnBlockItem</code> plays sound $26 and sets Y speed $fc (−0.25 px/frame); the item rises until it reaches its home Y above the block.
+
+== Movement ==
+* <code>UpdateBlockItem</code> (<code>02:4a1d</code>) and <code>RunBlockItemState</code> (<code>02:4a69</code>), state 1 (walk), used by kinds 0, 3 and 5.
+* X speed from <code>BlockItemXSpeeds</code> (<code>02:4adb</code>): $10 (1 px/frame to the right).
+* Gravity: Y speed +6 per frame (in 1/16 px/frame), or +4 while the "bumped" flag (<code>wObjectVarH</code>) is set; capped at $38 (3.5 px/frame). The flag clears on landing.
+* Touching a bumped block (type $01) while not rising: Y speed $cc (−3.25 px/frame) and X speed ±$10 away from the block's centre. Touching a springboard (type $2d) reverses the X speed, as does a wall found by <code>CheckObjectPoint</code>.
+
+== Collecting ==
+* <code>CheckItemCollected</code> (<code>02:4c87</code>) deletes the item and runs <code>GiveItemEffect</code> (<code>02:4ce2</code>). In the VS Game <code>CheckVsPlayerCantCollect</code> (<code>02:4cbb</code>) refuses a player whose state is 7 (growing) or 9 (getting fire).
+* Kinds 0 and 1 call <code>GivePlayerPowerUp</code> (<code>03:70e4</code>): small → state 7 (grow), big without fire → state 9 (fire), fire → nothing; sound $28. The result depends on the player's size when the item is touched, not on the item's kind.
+* Points: 1000 (<code>AddScore</code> with $64, popup index 5), except in game modes 2 (VS) and 7 (You vs. Boo).
+* In those two modes, if the player did not enter state 7 or 9, 5 coins are added to the pending coins (<code>wPendingCoins</code>, or the player's <code>wVsRecordPendingCoins</code> in VS) and a coin is shown with <code>SpawnBlockCoin</code> (<code>02:4797</code>); they are paid one every 8 frames by <code>PayOutPendingCoins</code> (<code>03:79ad</code>).
+
+[[Category:Super Mario Bros. Deluxe technical]]

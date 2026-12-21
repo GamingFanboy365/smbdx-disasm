@@ -1,0 +1,22 @@
+The '''Fire Bar''' is a line of fireballs that turns around a fixed block in [[Bowser]]'s castles in ''[[Super Mario Bros. Deluxe]]''.
+
+== Behaviour ==
+* A Fire Bar is a chain of five fireballs, eight pixels apart, that starts at its pivot block and rotates around it. A '''long''' Fire Bar has eleven fireballs.
+* Most Fire Bars turn once every three and a half seconds or so; '''fast''' ones take about two and a half seconds.
+* Some turn clockwise and others anticlockwise.
+* Every fireball in the chain, and the pivot itself, hurts the player.
+
+== Defeating it ==
+* Fire Bars cannot be destroyed. Fireballs pass through them, and a [[Starman]] does not protect against them: touching a Fire Bar always hurts.
+
+== Where it appears ==
+* '''[[Original 1985]]''': the castles of all eight worlds. [[World 5-4]] also has a long Fire Bar and fast ones.
+* '''[[Second quest]]''': as above, and [[World 2-4]] also gets the long and fast Fire Bars of 5-4.
+* '''[[For Super Players]]''': most castles, and also 7-3. Long Fire Bars appear in 4-4, 5-4 and 6-4, and fast ones in 5-4 and 7-4.
+* The program has eight kinds of Fire Bar (short or long, slow or fast, clockwise or anticlockwise). Two of them, the long anticlockwise slow bar and the long anticlockwise fast bar, are not used in any level; two more are used only in the unfinished worlds of For Super Players (see [[Unused content]]).
+
+== See also ==
+* [[Fire Bar/Technical]]
+* [[Podoboo]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

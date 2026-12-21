@@ -1,0 +1,47 @@
+Technical details for the [[Bridge and axe]].
+
+== The axe ==
+* The axe is metatile '''$54''' with block contact class 6 (<code>BlockContactClasses</code>, <code>03:6d16</code>). The class handler sets a bit in <code>wCastleEndContacts</code> (<code>C214</code>) for each test point that touches it; only the two lowest bits (the feet) count.
+* <code>03:6713</code> checks it once per frame. Unless the player is already in state $0a:
+** in the [[VS Game]] (<code>wGameMode</code> 2) <code>CheckVsGoalWinner</code> decides the race first, and the touch is ignored if it reports that the round is already decided;
+** in [[You vs. Boo]] (mode 7) <code>wVsOutcome</code> is set to 1 and <code>SaveBooCourseRecord</code> is called.
+* The player then enters '''state $0a''' (castle end) with sub-state 0. <code>wTimerRunning</code>, <code>wPlayerDucking</code> and the horizontal speed are cleared and <code>wPlayerLocked</code> is set.
+* The axe's own position gives the start of the bridge: <code>wCastleEndX</code>/<code>wCastleEndXHi</code> (<code>C265</code>/<code>C266</code>) = axe X − 16, <code>wCastleEndY</code> (<code>C267</code>) = axe Y + 32. The axe is replaced by metatile $03 (empty) with <code>QueueMetatileDraw</code>, unless <code>CheckBridgeTileOffScreen</code> (<code>03:6ca0</code>) reports that the position is more than $30 pixels outside the camera.
+
+== State $0a ==
+The state is run by the jump table at <code>03:4e75</code> on <code>wPlayerSubState</code>:
+{| class="wikitable"
+! Sub-state !! Address !! Work
+|-
+| 0 || <code>03:4e8d</code> || Clears <code>wAxeNoBowserFlag</code> and looks for a live Bowser (type $1a) that is not in his sub-state 3 (falling after fireballs). If one is found, the tile just above the start of the bridge (the chain, metatile $3a in the castle maps) is cleared, <code>wCastleEndTimer</code> (<code>C269</code>) and <code>wBowserCastleEndAnim</code> (<code>C268</code>) are set to 4, <code>wBridgeTilesRemoved</code> (<code>C26A</code>) to 0, and the sub-state advances. If not, <code>wAxeNoBowserFlag</code> (<code>D2F6</code>) is set to 1 (nothing ever reads it) and the code goes straight to the mode check of sub-state 3, leaving the sub-state at 4.
+|-
+| 1 || <code>03:4efc</code> || Every 4 frames: sound $41 on queue 3 and one bridge block cleared to metatile $03, then <code>wCastleEndX</code> moves 16 pixels left. Outside the VS Game the removal stops when the X low byte passes below 0; in the VS Game (which also writes $03 into the WRAM 6 block map directly) it counts <code>wBridgeTilesRemoved</code> to 12, or 13 in area $3d. Then <code>wCastleEndTimer</code> = $20.
+|-
+| 2 || <code>03:4fa9</code> || After $20 frames Bowser is put in his sub-state 1 (falling) with both speeds 0, <code>wBowserCastleEndAnim</code> is cleared and sound $4a plays.
+|-
+| 3 || <code>03:5000</code> || Waits until no type $1a object is left. Then: VS Game, <code>wVsRoundFlag</code> = 1 and game state $25 (results); You vs. Boo, game state $25; otherwise music $6b (castle clear) and the walk target is read from <code>Data_03_4fe8</code> (Lost Levels <code>Data_03_4ff8</code>) by world, 8 bytes further on in Challenge mode. Each byte holds the X position in the low nibble (times 16) and the screen in the high nibble.
+|-
+| 4 || <code>03:5071</code> || Sets <code>wCastleCameraFree</code> (<code>C264</code>) and walks the player right (input $10, the normal walking physics) until he reaches the target, then <code>wCastleEndTimer</code> = $10. The camera is not allowed past X $04 of screen <code>wAreaLastScreen</code> − 1.
+|-
+| 5 || <code>03:50c3</code> || Scrolls the camera 2 pixels a frame until it reaches that point, then waits <code>wCastleEndTimer</code>. In Challenge mode it jumps to sub-state 7 with <code>wPlayerStateTimer</code> = $30. Otherwise it records the clear: in worlds 1–7 <code>MarkLevelCleared</code> and <code>SaveGlobalSaveData</code> (Lost Levels: <code>SetLevelClearedBit</code>); in world 8 <code>SetCompletedQuestCode</code> and <code>RecordGameCompletion</code>.
+|-
+| 6 || <code>03:5349</code> || Writes one line of the captive's message every $50 frames (three lines); the message is chosen by world and character from <code>CastleEndingFirstMessage</code> (<code>03:5339</code>). After the third line, sub-state 8 (worlds 1–7) or 9 (world 8), with <code>wCastleEndTimer</code> = $f0.
+|-
+| 7 || <code>03:53cf</code> || Challenge only: <code>CountTimeBonus</code> (<code>03:4c07</code>) as at the flagpole, then sub-state 8 with <code>wCastleEndTimer</code> = $f0.
+|-
+| 8 || <code>03:53e6</code> || After $f0 frames clears <code>wFurthestScreen</code>, <code>wCarriedSpawners</code> and <code>wFlagpoleTimer</code>; Challenge mode goes to game state $20 (results), otherwise <code>03:4cf4</code> sets <code>wWorldMapCastleCleared</code> and game state $04 (world map) and calls <code>AdvanceToNextLevel</code>.
+|-
+| 9 || <code>CastleEndCountdown</code> (<code>03:540b</code>) || World 8: counts <code>wCastleEndTimer</code> down, requesting music $6a when it reaches $80; at 0, sub-state 10.
+|-
+| 10 || <code>03:5429</code> || Does nothing; the [[Princess Toadstool]] scene advances the sub-state when it ends.
+|-
+| 11 || <code>03:542a</code> || Waits for A or B, calls <code>AdvanceToNextLevel</code> (not in Challenge mode), clears the coins and goes to game state $3a (<code>AfterCastleScreen</code>, <code>06:5c84</code>).
+|}
+
+* There is no time bonus outside Challenge mode: sub-state 7 is only reached from the Challenge branch of sub-state 5.
+* While <code>wBowserCastleEndAnim</code> is set, <code>AnimateBowserAtCastleEnd</code> (<code>02:64f7</code>) replaces Bowser's normal update and toggles his frame every 4 frames.
+
+== Camera ==
+* <code>CheckCastleCameraLimit</code> (<code>03:60ed</code>) returns carry in area type 4 (castle) until <code>wCastleCameraFree</code> is set, and the camera code (<code>03:5c15</code>) then stops scrolling once the camera has reached the screen two before the last one (<code>wAreaLastScreen</code> − 2). Original 8-4 (areas $1f, $36, $37, $38) and Lost Levels 8-4 (areas $1f, $51, $52, $53) are exempt.
+
+[[Category:Super Mario Bros. Deluxe technical]]

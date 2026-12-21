@@ -1,0 +1,21 @@
+The '''VS Game''' is the two-player mode of ''[[Super Mario Bros. Deluxe]]''. Two Game Boy Color systems, each with a copy of the game, are joined by a link cable, and one player as [[Mario]] races the other as [[Luigi]] to the flagpole.
+
+== Playing ==
+* One player chooses ''VS Game'' on the main menu while the other system is showing a menu; the other system answers and both go on together. If nothing answers, an error sound plays. If the connection breaks off during play, an error screen is shown.
+* The race uses the same eight courses as ''[[You vs. Boo]]'', with the same time limits and starting power-ups, which can be changed with Select on the course screen.
+* The first player to touch the flagpole wins. If time runs out before either reaches it, the race is a draw.
+* The course screen keeps a count of each player's wins and of draws, up to 99 each.
+
+== Interfering with the other player ==
+* A fireball that hits the other player knocks him over for a moment.
+* While a player is down, pressing A makes the other player hop and shakes the screen.
+* Blocks that flip between solid and empty change in step on both screens; the winner of the previous race decides which set starts solid.
+
+== Rewards ==
+Playing a VS race earns a picture in the [[Album]] showing Mario and Luigi with a link cable.
+
+== See also ==
+* [[VS Game/Technical]]
+* [[You vs. Boo]]
+
+[[Category:Super Mario Bros. Deluxe modes]]

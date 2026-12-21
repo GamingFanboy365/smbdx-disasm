@@ -1,0 +1,54 @@
+Technical details for [[Challenge mode]].
+
+== Entry and the menu ==
+* Main-menu mode 1. <code>MainMenu</code> (<code>11:4CB9</code>) loads the shared save block (<code>LoadGlobalSaveData</code>, <code>07:56D9</code>), copies <code>wChallengeTotalScore</code> into the displayed total, sets <code>wChallengeMode</code> (<code>C283</code>) to 1 and goes to state '''$1D''' (<code>LoadChallengeMenu</code>, <code>11:52D2</code>), then '''$1E''' (<code>ChallengeMenu</code>, <code>11:54C6</code>).
+* Open levels are the four bytes of <code>wChallengeOpenLevels</code> (<code>C18E</code>–<code>C191</code>): one byte per level number 1–4, one bit per world. <code>MarkLevelCleared</code> (<code>03:4D36</code>) sets them when a level is cleared in [[Original 1985]], in either quest. <code>BuildChallengeLevelGrid</code> (<code>11:58C8</code>) draws the grid with the goal marks and counts the levels with each goal into <code>wChallengeRedCoinLevels</code>, <code>wChallengeScoreLevels</code> and <code>wChallengeEggLevels</code>.
+* While bit 0 of <code>wChallengeOpenLevels</code> (1-1) is clear the cursor does not move and A plays sound $30. A disabled branch would set <code>wDebugOpenAllLevels</code> on Select and fill all four bytes with $FF.
+* Starting a level sets <code>wLevel</code> from the cursor, clears the score, coins, red-coin counters and <code>wSecondQuest</code>, sets <code>wLives</code> to 1 and goes to the world map (state $04). Levels always use the first-quest enemy lists.
+
+== In the level ==
+* <code>ChallengeOverlayPointers</code> (<code>12:4B21</code>) adds a second object list to each area: the red coins, the blocks that hide red coins or the egg, and the Challenge castle ending (see <code>docs/levels.md</code>).
+* Red coins: <code>CollectRedCoin</code> (<code>00:2D9C</code>) and <code>MarkRedCoin</code> set a bit per coin in <code>wRedCoinsFound</code> and count <code>wRedCoinCount</code>.
+* Items from blocks go through <code>GiveItemEffect</code> (<code>02:4CE2</code>). Kind 3 (1-up) adds $C8 (2,000 points) in Challenge mode instead of calling <code>GiveOneUp</code>; <code>GiveOneUp</code> itself (<code>00:2D4E</code>) never adds a life while <code>wChallengeMode</code> is set, so 100 coins or a chain of stomps give only the sound. Kind 4 (Yoshi Egg) sets <code>wYoshiEggFound</code> (<code>C193</code>), plays sound $62 and adds 2,000 points.
+* Coin-heaven bonus: when the player drops out of the bottom of an area, <code>CheckPlayerFellOut</code> (<code>03:7043</code>) compares <code>wAreaCoinCount</code> with a table: areas $26 and $2A need $29 (41) coins, areas $27 and $2D need $34 (52). On success it plays sound $67 and calls <code>SpawnCoinBonusTally</code> (<code>07:48E2</code>), which adds 1,000 score units (10,000 points). Only in Challenge mode and not in [[For Super Players]].
+* <code>DrawPauseChallengeItem</code> (<code>04:4FB5</code>) shows the egg under the pause window once it has been taken; the Challenge pause menu has only two options (resume, or back to the Challenge menu, state $1D).
+
+== Results ==
+State '''$20'''/'''$21''' (<code>ChallengeResults</code>, <code>11:68F5</code>, music $78):
+* Red coins: the level's best count is kept. Score: <code>wChallengeScoreGoalMet</code> is set when the best score reaches the level's entry in <code>ChallengeScoreTargets</code>. Egg: if <code>wYoshiEggFound</code> and the level had no egg yet, bit 5 of <code>wNewChallengeGoals</code> is set (bit 7 marks new red coins, bit 6 a new score goal; bits 0–4 hold the level) and the game moves to state '''$1F''' (<code>YoshiHatchScreen</code>, <code>11:6E2F</code>) before returning.
+* After A (music $74) <code>SaveLevelChallengeRecord</code> (<code>07:5BB7</code>) writes the level's record to SRAM and <code>SumChallengeTotalScore</code> (<code>11:539E</code>) adds the 32 best scores into <code>wChallengeTotalScore</code> (<code>C1A1</code>), capped at $0F423F. Rev 1 and Rev 2 also set the "all red coins", "all scores" and "all eggs" Album bits here.
+* Losing the life goes to state '''$22''' (<code>ChallengeMissScreen</code>, <code>06:590E</code>) and nothing is saved.
+
+=== Score targets ===
+<code>ChallengeScoreTargets</code> (<code>11:6F84</code>), three bytes per level in tens of points (USA/Europe; the Japanese versions have their own table):
+{| class="wikitable"
+! World !! 1 !! 2 !! 3 !! 4
+|-
+| 1 || 32,000 || 38,000 || 24,000 || 13,000
+|-
+| 2 || 40,000 || 25,000 || 23,000 || 14,000
+|-
+| 3 || 45,000 || 85,000 || 23,000 || 13,000
+|-
+| 4 || 32,000 || 33,000 || 24,000 || 17,000
+|-
+| 5 || 80,000 || 36,000 || 23,000 || 13,000
+|-
+| 6 || 32,000 || 30,000 || 21,000 || 12,000
+|-
+| 7 || 32,000 || 24,000 || 28,000 || 16,000
+|-
+| 8 || 40,000 || 28,000 || 28,000 || 18,000
+|}
+The targets add up to 942,000 points.
+
+== Meter and awards ==
+* <code>GetChallengeMeterLength</code> (<code>11:543A</code>) turns the total into a length in eighths of a tile: one step per $384 units (9,000 points) for the first 8 steps, then one per $352 units (8,500 points), up to $88 (136). The meter is therefore full at 116,000 units, 1,160,000 points.
+* When the total has changed the menu counts the meter up a step at a time. At lengths $2E, $5B and $88 it loads <code>ChallengeMeterColours1</code>–<code>3</code> and plays sound $67 (the Japanese versions change at $24, $51 and $88).
+* Reaching $88 sets bit 7 of <code>wAlbumUnlocked</code> (Toad Award) and <code>wEndingType</code> = 1. When the menu fades in with all three counts at 32 and no new goal marks waiting, it sets bit 5 of <code>wAlbumUnlocked</code> (Peach Award) and <code>wEndingType</code> = 3. Either way the menu then goes to the ending scene (state $1C), which returns to the Challenge menu; see [[Ending and credits/Technical]].
+* All red coins, all scores and all eggs set bits $10, $08 and $04 of <code>wAlbumUnlocked2</code> (see [[Album/Technical]]). The menu sets each bit when it draws the new goal mark that brings that count to 32 (<code>11:551F</code> and the two blocks after it).
+
+== Save data ==
+The records sit in their own SRAM block (<code>A2AD</code>–<code>A36F</code>): best scores 32 × 3 bytes at <code>sChallengeBestScores</code>, red coins at <code>A30D</code>, eggs at <code>A32D</code>, score goals at <code>A34D</code>, a valid byte and a checksum over the $C1 bytes. The open levels and the total are in the shared block at <code>A370</code>. See [[Save data/Technical]].
+
+[[Category:Super Mario Bros. Deluxe technical]]

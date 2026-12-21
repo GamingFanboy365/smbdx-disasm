@@ -1,0 +1,22 @@
+Technical details for the [[Rankings]].
+
+== Table and save data ==
+* SRAM block <code>A200</code>–<code>A2AC</code>: <code>sRankingNames</code> (10 names × 12 bytes, two bytes per character), <code>sRankingScores</code> (<code>A278</code>, 10 × 3 bytes in tens of points), <code>sRankingLevels</code> (<code>A296</code>, <code>wLevel</code> of each entry), <code>sRankingQuests</code> (<code>A2A0</code>, <code>wSecondQuest</code> of each entry), <code>sRankingValid</code> (<code>A2AA</code>) and a 16-bit checksum over the $AB bytes before it (<code>A2AB</code>).
+* <code>LoadRankingTable</code> (<code>07:588C</code>) copies the block to <code>wRankingNames</code> in WRAM bank 7 and, if <code>CheckRankingChecksum</code> fails, rewrites it from <code>DefaultRankingTable</code> (<code>07:58ED</code>) with <code>ResetRankingTable</code> (<code>07:5997</code>). <code>SaveRankingTable</code> (<code>07:59EA</code>) writes it back.
+
+== New entries ==
+* After an [[Original 1985]] game over, <code>GameOverScreen</code> (<code>09:476B</code>) goes to state '''$14'''; at the end of the game the ending scene does the same. <code>LoadRankingFindPlace</code> (<code>09:50E7</code>) calls <code>FindRankingPlace</code> (<code>09:51D9</code>), which compares <code>wScore</code> with the ten scores and sets <code>wRankingPlace</code> ($0A when it does not qualify; the game then skips to the continue screen, state $1A).
+* State '''$15''' (<code>NameEntryScreen</code>, <code>09:5370</code>; set up by <code>LoadNameEntryScreen</code>, <code>09:50F1</code>, music $77): the D-pad with key repeat moves over the letters (<code>NameEntryMoveCursor</code>), Select steps through <code>wNameEntryList</code>, which <code>InitNameEntryNames</code> (<code>09:521A</code>) fills with the typed name and the ten names in the table, and Start ends. <code>InsertRankingEntry</code> (<code>07:5A04</code>) puts the name, score and level in place and shifts the lower entries down.
+* States $12/$13 (<code>LoadRankingScreen</code>, <code>RankingScreen</code>, <code>09:4BC8</code>) show the table with the new row blinking (<code>BlankRankingRow</code>). The title screen's ranking demo (states $3F/$40) uses the same display.
+
+== Rankings menu ==
+Main-menu mode 4, game state '''$2B''' (<code>RankingTable</code>, <code>14:6ABF</code>):
+* <code>RankingTableBuildScreen</code> (<code>14:6EF2</code>) and <code>RankingTableDrawEntries</code> (<code>14:6F89</code>) draw the ten rows: place, name, six score digits plus a fixed zero (<code>RankingDrawScoreDigits</code>), level and second-quest mark.
+* A opens the pop-up (state $2E, context 0): the left choice is the infrared trade, the right prints. Right turns to the records page, <code>RankingRecordsInit</code> (<code>14:724F</code>): the level grid from bank $0E with three goal icons per level, and the Challenge total with its meter (<code>RankingRecordsDrawTotalScore</code>, <code>14:741A</code>; <code>RankingRecordsDrawScoreGauge</code>, <code>14:7457</code>, which adds one more icon once the total reaches 116,000 units). A there prints (context 1). B returns to the main menu.
+
+== Infrared trade ==
+* States '''$2F'''/'''$30''' (<code>LoadRankingTrade</code>, <code>06:555A</code>; <code>RankingTrade</code>, <code>06:5616</code>). <code>InitIRPort</code> (<code>06:5239</code>) enables the infrared port (<code>rRP</code>) and sets bit timings for the CPU speed. <code>IRConnect</code> (<code>06:528F</code>) waits for B (cancel), A (start sending) or light from the other system (answer); the result goes to <code>wIRStatus</code> (0 success, $FF cancelled).
+* Packets are sent with <code>IRSendPacket</code> (<code>06:538B</code>): a header byte $5A plus the length, the data, a checksum, then a status byte read back. <code>IRReceivePacket</code> (<code>06:5467</code>) is the other side. Each system sends its table and receives the other's.
+* On success <code>RankingTrade</code> sets bit 5 of <code>wAlbumUnlocked2</code> ([[Album]] picture 10) and saves the shared block. Back on the table, <code>RankingTableMergeLists</code> (<code>14:6E62</code>) merges the two lists by score into a new top ten, flags the rows that came from the partner in <code>wRankingReceivedRows</code> (<code>RankingTableBlinkNewEntries</code>, every 30 frames), and <code>RankingTableDrawSavePrompt</code> (<code>14:6E1E</code>) asks whether to keep it; yes calls <code>SaveRankingTable</code>.
+
+[[Category:Super Mario Bros. Deluxe technical]]

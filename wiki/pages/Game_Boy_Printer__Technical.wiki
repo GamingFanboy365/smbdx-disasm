@@ -1,0 +1,20 @@
+Technical details for the [[Game Boy Printer]] support. All of it is in bank $15 apart from a few tile helpers in the home bank.
+
+== Pop-up state ==
+* Game state '''$2E''' (<code>PrintPopup</code>, <code>15:4000</code>). The caller stores its state and sub-state in <code>wPopupReturnState</code>/<code>wPopupReturnSubState</code> and the screen in <code>wPopupContext</code> (<code>C432</code>): 0 rankings, 1 records page, 2 Album, 3 calendar, 4 fortune, 5 Mystery Room, 6 calendar memo, 7 delete date.
+* Sub-states: 0 <code>PrintPopupSlideIn</code> (window up to Y $78), 1 <code>PrintPopupInput</code> (B closes, Left/Right move <code>wPopupChoice</code>, A acts), 2 <code>PrintPopupSlideOut</code> (back to $90, then the saved state), 3–4 message entry, 5 onwards printing.
+* <code>PrintPopupLeftChoice</code> (<code>15:4307</code>) runs the left choice for the context: the ranking trade (state $2F), message editing, returning to the calendar, deleting a date (<code>PrintPopupDeleteDate</code>, <code>15:43C5</code>) and so on.
+* Message entry: <code>MessageEntryInit</code> (<code>15:4EA1</code>) and <code>MessageEntryUpdate</code> (<code>15:4FFA</code>). The keyboard has four character sets (<code>KeyboardLatin</code>, <code>KeyboardSymbols</code>, <code>KeyboardHiragana</code>, <code>KeyboardKatakana</code>, from <code>15:4719</code>), each 7 rows of 32 keys; a message is 3 lines of 18 characters on screen and is kept in <code>wMessageText</code> with two bytes per character, so that a mark can be added above the previous letter.
+
+== Printing sequence ==
+* <code>PrintStart</code> (<code>15:57E2</code>, sub-state 5) clears the printer variables and sets one sheet, palette $E4, exposure $7F, the margins, and the page count from <code>wPrintPageCount</code>. Rev 1 and later first call <code>PrinterSetErrorCode</code> and stop with error 1 if the printer's keep-alive byte is not $81.
+* Then <code>PrintSendInitPacket</code> (sub-state 7), <code>PrintSendImageData</code> (8), <code>PrintSendPrintPacket</code> (9), <code>PrintWaitPageDone</code> (<code>15:5B11</code>, $0A, waits for status bits 1 and 3 to clear) and <code>PrintWaitFrames</code> ($0B). <code>PrintNextPage</code> (<code>15:560D</code>, $0E) prepares the next page by context, and <code>PrintLoadNextPage</code> (<code>15:5779</code>) expands its tilemap.
+* <code>PrintCheckCancel</code> (<code>15:5BEF</code>) keeps music $77 playing and sets <code>wPrintCancelled</code> when B is pressed during a multi-page print.
+* <code>PrintShowError</code> (<code>15:5CCC</code>, $0C) draws the notice for <code>wPrinterErrorCode</code> (<code>CB5D</code>): 0 batteries, 1 no printer, 2 paper jam, 3 other.
+
+== Packets ==
+* <code>PrinterSetupPacket</code> (<code>15:5FA1</code>) builds a packet: the magic bytes $88 $33 (<code>PrinterMagicBytes</code>), command, compression flag, length, data and a 16-bit checksum. Commands: $01 INIT, $02 PRINT (sheets, margins, palette, exposure), $04 DATA (an empty DATA packet ends the image), $08 BREAK, $0F STATUS.
+* The bytes are clocked out from the serial interrupt (<code>PrinterSerialInterrupt</code>, <code>15:6156</code>, while <code>wVBlankMode</code> is 2) by the state machine <code>PrinterSerialNextByte</code> (<code>15:6187</code>). The printer answers with a keep-alive byte ($81 when present, <code>wPrinterKeepAlive</code>) and a status byte (<code>wPrinterStatus</code>). <code>PrinterVBlankPoll</code> (<code>15:6165</code>) sends a STATUS packet every 6 frames while idle.
+* Image data goes in bands of 40 tiles (640 bytes): <code>PrinterBuildBandTiles</code> (<code>15:6120</code>) renders them into <code>wPrinterBandTiles</code> (<code>CB60</code>) using the home-bank helpers <code>PrintCopyBandTile</code> (<code>00:16C4</code>), which can mirror tiles, and <code>PrintRotateTile</code> (<code>00:1756</code>). When bit 7 of <code>wPrintPageCount</code> is set, as for the [[Mystery Room]] banner, the page is sent rotated (<code>PrintGetBandMapPointer</code>, <code>00:1783</code>).
+
+[[Category:Super Mario Bros. Deluxe technical]]

@@ -1,0 +1,26 @@
+'''Lakitu''' is a turtle riding a cloud in ''[[Super Mario Bros. Deluxe]]''. It follows the player across the top of the screen and throws [[Spiny]] eggs at him.
+
+== Behaviour ==
+* Floats back and forth above the player. It keeps going past him until it is about four blocks beyond, then slows down and turns back. It moves fastest when it is right above him, and much faster still when the player is running to the right, so it is hard to outrun.
+* About every two seconds it raises a Spiny egg over its head and throws it a moment later. The egg is tossed upward and falls to the ground, where it hatches into a Spiny. It holds back while four or more Spinies, Spiny eggs and [[Piranha Plant|Piranha Plants]] are on screen.
+* It stays at a fixed height near the top of the screen.
+* Some levels have a point past which Lakitu gives up: once the player passes it, Lakitu flies off to the left and does not come back.
+* After Lakitu is defeated, a new one appears from the right edge of the screen about 15 seconds later, unless it had already given up.
+* If the player goes down a pipe into a bonus room and comes back out into the level, Lakitu is there again.
+
+== Defeating it ==
+* '''Stomping''' it: Lakitu drops out of its cloud and falls off the screen. A stomp from above always works, and so does touching it anywhere while the player is falling.
+* A fireball, a [[Starman]] or a sliding [[Koopa Troopa]] shell also bring it down.
+* '''Points''': 800 for a stomp that starts a stomp chain (see [[Scoring]]); 200 for a fireball or a Starman.
+* Defeating Lakitu unlocks its picture in the [[Album]].
+
+== Where it appears ==
+* '''[[Original 1985]]''' and '''[[Second quest]]''': 4-1, 6-1 and 8-2.
+* '''[[For Super Players]]''': 4-1, 4-2 and 8-3, among others. In 8-3 it flies lower than usual and throws its first egg straight away.
+* The [[Bowser]] of [[World 5-4]] is a Lakitu in disguise.
+
+== See also ==
+* [[Lakitu/Technical]]
+* [[Spiny]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

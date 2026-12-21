@@ -1,0 +1,29 @@
+'''Lives and continues''' decide how long a game of ''[[Super Mario Bros. Deluxe]]'' lasts.
+
+== Lives ==
+* A new game starts with 5 lives. If the best result of the [[Fortune Teller]] in the [[Toy Box]] has come up since the Game Boy Color was switched on, new games and continues start with 10 instead.
+* The count goes up by one for each [[1-up Mushroom]], for every 100 [[Coin|coins]], and for the 1-ups at the end of long [[Scoring|shell or mid-air kick chains]]. It cannot go above 127.
+* The number of lives is kept in each save file.
+
+== Losing a life ==
+* A life is lost when the player is hit while small, falls into a pit, or runs out of [[Time limit|time]] (after a ''TIME UP'' screen).
+* Any power-up is lost with the life. The game returns to the world map and the same level starts again. If the player had passed the level's midpoint, he starts from there; dying inside a bonus room or other side area, however, sends him back to the very start.
+* When the last life is lost the game is over.
+
+== Game over and continues ==
+* The ''GAME OVER'' screen comes first. In Original 1985, reaching 100,000 points before a game over unlocks [[You vs. Boo]] and 300,000 unlocks [[For Super Players]]; the same scores are checked when the game is beaten. The score then goes to the [[Rankings|ranking]], where a high enough score is entered with a name.
+* The player is then offered a continue. Continuing restores 5 lives (or 10, as above), resets the score and the coin counter to zero, and starts the level he was on again from its beginning.
+* Declining leads to the question whether to save.
+
+== Other modes ==
+* '''[[Challenge mode]]''': the player has a single life and cannot gain any. 1-up Mushrooms become 2000 points, 100 coins only play the 1-up sound, and a lost life ends the attempt with a miss screen. Running out of time leads back to the Challenge menu.
+* '''[[For Super Players]]''': lives work as in [[Original 1985]].
+* '''[[You vs. Boo]]''': losing a life simply loses the race; no lives are counted.
+* '''[[VS Game]]''': there are no lives. A player who dies loses the race, and the race is a draw if both die.
+
+== See also ==
+* [[Mario]]
+* [[Scoring]]
+* [[Time limit]]
+
+[[Category:Super Mario Bros. Deluxe]]

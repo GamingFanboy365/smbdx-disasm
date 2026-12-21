@@ -1,0 +1,27 @@
+The '''Cheep Cheep''' is a fish in ''[[Super Mario Bros. Deluxe]]''. There are two kinds: Cheep Cheeps that swim through underwater levels, and Cheep Cheeps that leap out of the water and arc through the air over bridges.
+
+== Swimming Cheep Cheeps ==
+* They swim in from the right edge of the screen, at different heights, and keep going left. No more than three are on screen at a time, and a new one can arrive about every half second.
+* '''Red''' ones swim at half a pixel per frame; '''green''' ones are slower, at a quarter of a pixel per frame. In world 2 most of them are green; elsewhere most are red.
+* Some drift slowly up and down as they swim; the others keep a straight line.
+* They cannot be stomped, and even a [[Starman]] does not protect against them: touching one always hurts.
+* A fireball defeats one for 200 points.
+
+== Leaping Cheep Cheeps ==
+* Once the player reaches a certain point on a bridge level, red Cheep Cheeps start to jump up from below the screen, one at a time at irregular intervals, fly over in a high arc and fall back down out of sight.
+* Where they come from and how fast they fly depends on how fast the player is moving: they keep pace with a running player. When he stands still, about half of them come from the right and fly left.
+* Up to four can be in the air at once; [[World 2-3]] allows three and [[World 8-4]] two.
+* Further along the level a second marker stops them.
+* They can be stomped from above, and touching one while it is still rising also defeats it (except from below). A stomp gives 200 points and is not part of a stomp chain. A fireball or a Starman also give 200.
+
+== Album ==
+* Defeating either kind unlocks the Cheep Cheep picture in the [[Album]].
+
+== Where they appear ==
+* '''Swimming''': [[World 2-2]], [[World 7-2]] and the underwater bonus areas of 5-2 and 6-2 in [[Original 1985]]; 3-2 and 6-2 in [[For Super Players]].
+* '''Leaping''': 2-3, 7-3 and part of 8-4 in Original 1985; 2-3, 6-3, 7-1 and 8-4 in For Super Players.
+
+== See also ==
+* [[Cheep Cheep/Technical]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

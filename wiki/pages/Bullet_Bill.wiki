@@ -1,0 +1,28 @@
+The '''Bullet Bill''' is a living black bullet in ''[[Super Mario Bros. Deluxe]]''. Most are fired from cannons called '''Bill Blasters'''; in a few levels they also fly in from off screen.
+
+== Bill Blasters ==
+* A Bill Blaster is a cannon that is part of the level and cannot be destroyed.
+* It fires a Bullet Bill toward the side the player is on, at random intervals of about three to six seconds. It does not fire while the player is standing right next to it (within about two and a half blocks).
+* A Bill Blaster fires once as soon as it comes into view. Where two are stacked in the same column, only one of them does.
+* From [[World 5-3]] onward (in both games), and everywhere in the [[Second quest]], Bill Blasters fire about twice as often.
+* No more than two Bullet Bills can be in the air at once.
+
+== Bullet Bills ==
+* A Bullet Bill flies straight ahead at one pixel per frame and passes through walls and blocks.
+* For its first block of flight a Bullet Bill from a cannon is drawn behind the scenery, so it seems to come out of the barrel.
+* In some levels Bullet Bills are fired from off screen instead: one flies in from the right edge every three seconds or so, at a random height.
+
+== Defeating it ==
+* '''Stomping''' it from above stops it in mid-air, and it drops out of the level. This gives 200 points and is not part of a stomp chain.
+* A [[Starman]] knocks it away, also for 200 points.
+* Fireballs burst against it with a bump sound and do it no harm.
+* Defeating one unlocks the Bullet Bill picture in the [[Album]].
+
+== Where it appears ==
+* '''Bill Blasters''': 5-1, 5-2, 7-1, 8-2 and 8-3 in [[Original 1985]]; 3-1, 4-2, 5-1, 7-1 and 8-1 in [[For Super Players]].
+* '''Bullet Bills from off screen''': 5-3 and 6-3 in Original 1985 (and 1-3 in the [[Second quest]]); 4-3 in For Super Players.
+
+== See also ==
+* [[Bullet Bill/Technical]]
+
+[[Category:Super Mario Bros. Deluxe enemies]]

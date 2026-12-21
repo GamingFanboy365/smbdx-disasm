@@ -1,0 +1,21 @@
+The '''Rankings''' of ''[[Super Mario Bros. Deluxe]]'' are the game's high-score records: a table of the ten best scores of ''[[Original 1985]]'' and a page summing up [[Challenge mode]]. They are reached from the first entry of the bottom row of the main menu, and they also appear among the title-screen demonstrations.
+
+== The top ten ==
+* Each entry has a name of up to six letters, the score, the level where the game ended, and a mark if it was in the [[Second quest|second quest]]. A new save holds a preset table.
+* When a game of ''Original 1985'' ends with a game over, or by beating 8-4, and its score is high enough for the top ten, the player is asked for a name. Select runs through names already in the table, so a name does not have to be typed again.
+
+== Records page ==
+Pressing Right on the table turns to a second page that shows, for each of the 32 Challenge levels, which levels are open and which of the three goals have been met, along with the Challenge total score and its meter.
+
+== Trading by infrared ==
+* Two Game Boy Color systems running the game can exchange their tables through the infrared port. Each player chooses the trade from the pop-up on the table page, points the systems at each other, and one of them presses A to send.
+* The two lists are merged into one top ten, sorted by score. The entries that came from the other system blink, and the player is asked whether to save the merged table.
+* A successful trade earns a picture in the [[Album]].
+
+== Printing ==
+Both the table and the records page can be printed on the [[Game Boy Printer]].
+
+== See also ==
+* [[Rankings/Technical]]
+
+[[Category:Super Mario Bros. Deluxe]]

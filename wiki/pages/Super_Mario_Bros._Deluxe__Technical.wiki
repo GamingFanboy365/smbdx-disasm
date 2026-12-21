@@ -1,0 +1,99 @@
+Technical details for ''[[Super Mario Bros. Deluxe]]'': how the program is put together. Names and addresses are those of this project's disassembly of the USA/Europe release (<code>BB:AAAA</code> is bank and address); the other [[Releases|releases]] build from the same sources with patches, described in <code>docs/versions.md</code>.
+
+== Cartridge ==
+* MBC5 with battery-backed SRAM: 1 MiB of ROM in 64 banks of 16 KiB, and 8 KiB of SRAM. Header title <code>MARIO DELUXAHYE</code>; the colour flag is '''$C0''', Game Boy Color only.
+* Code sits mainly in banks $00, $02–$04, $06–$0B, $11, $13–$15, $1D and $1F. The other banks hold graphics, level data, palettes, text and music.
+* The cartridge type has no rumble motor, but the code still asks for rumble in 65 places; <code>UpdateRumble</code> (<code>00:1048</code>) and <code>StartRumble</code> (<code>00:10B2</code>) return at once (see [[Unused content]]).
+
+== Start-up ==
+<code>Start</code> (<code>00:0150</code>) checks the value the boot ROM leaves in register A. On a Game Boy Color it switches the CPU to double speed (KEY1 and <code>stop</code>) and clears <code>wNotCGB</code>; on any other model it sets it. It then:
+* calls <code>InitGameOnReset</code> (<code>0B:6074</code>): clears RAM, OAM and the background maps, checks the save signature in SRAM and sets up the save blocks (see [[Save data/Technical]]);
+* calls <code>InitLinkState</code> (<code>06:4B33</code>) to reset the serial and timer registers;
+* enables the VBlank and serial interrupts (IE = $09) and starts the sound engine (<code>InitSound</code>, <code>1F:4000</code>);
+* on a non-colour Game Boy, sets game state '''$37''' (<code>CGBOnlyScreen</code>, <code>09:55DB</code>), which shows a notice and goes no further.
+
+== Main loop ==
+<code>MainLoop</code> (<code>00:01AB</code>) runs once per frame:
+# <code>ReadJoypad</code> (<code>00:11C8</code>), hide all sprites, count the frame.
+# A soft-reset check for A+B+Select+Start. It is switched off by a constant test that never passes; the game resets itself only when code sets <code>wSoftResetRequest</code> (after erasing all data, and at the end of ''[[For Super Players]]'').
+# <code>RunGameState</code> (<code>00:0263</code>): jump through <code>GameStateJumptable</code> (<code>00:0266</code>) with the value of <code>hGameState</code> (<code>FFB5</code>).
+# The rumble update (cut), a sound reset when requested, <code>UpdateSound</code> (<code>00:0F13</code>, the two sound engines in banks $1D and $1F), and <code>FlushSoundRequests</code> (<code>07:4000</code>), which moves the frame's sound-effect requests into the queues.
+# In the link-cable states of the [[VS Game]], wait for the other Game Boy before the next frame.
+
+Code calls between banks with <code>rst $10</code> (<code>FarCall</code>, <code>00:123C</code>), followed by a three-byte address and bank, and dispatches small state machines with <code>rst $00</code> (<code>JumpTable</code>, <code>00:1211</code>). Most game states keep their own step number in <code>hGameSubState</code> (<code>FFB6</code>) or <code>wScreenStep</code>.
+
+== Game states ==
+{| class="wikitable"
+! Value !! Handler !! Purpose
+|-
+| $00–$01 || <code>LoadOpeningLogo</code> (<code>09:4000</code>), <code>OpeningLogo</code> || The opening, or the custom opening chosen in the [[Mystery Room]]
+|-
+| $02–$03 || <code>LoadTitleScreen</code>, <code>TitleScreen</code> (<code>09:4396</code>) || [[Title screen and menus|Title screen]]
+|-
+| $04/$07, $05/$08 || <code>LoadWorldMap</code>, <code>WorldMap</code> || World map
+|-
+| $06, $09, $0A, $0B || <code>LoadLevel</code>, <code>PlayLevel</code> || Loading a level, and play
+|-
+| $0C, $0D || <code>PauseScreen</code>, <code>EnterSubArea</code> || Pause menu; moving through a pipe or vine
+|-
+| $0E–$11 || <code>LoadGameOverScreen</code> (<code>09:465D</code>) … <code>TimeUpScreen</code> || Game over and time up
+|-
+| $12–$15 || <code>LoadRankingScreen</code> … <code>NameEntryScreen</code> || Ranking and name entry after an ''Original 1985'' game
+|-
+| $16–$19 || <code>LoadFileSelect</code>, <code>FileSelect</code>, <code>LoadMainMenu</code>, <code>MainMenu</code> || File select and main menu
+|-
+| $1A–$1B || <code>LoadContinueScreen</code>, <code>ContinueScreen</code> (<code>11:407E</code>) || Continue question
+|-
+| $1C || <code>EndingScene</code> (<code>06:59AE</code>) || Award picture at the end of a game
+|-
+| $1D–$22 || <code>LoadChallengeMenu</code> … <code>ChallengeMissScreen</code> || [[Challenge mode]]: menu, Yoshi hatching, results, miss
+|-
+| $23–$28 || <code>VsLoadLevel</code> … <code>VsStartLinkHandshake</code> || [[VS Game]] races, pause and results
+|-
+| $29–$2A || <code>LoadErrorScreen</code>, <code>ErrorScreen</code> || Link-cable error
+|-
+| $2B–$2D || <code>RankingTable</code> (<code>14:6ABF</code>), <code>AlbumScreen</code> (<code>0A:4EA4</code>), <code>ToyBoxScreen</code> (<code>14:4000</code>) || [[Rankings]], [[Album]], [[Toy Box]]
+|-
+| $2E || <code>PrintPopup</code> (<code>15:4000</code>) || Pop-up window for printing and messages ([[Game Boy Printer]])
+|-
+| $2F–$30 || <code>LoadRankingTrade</code>, <code>RankingTrade</code> (<code>06:5616</code>) || Infrared ranking trade
+|-
+| $31–$32 || <code>LoadLevelSelect</code>, <code>LevelSelect</code> || Debug level select, never entered ([[Unused content]])
+|-
+| $33–$36 || <code>VsCourseMenu</code> … <code>PlayBooRace</code> || Course select and [[You vs. Boo]] races
+|-
+| $37 || <code>CGBOnlyScreen</code> || Notice on a non-colour Game Boy
+|-
+| $38 || <code>SuperPlayersTitle</code> (<code>09:5AE9</code>) || [[For Super Players]] title
+|-
+| $39–$3A || <code>CongratulationsScreen</code> (<code>04:681B</code>), <code>AfterCastleScreen</code> (<code>06:5C84</code>) || [[Ending and credits]]
+|-
+| $3B–$40 || <code>LoadLevelDemo</code> … <code>RankingDemo</code> || Title-screen demos
+|-
+| $41 || <code>MysteryRoom</code> (<code>15:635D</code>) || [[Mystery Room]]
+|}
+
+The main-menu choice is kept in <code>wGameMode</code> (<code>C1A8</code>): 0 ''[[Original 1985]]'', 1 Challenge, 2 VS Game, 3 For Super Players, 4 Rankings, 5 Album, 6 Toy Box, 7 You vs. Boo. Other flags that change how levels play are <code>wChallengeMode</code> (<code>C283</code>), <code>wLostLevels</code> (<code>C160</code>, For Super Players) and <code>wSecondQuest</code> (<code>C166</code>).
+
+== Interrupts ==
+* '''VBlank''' (<code>VBlankInterrupt</code>, <code>00:0C2D</code>): picks a routine by <code>wVBlankMode</code> (0 normal, 1 VS, 2 screens that copy with HDMA, 3 the scrolling staff roll, 4 the For Super Players title). In play it copies the status bar, palettes, queued background strips and animated tiles, and runs the OAM DMA routine in HRAM.
+* '''LCD status''' (<code>LCDStatInterrupt</code>, <code>00:0ED6</code>): mid-screen register changes, such as the split under the status bar.
+* '''Timer''' (<code>TimerInterrupt</code>, <code>00:3032</code>): starts the next serial transfer as clock master during link play.
+* '''Serial''' (<code>SerialInterrupt</code>, <code>00:3041</code>): link-cable bytes and packets. While printing, <code>PrinterSerialInterrupt</code> (<code>15:6156</code>) sends the printer's packets instead.
+
+== Scores ==
+The score is a 24-bit binary number of tens of points (<code>wScore</code>, <code>C17A</code>–<code>C17C</code>); displays add a fixed final zero. <code>AddScore</code> (<code>00:2E30</code>) caps it at $0F423F, shown as 9,999,990. <code>AwardPoints</code> (<code>00:2E90</code>) takes an index into <code>ScoreValues</code> (<code>00:2F4B</code>); index $0A is a 1-up. See [[Scoring]].
+
+== Save memory ==
+SRAM holds, in order: four save files of $40 bytes at <code>A100</code> (three ''Original 1985'' files and the ''For Super Players'' file), the ranking table at <code>A200</code>, the Challenge records at <code>A2AD</code>, a block of shared progress at <code>A370</code> (Challenge levels, unlocked modes, Album, calendar), a link-error record at <code>A3C2</code>, the You vs. Boo records at <code>A3F2</code>, 44 message slots from <code>A425</code>, and a signature at <code>B6C5</code>. Every block has its own checksum. The full layout is on [[Save data/Technical]].
+
+== Documentation in the repository ==
+* <code>docs/levels.md</code>: level, area, warp and enemy-list formats, and the Challenge overlays.
+* <code>docs/text.md</code>: fonts, text formats and where the text is.
+* <code>docs/music.md</code>: the sound engine, songs and sound effects.
+* <code>docs/palettes.md</code>: colour palette tables.
+* <code>docs/data.md</code> and <code>tools/datamap.txt</code>: menus, Album, Toy Box, Mystery Room and printer data.
+* <code>docs/versions.md</code>: the other releases.
+* <code>tools/symbols.txt</code>: every routine, table and variable name with a comment.
+
+[[Category:Super Mario Bros. Deluxe technical]]

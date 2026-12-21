@@ -1,0 +1,73 @@
+Technical details for [[Scoring]].
+
+== Score ==
+* <code>wScore</code> is a 3-byte binary number in units of 10 points. <code>AddScore</code> (<code>00:2e30</code>) adds the 16-bit value in <code>hTemp0</code>/<code>hTemp1</code> and caps the total at $0f423f (999,999 units, 9,999,990 points).
+* <code>ScoreValues</code> (<code>00:2f4b</code>), 16-bit amounts in units of 10, by index: 0 = 100, 1 = 200, 2 = 400, 3 = 500, 4 = 800, 5 = 1000, 6 = 2000, 7 = 4000, 8 = 5000, 9 = 8000, 10 = none (a 1-up), 11 = 10,000.
+* <code>AwardPoints</code> (<code>00:2e90</code>): a = index. Index 10 calls <code>GiveOneUp</code> (<code>00:2d4e</code>), which in [[Challenge mode]] only plays sound $29 without adding a life. Any other index adds the amount and spawns a score popup (<code>ScorePopupAtObject</code>, <code>00:2ed7</code>).
+
+== Enemy point tables ==
+Each object type has a score class, the low nibble of its <code>ObjectProperties4</code> byte (<code>05:6985</code>), copied to <code>wObjectScoreClass</code> (<code>D2B2</code>). Class 0 gives nothing. The tables hold <code>ScoreValues</code> index + 1, so 0 means no points.
+
+<code>ObjectScoreIndexes</code> (<code>00:2f1e</code>), 4 bytes per class:
+{| class="wikitable"
+! Class !! Enemies !! Byte 0 (stomp, block bump) !! Byte 3 (fireball)
+|-
+| 1 || Koopa Troopa, Buzzy Beetle, Spiny || 100 || 200
+|-
+| 2 || Paratroopas || 400 || 200
+|-
+| 3 || Goomba || 100 || 100
+|-
+| 4 || Hammer Bro || 1000 || 1000
+|-
+| 5 || Lakitu || 800 || 200
+|-
+| 6 || Cheep Cheeps, Bullet Bill || 100 || 200
+|-
+| 7 || Blooper || 1000 || 200
+|-
+| 8 || (no object found) || 100 || –
+|-
+| 9 || Piranha Plants || – || 200
+|}
+* Byte 0 is read by <code>AwardObjectBasePoints</code> (<code>00:2e73</code>), the first stomp of a chain and <code>BumpObjectOnBlock</code> (<code>02:467e</code>). Byte 3 is read by <code>AwardObjectDefeatPoints</code> (<code>00:192c</code>) and by the fireball hit code (<code>02:427f</code>). Bytes 1 and 2 are not read by any code.
+* <code>KickScoreIndexes</code> (<code>00:2f42</code>), one byte per class, used by <code>KickObject</code> (<code>00:1965</code>, sound $45) for enemies knocked out by a [[Starman]] or a shell: class 1 200, 2 200, 3 100, 4 1000, 5 200, 6 200, 7 200, 8 200, 9 200.
+* Some enemies score a fixed index instead of using the stomp chain: Hammer Bro stomp index 5 (1000) in <code>RunHammerBroState</code> (<code>02:5b2f</code>), Blooper stomp index 5 (1000, only outside area type 2) in <code>UpdateBlooperMotion</code> (<code>08:4a2a</code>), flying Cheep Cheep stomp index 1 (200) in <code>UpdateFlyingCheepCheep</code> (<code>08:41d6</code>), Bullet Bill stomp index 1 (200) in <code>UpdateBulletBillShotState</code> (<code>08:44fb</code>). [[Bowser]] defeated by fireballs gives index 8 (5000, with sound $4a).
+
+== Stomp chain ==
+* <code>wPointsChain</code> (<code>C1DE</code>). <code>AwardStompPoints</code> (<code>00:2e64</code>), used for Goombas, Koopa Troopas and Buzzy Beetles, Paratroopas and Lakitus, calls <code>AdvancePointsChain</code> (<code>00:2ec0</code>): the chain goes up by one, to at most 10. At 1 the enemy's byte 0 is awarded; otherwise index chain − 1, so the second stomp gives 200 and the tenth and later 8000. Stomps never reach index 10.
+* If <code>wStompBounceCount</code> (<code>D2F4</code>, objects stomped this frame) is 2, the chain is advanced twice before the award and taken back by one after it.
+* The chain is cleared when the player lands and by <code>ReloadObjectProperties</code> (<code>00:2707</code>), which only <code>TurnParatroopaIntoKoopa</code> (<code>08:476d</code>) calls, right after awarding the Paratroopa's stomp.
+* Kicking a still shell while airborne (Koopa code in bank $02, after <code>KickKoopaShell</code>, <code>02:5525</code>): index = <code>wPointsChain</code> + 2, capped at 10, so a chain of 8 or more gives a 1-up. The stomp chain itself is not advanced.
+
+== Shell chain ==
+* A moving shell counts its own hits in <code>wObjectVarG</code>, which starts at 2 (<code>ReloadObjectProperties</code> and the shell's wake-up code). Each enemy it knocks out (<code>02:53e2</code>) adds one and awards that index: 500, 800, 1000, 2000, 4000, 5000, 8000, then index 10 (a 1-up) every time after that. In Challenge mode index 11 (10,000 points) is used instead of 10.
+
+== Other sources ==
+{| class="wikitable"
+! Source !! Points !! Where
+|-
+| Coin, block coin, red coin || 200 || see [[Coin/Technical]], [[Red coin/Technical]]
+|-
+| Brick broken || 50 || see [[Brick Block/Technical]]
+|-
+| Super Mushroom, Fire Flower, Starman || 1000 || not in the VS Game or You vs. Boo
+|-
+| 1-up Mushroom in Challenge mode || 2000 ||
+|-
+| Yoshi Egg || 2000 || see [[Yoshi Egg/Technical]]
+|-
+| Balance lift snapped || 1000 || see [[Lift/Technical]]
+|-
+| Flagpole grab || 5000 / 2000 / 800 / 400 / 100 || by grab Y below $48 / $70 / $88 / $b0 / lower; see [[Flagpole/Technical]]
+|-
+| Time bonus || 50 per unit || <code>CountTimeBonus</code> (<code>03:4c07</code>); at castle ends only in Challenge mode
+|-
+| Fireworks || 500 each ||
+|}
+
+== Challenge mode ==
+* <code>ChallengeScoreTargets</code> (<code>11:6f84</code>): 3 bytes per level in units of 10, copied to <code>wChallengeScoreTarget</code> (<code>C19E</code>). The smallest is 12,000 (6-4), the largest 85,000 (3-2).
+* Cloud bonus: when the player falls out of an area that ends that way (<code>wFallExitsArea</code>), <code>CheckPlayerFellOut</code> (<code>03:7043</code>) checks, in Challenge mode and not in the Lost Levels, whether the area is one of <code>Data_03_703b</code> ($26, $27, $2a, $2d) and whether <code>wAreaCoinCount</code> is at least the matching byte of <code>Data_03_703f</code> (41, 52, 41, 52, which is every coin in those areas). If so it plays sound $67 and calls <code>SpawnCoinBonusTally</code> (<code>07:48e2</code>), object type $45 holding 1000 units, which is counted into the score on screen with sound $47.
+
+[[Category:Super Mario Bros. Deluxe technical]]
