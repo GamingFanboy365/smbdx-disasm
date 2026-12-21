@@ -5,6 +5,9 @@ usage:
   text.py ROM ranges    the ROM byte ranges decoded, one per line:
                         start end (file offsets, hex, end exclusive) label
 
+ROM may be the original or either Japanese release (recognised by the
+header's destination code), whose text sits elsewhere and adds kana fonts.
+
 The game has no single text engine. Text is stored as BG tile numbers, so
 the "encoding" is whatever font tileset the screen has loaded, and the same
 byte can be a different character on another screen. Each block below names
@@ -24,7 +27,9 @@ the font it is drawn with. The formats are:
   message   108-byte messages: 3 lines of 18 (character, mark) byte pairs
   keyboard  message-entry keyboard: 7 rows of 32 key characters
 """
+import re
 import sys
+import unicodedata
 
 BANK = 0x4000
 
@@ -96,7 +101,7 @@ F_CGB = font(run(0x80, DIGITS + UPPER), {0xa4: '!', 0xa5: '×', 0xa6: '-',
              run(0xb0, 'GAMEBOYSUPERMARI'), {0xc0: '™', 0xc1: ''},
              run(0xc7, 'OBTHESDELX'))
 # Small font in the You vs Boo / VS course-select tileset $17.
-F_SMALL = font(run(0xe0, 'RASGOHSTYN?E▶'), {0xc0: ' ', 0xd3: '|'})
+F_SMALL = font(run(0xe0, 'RASGOHSTYN?E▶'), {0xc0: ' ', 0xd3: '|', 0xf4: ' '})
 # Toy Box fortunes (tileset bank $23 at $8000).
 F_FORTUNE = font(run(0xc0, UPPER + LOWER[:25]), {0xf3: '&', 0xf4: '·', 0xf5: ',',
                  0xf6: '.', 0xf7: '?', 0xf8: '!', 0xf9: 'z', 0xfa: '-',
@@ -209,6 +214,102 @@ KEYBOARDS = [(0x15, a, n) for a, n in ((0x4719, 'Latin'), (0x48d9, 'symbols'),
 BOTTOM_KEYS = (0x15, 0x51c9, 20)                # MessageEntryBottomKeys
 
 
+# --- the Japanese releases ---------------------------------------------------------
+# Japan (NP) and Japan (Rev 1) keep most of the strips and screens above (in
+# English) but at other addresses, given here as base address -> Japanese
+# address in the same bank.  Rev 1 only moves the home bank, so both use it.
+# The save question is gone (the continue screen offers SAVE instead).
+JP_AT = {
+    (0x03, 0x513e): 0x5204,
+    (0x03, 0x5162): 0x5228,
+    (0x03, 0x5186): 0x524c,
+    (0x03, 0x51aa): 0x5270,
+    (0x03, 0x51d4): 0x529a,
+    (0x03, 0x51fc): 0x52c2,
+    (0x03, 0x521c): 0x52e2,
+    (0x03, 0x523a): 0x5300,
+    (0x03, 0x525e): 0x5324,
+    (0x03, 0x5282): 0x5348,
+    (0x03, 0x52ac): 0x5372,
+    (0x04, 0x4e10): 0x4e59,
+    (0x04, 0x4f2f): 0x4fed,
+    (0x06, 0x4a79): 0x4bc2,
+    (0x06, 0x5623): 0x576c,
+    (0x06, 0x58fc): 0x5a44,
+    (0x08, 0x62be): 0x633a,
+    (0x08, 0x62ed): 0x6369,
+    (0x09, 0x4647): 0x4647,
+    (0x09, 0x47bc): 0x47bf,
+    (0x0b, 0x5e52): 0x5ef7,
+    (0x11, 0x4000): 0x4000,
+    (0x11, 0x45a3): 0x46af,
+    (0x11, 0x46e5): 0x47f1,
+    (0x11, 0x470a): 0x4816,
+    (0x11, 0x471d): 0x4829,
+    (0x11, 0x4732): 0x483e,
+    (0x11, 0x6702): 0x68b1,
+    (0x11, 0x673e): 0x68ed,
+    (0x11, 0x677a): 0x6929,
+    (0x11, 0x6788): 0x6937,
+    (0x11, 0x6ea0): 0x70f3,
+    (0x09, 0x52fe): 0x530b,
+    (0x11, 0x464a): 0x4756,
+    (0x14, 0x6e0c): 0x6f79,
+    (0x07, 0x58ed): 0x5924,
+    (0x0e, 0x5800): 0x5800,
+    (0x0e, 0x5b50): 0x5b50,
+    (0x0e, 0x5e20): 0x5e20,
+    (0x0e, 0x60f0): 0x60f0,
+    (0x0e, 0x63c0): 0x63c0,
+    (0x0e, 0x6690): 0x6690,
+    (0x0e, 0x6960): 0x6960,
+    (0x0e, 0x6c30): 0x6c30,
+    (0x0e, 0x6f00): 0x6f00,
+    (0x0f, 0x5800): 0x5800,
+    (0x0f, 0x5ad0): 0x5ad0,
+    (0x09, 0x4daf): 0x4dbc,
+    (0x19, 0x72d0): 0x72d0,
+    (0x1a, 0x7000): 0x7000,
+    (0x1a, 0x72d0): 0x72d0,
+    (0x1b, 0x7d50): 0x7d50,
+    (0x04, 0x5ae2): 0x5b9e,
+    (0x0b, 0x62f0): 0x637d,
+    (0x15, 0x51c9): 0x52b7,
+    (0x15, 0x4719): 0x47df,
+    (0x15, 0x48d9): 0x499f,
+    (0x15, 0x4a99): 0x4b5f,
+    (0x15, 0x4c59): 0x4d1f,
+}
+
+# The fortune font of the Japanese releases (bank $23 tiles; the cards use
+# the $8800 tile mode, so $00-$7f are the tiles at $9000).  Hiragana from
+# $c0 in the usual order, katakana and a few letters where the cards need
+# them.  In the mark row $09 is the dakuten and $fe the handakuten.
+HIRAGANA = ('あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'
+            'ぁぃぅぇぉっゃゅょ')
+KATAKANA = ('アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン'
+            'ァィゥェォッャュョ')
+F_FORTUNE_JP = font(run(0xc0, HIRAGANA), run(0x00, 'クッハファノヤーホ゛ールコインヨシウラスツアカキレトマネ?'),
+                    run(0xf7, '3VSGAME'), {0x1d: ' ', 0x7f: ' ', 0xff: '。',
+                     0xab: 'ア', 0xac: 'ソ', 0xad: 'ャ', 0xae: 'ム', 0xaf: 'オ',
+                     0xbb: 'ワ', 0xbc: 'チ', 0xbd: 'ケ', 0xbe: 'ヒ'})
+JP_FORTUNE_MARKS = {0x09: '\u3099', 0xfe: '\u309a'}
+
+# Japan's pause letters add K, ! and a cursor, and have a star where the
+# original has '/'.  The infrared trade prompt is a picture of one kana
+# sentence in tiles $80-$92 (tileset $1b, VRAM bank 1).
+F_PAUSE_JP = font(F_PAUSE, {0x66: 'K', 0x67: '!', 0x69: '★', 0x7e: '▶'})
+F_TRADE_JP = font(run(0x80, 'じゅんびができたらAボタンをおしてね。'), {0xa4: ' '})
+JP_FONTS = {(0x04, 0x4e10): F_PAUSE_JP, (0x04, 0x4f2f): F_PAUSE_JP,
+            (0x06, 0x5623): F_TRADE_JP, (0x0f, 0x5800): F_PAUSE_JP,
+            (0x0f, 0x5ad0): F_PAUSE_JP}
+JP_FORTUNE_POINTERS = (0x14, 0x48bd)            # 5 results, bank $31
+
+
+def is_japanese(rom):
+    return rom[0x14a] == 0x00                   # destination code: Japan
+
+
 # --- readers -----------------------------------------------------------------------
 
 def read_strips(rom, o):
@@ -260,18 +361,24 @@ def message_lines(rec):
             s += F_MSG.get(c, '{%02x}' % c)
             if m:
                 s += MSG_MARKS.get(m, '{%02x}' % m)
+        s = unicodedata.normalize('NFC', s)
+        s = re.sub('(?<=[ぁ-ゖァ-ヺー])-', 'ー', s)   # after kana, '-' is the long vowel
         lines.append(s.rstrip())
     return lines
 
 
-def fortune_line(marks, chars):
+def fortune_line(marks, chars, jp=False):
     s = ''
+    f = F_FORTUNE_JP if jp else F_FORTUNE
     for m, c in zip(marks, chars):
-        if m == 0xf5:                           # comma drawn high: apostrophe
-            s += "'"
+        ch = f.get(c, '{%02x}' % c)
+        if jp and m in JP_FORTUNE_MARKS:        # dakuten / handakuten above
+            ch = unicodedata.normalize('NFC', ch + JP_FORTUNE_MARKS[m])
+        elif m == 0xf5 and not jp:              # comma drawn high: apostrophe
+            ch = "'" + ch
         elif m != 0x1d:
-            s += '{%02x}' % m
-        s += F_FORTUNE.get(c, '{%02x}' % c)
+            ch = '{%02x}' % m + ch
+        s += ch
     return s.rstrip()
 
 
@@ -279,31 +386,45 @@ def fortune_line(marks, chars):
 # Each block yields (start, end, label, format, [lines]).
 
 def blocks(rom):
+    jp = is_japanese(rom)
+
+    def at(b, a):
+        """File offset of the block at base address b:a in this ROM, or None."""
+        if not jp:
+            return off(b, a)
+        return off(b, JP_AT[b, a]) if (b, a) in JP_AT else None
+
     for b, a, f, label in STRIPS:
-        o = off(b, a)
+        o = at(b, a)
+        if o is None:
+            continue
+        if jp:
+            f = JP_FONTS.get((b, a), f)
         recs, end = read_strips(rom, o)
         lines = ['${:04x} {}'.format(v, strip_text(f, m, n, p)) for v, m, n, p in recs]
         yield o, end, label, 'strips', lines
 
     for b, a, n, w, f, label in TILES:
-        o = off(b, a)
+        o = at(b, a)
         d = rom[o:o + n]
         yield o, o + n, label, 'tiles', [text(f, d[i:i + w]) for i in range(0, n, w)]
 
     for b, a, n, w, f, label in PAIRS:
-        o = off(b, a)
+        o = at(b, a)
         d = rom[o + 1:o + 2 * n:2]
         yield o, o + 2 * n, label, 'pairs', [text(f, d[i:i + w]) for i in range(0, n, w)]
 
     for b, a, f0, f1, label in SCREENS:
-        o = off(b, a)
+        o = at(b, a)
+        if jp and f1 is F_PAUSE:
+            f1 = JP_FONTS.get((b, a), f1)
         rows = screen_rows(rom, o, f0, f1)
         lines = ['row {:2d} {}'.format(r, l.rstrip()) for r, l in enumerate(rows)
                  if worth_showing(l)]
         yield o, o + 720, label, 'screen', lines
 
     for b, a, f, label in SCREENS32:
-        o = off(b, a)
+        o = at(b, a)
         lines = []
         for r in range(18):
             l = text(f, rom[o + r * 32:o + r * 32 + 20])
@@ -312,7 +433,7 @@ def blocks(rom):
         yield o, o + 18 * 32, label, 'screen32', lines
 
     b, a, n = CREDITS
-    o = off(b, a)
+    o = at(b, a)
     lines = []
     for i in range(n):
         l = text(F_CREDITS, rom[o + i * 20:o + i * 20 + 20]).strip()
@@ -320,18 +441,22 @@ def blocks(rom):
             lines.append('{:2d} {}'.format(i, l))
     yield o, o + 20 * n, 'CongratsTextLines (staff roll)', 'credits', lines
 
-    for (b, a), name in zip(FORTUNES, FORTUNE_NAMES):
+    fortunes = FORTUNES
+    if jp:                                      # the cards moved: use the game's pointers
+        p = off(*JP_FORTUNE_POINTERS)
+        fortunes = [(0x31, rom[p + 2 * i] | rom[p + 2 * i + 1] << 8) for i in range(5)]
+    for (b, a), name in zip(fortunes, FORTUNE_NAMES):
         o = off(b, a)
         lines = []
         for c in range(12):
             card = rom[o + c * 72:o + c * 72 + 72]
             row = [card[r * 18:r * 18 + 18] for r in range(4)]
-            lines.append('{:2d} {} / {}'.format(c, fortune_line(row[0], row[1]).strip(),
-                                               fortune_line(row[2], row[3]).strip()))
+            lines.append('{:2d} {} / {}'.format(c, fortune_line(row[0], row[1], jp).strip(),
+                                               fortune_line(row[2], row[3], jp).strip()))
         yield o, o + 12 * 72, 'fortunes, ' + name, 'fortune', lines
 
     b, a, n = MESSAGES
-    o = off(b, a)
+    o = at(b, a)
     lines = []
     for i in range(n):
         rec = rom[o + i * 108:o + i * 108 + 108]
@@ -340,7 +465,7 @@ def blocks(rom):
     yield o, o + n * 108, 'SRAMDefaultTable (Album captions, calendar memos)', 'message', lines
 
     for b, a, name in KEYBOARDS:
-        o = off(b, a)
+        o = at(b, a)
         lines = []
         for r in range(0, 7, 2):
             row = rom[o + r * 32:o + r * 32 + 20]
@@ -349,7 +474,7 @@ def blocks(rom):
         yield o, o + 7 * 32, 'message keyboard: ' + name, 'keyboard', lines
 
     b, a, n = BOTTOM_KEYS
-    o = off(b, a)
+    o = at(b, a)
     yield o, o + n, 'MessageEntryBottomKeys', 'keyboard', [
         ' '.join(F_MSG.get(c, '{%02x}' % c) for c in rom[o:o + n] if c != 0xff)]
 

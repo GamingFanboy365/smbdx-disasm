@@ -134,6 +134,10 @@ cartridge-writing service.
   example the save data from `$a422` on sits 16 bytes later, and the work RAM from `$c3eb` to
   `$cb03` 20 bytes later. Japan also uses a few addresses the original leaves alone, such as `$c199`,
   where the Challenge recount adds up the red coins of every level.
+* **Text.** Most of the words in levels stay in English. The Japanese text is
+  in the Album captions, the calendar memos, the Toy Box fortunes (with a
+  kana font of their own) and the infrared trade prompt. `tools/text.py`
+  reads them from either Japanese ROM: see [text.md](text.md).
 * **Rev 1's changes are already there.** Japan has the Challenge recount and the Album
   pictures it unlocks, the printer error check and the build stamp `$2717` of USA, Europe
   (Rev 1), written slightly differently. So the Japanese release is at least as late as Rev 1.

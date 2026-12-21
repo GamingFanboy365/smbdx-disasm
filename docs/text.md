@@ -237,6 +237,61 @@ The tables above have names in `tools/symbols.txt` (for example
 `CastleEndingStrips`, `WarpZoneTextStrips`, `FortuneCards`, `KeyboardLatin`,
 `MessageFont`).
 
+## The Japanese releases
+
+`text.py` also reads Japan (NP) and Japan (Rev 1) (NP), which it recognises by
+the header's destination code. The two give the same output, since Rev 1
+only changes the home bank:
+
+```
+python3 tools/text.py baserom-jp.gbc dump
+```
+
+Most of the words a player sees in a level stay in English: the castle
+messages, the Warp Zone message, GAME OVER and TIME UP, the continue screen
+and the file screens. They are at other addresses (the table `JP_AT` in
+`text.py`), and some changed:
+
+* **Continue screen.** It offers CONTINUE, SAVE and END in one list, and the
+  separate save question is gone.
+* **You vs. Boo.** The reset dialog asks to erase the *ghost*: the Japanese
+  release calls the mode You vs. Ghost.
+* **Pause window.** Japan's pause letters add `K` (`$66`), `!` (`$67`) and a
+  cursor (`$7e`), and have a star at `$69` where the original has `/`. The
+  Challenge pause offers RETRY instead of END, and the pause menu after
+  saving says OK!.
+* **Default rankings.** The ten default names are the Japanese names of the
+  characters, written in capitals.
+
+The Japanese text is in three places:
+
+* **Album captions and calendar memos** (`SRAMDefaultTable`, `$0b:637d`). They
+  use the message font, which already has hiragana and katakana, so they
+  decode with the same table. After a kana, `-` is written as the long-vowel
+  mark `ー`.
+* **Toy Box fortunes** (`FortuneCards`, `$31:5200`; pointers `$14:48bd`). The
+  card format is the same as in the original, but the font is Japanese. It is
+  in bank `$23`, and the cards use the `$8800` tile mode:
+
+  | Tiles | Characters |
+  | --- | --- |
+  | `$c0`–`$f6` | hiragana, あ … ん, then small ぁぃぅぇぉっゃゅょ |
+  | `$00`–`$1c` | ク ッ ハ フ ァ ノ ヤ ー ホ (`$09`, dakuten) ー ル コ イ ン ヨ シ ウ ラ ス ツ ア カ キ レ ト マ ネ ? |
+  | `$ab`–`$af`, `$bb`–`$be` | ア ソ ャ ム オ, ワ チ ケ ヒ |
+  | `$f7`–`$fd` | `3`, `V S G A M E` |
+  | `$ff` | 。 |
+  | `$1d`, `$7f` | blank |
+
+  In the mark row, `$09` is the dakuten and `$fe` the handakuten, so that
+  `$02` (ハ) under `$fe` reads パ. The katakana are only the ones the cards
+  need.
+* **Infrared ranking-trade prompt** (`$06:576c`). It is one sentence drawn as
+  a picture, in tiles `$80`–`$92` of tileset `$1b` (VRAM bank 1), one kana
+  per tile.
+
+The other Japanese words (title screen, menus, Toy Box, Album headings) are
+pictures, as they are in the original.
+
 ## Not decoded
 
 * Text drawn as pictures, such as the title-screen and menu words, the
