@@ -1,0 +1,10 @@
+Technical details for [[World 7-2 (Super Players)]].
+
+* Area index <code>$19</code> in the For Super Players area table <code>LostAreaPointers</code> (<code>0d:7bb7</code>); its data is at <code>0d:6686</code>.
+* Header: 7 screens, fill metatile <code>$4e</code>, start row 13, type 0 (outdoor).
+* Time limit 400 from <code>LostLevelTimeLimits</code> (<code>04:49b1</code>), read by <code>SetLevelTime</code>.
+* Objects: row×27, special 1×14, special 6×2, special 7×1.
+* Enemy entries by type: <code>$02</code>×1, <code>$19</code>×1, <code>$37</code>×1, <code>$4f</code>×1, <code>$5f</code>×1.
+* Warps: from screen 3 to area <code>$4a</code>.
+
+[[Category:Super Mario Bros. Deluxe technical]]

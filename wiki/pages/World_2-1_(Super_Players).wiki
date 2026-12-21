@@ -1,0 +1,33 @@
+'''World 2-1 (Super Players)''' is the first level of world 2 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 400. The level is 17 screens long.
+
+== Enemies ==
+* [[Koopa Paratroopa|8 hopping green Koopa Paratroopas]]
+* [[Piranha Plant|5 Piranha Plants]]
+* [[Goomba|3 Goombas]]
+* [[Koopa Paratroopa|2 green Koopa Paratroopas flying back and forth]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Question Block|? blocks with a coin]]: 5
+* [[Brick Block|hidden coin blocks]]: 3
+* [[1-up Mushroom|hidden 1-up blocks]]: 1
+* [[Question Block|hidden power-up blocks]]: 1
+* [[Starman|bricks with a Starman]]: 1
+* [[Vine|bricks with a vine]]: 1
+* [[Poison Mushroom|? blocks with a Poison Mushroom]]: 1
+* [[Pipe|pipes]] that can be entered: 1
+* other vertical pipes: 4
+* [[Lift|lifts]]: 2
+* [[Springboard|springboards]]: 2
+* other areas reached from it (bonus rooms and the like): 2
+* the [[Flagpole]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 2-1 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

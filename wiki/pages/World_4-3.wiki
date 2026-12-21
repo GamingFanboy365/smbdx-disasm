@@ -1,0 +1,31 @@
+'''World 4-3''' is the third level of world 4 in ''[[Super Mario Bros. Deluxe]]'', an outdoor level of tree platforms.
+
+The [[Time limit]] starts at 300. The level is 11 screens long.
+
+== Enemies ==
+* [[Koopa Troopa|5 red Koopa Troopas]]
+* [[Koopa Paratroopa|1 red Koopa Paratroopa flying up and down]]
+
+In the [[Second quest]] the enemies are:
+* [[Koopa Troopa|5 red Koopa Troopas]]
+* [[Koopa Paratroopa|1 red Koopa Paratroopa flying up and down]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Coin|coins]]: 27
+* [[Lift|lifts]]: 11
+* the [[Flagpole]] at the end
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 5
+* a hidden [[Yoshi Egg]]
+* score goal: 24,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 4-3/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

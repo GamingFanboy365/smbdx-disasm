@@ -1,0 +1,26 @@
+'''World 2-3 (Super Players)''' is the third level of world 2 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 300. The level is 14 screens long.
+
+== Enemies ==
+* [[Koopa Paratroopa|2 green Koopa Paratroopas flying back and forth]]
+* [[Cheep Cheep|leaping Cheep Cheeps]]
+* [[Koopa Troopa|2 red Koopa Troopas]]
+* [[Blooper|1 Blooper]]
+* [[Koopa Troopa|1 group of Koopa Troopas]]
+* [[Koopa Paratroopa|1 hopping green Koopa Paratroopa]]
+* [[Koopa Paratroopa|1 red Koopa Paratroopa flying up and down]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Question Block|? blocks with a coin]]: 3
+* [[Coin|coins]]: 13
+* the [[Flagpole]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 2-3 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

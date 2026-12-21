@@ -1,0 +1,11 @@
+Technical details for [[World 7-1]].
+
+* Area index <code>$18</code> in the original area table <code>AreaPointers</code> (<code>10:6d02</code>); its data is at <code>10:5d1a</code>.
+* Header: 13 screens, fill metatile <code>$4e</code>, start row 13, type 0 (outdoor).
+* Time limit 400 from <code>LevelTimeLimits</code> (<code>04:496f</code>), read by <code>SetLevelTime</code>.
+* Objects: column×2, row×85, special 0×4, special 1×21, special 10×10, special 7×1, special 8×9, special 9×13.
+* Enemy entries by type: <code>$03</code>×1, <code>$09</code>×1, <code>$17</code>×4, <code>$19</code>×5, <code>$24</code>×13, <code>$29</code>×4, <code>$2d</code>×1, <code>$31</code>×1, <code>$3a</code>×4, <code>$3b</code>×1.
+* Warps: from screen 5 to area <code>$2e</code>.
+* Challenge score goal 32,000 (stored as 3200 at <code>ChallengeScoreTargets</code> + 72; scores are kept in tens).
+
+[[Category:Super Mario Bros. Deluxe technical]]

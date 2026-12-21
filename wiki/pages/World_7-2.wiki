@@ -1,0 +1,25 @@
+'''World 7-2''' is the second level of world 7 in ''[[Super Mario Bros. Deluxe]]'', an underwater level.
+
+The [[Time limit]] starts at 400. The level is 13 screens long.
+
+== Enemies ==
+* [[Blooper|11 Bloopers]]
+* [[Cheep Cheep|swimming Cheep Cheeps]]
+
+== Features ==
+* [[Coin|coins]]: 28
+* other areas reached from it (bonus rooms and the like): 1
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 5
+* a hidden [[Yoshi Egg]]
+* score goal: 24,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 7-2/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

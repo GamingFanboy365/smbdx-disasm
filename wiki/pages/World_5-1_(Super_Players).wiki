@@ -1,0 +1,33 @@
+'''World 5-1 (Super Players)''' is the first level of world 5 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 300. The level is 25 screens long.
+
+== Enemies ==
+* [[Piranha Plant|10 Piranha Plants]]
+* [[Piranha Plant|6 upside-down Piranha Plants]]
+* [[Buzzy Beetle|5 Buzzy Beetles]]
+* [[Koopa Paratroopa|5 hopping green Koopa Paratroopas]]
+* [[Bullet Bill|Bullet Bills from Bill Blasters]]
+* [[Koopa Troopa|3 groups of Koopa Troopas]]
+* [[Koopa Paratroopa|3 red Koopa Paratroopas flying up and down]]
+* [[Goomba|2 groups of Goombas]]
+
+== Features ==
+* [[Question Block|? blocks with a coin]]: 4
+* [[Brick Block|hidden coin blocks]]: 3
+* [[1-up Mushroom|hidden 1-up blocks]]: 1
+* [[Vine|bricks with a vine]]: 1
+* [[Coin|coins]]: 3
+* [[Pipe|pipes]] that can be entered: 1
+* other vertical pipes: 9
+* Bill Blasters: 2
+* other areas reached from it (bonus rooms and the like): 2
+* the [[Flagpole]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 5-1 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

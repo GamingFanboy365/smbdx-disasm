@@ -1,0 +1,31 @@
+'''World 8-3 (Super Players)''' is the third level of world 8 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 300. The level is 16 screens long.
+
+== Enemies ==
+* [[Hammer Bro|4 Hammer Bros]]
+* [[Koopa Paratroopa|4 red Koopa Paratroopas flying up and down]]
+* [[Lakitu|2 Lakitus]]
+* [[Koopa Troopa|2 red Koopa Troopas]]
+* [[Piranha Plant|1 Piranha Plant]]
+* [[Koopa Paratroopa|1 green Koopa Paratroopa flying back and forth]]
+
+== Features ==
+* [[Brick Block|multi-coin bricks]]: 1
+* [[Starman|bricks with a Starman]]: 1
+* [[Brick Block|bricks with a power-up]]: 1
+* [[Vine|bricks with a vine]]: 1
+* [[Poison Mushroom|bricks with a Poison Mushroom]]: 3
+* other vertical pipes: 1
+* [[Lift|lifts]]: 4
+* [[Springboard|springboards]]: 2
+* other areas reached from it (bonus rooms and the like): 1
+* the [[Flagpole]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 8-3 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

@@ -1,0 +1,29 @@
+'''World 7-3''' is the third level of world 7 in ''[[Super Mario Bros. Deluxe]]'', an outdoor level of bridges.
+
+The [[Time limit]] starts at 300. The level is 16 screens long.
+
+== Enemies ==
+* [[Koopa Troopa|3 red Koopa Troopas]]
+* [[Koopa Paratroopa|2 green Koopa Paratroopas flying back and forth]]
+* [[Cheep Cheep|leaping Cheep Cheeps]]
+* [[Koopa Troopa|1 green Koopa Troopa]]
+* [[Koopa Paratroopa|1 hopping green Koopa Paratroopa]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Coin|coins]]: 35
+* the [[Flagpole]] at the end
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 5
+* a hidden [[Yoshi Egg]]
+* score goal: 28,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 7-3/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

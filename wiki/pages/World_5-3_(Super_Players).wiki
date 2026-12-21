@@ -1,0 +1,24 @@
+'''World 5-3 (Super Players)''' is the third level of world 5 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an outdoor level of tree platforms.
+
+The [[Time limit]] starts at 300. The level is 7 screens long.
+
+== Enemies ==
+* [[Piranha Plant|5 Piranha Plants]]
+* [[Blooper|1 Blooper]]
+* [[Koopa Paratroopa|1 green Koopa Paratroopa flying back and forth]]
+* [[Koopa Paratroopa|1 red Koopa Paratroopa flying up and down]]
+
+== Features ==
+* [[Question Block|hidden power-up blocks]]: 1
+* [[Pipe|pipes]] that can be entered: 1
+* other vertical pipes: 4
+* [[Lift|lifts]]: 1
+* other areas reached from it (bonus rooms and the like): 1
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 5-3 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

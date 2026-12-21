@@ -1,0 +1,47 @@
+'''World 2-1''' is the first level of world 2 in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 400. The level is 15 screens long.
+
+== Enemies ==
+* [[Piranha Plant|8 Piranha Plants]]
+* [[Koopa Troopa|6 green Koopa Troopas]]
+* [[Goomba|5 groups of Goombas]]
+* [[Goomba|4 Goombas]]
+* [[Koopa Paratroopa|3 hopping green Koopa Paratroopas]]
+
+In the [[Second quest]] the enemies are:
+* [[Buzzy Beetle|16 Buzzy Beetles]]
+* [[Piranha Plant|8 Piranha Plants]]
+* [[Koopa Troopa|6 green Koopa Troopas]]
+* [[Koopa Paratroopa|3 hopping green Koopa Paratroopas]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Question Block|? blocks with a coin]]: 17
+* [[Brick Block|hidden coin blocks]]: 2
+* [[1-up Mushroom|hidden 1-up blocks]]: 1
+* [[Brick Block|multi-coin bricks]]: 1
+* [[Starman|bricks with a Starman]]: 1
+* [[Brick Block|bricks with a power-up]]: 3
+* [[Vine|bricks with a vine]]: 1
+* [[Pipe|pipes]] that can be entered: 1
+* other vertical pipes: 7
+* [[Springboard|springboards]]: 1
+* other areas reached from it (bonus rooms and the like): 2
+* the [[Flagpole]] at the end
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 4
+* [[Red coin|red coins in ? blocks]]: 1
+* [[Red coin|red coins in bricks]]: 1
+* a hidden [[Yoshi Egg]]
+* score goal: 40,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 2-1/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

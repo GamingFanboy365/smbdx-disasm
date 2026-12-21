@@ -1,0 +1,34 @@
+'''World 1-1 (Super Players)''' is the first level of world 1 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 400. The level is 14 screens long.
+
+== Enemies ==
+* [[Piranha Plant|8 Piranha Plants]]
+* [[Koopa Troopa|4 red Koopa Troopas]]
+* [[Koopa Troopa|3 groups of Koopa Troopas]]
+* [[Koopa Paratroopa|3 hopping green Koopa Paratroopas]]
+* [[Goomba|2 Goombas]]
+* [[Koopa Troopa|2 green Koopa Troopas]]
+* [[Goomba|2 groups of Goombas]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Question Block|? blocks with a coin]]: 13
+* [[1-up Mushroom|hidden 1-up blocks]]: 1
+* [[Brick Block|multi-coin bricks]]: 1
+* [[Starman|bricks with a Starman]]: 1
+* [[Brick Block|bricks with a power-up]]: 1
+* [[Poison Mushroom|? blocks with a Poison Mushroom]]: 2
+* [[Coin|coins]]: 8
+* [[Pipe|pipes]] that can be entered: 1
+* other vertical pipes: 7
+* other areas reached from it (bonus rooms and the like): 1
+* the [[Flagpole]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 1-1 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

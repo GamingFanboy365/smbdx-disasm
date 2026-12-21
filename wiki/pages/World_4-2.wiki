@@ -1,0 +1,45 @@
+'''World 4-2''' is the second level of world 4 in ''[[Super Mario Bros. Deluxe]]'', an underground level.
+
+The [[Time limit]] starts at 400. The level is 15 screens long.
+
+== Enemies ==
+* [[Piranha Plant|10 Piranha Plants]]
+* [[Buzzy Beetle|4 Buzzy Beetles]]
+* [[Koopa Troopa|2 green Koopa Troopas]]
+* [[Koopa Troopa|2 groups of Koopa Troopas]]
+* [[Goomba|1 group of Goombas]]
+
+In the [[Second quest]] the enemies are:
+* [[Piranha Plant|10 Piranha Plants]]
+* [[Buzzy Beetle|7 Buzzy Beetles]]
+* [[Koopa Troopa|6 green Koopa Troopas]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Question Block|? blocks with a coin]]: 6
+* [[Brick Block|hidden coin blocks]]: 4
+* [[Brick Block|multi-coin bricks]]: 2
+* [[Starman|bricks with a Starman]]: 1
+* [[Brick Block|bricks with a power-up]]: 3
+* [[Vine|bricks with a vine]]: 1
+* [[Coin|coins]]: 13
+* [[Pipe|pipes]] that can be entered: 2
+* other vertical pipes: 8
+* sideways pipes: 1
+* [[Lift|lifts]]: 4
+* other areas reached from it (bonus rooms and the like): 3
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 3
+* [[Red coin|red coins in bricks]]: 2
+* a hidden [[Yoshi Egg]]
+* score goal: 33,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 4-2/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

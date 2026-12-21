@@ -1,0 +1,24 @@
+'''World 8-4 (Super Players)''' is the fourth level of world 8 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', a castle.
+
+The [[Time limit]] starts at 400. The level is 6 screens long.
+
+== Enemies ==
+* [[Fire Bar|3 Fire Bars]]
+* [[Piranha Plant|3 Piranha Plants]]
+* [[Cheep Cheep|leaping Cheep Cheeps]]
+* [[Podoboo|1 Podoboo]]
+* [[Koopa Paratroopa|1 red Koopa Paratroopa flying up and down]]
+
+== Features ==
+* [[Poison Mushroom|hidden Poison Mushroom blocks]]: 1
+* [[Pipe|pipes]] that can be entered: 1
+* other vertical pipes: 3
+* other areas reached from it (bonus rooms and the like): 1
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 8-4 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

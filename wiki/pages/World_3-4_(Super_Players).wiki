@@ -1,0 +1,23 @@
+'''World 3-4 (Super Players)''' is the fourth level of world 3 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', a castle.
+
+The [[Time limit]] starts at 300. The level is 13 screens long.
+
+== Enemies ==
+* [[Fire Bar|3 Fire Bars]]
+* [[Piranha Plant|3 Piranha Plants]]
+* [[Podoboo|2 Podoboos]]
+* [[Bowser|1 Bowser]]
+
+== Features ==
+* [[Brick Block|hidden coin blocks]]: 4
+* [[Question Block|hidden power-up blocks]]: 1
+* other vertical pipes: 3
+* the [[Bridge and axe|axe]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 3-4 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

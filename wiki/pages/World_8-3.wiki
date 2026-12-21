@@ -1,0 +1,32 @@
+'''World 8-3''' is the third level of world 8 in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 300. The level is 16 screens long.
+
+== Enemies ==
+* [[Hammer Bro|8 Hammer Bros]]
+* [[Bullet Bill|Bullet Bills from Bill Blasters]]
+* [[Piranha Plant|3 Piranha Plants]]
+* [[Koopa Paratroopa|2 hopping green Koopa Paratroopas]]
+* [[Koopa Troopa|1 green Koopa Troopa]]
+
+== Features ==
+* [[Brick Block|multi-coin bricks]]: 1
+* [[Brick Block|bricks with a power-up]]: 2
+* other vertical pipes: 3
+* Bill Blasters: 3
+* the [[Flagpole]] at the end
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 4
+* [[Red coin|red coins in bricks]]: 1
+* a hidden [[Yoshi Egg]]
+* score goal: 28,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 8-3/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

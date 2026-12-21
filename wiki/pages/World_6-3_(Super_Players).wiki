@@ -1,0 +1,23 @@
+'''World 6-3 (Super Players)''' is the third level of world 6 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an outdoor level of bridges.
+
+The [[Time limit]] starts at 300. The level is 17 screens long.
+
+== Enemies ==
+* [[Koopa Paratroopa|4 green Koopa Paratroopas flying back and forth]]
+* [[Koopa Troopa|4 red Koopa Troopas]]
+* [[Koopa Paratroopa|3 red Koopa Paratroopas flying up and down]]
+* [[Cheep Cheep|leaping Cheep Cheeps]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Brick Block|bricks with a power-up]]: 1
+* [[Coin|coins]]: 19
+* the [[Flagpole]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 6-3 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

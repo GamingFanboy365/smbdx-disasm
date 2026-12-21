@@ -1,0 +1,34 @@
+'''World 2-4''' is the fourth level of world 2 in ''[[Super Mario Bros. Deluxe]]'', a castle.
+
+The [[Time limit]] starts at 300. The level is 11 screens long.
+
+== Enemies ==
+* [[Fire Bar|6 Fire Bars]]
+* [[Podoboo|2 Podoboos]]
+* [[Bowser|1 Bowser]]
+
+In the [[Second quest]] the enemies are:
+* [[Fire Bar|9 Fire Bars]]
+* [[Podoboo|6 Podoboos]]
+* [[Bowser|1 Bowser]]
+* [[Fire Bar|1 long Fire Bar]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Coin|coins]]: 6
+* [[Lift|lifts]]: 3
+* the [[Bridge and axe|axe]] at the end
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 5
+* a hidden [[Yoshi Egg]]
+* score goal: 14,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 2-4/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

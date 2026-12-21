@@ -1,0 +1,38 @@
+'''World 7-1''' is the first level of world 7 in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 400. The level is 13 screens long.
+
+== Enemies ==
+* [[Bullet Bill|Bullet Bills from Bill Blasters]]
+* [[Piranha Plant|5 Piranha Plants]]
+* [[Hammer Bro|4 Hammer Bros]]
+* [[Koopa Paratroopa|4 hopping green Koopa Paratroopas]]
+* [[Buzzy Beetle|1 Buzzy Beetle]]
+* [[Koopa Troopa|1 green Koopa Troopa]]
+
+== Features ==
+* [[Question Block|? blocks with a coin]]: 4
+* [[1-up Mushroom|hidden 1-up blocks]]: 1
+* [[Brick Block|multi-coin bricks]]: 1
+* [[Brick Block|bricks with a power-up]]: 2
+* [[Pipe|pipes]] that can be entered: 1
+* other vertical pipes: 4
+* [[Springboard|springboards]]: 1
+* Bill Blasters: 10
+* other areas reached from it (bonus rooms and the like): 1
+* the [[Flagpole]] at the end
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in ? blocks]]: 1
+* [[Red coin|red coins in bricks]]: 3
+* a hidden [[Yoshi Egg]]
+* score goal: 32,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 7-1/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

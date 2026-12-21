@@ -1,0 +1,37 @@
+'''World 7-1 (Super Players)''' is the first level of world 7 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 400. The level is 22 screens long.
+
+== Enemies ==
+* [[Piranha Plant|9 Piranha Plants]]
+* [[Bullet Bill|Bullet Bills from Bill Blasters]]
+* [[Hammer Bro|3 Hammer Bros]]
+* [[Koopa Troopa|3 red Koopa Troopas]]
+* [[Piranha Plant|3 upside-down Piranha Plants]]
+* [[Buzzy Beetle|2 Buzzy Beetles]]
+* [[Koopa Troopa|2 green Koopa Troopas]]
+* [[Koopa Troopa|2 groups of Koopa Troopas]]
+* [[Koopa Paratroopa|2 hopping green Koopa Paratroopas]]
+* [[Cheep Cheep|leaping Cheep Cheeps]]
+* [[Koopa Paratroopa|2 red Koopa Paratroopas flying up and down]]
+* [[Goomba|1 group of Goombas]]
+
+== Features ==
+* [[Question Block|? blocks with a coin]]: 11
+* [[Brick Block|hidden coin blocks]]: 1
+* [[1-up Mushroom|hidden 1-up blocks]]: 1
+* [[Starman|bricks with a Starman]]: 1
+* [[Brick Block|bricks with a power-up]]: 2
+* [[Pipe|pipes]] that can be entered: 2
+* other vertical pipes: 7
+* Bill Blasters: 2
+* other areas reached from it (bonus rooms and the like): 2
+* the [[Flagpole]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 7-1 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

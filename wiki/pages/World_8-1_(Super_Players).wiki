@@ -1,0 +1,38 @@
+'''World 8-1 (Super Players)''' is the first level of world 8 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 300. The level is 16 screens long.
+
+== Enemies ==
+* [[Piranha Plant|7 Piranha Plants]]
+* [[Piranha Plant|5 upside-down Piranha Plants]]
+* [[Bullet Bill|Bullet Bills from Bill Blasters]]
+* [[Buzzy Beetle|4 Buzzy Beetles]]
+* [[Hammer Bro|3 Hammer Bros]]
+* [[Koopa Paratroopa|2 hopping green Koopa Paratroopas]]
+* [[Koopa Troopa|2 red Koopa Troopas]]
+* [[Goomba|1 group of Goombas]]
+* [[Koopa Troopa|1 group of Koopa Troopas]]
+* [[Koopa Paratroopa|1 pair of red Koopa Paratroopas]]
+* [[Koopa Paratroopa|1 trio of red Koopa Paratroopas]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Question Block|? blocks with a coin]]: 14
+* [[1-up Mushroom|hidden 1-up blocks]]: 1
+* [[Brick Block|multi-coin bricks]]: 1
+* [[Brick Block|bricks with a power-up]]: 2
+* [[Poison Mushroom|? blocks with a Poison Mushroom]]: 1
+* [[Poison Mushroom|hidden Poison Mushroom blocks]]: 1
+* [[Pipe|pipes]] that can be entered: 1
+* other vertical pipes: 6
+* Bill Blasters: 1
+* other areas reached from it (bonus rooms and the like): 1
+* the [[Flagpole]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 8-1 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

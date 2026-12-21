@@ -1,0 +1,27 @@
+'''World 6-3''' is the third level of world 6 in ''[[Super Mario Bros. Deluxe]]'', an outdoor level of tree platforms.
+
+The [[Time limit]] starts at 300. The level is 12 screens long.
+
+== Enemies ==
+* [[Bullet Bill|Bullet Bills from off screen]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Coin|coins]]: 24
+* [[Lift|lifts]]: 16
+* [[Springboard|springboards]]: 2
+* the [[Flagpole]] at the end
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 5
+* a hidden [[Yoshi Egg]]
+* score goal: 21,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 6-3/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

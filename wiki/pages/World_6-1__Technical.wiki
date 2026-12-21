@@ -1,0 +1,10 @@
+Technical details for [[World 6-1]].
+
+* Area index <code>$14</code> in the original area table <code>AreaPointers</code> (<code>10:6d02</code>); its data is at <code>10:5848</code>.
+* Header: 14 screens, fill metatile <code>$4e</code>, start row 13, type 0 (outdoor).
+* Time limit 400 from <code>LevelTimeLimits</code> (<code>04:4967</code>), read by <code>SetLevelTime</code>.
+* Objects: column×6, row×99, special 0×1, special 1×16, special 2×11, special 3×7.
+* Enemy entries by type: <code>$09</code>×1, <code>$19</code>×1, <code>$2e</code>×2, <code>$3a</code>×1, <code>$3b</code>×1.
+* Challenge score goal 32,000 (stored as 3200 at <code>ChallengeScoreTargets</code> + 60; scores are kept in tens).
+
+[[Category:Super Mario Bros. Deluxe technical]]

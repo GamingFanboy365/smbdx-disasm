@@ -1,0 +1,26 @@
+'''World 7-4''' is the fourth level of world 7 in ''[[Super Mario Bros. Deluxe]]'', a castle.
+
+The [[Time limit]] starts at 400. The level is 15 screens long.
+
+== Enemies ==
+* [[Podoboo|2 Podoboos]]
+* [[Bowser|1 Bowser]]
+* [[Fire Bar|1 Fire Bar]]
+
+== Features ==
+* [[Lift|lifts]]: 2
+* the [[Bridge and axe|axe]] at the end
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 5
+* a hidden [[Yoshi Egg]]
+* score goal: 16,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 7-4/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

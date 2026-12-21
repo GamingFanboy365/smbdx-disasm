@@ -21,7 +21,7 @@ include layout.mk
 SOURCES := main.asm $(wildcard src/*.asm include/*.inc)
 GFX_PNG := $(GFX:.2bpp=.png)
 
-.PHONY: all compare extract clean tidy disasm graphics
+.PHONY: all compare extract clean tidy disasm graphics wiki
 
 all: $(ROM) compare
 
@@ -103,6 +103,10 @@ versions:
 		else echo "baserom-$$k.gbc not present, skipping $$k"; fi; \
 	done
 	$(PYTHON) tools/versions.py progress --readme README.md
+
+# Regenerate the per-level wiki pages (wiki/pages/World_*.wiki) from the ROM.
+wiki: $(BASEROM)
+	$(PYTHON) tools/wiki_levels.py $(BASEROM)
 
 # Draft tools/versions/KEY.asm again from baserom.gbc and baserom-KEY.gbc
 # with tools/mkpatch.py (Japan's patches are made this way; see

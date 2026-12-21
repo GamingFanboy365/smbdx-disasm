@@ -1,0 +1,38 @@
+'''World 3-1 (Super Players)''' is the first level of world 3 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 400. The level is 17 screens long.
+
+== Enemies ==
+* [[Piranha Plant|9 Piranha Plants]]
+* [[Koopa Paratroopa|5 red Koopa Paratroopas flying up and down]]
+* [[Koopa Troopa|5 red Koopa Troopas]]
+* [[Bullet Bill|Bullet Bills from Bill Blasters]]
+* [[Hammer Bro|2 Hammer Bros]]
+* [[Koopa Paratroopa|1 green Koopa Paratroopa flying back and forth]]
+* [[Koopa Troopa|1 green Koopa Troopa]]
+* [[Koopa Troopa|1 group of Koopa Troopas]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 2
+* [[Question Block|? blocks with a coin]]: 11
+* [[Brick Block|hidden coin blocks]]: 2
+* [[1-up Mushroom|hidden 1-up blocks]]: 1
+* [[Question Block|hidden power-up blocks]]: 1
+* [[Starman|bricks with a Starman]]: 1
+* [[Vine|bricks with a vine]]: 1
+* [[Poison Mushroom|? blocks with a Poison Mushroom]]: 1
+* [[Coin|coins]]: 3
+* [[Pipe|pipes]] that can be entered: 3
+* other vertical pipes: 6
+* [[Springboard|springboards]]: 1
+* Bill Blasters: 2
+* other areas reached from it (bonus rooms and the like): 3
+* the [[Flagpole]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 3-1 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

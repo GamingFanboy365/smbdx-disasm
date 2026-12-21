@@ -1,0 +1,43 @@
+'''World 6-2''' is the second level of world 6 in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 400. The level is 16 screens long.
+
+== Enemies ==
+* [[Piranha Plant|28 Piranha Plants]]
+* [[Buzzy Beetle|4 Buzzy Beetles]]
+* [[Goomba|2 Goombas]]
+* [[Koopa Paratroopa|2 hopping green Koopa Paratroopas]]
+* [[Koopa Troopa|1 green Koopa Troopa]]
+* [[Goomba|1 group of Goombas]]
+
+In the [[Second quest]] the enemies are:
+* [[Piranha Plant|28 Piranha Plants]]
+* [[Buzzy Beetle|8 Buzzy Beetles]]
+* [[Koopa Paratroopa|2 hopping green Koopa Paratroopas]]
+* [[Koopa Troopa|1 green Koopa Troopa]]
+
+== Features ==
+* [[Brick Block|hidden coin blocks]]: 2
+* [[Brick Block|multi-coin bricks]]: 1
+* [[Starman|bricks with a Starman]]: 1
+* [[Brick Block|bricks with a power-up]]: 1
+* [[Vine|bricks with a vine]]: 1
+* [[Pipe|pipes]] that can be entered: 3
+* other vertical pipes: 25
+* other areas reached from it (bonus rooms and the like): 4
+* the [[Flagpole]] at the end
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 1
+* [[Red coin|red coins in bricks]]: 2
+* a hidden [[Yoshi Egg]]
+* score goal: 30,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 6-2/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

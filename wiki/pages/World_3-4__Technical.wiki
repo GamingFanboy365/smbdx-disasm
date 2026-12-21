@@ -1,0 +1,10 @@
+Technical details for [[World 3-4]].
+
+* Area index <code>$0b</code> in the original area table <code>AreaPointers</code> (<code>10:6d02</code>); its data is at <code>10:4f19</code>.
+* Header: 11 screens, fill metatile <code>$36</code>, start row 9, type 4 (castle).
+* Time limit 300 from <code>LevelTimeLimits</code> (<code>04:4955</code>), read by <code>SetLevelTime</code>.
+* Objects: column×23, row×51.
+* Enemy entries by type: <code>$0f</code>×3, <code>$10</code>×6, <code>$1a</code>×1, <code>$1c</code>×1, <code>$1f</code>×6, <code>$32</code>×1, <code>$3a</code>×2, <code>$5d</code>×1.
+* Challenge score goal 13,000 (stored as 1300 at <code>ChallengeScoreTargets</code> + 33; scores are kept in tens).
+
+[[Category:Super Mario Bros. Deluxe technical]]

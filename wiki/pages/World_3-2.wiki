@@ -1,0 +1,38 @@
+'''World 3-2''' is the second level of world 3 in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 300. The level is 15 screens long.
+
+== Enemies ==
+* [[Koopa Troopa|6 green Koopa Troopas]]
+* [[Goomba|5 groups of Goombas]]
+* [[Koopa Troopa|5 groups of Koopa Troopas]]
+* [[Piranha Plant|1 Piranha Plant]]
+* [[Koopa Paratroopa|1 hopping green Koopa Paratroopa]]
+
+In the [[Second quest]] the enemies are:
+* [[Koopa Troopa|19 green Koopa Troopas]]
+* [[Buzzy Beetle|15 Buzzy Beetles]]
+* [[Piranha Plant|1 Piranha Plant]]
+* [[Koopa Paratroopa|1 hopping green Koopa Paratroopa]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Brick Block|multi-coin bricks]]: 1
+* [[Starman|bricks with a Starman]]: 1
+* [[Coin|coins]]: 7
+* other vertical pipes: 1
+* the [[Flagpole]] at the end
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 5
+* a hidden [[Yoshi Egg]]
+* score goal: 85,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 3-2/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

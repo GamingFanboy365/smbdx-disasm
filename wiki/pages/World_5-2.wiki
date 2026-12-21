@@ -1,0 +1,52 @@
+'''World 5-2''' is the second level of world 5 in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 400. The level is 15 screens long.
+
+== Enemies ==
+* [[Koopa Paratroopa|5 hopping green Koopa Paratroopas]]
+* [[Goomba|4 Goombas]]
+* [[Hammer Bro|4 Hammer Bros]]
+* [[Buzzy Beetle|3 Buzzy Beetles]]
+* [[Piranha Plant|3 Piranha Plants]]
+* [[Bullet Bill|Bullet Bills from Bill Blasters]]
+* [[Koopa Troopa|1 green Koopa Troopa]]
+* [[Koopa Troopa|1 red Koopa Troopa]]
+
+In the [[Second quest]] the enemies are:
+* [[Buzzy Beetle|7 Buzzy Beetles]]
+* [[Koopa Paratroopa|5 hopping green Koopa Paratroopas]]
+* [[Hammer Bro|4 Hammer Bros]]
+* [[Piranha Plant|3 Piranha Plants]]
+* [[Bullet Bill|Bullet Bills from Bill Blasters]]
+* [[Koopa Troopa|1 green Koopa Troopa]]
+* [[Koopa Troopa|1 red Koopa Troopa]]
+
+== Features ==
+* [[Question Block|? blocks with a coin]]: 5
+* [[Brick Block|hidden coin blocks]]: 1
+* [[Brick Block|multi-coin bricks]]: 1
+* [[Starman|bricks with a Starman]]: 1
+* [[Brick Block|bricks with a power-up]]: 3
+* [[Vine|bricks with a vine]]: 1
+* [[Coin|coins]]: 12
+* [[Pipe|pipes]] that can be entered: 1
+* other vertical pipes: 2
+* [[Springboard|springboards]]: 1
+* Bill Blasters: 2
+* other areas reached from it (bonus rooms and the like): 2
+* the [[Flagpole]] at the end
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 1
+* [[Red coin|red coins in bricks]]: 3
+* a hidden [[Yoshi Egg]]
+* score goal: 36,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 5-2/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

@@ -1,0 +1,21 @@
+'''World 1-4 (Super Players)''' is the fourth level of world 1 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', a castle.
+
+The [[Time limit]] starts at 300. The level is 11 screens long.
+
+== Enemies ==
+* [[Fire Bar|9 Fire Bars]]
+* [[Bowser|1 Bowser]]
+* [[Koopa Troopa|1 green Koopa Troopa]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Lift|lifts]]: 1
+* the [[Bridge and axe|axe]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 1-4 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

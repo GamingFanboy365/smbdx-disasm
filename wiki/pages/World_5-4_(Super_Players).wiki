@@ -1,0 +1,23 @@
+'''World 5-4 (Super Players)''' is the fourth level of world 5 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', a castle.
+
+The [[Time limit]] starts at 300. The level is 15 screens long.
+
+== Enemies ==
+* [[Fire Bar|12 Fire Bars]]
+* [[Podoboo|8 Podoboos]]
+* [[Bowser|1 Bowser]]
+* [[Fire Bar|1 long Fire Bar]]
+
+== Features ==
+* [[Brick Block|bricks with a power-up]]: 1
+* [[Coin|coins]]: 6
+* [[Lift|lifts]]: 4
+* the [[Bridge and axe|axe]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 5-4 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

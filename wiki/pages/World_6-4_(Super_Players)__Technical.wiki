@@ -1,0 +1,9 @@
+Technical details for [[World 6-4 (Super Players)]].
+
+* Area index <code>$17</code> in the For Super Players area table <code>LostAreaPointers</code> (<code>0d:7bb7</code>); its data is at <code>0d:62bc</code>.
+* Header: 15 screens, fill metatile <code>$36</code>, start row 7, type 4 (castle).
+* Time limit 300 from <code>LostLevelTimeLimits</code> (<code>04:49ad</code>), read by <code>SetLevelTime</code>.
+* Objects: column×32, row×55, special 0×4.
+* Enemy entries by type: <code>$0f</code>×2, <code>$10</code>×2, <code>$11</code>×2, <code>$17</code>×1, <code>$19</code>×4, <code>$1a</code>×1, <code>$1c</code>×1, <code>$1f</code>×3, <code>$32</code>×1, <code>$37</code>×2, <code>$3a</code>×4, <code>$47</code>×3, <code>$53</code>×1, <code>$5d</code>×2.
+
+[[Category:Super Mario Bros. Deluxe technical]]

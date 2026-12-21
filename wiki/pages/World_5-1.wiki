@@ -1,0 +1,42 @@
+'''World 5-1''' is the first level of world 5 in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 300. The level is 15 screens long.
+
+== Enemies ==
+* [[Goomba|7 groups of Goombas]]
+* [[Piranha Plant|4 Piranha Plants]]
+* [[Koopa Paratroopa|4 hopping green Koopa Paratroopas]]
+* [[Bullet Bill|Bullet Bills from Bill Blasters]]
+* [[Koopa Troopa|2 green Koopa Troopas]]
+* [[Koopa Troopa|2 groups of Koopa Troopas]]
+
+In the [[Second quest]] the enemies are:
+* [[Buzzy Beetle|21 Buzzy Beetles]]
+* [[Koopa Troopa|6 green Koopa Troopas]]
+* [[Piranha Plant|4 Piranha Plants]]
+* [[Koopa Paratroopa|4 hopping green Koopa Paratroopas]]
+* [[Bullet Bill|Bullet Bills from Bill Blasters]]
+
+== Features ==
+* [[1-up Mushroom|hidden 1-up blocks]]: 1
+* [[Starman|bricks with a Starman]]: 1
+* [[Pipe|pipes]] that can be entered: 1
+* other vertical pipes: 3
+* Bill Blasters: 3
+* other areas reached from it (bonus rooms and the like): 1
+* the [[Flagpole]] at the end
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 3
+* [[Red coin|red coins in bricks]]: 1
+* a hidden [[Yoshi Egg]]
+* score goal: 80,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 5-1/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

@@ -1,0 +1,10 @@
+Technical details for [[World 2-3]].
+
+* Area index <code>$06</code> in the original area table <code>AreaPointers</code> (<code>10:6d02</code>); its data is at <code>10:47bb</code>.
+* Header: 16 screens, fill metatile <code>$4e</code>, start row 13, type 5 (bridges).
+* Time limit 300 from <code>LevelTimeLimits</code> (<code>04:494b</code>), read by <code>SetLevelTime</code>.
+* Objects: column×17, row×103, special 1×32, special 6×3.
+* Enemy entries by type: <code>$09</code>×1, <code>$22</code>×2, <code>$3a</code>×1, <code>$3b</code>×1.
+* Challenge score goal 23,000 (stored as 2300 at <code>ChallengeScoreTargets</code> + 18; scores are kept in tens).
+
+[[Category:Super Mario Bros. Deluxe technical]]

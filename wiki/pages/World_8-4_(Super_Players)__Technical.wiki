@@ -1,0 +1,10 @@
+Technical details for [[World 8-4 (Super Players)]].
+
+* Area index <code>$1f</code> in the For Super Players area table <code>LostAreaPointers</code> (<code>0d:7bb7</code>); its data is at <code>0d:6f8f</code>.
+* Header: 6 screens, fill metatile <code>$36</code>, start row 7, type 4 (castle).
+* Time limit 400 from <code>LostLevelTimeLimits</code> (<code>04:49bd</code>), read by <code>SetLevelTime</code>.
+* Objects: row×32, special 0×3, special 7×1.
+* Enemy entries by type: <code>$0f</code>×3, <code>$19</code>×3, <code>$1f</code>×1, <code>$22</code>×2, <code>$26</code>×1, <code>$37</code>×1.
+* Warps: from screen 2 to area <code>$51</code>.
+
+[[Category:Super Mario Bros. Deluxe technical]]

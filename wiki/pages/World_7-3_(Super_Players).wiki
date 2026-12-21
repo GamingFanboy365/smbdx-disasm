@@ -1,0 +1,25 @@
+'''World 7-3 (Super Players)''' is the third level of world 7 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an outdoor level of tree platforms.
+
+The [[Time limit]] starts at 300. The level is 22 screens long.
+
+== Enemies ==
+* [[Piranha Plant|4 Piranha Plants]]
+* [[Fire Bar|3 Fire Bars]]
+* [[Koopa Paratroopa|1 green Koopa Paratroopa flying back and forth]]
+* [[Koopa Paratroopa|1 red Koopa Paratroopa flying up and down]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Coin|coins]]: 10
+* other vertical pipes: 4
+* [[Lift|lifts]]: 3
+* [[Springboard|springboards]]: 7
+* the [[Flagpole]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 7-3 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

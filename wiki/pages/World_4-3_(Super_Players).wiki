@@ -1,0 +1,23 @@
+'''World 4-3 (Super Players)''' is the third level of world 4 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 300. The level is 14 screens long.
+
+== Enemies ==
+* [[Koopa Paratroopa|4 red Koopa Paratroopas flying up and down]]
+* [[Bullet Bill|Bullet Bills from off screen]]
+* [[Koopa Troopa|1 red Koopa Troopa]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Coin|coins]]: 19
+* [[Lift|lifts]]: 10
+* [[Springboard|springboards]]: 2
+* the [[Flagpole]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 4-3 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

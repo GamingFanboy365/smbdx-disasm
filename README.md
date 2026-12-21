@@ -71,6 +71,7 @@ hand edits to `src/` are lost unless they are carried back into the tools.
 | `docs/palettes.md` | Every colour palette table, and how palettes reach the screen |
 | `docs/data.md` | The menu, Album, Toy Box, Mystery Room and printer screens, pictures and tables (`tools/datamap.txt`) |
 | `docs/versions.md` | The other releases (Rev 1, Rev 2, Japan) and how they build from the same source |
+| `wiki/` | MediaWiki articles on the game's enemies, items, modes and levels, written from the disassembly (see [wiki/README.md](wiki/README.md); `make wiki` regenerates the level pages) |
 | `tools/versions/` | Each other version's changes as patches (Japan's drafted by `tools/mkpatch.py`); `tools/operands.txt` lists addresses written as labels so they move with the code |
 
 ### Engine notes

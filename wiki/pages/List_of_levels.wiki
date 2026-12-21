@@ -1,0 +1,141 @@
+The levels of ''[[Super Mario Bros. Deluxe]]'': the 32 of the original game, played in Original 1985, [[Challenge mode]] and the [[Second quest]], and the 32 of [[For Super Players]]. See [[Levels]] for how levels are built.
+
+== Original 1985 ==
+{| class="wikitable"
+! Level !! Kind !! Time !! Screens
+|-
+| [[World 1-1|1-1]] || outdoor || 400 || 14
+|-
+| [[World 1-2|1-2]] || underground || 400 || 13
+|-
+| [[World 1-3|1-3]] || tree platforms || 300 || 11
+|-
+| [[World 1-4|1-4]] || castle || 300 || 11
+|-
+| [[World 2-1|2-1]] || outdoor || 400 || 15
+|-
+| [[World 2-2|2-2]] || underwater || 400 || 13
+|-
+| [[World 2-3|2-3]] || bridges || 300 || 16
+|-
+| [[World 2-4|2-4]] || castle || 300 || 11
+|-
+| [[World 3-1|3-1]] || outdoor || 400 || 15
+|-
+| [[World 3-2|3-2]] || outdoor || 300 || 15
+|-
+| [[World 3-3|3-3]] || tree platforms || 300 || 12
+|-
+| [[World 3-4|3-4]] || castle || 300 || 11
+|-
+| [[World 4-1|4-1]] || outdoor || 400 || 17
+|-
+| [[World 4-2|4-2]] || underground || 400 || 15
+|-
+| [[World 4-3|4-3]] || tree platforms || 300 || 11
+|-
+| [[World 4-4|4-4]] || castle || 400 || 13
+|-
+| [[World 5-1|5-1]] || outdoor || 300 || 15
+|-
+| [[World 5-2|5-2]] || outdoor || 400 || 15
+|-
+| [[World 5-3|5-3]] || tree platforms || 300 || 11
+|-
+| [[World 5-4|5-4]] || castle || 300 || 11
+|-
+| [[World 6-1|6-1]] || outdoor || 400 || 14
+|-
+| [[World 6-2|6-2]] || outdoor || 400 || 16
+|-
+| [[World 6-3|6-3]] || tree platforms || 300 || 12
+|-
+| [[World 6-4|6-4]] || castle || 300 || 11
+|-
+| [[World 7-1|7-1]] || outdoor || 400 || 13
+|-
+| [[World 7-2|7-2]] || underwater || 400 || 13
+|-
+| [[World 7-3|7-3]] || bridges || 300 || 16
+|-
+| [[World 7-4|7-4]] || castle || 400 || 15
+|-
+| [[World 8-1|8-1]] || outdoor || 300 || 26
+|-
+| [[World 8-2|8-2]] || outdoor || 400 || 16
+|-
+| [[World 8-3|8-3]] || outdoor || 300 || 16
+|-
+| [[World 8-4|8-4]] || castle || 400 || 8
+|}
+
+== For Super Players ==
+{| class="wikitable"
+! Level !! Kind !! Time !! Screens
+|-
+| [[World 1-1 (Super Players)|1-1]] || outdoor || 400 || 14
+|-
+| [[World 1-2 (Super Players)|1-2]] || underground || 400 || 15
+|-
+| [[World 1-3 (Super Players)|1-3]] || tree platforms || 300 || 13
+|-
+| [[World 1-4 (Super Players)|1-4]] || castle || 300 || 11
+|-
+| [[World 2-1 (Super Players)|2-1]] || outdoor || 400 || 17
+|-
+| [[World 2-2 (Super Players)|2-2]] || outdoor || 400 || 19
+|-
+| [[World 2-3 (Super Players)|2-3]] || outdoor || 300 || 14
+|-
+| [[World 2-4 (Super Players)|2-4]] || castle || 300 || 11
+|-
+| [[World 3-1 (Super Players)|3-1]] || outdoor || 400 || 17
+|-
+| [[World 3-2 (Super Players)|3-2]] || underwater || 300 || 13
+|-
+| [[World 3-3 (Super Players)|3-3]] || outdoor || 300 || 14
+|-
+| [[World 3-4 (Super Players)|3-4]] || castle || 300 || 13
+|-
+| [[World 4-1 (Super Players)|4-1]] || outdoor || 400 || 15
+|-
+| [[World 4-2 (Super Players)|4-2]] || outdoor || 400 || 15
+|-
+| [[World 4-3 (Super Players)|4-3]] || outdoor || 300 || 14
+|-
+| [[World 4-4 (Super Players)|4-4]] || castle || 400 || 15
+|-
+| [[World 5-1 (Super Players)|5-1]] || outdoor || 300 || 25
+|-
+| [[World 5-2 (Super Players)|5-2]] || underground || 400 || 14
+|-
+| [[World 5-3 (Super Players)|5-3]] || tree platforms || 300 || 7
+|-
+| [[World 5-4 (Super Players)|5-4]] || castle || 300 || 15
+|-
+| [[World 6-1 (Super Players)|6-1]] || outdoor || 400 || 18
+|-
+| [[World 6-2 (Super Players)|6-2]] || underwater || 400 || 13
+|-
+| [[World 6-3 (Super Players)|6-3]] || bridges || 300 || 17
+|-
+| [[World 6-4 (Super Players)|6-4]] || castle || 300 || 15
+|-
+| [[World 7-1 (Super Players)|7-1]] || outdoor || 400 || 22
+|-
+| [[World 7-2 (Super Players)|7-2]] || outdoor || 400 || 7
+|-
+| [[World 7-3 (Super Players)|7-3]] || tree platforms || 300 || 22
+|-
+| [[World 7-4 (Super Players)|7-4]] || castle || 400 || 17
+|-
+| [[World 8-1 (Super Players)|8-1]] || outdoor || 300 || 16
+|-
+| [[World 8-2 (Super Players)|8-2]] || outdoor || 400 || 12
+|-
+| [[World 8-3 (Super Players)|8-3]] || outdoor || 300 || 16
+|-
+| [[World 8-4 (Super Players)|8-4]] || castle || 400 || 6
+|}
+
+[[Category:Super Mario Bros. Deluxe levels]]

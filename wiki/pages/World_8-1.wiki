@@ -1,0 +1,44 @@
+'''World 8-1''' is the first level of world 8 in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 300. The level is 26 screens long.
+
+== Enemies ==
+* [[Piranha Plant|12 Piranha Plants]]
+* [[Goomba|8 groups of Goombas]]
+* [[Koopa Troopa|5 green Koopa Troopas]]
+* [[Buzzy Beetle|4 Buzzy Beetles]]
+* [[Koopa Troopa|4 groups of Koopa Troopas]]
+* [[Koopa Paratroopa|3 hopping green Koopa Paratroopas]]
+* [[Goomba|1 Goomba]]
+
+In the [[Second quest]] the enemies are:
+* [[Buzzy Beetle|28 Buzzy Beetles]]
+* [[Koopa Troopa|15 green Koopa Troopas]]
+* [[Piranha Plant|12 Piranha Plants]]
+* [[Koopa Paratroopa|3 hopping green Koopa Paratroopas]]
+
+== Features ==
+* [[Brick Block|hidden coin blocks]]: 1
+* [[1-up Mushroom|hidden 1-up blocks]]: 1
+* [[Brick Block|multi-coin bricks]]: 1
+* [[Starman|bricks with a Starman]]: 1
+* [[Coin|coins]]: 15
+* [[Pipe|pipes]] that can be entered: 1
+* other vertical pipes: 11
+* other areas reached from it (bonus rooms and the like): 1
+* the [[Flagpole]] at the end
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 2
+* [[Red coin|red coins in bricks]]: 2
+* a hidden [[Yoshi Egg]]
+* score goal: 40,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 8-1/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

@@ -1,0 +1,26 @@
+'''World 6-4 (Super Players)''' is the fourth level of world 6 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', a castle.
+
+The [[Time limit]] starts at 300. The level is 15 screens long.
+
+== Enemies ==
+* [[Fire Bar|4 Fire Bars]]
+* [[Piranha Plant|4 Piranha Plants]]
+* [[Podoboo|3 Podoboos]]
+* [[Piranha Plant|3 upside-down Piranha Plants]]
+* [[Fire Bar|2 long Fire Bars]]
+* [[Bowser|1 Bowser]]
+* [[Hammer Bro|1 Hammer Bro]]
+
+== Features ==
+* [[Brick Block|multi-coin bricks]]: 1
+* other vertical pipes: 4
+* [[Lift|lifts]]: 3
+* the [[Bridge and axe|axe]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 6-4 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

@@ -1,0 +1,35 @@
+'''World 5-2 (Super Players)''' is the second level of world 5 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an underground level.
+
+The [[Time limit]] starts at 400. The level is 14 screens long.
+
+== Enemies ==
+* [[Piranha Plant|7 Piranha Plants]]
+* [[Koopa Troopa|5 red Koopa Troopas]]
+* [[Piranha Plant|4 upside-down Piranha Plants]]
+* [[Buzzy Beetle|2 Buzzy Beetles]]
+* [[Goomba|1 group of Goombas]]
+
+== Features ==
+* [[Question Block|? blocks with a coin]]: 5
+* [[Question Block|hidden power-up blocks]]: 1
+* [[Brick Block|multi-coin bricks]]: 2
+* [[Starman|bricks with a Starman]]: 1
+* [[Brick Block|bricks with a power-up]]: 2
+* [[1-up Mushroom|bricks with a 1-up]]: 1
+* [[Vine|bricks with a vine]]: 1
+* [[Poison Mushroom|? blocks with a Poison Mushroom]]: 1
+* [[Poison Mushroom|bricks with a Poison Mushroom]]: 2
+* [[Coin|coins]]: 15
+* [[Pipe|pipes]] that can be entered: 1
+* other vertical pipes: 6
+* sideways pipes: 1
+* [[Lift|lifts]]: 3
+* other areas reached from it (bonus rooms and the like): 2
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 5-2 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

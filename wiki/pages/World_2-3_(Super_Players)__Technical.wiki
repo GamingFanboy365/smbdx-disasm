@@ -1,0 +1,9 @@
+Technical details for [[World 2-3 (Super Players)]].
+
+* Area index <code>$06</code> in the For Super Players area table <code>LostAreaPointers</code> (<code>0d:7bb7</code>); its data is at <code>0d:48ba</code>.
+* Header: 14 screens, fill metatile <code>$03</code>, start row 13, type 0 (outdoor).
+* Time limit 300 from <code>LostLevelTimeLimits</code> (<code>04:498b</code>), read by <code>SetLevelTime</code>.
+* Objects: column×18, row×72, special 1×27, special 6×6.
+* Enemy entries by type: <code>$02</code>×2, <code>$09</code>×1, <code>$22</code>×2, <code>$26</code>×1, <code>$29</code>×1, <code>$2b</code>×2, <code>$2c</code>×1, <code>$3b</code>×1, <code>$4b</code>×1.
+
+[[Category:Super Mario Bros. Deluxe technical]]

@@ -1,0 +1,22 @@
+'''World 3-2 (Super Players)''' is the second level of world 3 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an underwater level.
+
+The [[Time limit]] starts at 300. The level is 13 screens long.
+
+== Enemies ==
+* [[Blooper|11 Bloopers]]
+* [[Koopa Troopa|2 red Koopa Troopas]]
+* [[Cheep Cheep|swimming Cheep Cheeps]]
+* [[Koopa Troopa|1 green Koopa Troopa]]
+* [[Koopa Paratroopa|1 red Koopa Paratroopa flying up and down]]
+
+== Features ==
+* [[Coin|coins]]: 36
+* other areas reached from it (bonus rooms and the like): 1
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 3-2 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

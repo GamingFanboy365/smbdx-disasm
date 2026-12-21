@@ -1,0 +1,11 @@
+Technical details for [[World 2-2]].
+
+* Area index <code>$05</code> in the original area table <code>AreaPointers</code> (<code>10:6d02</code>); its data is at <code>10:46a8</code>.
+* Header: 13 screens, fill metatile <code>$2f</code>, start row 6, type 2 (underwater).
+* Time limit 400 from <code>LevelTimeLimits</code> (<code>04:4949</code>), read by <code>SetLevelTime</code>.
+* Objects: column×26, row×59.
+* Enemy entries by type: <code>$2c</code>×5, <code>$33</code>×3, <code>$38</code>×2.
+* Warps: from screen 11 to area <code>$35</code>.
+* Challenge score goal 25,000 (stored as 2500 at <code>ChallengeScoreTargets</code> + 15; scores are kept in tens).
+
+[[Category:Super Mario Bros. Deluxe technical]]

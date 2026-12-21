@@ -1,0 +1,32 @@
+'''World 4-4 (Super Players)''' is the fourth level of world 4 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', a castle.
+
+The [[Time limit]] starts at 400. The level is 15 screens long.
+
+== Enemies ==
+* [[Fire Bar|7 Fire Bars]]
+* [[Koopa Troopa|3 green Koopa Troopas]]
+* [[Piranha Plant|2 Piranha Plants]]
+* [[Goomba|2 groups of Goombas]]
+* [[Fire Bar|2 long Fire Bars]]
+* [[Bowser|1 Bowser]]
+* [[Hammer Bro|1 Hammer Bro]]
+* [[Podoboo|1 Podoboo]]
+* [[Koopa Troopa|1 group of Koopa Troopas]]
+* [[Koopa Troopa|1 red Koopa Troopa]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Question Block|? blocks with a coin]]: 6
+* [[Brick Block|hidden coin blocks]]: 2
+* [[Question Block|hidden power-up blocks]]: 1
+* other vertical pipes: 2
+* [[Lift|lifts]]: 3
+* the [[Bridge and axe|axe]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 4-4 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

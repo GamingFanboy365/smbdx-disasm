@@ -1,0 +1,25 @@
+'''World 2-4 (Super Players)''' is the fourth level of world 2 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', a castle.
+
+The [[Time limit]] starts at 300. The level is 11 screens long.
+
+== Enemies ==
+* [[Fire Bar|7 Fire Bars]]
+* [[Podoboo|4 Podoboos]]
+* [[Koopa Troopa|2 groups of Koopa Troopas]]
+* [[Bowser|1 Bowser]]
+* [[Koopa Troopa|1 green Koopa Troopa]]
+* [[Goomba|1 group of Goombas]]
+
+== Features ==
+* [[Question Block|hidden power-up blocks]]: 1
+* [[Brick Block|multi-coin bricks]]: 1
+* [[Lift|lifts]]: 1
+* the [[Bridge and axe|axe]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 2-4 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

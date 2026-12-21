@@ -1,0 +1,37 @@
+'''World 6-1''' is the first level of world 6 in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 400. The level is 14 screens long.
+
+== Enemies ==
+* [[Lakitu|2 Lakitus]]
+* [[Piranha Plant|1 Piranha Plant]]
+
+In the [[Second quest]] the enemies are:
+* [[Lakitu|2 Lakitus]]
+* [[Piranha Plant|1 Piranha Plant]]
+
+== Features ==
+* [[Question Block|? blocks with a power-up]]: 1
+* [[Question Block|? blocks with a coin]]: 3
+* [[Brick Block|hidden coin blocks]]: 2
+* [[1-up Mushroom|hidden 1-up blocks]]: 1
+* [[Brick Block|multi-coin bricks]]: 2
+* [[Brick Block|bricks with a power-up]]: 1
+* [[Coin|coins]]: 8
+* other vertical pipes: 1
+* the [[Flagpole]] at the end
+
+== In Challenge mode ==
+In [[Challenge mode]] the level has these additions:
+* [[Red coin|red coins in the open]]: 3
+* [[Red coin|red coins in bricks]]: 2
+* a hidden [[Yoshi Egg]]
+* score goal: 32,000
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 6-1/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

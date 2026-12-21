@@ -1,0 +1,28 @@
+'''World 3-3 (Super Players)''' is the third level of world 3 in [[For Super Players]] in ''[[Super Mario Bros. Deluxe]]'', an outdoor level.
+
+The [[Time limit]] starts at 300. The level is 14 screens long.
+
+== Enemies ==
+* [[Piranha Plant|6 Piranha Plants]]
+* [[Koopa Troopa|3 red Koopa Troopas]]
+* [[Koopa Troopa|2 green Koopa Troopas]]
+* [[Koopa Troopa|2 groups of Koopa Troopas]]
+* [[Koopa Paratroopa|2 red Koopa Paratroopas flying up and down]]
+* [[Koopa Paratroopa|1 green Koopa Paratroopa flying back and forth]]
+
+== Features ==
+* [[Brick Block|hidden coin blocks]]: 2
+* [[Question Block|hidden power-up blocks]]: 1
+* [[Coin|coins]]: 15
+* other vertical pipes: 6
+* [[Lift|lifts]]: 7
+* [[Springboard|springboards]]: 1
+* the [[Flagpole]] at the end
+
+Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
+
+== See also ==
+* [[World 3-3 (Super Players)/Technical]]
+* [[List of levels]]
+
+[[Category:Super Mario Bros. Deluxe levels]]

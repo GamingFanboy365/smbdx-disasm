@@ -1,0 +1,11 @@
+Technical details for [[World 8-4]].
+
+* Area index <code>$1f</code> in the original area table <code>AreaPointers</code> (<code>10:6d02</code>); its data is at <code>10:6640</code>.
+* Header: 8 screens, fill metatile <code>$36</code>, start row 9, type 4 (castle).
+* Time limit 400 from <code>LevelTimeLimits</code> (<code>04:497d</code>), read by <code>SetLevelTime</code>.
+* Objects: row×17, special 0×2, special 7×2.
+* Enemy entries by type: <code>$19</code>×4, <code>$37</code>×1, <code>$3a</code>×1, <code>$4c</code>×1, <code>$5d</code>×1.
+* Warps: from screen 3 to area <code>$1f</code>; from screen 5 to area <code>$36</code>.
+* Challenge score goal 18,000 (stored as 1800 at <code>ChallengeScoreTargets</code> + 93; scores are kept in tens).
+
+[[Category:Super Mario Bros. Deluxe technical]]
