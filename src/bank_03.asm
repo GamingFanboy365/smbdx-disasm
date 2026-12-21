@@ -295,7 +295,76 @@ RunPlayerFrame:
 Jump_03_4230:
 	ldh a, [hCameraX]
 IF DEF(_JP) || DEF(_JP1)
-	INCBIN "data/{VDATA}/bank_03_4232.bin"
+	ld [wSavedCameraX], a
+	ldh a, [hCameraXHi]
+	ld [wSavedCameraXHi], a
+	ldh a, [hCameraY]
+	ld [wSavedCameraY], a
+	ldh a, [hCameraYHi]
+	ld [wSavedCameraYHi], a
+	ldh a, [hPlayerX]
+	ld [wPlayerX], a
+	ldh a, [hPlayerXHi]
+	ld [wPlayerXHi], a
+	ldh a, [hPlayerY]
+	ld [wPlayerY], a
+	ldh a, [hPlayerYHi]
+	ld [wPlayerYHi], a
+	xor a
+	ld [wPlayerDX], a
+	ld [wPlayerDY], a
+	call TickRunHoldTimer
+	call UpdateMultiCoinBlockTimers
+	call $42b1
+	call $427d
+	call CheckPlayerFellOut
+	ld a, [wGameMode]
+	cp $07
+	ret nz
+	ld a, [wRaceStarted]
+	and a
+	ret z
+	call UpdateVsFlipTimer
+	ret
+	ld a, [wPlayerState]
+	rst $00
+	dw Jump_03_4365
+	dw Jump_03_4572
+	dw Jump_03_47fa
+	dw Jump_03_483d
+	dw Jump_03_489a
+	dw Jump_03_4ad6
+	dw Jump_03_4d75
+	dw Jump_03_4de8
+	dw Jump_03_74cb
+	dw Jump_03_4e31
+	dw $4f0f
+	dw Jump_03_7524
+	dw Jump_03_43c0
+	dw Jump_03_447f
+	dw Jump_03_449c
+	dw Jump_03_4737
+	dw Jump_03_47d4
+	dw Jump_03_4a24
+	dw Jump_03_47e6
+	dw Jump_03_4572
+	dw Jump_03_4737
+	dw $4eb2
+	dw Jump_03_46e5
+	dw $43bc
+	ld a, [wStarTimer]
+	ld hl, wStarTimerHi
+	or [hl]
+	ret z
+	ld a, [wStarTimer]
+	ld l, a
+	ld a, [wStarTimerHi]
+	ld h, a
+	dec hl
+	ld a, h
+	ld [wStarTimerHi], a
+	ld a, l
+	ld [wStarTimer], a
 ELSE
 	ld [wSavedCameraX], a
 	ldh a, [hCameraXHi]
@@ -505,8 +574,9 @@ ENDC
 IF DEF(_JP) || DEF(_JP1)
 	db $f6, $51, $08
 VJp_03_43bb:
-	db $c9, $af, $ea, $5f, $c2, $ea, $c9, $c1, $cd, $53, $57, $cd, $de, $62, $cd, $27
-	db $66, $cd, $0f, $5b
+	ret
+	db $af, $ea, $5f, $c2, $ea, $c9, $c1, $cd, $53, $57, $cd, $de, $62, $cd, $27, $66
+	db $cd, $0f, $5b
 ELSE
 	dwb SpawnAirBubble
 ENDC

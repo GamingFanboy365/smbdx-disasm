@@ -1423,9 +1423,10 @@ Jump_06_4940:
 	ld a, $06
 	rst $10
 IF DEF(_JP) || DEF(_JP1)
-	db $96, $4e, $02, $18, $03
+	db $96, $4e, $02
+	jr Jump_06_4963
 Jump_06_495d:
-	db $cd, $79, $4a
+	call $4a79
 ELSE
 	dwb FarInitKoopaTroopa
 	jr Jump_06_4963

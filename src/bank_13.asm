@@ -646,7 +646,11 @@ VsTallyPointers:
 IF DEF(_JP) || DEF(_JP1)
 	db $92, $c3, $91, $c3, $93, $c3, $93, $c3
 VsAddResultTally:
-	db $fa, $6c, $c3, $cb, $27, $5f, $16, $00, $21, $5e, $68
+	ld a, [wVsOutcome]
+	sla a
+	ld e, a
+	ld d, $00
+	ld hl, $685e
 ELSE
 	dw wVsWinsP2
 	dw wVsWinsP1

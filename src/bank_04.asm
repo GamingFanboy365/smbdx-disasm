@@ -411,8 +411,17 @@ VsPauseCursorStrips:
 
 VsPauseMenu:
 IF DEF(_JP) || DEF(_JP1)
-	db $cd, $d4, $4a, $c9, $fa, $68, $c1, $3d, $c7, $e5, $4a, $f7, $4a, $0f, $4b, $ba
-	db $4b, $da, $4b, $fc, $4b
+	call $4ad4
+	ret
+	ld a, [wScreenStep]
+	dec a
+	rst $00
+	dw Jump_04_4ad6
+	dw Jump_04_4ae8
+	dw Jump_04_4b00
+	dw Jump_04_4bb5
+	dw Jump_04_4bd5
+	dw PauseScreen
 ELSE
 	call RunVsPauseMenuState
 	ret
@@ -624,12 +633,29 @@ ENDC
 	and a
 	jr z, Jump_04_4c0f
 IF DEF(_JP) || DEF(_JP1)
-	db $fa, $84, $c2, $fe, $01, $20, $05, $cd, $71, $50, $18, $03, $cd, $3b, $50
+	ld a, [wChallengeMode]
+	cp $01
+	jr nz, @ + 7
+	call DrawPauseChallengeItem
+	jr Jump_04_4c0f
+	call PositionPauseLivesSprites
 Jump_04_4c0f:
-	db $c9
+	ret
 VJp_04_4c32:
-	db $fa, $68, $c1, $c7, $6c, $4c, $95, $4e, $d7, $4c, $fd, $4c, $fd, $4c, $b6, $4f
-	db $9b, $50, $fa, $50, $d7, $4e, $0f, $4e, $3c, $4e, $72, $4f
+	ld a, [wScreenStep]
+	rst $00
+	dw PauseDrawWindow
+	dw $4e95
+	dw Jump_04_4cb3
+	dw Jump_04_4cd9
+	dw Jump_04_4cd9
+	dw Jump_04_4ef8
+	dw PauseSaveProgress
+	dw Jump_04_503e
+	dw Jump_04_4e91
+	dw Jump_04_4dc6
+	dw Jump_04_4df3
+	dw $4f72
 ELSE
 	ld a, [wChallengeMode]
 	cp $01
@@ -778,7 +804,25 @@ ENDC
 Jump_04_4d0c:
 	ld a, [wPausedPlayerFire]
 IF DEF(_JP) || DEF(_JP1)
-	INCBIN "data/{VDATA}/bank_04_4d34.bin"
+	ld [wPlayerFire], a
+	ld a, $04
+	rst $10
+	dwb SaveFileProgress
+	ld a, [wChallengeMode]
+	and a
+	jr nz, @ + 14
+	ld a, [wLostLevels]
+	and a
+	jr nz, @ + 8
+	ld a, $04
+	rst $10
+	dw $46c5
+	db $09
+	xor a
+	ld [wPlayerFire], a
+	ld a, $04
+	rst $10
+	dwb SaveGlobalSaveData
 ELSE
 	ld [wPlayerFire], a
 	ld a, $04
@@ -813,8 +857,19 @@ Jump_04_4d45:
 	ld a, $24
 	ldh [hSFX2Request], a
 IF DEF(_JP) || DEF(_JP1)
-	db $fa, $84, $c2, $a7, $20, $0c, $fa, $60, $c1, $a7, $20, $06, $3e, $04, $d7, $c5
-	db $46, $09, $3e, $04, $d7, $26, $58, $07
+	ld a, [wChallengeMode]
+	and a
+	jr nz, @ + 14
+	ld a, [wLostLevels]
+	and a
+	jr nz, @ + 8
+	ld a, $04
+	rst $10
+	dw $46c5
+	db $09
+	ld a, $04
+	rst $10
+	dwb SaveGlobalSaveData
 ELSE
 	ld a, $04
 	rst $10
@@ -932,8 +987,9 @@ ChallengePauseStrips:
 	db $3c, $0d, $3d, $0d, $3c, $0d, $3d, $9c, $e6, $0a, $0d, $4c, $0d, $4d, $0d, $4c
 	db $0d, $4d, $0d, $4c, $0d, $4d, $0d, $4c, $0d, $4d, $0d, $4c, $0d, $4d, $9d, $87
 IF DEF(_JP) || DEF(_JP1)
-	db $05, $0e, $6c, $0e, $5d, $0e, $6e, $0e, $6c, $0e, $7c, $00, $21, $01, $df, $11
-	db $59, $4e
+	db $05, $0e, $6c, $0e, $5d, $0e, $6e, $0e, $6c, $0e, $7c, $00
+	ld hl, wVRAMBuffer
+	ld de, $4e59
 ELSE
 	db $04, $0e, $5d, $0e, $6a, $0e, $5c, $06, $f4, $9d, $c7, $43, $06, $f4, $00
 Jump_04_4e4f:

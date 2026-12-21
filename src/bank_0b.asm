@@ -1357,7 +1357,10 @@ IF DEF(_JP) || DEF(_JP1)
 Data_0b_5a4b:
 	db $18, $70
 VsCourseSelect:
-	db $f0, $b6, $c7, $e7, $5a, $47, $5f
+	ldh a, [hGameSubState]
+	rst $00
+	dw Jump_0b_5a54
+	dw $5f47
 ELSE
 	db $3e, $00, $46, $08, $48, $00, $46, $10, $48, $00
 Data_0b_5a4b:
@@ -1597,9 +1600,13 @@ Jump_0b_5bc2:
 IF DEF(_JP) || DEF(_JP1)
 	db $c2, $42, $0b, $18, $09
 Jump_0b_5bda:
-	db $3e, $0b, $d7, $36, $42, $0b, $cd, $d1, $58, $cd, $30, $60
+	ld a, $0b
+	rst $10
+	dwb FarLoadPlayerPalette
+	call DrawBooTallies
+	call LoadBooPalette
 DrawCourseSelectSprites:
-	db $21, $a6, $c3
+	ld hl, wCourseCursorTimer
 ELSE
 	dwb FarLoadMarioLuigiPalettes
 	jr Jump_0b_5be0
@@ -1965,10 +1972,10 @@ Jump_0b_5e43:
 	ld d, $00
 	add hl, de
 IF DEF(_JP) || DEF(_JP1)
-	db $cd
-	dw DrawSpritePairAt
-	db $c9, $9c, $20, $54, $00, $f4, $9c, $40, $54, $00, $f4, $9c, $00, $14, $00, $f4
-	db $00, $f4, $00, $f4
+	call DrawSpritePairAt
+	ret
+	db $9c, $20, $54, $00, $f4, $9c, $40, $54, $00, $f4, $9c, $00, $14, $00, $f4, $00
+	db $f4, $00, $f4
 ELSE
 	call DrawSpritePairAt
 	ret
@@ -1985,9 +1992,20 @@ ENDC
 	db $06, $e3, $06, $e5, $06, $e4, $06, $e2, $06, $e7, $06, $ea
 IF DEF(_JP) || DEF(_JP1)
 	INCBIN "data/{VDATA}/bank_0b_5f22.bin"
-	db $cd
-	dw CopyBytes
-	db $af, $ea, $63, $c3, $21, $62, $c3
+	call DrawCourseSelectSprites
+	ld a, [wBooResetDialogStep]
+	rst $00
+	dw $5f56
+	dw BooDialogUnreachableTail
+	dw Jump_0b_5edc
+	dw $5ff6
+	ld hl, $5f3c
+	ld de, wVRAMBuffer
+	ld bc, $000b
+	call CopyBytes
+	xor a
+	ld [wBooResetDialogChoice], a
+	ld hl, wBooResetDialogStep
 ELSE
 	db $01, $c0, $01, $c0, $9a, $40, $13, $01, $d3, $01, $c0, $01, $c0, $01, $c0, $01
 	db $c0, $06, $ec, $06, $e9, $06, $e4, $01, $c0, $06, $e8, $06, $eb, $06, $e6, $01
@@ -2127,8 +2145,20 @@ Jump_0b_5f48:
 	ld a, $31
 	ldh [hSFX2Request], a
 IF DEF(_JP) || DEF(_JP1)
-	db $21, $62, $c3, $34, $c9, $fa, $78, $c1, $c6, $02, $fe, $90, $38, $09, $af, $e0
-	db $b6, $3e, $87, $e0, $40, $3e, $90, $ea, $78, $c1, $c9
+	ld hl, wBooResetDialogStep
+	inc [hl]
+	ret
+	ld a, [wWindowY]
+	add a, $02
+	cp $90
+	jr c, @ + 11
+	xor a
+	ldh [hGameSubState], a
+	ld a, $87
+	ldh [$ff40], a
+	ld a, $90
+	ld [wWindowY], a
+	ret
 ELSE
 	ld hl, wBooResetDialogStep
 	inc [hl]
@@ -2603,7 +2633,8 @@ AdvanceCycledPaletteColour:
 	ld [wBGPal1Color1Hi], a
 	ld a, $01
 IF DEF(_JP) || DEF(_JP1)
-	db $ea, $ac, $c3, $c9
+	ld [wCyclePalPending], a
+	ret
 SRAMDefaultTable:
 	db $86, $00, $aa, $00, $9f, $00, $a3, $00, $81, $eb, $82, $00, $7f, $00, $76, $00
 	db $7d, $00, $9d, $00, $76, $00, $45, $00, $56, $00, $6c

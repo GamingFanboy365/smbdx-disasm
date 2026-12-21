@@ -3,7 +3,9 @@
 screen tilemaps, picture tiles, small tables and pointer tables that the menus,
 Album, Toy Box, Mystery Room, printer and title screens read.
 
-usage: python3 -I tools/datamap.py ROM list [FORMAT]
+usage: python3 -I tools/datamap.py ROM [--map FILE] [--layout FILE] COMMAND ...
+
+       python3 -I tools/datamap.py ROM list [FORMAT]
        python3 -I tools/datamap.py ROM show NAME|bank:addr
        python3 -I tools/datamap.py ROM check
        python3 -I tools/datamap.py ROM stats
@@ -13,6 +15,12 @@ usage: python3 -I tools/datamap.py ROM list [FORMAT]
   check  sanity checks: regions in bounds, no overlaps, pointer tables point
          at ROM addresses, sizes fit their format
   stats  bytes per format
+
+  --map FILE     use another map: the other releases keep their own, for the
+                 data they copy from their ROM (tools/versions/KEY.datamap.txt,
+                 addresses in that release's ROM; see docs/versions.md)
+  --layout FILE  with check: also report the bytes of that release's layout
+                 file (layout-KEY.txt, its VINCBIN ranges) that no entry covers
 
 The regions are listed in tools/datamap.txt, one per line:
 
@@ -52,6 +60,8 @@ FORMATS = {
     'ramcode':  'code copied to RAM and run there (disassemble it at its RAM address)',
     'packet':   'Game Boy Printer packet template',
     'unused':   'data nothing reads (left over); the description says what it looks like',
+    'level':    'area, enemy or Challenge overlay data (docs/levels.md, tools/levels.py)',
+    'music':    'song or sound-effect data (docs/music.md, tools/music.py)',
 }
 
 
@@ -212,12 +222,42 @@ def check(rom, rs):
     return bad
 
 
+def version_ranges(layout):
+    """(start, end) file offsets of a release's own data (the bin lines of
+    its layout-KEY.txt, which hold the VINCBIN ranges)."""
+    out = []
+    for line in open(layout):
+        f = line.split()
+        if len(f) == 4 and f[0] == 'bin':
+            out.append((int(f[2], 16), int(f[3], 16)))
+    return out
+
+
+def covered(rs, ranges):
+    """(covered, total) bytes of ranges that some region covers."""
+    cov = set()
+    for r in rs:
+        cov.update(range(r['start'], r['end']))
+    total = sum(e - s for s, e in ranges)
+    return sum(1 for s, e in ranges for o in range(s, e) if o in cov), total
+
+
 def main():
-    if len(sys.argv) < 3:
+    args = sys.argv[1:]
+
+    def opt(name):
+        if name in args:
+            i = args.index(name)
+            v = args[i + 1]
+            del args[i:i + 2]
+            return v
+    path, layout = opt('--map') or MAP, opt('--layout')
+    if len(args) < 2:
         sys.exit(__doc__)
+    sys.argv = [sys.argv[0]] + args
     rom = open(sys.argv[1], 'rb').read()
     cmd = sys.argv[2]
-    rs = load()
+    rs = load(path)
     if cmd == 'list':
         want = sys.argv[3] if len(sys.argv) > 3 else None
         for r in sorted(rs, key=lambda r: r['start']):
@@ -238,6 +278,25 @@ def main():
     elif cmd == 'check':
         n = check(rom, rs)
         print('%d regions, %d problems' % (len(rs), n))
+        if layout:
+            vr = version_ranges(layout)
+            c, t = covered(rs, vr)
+            print('%d of %d bytes of %s covered' % (c, t, layout))
+            cov = set()
+            for r in rs:
+                cov.update(range(r['start'], r['end']))
+            for a, b in vr:
+                o = a
+                while o < b:
+                    if o in cov:
+                        o += 1
+                        continue
+                    j = o
+                    while j < b and j not in cov:
+                        j += 1
+                    print('  not covered: %s-%s (%d)' % (ba(o), ba(j), j - o))
+                    o = j
+            n += t - c
         sys.exit(1 if n else 0)
     elif cmd == 'stats':
         from collections import Counter

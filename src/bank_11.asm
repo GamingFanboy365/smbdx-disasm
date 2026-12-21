@@ -14,8 +14,7 @@ ENDC
 IF DEF(_JP) || DEF(_JP1)
 	INCBIN "data/{VDATA}/bank_11_4013.bin"
 LoadContinueScreen:
-	db $cd
-	dw DisableLCD
+	call DisableLCD
 ELSE
 	db $00, $cc, $9a, $e9, $03, $00, $f2, $00, $de, $00, $ec, $9b, $29, $02, $00, $e7
 	db $00, $e8, $00
@@ -659,7 +658,22 @@ Jump_11_42df:
 	rst $00
 JumpTable_11_42e3:
 IF DEF(_JP) || DEF(_JP1)
-	INCBIN "data/{VDATA}/bank_11_43a7.bin"
+	db $b1, $43, $86, $44, $1e, $46, $46, $46, $7c, $48
+	ldh a, [hJoypadPressed]
+	and $08
+	jr z, Jump_11_4304
+	ld a, $31
+	ldh [hSFX2Request], a
+	call DrawSaveFileLabel
+	call AppendFileLabelBlank
+	ld hl, wVRAMBufferPlus1
+	ld a, [hl]
+	sub $20
+	ld [hl], a
+	ld a, $a0
+	ldh [hPlayerY], a
+	ld a, $04
+	ld [wPlayerAnimFrame], a
 ELSE
 	dw Jump_11_42ed
 	dw Jump_11_4399
@@ -2403,7 +2417,12 @@ Jump_11_4ccb:
 	rst $00
 JumpTable_11_4ccf:
 IF DEF(_JP) || DEF(_JP1)
-	db $16, $4e, $7e, $50, $fa, $b5, $c1, $a7, $28, $03, $cd, $39, $52, $cd, $15, $52
+	db $16, $4e, $7e, $50
+	ld a, [$c1b5]
+	and a
+	jr z, @ + 5
+	call MainMenuPanelStrips0
+	call SetMainMenuSprites
 ELSE
 	dw Jump_11_4cd3
 	dw Jump_11_4f32
@@ -2935,7 +2954,29 @@ CopyUntilFF:
 
 MainMenuPanelStrips0:
 IF DEF(_JP) || DEF(_JP1)
-	INCBIN "data/{VDATA}/bank_11_5239.bin"
+	ldh a, [hFrameCounter]
+	bit 3, a
+	jr z, @ + 6
+	ld b, $04
+	jr @ + 4
+	ld b, $02
+	ld hl, wShadowOAM22
+	ld [hl], $69
+	inc hl
+	ld [hl], $5c
+	inc hl
+	ld [hl], $24
+	inc hl
+	ld [hl], b
+	inc hl
+	ld [hl], $69
+	inc hl
+	ld [hl], $64
+	inc hl
+	ld [hl], $26
+	inc hl
+	ld [hl], b
+	ret
 ENDC
 	INCBIN "data/bank_11_50e4.bin", $0, $3f
 
@@ -4363,7 +4404,44 @@ LoadWorldMapScreen:
 	rst $00
 JumpTable_11_5cd9:
 IF DEF(_JP) || DEF(_JP1)
-	INCBIN "data/{VDATA}/bank_11_5e8b.bin"
+	db $95, $5e, $cc, $5f, $7f, $60, $dd, $60, $8e, $61
+	ld a, [wWorldMapCastleCleared]
+	cp $01
+	jr nz, @ + 47
+	xor a
+	ld [wWorldMapMarkerArrived], a
+	ld hl, wLevel
+	dec [hl]
+	call GetWorldMapLevel
+	ld hl, $61c7
+	add hl, de
+	ld a, [hl]
+	ld [wWorldMapMarkerY], a
+	ld hl, $61e7
+	add hl, de
+	ld a, [hl]
+	ld [$c1bb], a
+	xor a
+	ld [wWorldMapMarkerFlip], a
+	ld a, [wLevel]
+	cp $1d
+	jr nz, @ + 84
+	ld a, $01
+	ld [wWorldMapMarkerFlip], a
+	jr @ + 77
+	ld a, [wChallengeMode]
+	and a
+	jr nz, @ - 41
+	ld a, [wWorldMapCastleCleared]
+	and a
+	jr nz, @ - 47
+	xor a
+	ld [wWorldMapMarkerArrived], a
+	call GetWorldMapLevel
+	sla e
+	ld c, e
+	ld b, d
+	ld hl, $62d9
 ELSE
 	dw Jump_11_5ce3
 	dw Jump_11_5e1d

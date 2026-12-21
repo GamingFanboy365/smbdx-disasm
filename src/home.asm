@@ -3015,12 +3015,10 @@ VRAMStripLists:
 IF DEF(_JP) || DEF(_JP1)
 	INCBIN "data/{VDATA}/bank_00_144c.bin"
 DrawVRAMStripsThenBankswitch:
-	db $f5
-	db $cd
-	dw DrawVRAMStrips
-	db $f1
-	db $cd
-	dw Bankswitch
+	push af
+	call DrawVRAMStrips
+	pop af
+	call Bankswitch
 ELSE
 	dwb EmptyStripList
 	dwb Data_04_4ab2

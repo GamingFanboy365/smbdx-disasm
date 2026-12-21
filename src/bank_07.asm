@@ -4637,10 +4637,17 @@ StoreCalendarMemo:
 	rl b
 	ld a, c
 IF DEF(_JP) || DEF(_JP1)
-	db $c6, $dd, $5f, $3e, $b0, $88, $57, $21, $85, $c4, $01, $6c, $00
-	db $cd
-	dw CopyBytes
-	db $21, $00, $00, $36, $ff, $df
+	add a, $dd
+	ld e, a
+	ld a, $b0
+	adc a, b
+	ld d, a
+	ld hl, wMessageText
+	ld bc, $006c
+	call CopyBytes
+	ld hl, $0000
+	ld [hl], $ff
+	rst $18
 Data_07_5f05:
 	db $2d, $af, $2d, $af, $2d, $af, $99, $af, $99, $af, $05, $b0, $05, $b0, $71
 ELSE

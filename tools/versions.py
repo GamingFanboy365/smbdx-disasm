@@ -205,16 +205,61 @@ def cmd_diff(other_path, base_path, sym_path):
 START, END = '<!-- versions:start -->', '<!-- versions:end -->'
 
 
+def version_map(key):
+    """A release's data map (tools/versions/KEY.datamap.txt, in its own ROM's
+    addresses), or its parent's moved by the ROM lines of KEY.asm, or []."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import datamap
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'versions')
+    own = os.path.join(here, key + '.datamap.txt')
+    if os.path.exists(own):
+        return datamap.load(own)
+    asm = os.path.join(here, key + '.asm')
+    if not os.path.exists(asm):
+        return []
+    parent, shifts = None, []
+    for line in open(asm):
+        f = line.split()
+        if f[:1] == ['BASED_ON']:
+            parent = f[1]
+        elif f[:1] == ['ROM']:
+            a, b = (datamap.off(*datamap.parse_ba(x)) for x in f[1:3])
+            shifts.append((a, b, int(f[3])))
+    out = []
+    for r in version_map(parent) if parent else []:
+        r = dict(r)
+        for a, b, d in shifts:
+            if a <= r['start'] < b:
+                r['start'] += d
+                r['end'] += d
+        out.append(r)
+    return out
+
+
+def decoded(key, root):
+    """(covered, total) bytes of a release's own data (layout-KEY.txt) that
+    its data map describes, or None if it copies no data from its ROM."""
+    import datamap
+    layout = os.path.join(root, 'layout-%s.txt' % key)
+    if not os.path.exists(layout):
+        return None
+    ranges = datamap.version_ranges(layout)
+    if not ranges:
+        return None
+    return datamap.covered(version_map(key), ranges)
+
+
 def cmd_progress(readme):
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
     base = open(os.path.join(root, 'baserom.gbc'), 'rb').read()
     rows = ['| Version | ROM file | Shared with USA, Europe | Version-specific bytes | '
-            'Disassembled | Builds |', '| --- | --- | --- | --- | --- | --- |']
-    rows.append('| %s | `baserom.gbc` | – | – | 100.0%% | yes (`smbdx.gbc`) |' % VERSIONS[0][1])
+            'Disassembled | Data copied from its ROM, decoded | Builds |',
+            '| --- | --- | --- | --- | --- | --- | --- |']
+    rows.append('| %s | `baserom.gbc` | – | – | 100.0%% | – | yes (`smbdx.gbc`) |' % VERSIONS[0][1])
     for key, name, sha1, fname in VERSIONS[1:]:
         p = os.path.join(root, fname)
         if not os.path.exists(p):
-            rows.append('| %s | `%s` | not measured (ROM not present) | – | – | not yet |' % (name, fname))
+            rows.append('| %s | `%s` | not measured (ROM not present) | – | – | – | not yet |' % (name, fname))
             continue
         other = open(p, 'rb').read()
         if hashlib.sha1(other).hexdigest() != sha1:
@@ -230,8 +275,10 @@ def cmd_progress(readme):
             done, builds = 'started (%d patches)' % n, 'not yet'
         else:
             done, builds = '0 of %d (0.0%%)' % own, 'not yet'
-        rows.append('| %s | `%s` | %.1f%% (%d banks differ) | %d | %s | %s |' % (
-            name, fname, 100 * shared / len(other), len(banks), own, done, builds))
+        dc = decoded(key, root)
+        dtext = 'none copied' if dc is None else '%d of %d (%.1f%%)' % (dc[0], dc[1], 100 * dc[0] / dc[1])
+        rows.append('| %s | `%s` | %.1f%% (%d banks differ) | %d | %s | %s | %s |' % (
+            name, fname, 100 * shared / len(other), len(banks), own, done, dtext, builds))
         print('%s: shared %.1f%%, %d version-specific bytes in %d banks' % (
             name, 100 * shared / len(other), own, len(banks)))
     block = '\n'.join(rows)

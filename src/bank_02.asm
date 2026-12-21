@@ -5457,7 +5457,9 @@ Data_02_63f5:
 IF DEF(_JP) || DEF(_JP1)
 	db $70, $0d, $00, $00, $00, $00, $00, $00, $70, $0e
 InitBowser:
-	db $3e, $02, $d7, $85, $53, $0b
+	ld a, $02
+	rst $10
+	dwb LoadBowserPalette
 ELSE
 	db $90, $0d, $00, $00, $00, $00, $00, $00, $90, $0e
 

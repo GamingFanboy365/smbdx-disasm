@@ -6,7 +6,36 @@ SECTION "ROM Bank $14", ROMX[$4000], BANK[$14]
 
 ToyBoxScreen:
 IF DEF(_JP) || DEF(_JP1)
-	INCBIN "data/{VDATA}/bank_14_4000.bin"
+	ldh a, [hGameSubState]
+	rst $00
+	dw ToyBoxInit
+	dw $4110
+	dw ToyBoxMenuInput
+	dw FortuneScreenInit
+	dw FortuneSelectInput
+	dw FortuneShuffle
+	dw FortuneResultInput
+	dw FortuneExtraLifeSlideIn
+	dw FortuneExtraLifeHold
+	dw CalendarInit
+	dw CalendarYearMonthInput
+	dw CalendarRedrawMonth
+	dw CalendarInit
+	dw CalendarDayInput
+	dw CalendarRedrawMonth
+	dw CalendarMemoInit
+	dw Jump_14_6850
+	dw Jump_14_691c
+	dw CalendarMemoInit
+	dw Jump_14_6a37
+	dw Jump_14_691c
+	dw CalendarMemoInit
+	dw RankingTable
+	dw RouletteInit
+	dw RouletteIdle
+	dw RouletteSpin
+	dw RouletteShowCourse
+	dw RouletteCourseInput
 ELSE
 	ldh a, [hGameSubState]
 	rst $00
@@ -3790,9 +3819,43 @@ CalendarMemoExit:
 	ldh [hGameSubState], a
 	ld a, $03
 IF DEF(_JP) || DEF(_JP1)
-	INCBIN "data/{VDATA}/bank_14_6871.bin"
+	ld [wPopupContext], a
+	ld a, $14
+	rst $10
+	dwb SaveGlobalSaveData
+	ret
+	INCBIN "data/{VDATA}/bank_14_687b.bin"
 VJp_14_68e7:
-	INCBIN "data/{VDATA}/bank_14_68e7.bin"
+	ld b, $00
+	ld hl, wCalendarStamps
+	ld a, [wCalendarEntry]
+	ld c, a
+	add hl, bc
+	xor a
+	ld [hl], a
+	sla c
+	sla c
+	ld hl, wCalendarEntries
+	add hl, bc
+	xor a
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld a, $14
+	rst $10
+	dwb SaveGlobalSaveData
+	ld de, $687b
+	ld hl, wMessageText
+	ld c, $6c
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec c
+	jr nz, @ - 4
+	ld a, $14
+	rst $10
+	dwb StoreCalendarMemo
 ELSE
 	ld [wPopupContext], a
 	ld a, $14
@@ -4182,7 +4245,26 @@ Jump_14_6abe:
 
 RankingTable:
 IF DEF(_JP) || DEF(_JP1)
-	INCBIN "data/{VDATA}/bank_14_6bb1.bin"
+	ldh a, [hJoypadPressed]
+	and $01
+	ret z
+	call CalendarMemoOpenPopup
+	ld a, $09
+	ld [wPopupContext], a
+	ret
+	ldh a, [hGameSubState]
+	rst $00
+	dw $6cd5
+	dw $6d09
+	dw RankingTableInput
+	dw RankingRecordsInit
+	dw RankingTableInput
+	dw $6d09
+	dw RankingTableSavePromptInput
+	dw $7740
+	dw $776d
+	dw $77b6
+	dw $77e2
 ELSE
 	ldh a, [hGameSubState]
 	rst $00
@@ -4221,11 +4303,11 @@ RankingTablePalettes:
 RankingTableInit:
 IF DEF(_JP) || DEF(_JP1)
 	INCBIN "data/{VDATA}/bank_14_6c7e.bin"
-	db $cd
-	dw SilenceAndDisableLCD
-	db $af, $e0, $ff, $e0, $93
-	db $cd
-	dw ClearBGMaps
+	call SilenceAndDisableLCD
+	xor a
+	ldh [$ffff], a
+	ldh [hIECopy], a
+	call ClearBGMaps
 ELSE
 	ld a, $ff
 	ld [wMusicRequest], a
@@ -5755,7 +5837,94 @@ Jump_14_74f5:
 	ldh [hPalettesDirty], a
 	ret
 IF DEF(_JP) || DEF(_JP1)
-	INCBIN "data/{VDATA}/bank_14_7740.bin"
+	ld hl, wWindowY
+	dec [hl]
+	dec [hl]
+	ld a, [hl]
+	cp $7a
+	call c, RankingTableNextSubState
+	call $774f
+	ret
+	ld a, [wWindowY]
+	add a, $17
+	ld c, a
+	ld hl, wShadowOAM
+	ld a, [wCalendarEntry]
+	sla a
+	sla a
+	sla a
+	add a, c
+	ld [hli], a
+	ld a, $49
+	ld [hli], a
+	ld a, $b4
+	ld [hli], a
+	ld a, $04
+	ld [hl], a
+	ret
+	call $774f
+	ldh a, [hJoypadPressed]
+	and $c4
+	jr z, @ + 15
+	ld a, [wCalendarEntry]
+	xor $01
+	ld [wCalendarEntry], a
+	ld a, $47
+	ldh [hSFX1Request], a
+	ret
+	ldh a, [hJoypadPressed]
+	bit 1, a
+	jr z, @ + 10
+	call RankingTableNextSubState
+	ld a, $31
+	ldh [hSFX2Request], a
+	ret
+	and $09
+	ret z
+	ld a, [wCalendarEntry]
+	and a
+	jr z, @ - 15
+	ld hl, $0000
+	ld [hl], $0a
+	ld hl, sRankingChecksum
+	inc [hl]
+	ld hl, $0000
+	ld [hl], $ff
+	ld a, $49
+	ldh [hSFX3Request], a
+	ld a, $30
+	ld [wSubMenuTimer], a
+	ld a, $0a
+	ldh [hGameSubState], a
+	ret
+	ld hl, wWindowY
+	inc [hl]
+	inc [hl]
+	ld a, [hl]
+	cp $90
+	jr c, @ + 32
+	ld a, $02
+	ldh [hGameSubState], a
+	ld a, $d0
+	ld [wHDMATileSrc], a
+	ld a, $75
+	ld [wHDMATileSrcHi], a
+	ld a, $90
+	ld [wHDMAAttrSrc], a
+	ld a, $79
+	ld [wHDMAAttrSrcHi], a
+	ld a, [wCalendarEntry]
+	and a
+	jr z, @ + 2
+	call $774f
+	ret
+	call $774f
+	ld hl, wSubMenuTimer
+	dec [hl]
+	ret nz
+	xor a
+	ldh [hGameSubState], a
+	ret
 ENDC
 	ds 358, $00
 Data_14_7660:

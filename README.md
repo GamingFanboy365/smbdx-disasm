@@ -126,13 +126,13 @@ The game had five releases (see [docs/versions.md](docs/versions.md)). Each is m
 against USA, Europe; `make versions` rebuilds this table.
 
 <!-- versions:start -->
-| Version | ROM file | Shared with USA, Europe | Version-specific bytes | Disassembled | Builds |
-| --- | --- | --- | --- | --- | --- |
-| USA, Europe | `baserom.gbc` | – | – | 100.0% | yes (`smbdx.gbc`) |
-| USA, Europe (Rev 1) | `baserom-us1.gbc` | 99.9% (5 banks differ) | 1447 | 1447 of 1447 (100.0%) | yes (`make us1`) |
-| USA, Europe (Rev 2) / Europe (Rev 2) | `baserom-us2.gbc` | 99.5% (14 banks differ) | 5005 | 5005 of 5005 (100.0%) | yes (`make us2`) |
-| Japan (NP) | `baserom-jp.gbc` | 89.8% (50 banks differ) | 107218 | 107218 of 107218 (100.0%) | yes (`make jp`) |
-| Japan (Rev 1) (NP) / Japan (En) (Rev 1) (NP) | `baserom-jp1.gbc` | 89.8% (50 banks differ) | 107309 | 107309 of 107309 (100.0%) | yes (`make jp1`) |
+| Version | ROM file | Shared with USA, Europe | Version-specific bytes | Disassembled | Data copied from its ROM, decoded | Builds |
+| --- | --- | --- | --- | --- | --- | --- |
+| USA, Europe | `baserom.gbc` | – | – | 100.0% | – | yes (`smbdx.gbc`) |
+| USA, Europe (Rev 1) | `baserom-us1.gbc` | 99.9% (5 banks differ) | 1447 | 1447 of 1447 (100.0%) | none copied | yes (`make us1`) |
+| USA, Europe (Rev 2) / Europe (Rev 2) | `baserom-us2.gbc` | 99.5% (14 banks differ) | 5005 | 5005 of 5005 (100.0%) | none copied | yes (`make us2`) |
+| Japan (NP) | `baserom-jp.gbc` | 89.8% (50 banks differ) | 107218 | 107218 of 107218 (100.0%) | 0 of 64928 (0.0%) | yes (`make jp`) |
+| Japan (Rev 1) (NP) / Japan (En) (Rev 1) (NP) | `baserom-jp1.gbc` | 89.8% (50 banks differ) | 107309 | 107309 of 107309 (100.0%) | 0 of 64928 (0.0%) | yes (`make jp1`) |
 <!-- versions:end -->
 
 ### Notes
