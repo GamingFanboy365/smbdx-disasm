@@ -267,12 +267,10 @@ ENDPATCH
 PATCH 00:1450 00:1488 ; replace -> 00:144c-00:148a (56 -> 62 bytes)
 VINCBIN 00:144c 00:1482
 DrawVRAMStripsThenBankswitch:
-	db $f5
-	db $cd
-	dw DrawVRAMStrips
-	db $f1
-	db $cd
-	dw Bankswitch
+	push af
+	call DrawVRAMStrips
+	pop af
+	call Bankswitch
 ENDPATCH
 
 PATCH 00:1a0a 00:1a20 ; replace -> 00:1a0c-00:1a29 (22 -> 29 bytes)
@@ -567,7 +565,9 @@ ENDPATCH
 PATCH 02:63fb 02:640b ; replace -> 02:62fc-02:630c (16 -> 16 bytes)
 	db $70, $0d, $00, $00, $00, $00, $00, $00, $70, $0e
 InitBowser:
-	db $3e, $02, $d7, $85, $53, $0b
+	ld a, $02
+	rst $10
+	dwb LoadBowserPalette
 ENDPATCH
 
 PATCH 02:6434 02:6436 ; replace -> 02:6335-02:6337 (2 -> 2 bytes)
@@ -995,7 +995,76 @@ Jump_02_7ffc:
 ENDPATCH
 
 PATCH 03:4232 03:42c8 ; replace -> 03:4232-03:42ca (150 -> 152 bytes)
-VINCBIN 03:4232 03:42ca
+	ld [wSavedCameraX], a
+	ldh a, [hCameraXHi]
+	ld [wSavedCameraXHi], a
+	ldh a, [hCameraY]
+	ld [wSavedCameraY], a
+	ldh a, [hCameraYHi]
+	ld [wSavedCameraYHi], a
+	ldh a, [hPlayerX]
+	ld [wPlayerX], a
+	ldh a, [hPlayerXHi]
+	ld [wPlayerXHi], a
+	ldh a, [hPlayerY]
+	ld [wPlayerY], a
+	ldh a, [hPlayerYHi]
+	ld [wPlayerYHi], a
+	xor a
+	ld [wPlayerDX], a
+	ld [wPlayerDY], a
+	call TickRunHoldTimer
+	call UpdateMultiCoinBlockTimers
+	call $42b1
+	call $427d
+	call CheckPlayerFellOut
+	ld a, [wGameMode]
+	cp $07
+	ret nz
+	ld a, [wRaceStarted]
+	and a
+	ret z
+	call UpdateVsFlipTimer
+	ret
+	ld a, [wPlayerState]
+	rst $00
+	dw Jump_03_4365
+	dw Jump_03_4572
+	dw Jump_03_47fa
+	dw Jump_03_483d
+	dw Jump_03_489a
+	dw Jump_03_4ad6
+	dw Jump_03_4d75
+	dw Jump_03_4de8
+	dw Jump_03_74cb
+	dw Jump_03_4e31
+	dw $4f0f
+	dw Jump_03_7524
+	dw Jump_03_43c0
+	dw Jump_03_447f
+	dw Jump_03_449c
+	dw Jump_03_4737
+	dw Jump_03_47d4
+	dw Jump_03_4a24
+	dw Jump_03_47e6
+	dw Jump_03_4572
+	dw Jump_03_4737
+	dw $4eb2
+	dw Jump_03_46e5
+	dw $43bc
+	ld a, [wStarTimer]
+	ld hl, wStarTimerHi
+	or [hl]
+	ret z
+	ld a, [wStarTimer]
+	ld l, a
+	ld a, [wStarTimerHi]
+	ld h, a
+	dec hl
+	ld a, h
+	ld [wStarTimerHi], a
+	ld a, l
+	ld [wStarTimer], a
 ENDPATCH
 
 PATCH 03:43af 03:43b1 ; replace -> 03:43b1-03:43b3 (2 -> 2 bytes)
@@ -1005,8 +1074,9 @@ ENDPATCH
 PATCH 03:43b6 03:43b9 ; replace -> 03:43b8-03:43cf (3 -> 23 bytes)
 	db $f6, $51, $08
 VJp_03_43bb:
-	db $c9, $af, $ea, $5f, $c2, $ea, $c9, $c1, $cd, $53, $57, $cd, $de, $62, $cd, $27
-	db $66, $cd, $0f, $5b
+	ret
+	db $af, $ea, $5f, $c2, $ea, $c9, $c1, $cd, $53, $57, $cd, $de, $62, $cd, $27, $66
+	db $cd, $0f, $5b
 ENDPATCH
 
 PATCH 03:45e8 03:4660 ; replace -> 03:45fe-03:467e (120 -> 128 bytes)
@@ -1821,8 +1891,17 @@ VJp_04_4a68:
 ENDPATCH
 
 PATCH 04:4ac3 04:4ad6 ; replace -> 04:4ad0-04:4ae5 (19 -> 21 bytes)
-	db $cd, $d4, $4a, $c9, $fa, $68, $c1, $3d, $c7, $e5, $4a, $f7, $4a, $0f, $4b, $ba
-	db $4b, $da, $4b, $fc, $4b
+	call $4ad4
+	ret
+	ld a, [wScreenStep]
+	dec a
+	rst $00
+	dw Jump_04_4ad6
+	dw Jump_04_4ae8
+	dw Jump_04_4b00
+	dw Jump_04_4bb5
+	dw Jump_04_4bd5
+	dw PauseScreen
 ENDPATCH
 
 PATCH 04:4b25 04:4b39 ; replace -> 04:4b34-04:4b3e (20 -> 10 bytes)
@@ -1853,12 +1932,29 @@ VJp_04_4c14:
 ENDPATCH
 
 PATCH 04:4c00 04:4c2a ; replace -> 04:4c22-04:4c4e (42 -> 44 bytes)
-	db $fa, $84, $c2, $fe, $01, $20, $05, $cd, $71, $50, $18, $03, $cd, $3b, $50
+	ld a, [wChallengeMode]
+	cp $01
+	jr nz, @ + 7
+	call DrawPauseChallengeItem
+	jr Jump_04_4c0f
+	call PositionPauseLivesSprites
 Jump_04_4c0f:
-	db $c9
+	ret
 VJp_04_4c32:
-	db $fa, $68, $c1, $c7, $6c, $4c, $95, $4e, $d7, $4c, $fd, $4c, $fd, $4c, $b6, $4f
-	db $9b, $50, $fa, $50, $d7, $4e, $0f, $4e, $3c, $4e, $72, $4f
+	ld a, [wScreenStep]
+	rst $00
+	dw PauseDrawWindow
+	dw $4e95
+	dw Jump_04_4cb3
+	dw Jump_04_4cd9
+	dw Jump_04_4cd9
+	dw Jump_04_4ef8
+	dw PauseSaveProgress
+	dw Jump_04_503e
+	dw Jump_04_4e91
+	dw Jump_04_4dc6
+	dw Jump_04_4df3
+	dw $4f72
 ENDPATCH
 
 PATCH 04:4ced 04:4cf2 ; replace -> 04:4d11-04:4d17 (5 -> 6 bytes)
@@ -1867,17 +1963,47 @@ PATCH 04:4ced 04:4cf2 ; replace -> 04:4d11-04:4d17 (5 -> 6 bytes)
 ENDPATCH
 
 PATCH 04:4d0f 04:4d22 ; replace -> 04:4d34-04:4d59 (19 -> 37 bytes)
-VINCBIN 04:4d34 04:4d59
+	ld [wPlayerFire], a
+	ld a, $04
+	rst $10
+	dwb SaveFileProgress
+	ld a, [wChallengeMode]
+	and a
+	jr nz, @ + 14
+	ld a, [wLostLevels]
+	and a
+	jr nz, @ + 8
+	ld a, $04
+	rst $10
+	dw $46c5
+	db $09
+	xor a
+	ld [wPlayerFire], a
+	ld a, $04
+	rst $10
+	dwb SaveGlobalSaveData
 ENDPATCH
 
 PATCH 04:4d49 04:4d4f ; replace -> 04:4d80-04:4d98 (6 -> 24 bytes)
-	db $fa, $84, $c2, $a7, $20, $0c, $fa, $60, $c1, $a7, $20, $06, $3e, $04, $d7, $c5
-	db $46, $09, $3e, $04, $d7, $26, $58, $07
+	ld a, [wChallengeMode]
+	and a
+	jr nz, @ + 14
+	ld a, [wLostLevels]
+	and a
+	jr nz, @ + 8
+	ld a, $04
+	rst $10
+	dw $46c5
+	db $09
+	ld a, $04
+	rst $10
+	dwb SaveGlobalSaveData
 ENDPATCH
 
 PATCH 04:4e40 04:4e55 ; replace -> 04:4e89-04:4e9b (21 -> 18 bytes)
-	db $05, $0e, $6c, $0e, $5d, $0e, $6e, $0e, $6c, $0e, $7c, $00, $21, $01, $df, $11
-	db $59, $4e
+	db $05, $0e, $6c, $0e, $5d, $0e, $6e, $0e, $6c, $0e, $7c, $00
+	ld hl, wVRAMBuffer
+	ld de, $4e59
 ENDPATCH
 
 PATCH 04:4e95 04:4ec1 ; replace -> 04:4edb-04:4f22 (44 -> 71 bytes)
@@ -2105,9 +2231,10 @@ PATCH 06:48ed 06:48f3 ; replace -> 06:48ed-06:48f6 (6 -> 9 bytes)
 ENDPATCH
 
 PATCH 06:4958 06:4963 ; replace -> 06:495b-06:4963 (11 -> 8 bytes)
-	db $96, $4e, $02, $18, $03
+	db $96, $4e, $02
+	jr Jump_06_4963
 Jump_06_495d:
-	db $cd, $79, $4a
+	call $4a79
 ENDPATCH
 
 PATCH 06:4a75 06:4a78 ; replace -> 06:4a75-06:4bc1 (3 -> 332 bytes)
@@ -2698,10 +2825,17 @@ Jump_07_5e5e:
 ENDPATCH
 
 PATCH 07:5eef 07:5f14 ; replace -> 07:5f61-07:5f86 (37 -> 37 bytes)
-	db $c6, $dd, $5f, $3e, $b0, $88, $57, $21, $85, $c4, $01, $6c, $00
-	db $cd
-	dw CopyBytes
-	db $21, $00, $00, $36, $ff, $df
+	add a, $dd
+	ld e, a
+	ld a, $b0
+	adc a, b
+	ld d, a
+	ld hl, wMessageText
+	ld bc, $006c
+	call CopyBytes
+	ld hl, $0000
+	ld [hl], $ff
+	rst $18
 Data_07_5f05:
 	db $2d, $af, $2d, $af, $2d, $af, $99, $af, $99, $af, $05, $b0, $05, $b0, $71
 ENDPATCH
@@ -3462,7 +3596,10 @@ PATCH 0b:5a41 0b:5a54 ; replace -> 0b:5acc-0b:5ae7 (19 -> 27 bytes)
 Data_0b_5a4b:
 	db $18, $70
 VsCourseSelect:
-	db $f0, $b6, $c7, $e7, $5a, $47, $5f
+	ldh a, [hGameSubState]
+	rst $00
+	dw Jump_0b_5a54
+	dw $5f47
 ENDPATCH
 
 PATCH 0b:5af1 0b:5b00 ; replace -> 0b:5b84-0b:5ba2 (15 -> 30 bytes)
@@ -3486,9 +3623,13 @@ ENDPATCH
 PATCH 0b:5bd5 0b:5be6 ; replace -> 0b:5c77-0b:5c8b (17 -> 20 bytes)
 	db $c2, $42, $0b, $18, $09
 Jump_0b_5bda:
-	db $3e, $0b, $d7, $36, $42, $0b, $cd, $d1, $58, $cd, $30, $60
+	ld a, $0b
+	rst $10
+	dwb FarLoadPlayerPalette
+	call DrawBooTallies
+	call LoadBooPalette
 DrawCourseSelectSprites:
-	db $21, $a6, $c3
+	ld hl, wCourseCursorTimer
 ENDPATCH
 
 PATCH 0b:5d06 0b:5d30 ; replace -> 0b:5dab-0b:5dd5 (42 -> 42 bytes)
@@ -3518,10 +3659,10 @@ VJp_0b_5dce:
 ENDPATCH
 
 PATCH 0b:5e4e 0b:5e57 ; replace -> 0b:5ef3-0b:5f0a (9 -> 23 bytes)
-	db $cd
-	dw DrawSpritePairAt
-	db $c9, $9c, $20, $54, $00, $f4, $9c, $40, $54, $00, $f4, $9c, $00, $14, $00, $f4
-	db $00, $f4, $00, $f4
+	call DrawSpritePairAt
+	ret
+	db $9c, $20, $54, $00, $f4, $9c, $40, $54, $00, $f4, $9c, $00, $14, $00, $f4, $00
+	db $f4, $00, $f4
 ENDPATCH
 
 PATCH 0b:5e61 0b:5e63 ; replace -> 0b:5f14-0b:5f16 (2 -> 2 bytes)
@@ -3529,10 +3670,21 @@ PATCH 0b:5e61 0b:5e63 ; replace -> 0b:5f14-0b:5f16 (2 -> 2 bytes)
 ENDPATCH
 
 PATCH 0b:5e6f 0b:5ec7 ; replace -> 0b:5f22-0b:5f69 (88 -> 71 bytes)
-VINCBIN 0b:5f22 0b:5f5f
-	db $cd
-	dw CopyBytes
-	db $af, $ea, $63, $c3, $21, $62, $c3
+VINCBIN 0b:5f22 0b:5f47
+	call DrawCourseSelectSprites
+	ld a, [wBooResetDialogStep]
+	rst $00
+	dw $5f56
+	dw BooDialogUnreachableTail
+	dw Jump_0b_5edc
+	dw $5ff6
+	ld hl, $5f3c
+	ld de, wVRAMBuffer
+	ld bc, $000b
+	call CopyBytes
+	xor a
+	ld [wBooResetDialogChoice], a
+	ld hl, wBooResetDialogStep
 ENDPATCH
 
 PATCH 0b:5ede 0b:5efb ; replace -> 0b:5f80-0b:5f9d (29 -> 29 bytes)
@@ -3577,8 +3729,20 @@ PATCH 0b:5f34 0b:5f41 ; replace -> 0b:5fd6-0b:5fe6 (13 -> 16 bytes)
 ENDPATCH
 
 PATCH 0b:5f4c 0b:5f7f ; replace -> 0b:5ff1-0b:600c (51 -> 27 bytes)
-	db $21, $62, $c3, $34, $c9, $fa, $78, $c1, $c6, $02, $fe, $90, $38, $09, $af, $e0
-	db $b6, $3e, $87, $e0, $40, $3e, $90, $ea, $78, $c1, $c9
+	ld hl, wBooResetDialogStep
+	inc [hl]
+	ret
+	ld a, [wWindowY]
+	add a, $02
+	cp $90
+	jr c, @ + 11
+	xor a
+	ldh [hGameSubState], a
+	ld a, $87
+	ldh [$ff40], a
+	ld a, $90
+	ld [wWindowY], a
+	ret
 ENDPATCH
 
 PATCH 0b:60b4 0b:60c0 ; replace -> 0b:6141-0b:614a (12 -> 9 bytes)
@@ -3624,7 +3788,8 @@ PATCH 0b:621b 0b:625a ; replace -> 0b:62a8-0b:62e7 (63 -> 63 bytes)
 ENDPATCH
 
 PATCH 0b:62ec 0b:6549 ; replace -> 0b:6379-0b:6398 (605 -> 31 bytes)
-	db $ea, $ac, $c3, $c9
+	ld [wCyclePalPending], a
+	ret
 SRAMDefaultTable:
 	db $86, $00, $aa, $00, $9f, $00, $a3, $00, $81, $eb, $82, $00, $7f, $00, $76, $00
 	db $7d, $00, $9d, $00, $76, $00, $45, $00, $56, $00, $6c
@@ -3895,8 +4060,7 @@ ENDPATCH
 PATCH 11:4013 11:4035 ; replace -> 11:4013-11:40a1 (34 -> 142 bytes)
 VINCBIN 11:4013 11:409e
 LoadContinueScreen:
-	db $cd
-	dw DisableLCD
+	call DisableLCD
 ENDPATCH
 
 PATCH 11:403d 11:404d ; replace -> 11:40a9-11:40bf (16 -> 22 bytes)
@@ -4181,7 +4345,22 @@ PATCH 11:4232 11:4247 ; replace -> 11:42f3-11:430b (21 -> 24 bytes)
 ENDPATCH
 
 PATCH 11:42e3 11:42fb ; replace -> 11:43a7-11:43d1 (24 -> 42 bytes)
-VINCBIN 11:43a7 11:43d1
+	db $b1, $43, $86, $44, $1e, $46, $46, $46, $7c, $48
+	ldh a, [hJoypadPressed]
+	and $08
+	jr z, Jump_11_4304
+	ld a, $31
+	ldh [hSFX2Request], a
+	call DrawSaveFileLabel
+	call AppendFileLabelBlank
+	ld hl, wVRAMBufferPlus1
+	ld a, [hl]
+	sub $20
+	ld [hl], a
+	ld a, $a0
+	ldh [hPlayerY], a
+	ld a, $04
+	ld [wPlayerAnimFrame], a
 ENDPATCH
 
 PATCH 11:4306 11:430a ; replace -> 11:43dc-11:43f2 (4 -> 22 bytes)
@@ -4591,7 +4770,12 @@ VJp_11_4cfe:
 ENDPATCH
 
 PATCH 11:4ccf 11:4cd6 ; replace -> 11:4e12-11:4e22 (7 -> 16 bytes)
-	db $16, $4e, $7e, $50, $fa, $b5, $c1, $a7, $28, $03, $cd, $39, $52, $cd, $15, $52
+	db $16, $4e, $7e, $50
+	ld a, [$c1b5]
+	and a
+	jr z, @ + 5
+	call MainMenuPanelStrips0
+	call SetMainMenuSprites
 ENDPATCH
 
 PATCH 11:4dd0 11:4dd2 ; replace -> 11:4f1c-11:4f1e (2 -> 2 bytes)
@@ -4622,7 +4806,29 @@ VJp_11_5087:
 ENDPATCH
 
 PATCH 11:50e4 11:50e4 ; insert -> 11:5239-11:525e (0 -> 37 bytes)
-VINCBIN 11:5239 11:525e
+	ldh a, [hFrameCounter]
+	bit 3, a
+	jr z, @ + 6
+	ld b, $04
+	jr @ + 4
+	ld b, $02
+	ld hl, wShadowOAM22
+	ld [hl], $69
+	inc hl
+	ld [hl], $5c
+	inc hl
+	ld [hl], $24
+	inc hl
+	ld [hl], b
+	inc hl
+	ld [hl], $69
+	inc hl
+	ld [hl], $64
+	inc hl
+	ld [hl], $26
+	inc hl
+	ld [hl], b
+	ret
 ENDPATCH
 
 PATCH 11:52d2 11:52de ; replace -> 11:544c-11:5457 (12 -> 11 bytes)
@@ -4765,7 +4971,44 @@ PATCH 11:58c0 11:58c3 ; replace -> 11:5a6f-11:5a75 (3 -> 6 bytes)
 ENDPATCH
 
 PATCH 11:5cd9 11:5d44 ; replace -> 11:5e8b-11:5ee3 (107 -> 88 bytes)
-VINCBIN 11:5e8b 11:5ee3
+	db $95, $5e, $cc, $5f, $7f, $60, $dd, $60, $8e, $61
+	ld a, [wWorldMapCastleCleared]
+	cp $01
+	jr nz, @ + 47
+	xor a
+	ld [wWorldMapMarkerArrived], a
+	ld hl, wLevel
+	dec [hl]
+	call GetWorldMapLevel
+	ld hl, $61c7
+	add hl, de
+	ld a, [hl]
+	ld [wWorldMapMarkerY], a
+	ld hl, $61e7
+	add hl, de
+	ld a, [hl]
+	ld [$c1bb], a
+	xor a
+	ld [wWorldMapMarkerFlip], a
+	ld a, [wLevel]
+	cp $1d
+	jr nz, @ + 84
+	ld a, $01
+	ld [wWorldMapMarkerFlip], a
+	jr @ + 77
+	ld a, [wChallengeMode]
+	and a
+	jr nz, @ - 41
+	ld a, [wWorldMapCastleCleared]
+	and a
+	jr nz, @ - 47
+	xor a
+	ld [wWorldMapMarkerArrived], a
+	call GetWorldMapLevel
+	sla e
+	ld c, e
+	ld b, d
+	ld hl, $62d9
 ENDPATCH
 
 PATCH 11:5d4c 11:5d78 ; replace -> 11:5eeb-11:5f27 (44 -> 60 bytes)
@@ -5208,7 +5451,11 @@ ENDPATCH
 PATCH 13:6836 13:6849 ; replace -> 13:685e-13:6871 (19 -> 19 bytes)
 	db $92, $c3, $91, $c3, $93, $c3, $93, $c3
 VsAddResultTally:
-	db $fa, $6c, $c3, $cb, $27, $5f, $16, $00, $21, $5e, $68
+	ld a, [wVsOutcome]
+	sla a
+	ld e, a
+	ld d, $00
+	ld hl, $685e
 ENDPATCH
 
 PATCH 13:6a40 13:6a42 ; replace -> 13:6a68-13:6a6a (2 -> 2 bytes)
@@ -5223,7 +5470,36 @@ PATCH 13:7fd8 13:8000 ; replace -> 13:8000-13:8000 (40 -> 0 bytes)
 ENDPATCH
 
 PATCH 14:4000 14:4037 ; replace -> 14:4000-14:403b (55 -> 59 bytes)
-VINCBIN 14:4000 14:403b
+	ldh a, [hGameSubState]
+	rst $00
+	dw ToyBoxInit
+	dw $4110
+	dw ToyBoxMenuInput
+	dw FortuneScreenInit
+	dw FortuneSelectInput
+	dw FortuneShuffle
+	dw FortuneResultInput
+	dw FortuneExtraLifeSlideIn
+	dw FortuneExtraLifeHold
+	dw CalendarInit
+	dw CalendarYearMonthInput
+	dw CalendarRedrawMonth
+	dw CalendarInit
+	dw CalendarDayInput
+	dw CalendarRedrawMonth
+	dw CalendarMemoInit
+	dw Jump_14_6850
+	dw Jump_14_691c
+	dw CalendarMemoInit
+	dw Jump_14_6a37
+	dw Jump_14_691c
+	dw CalendarMemoInit
+	dw RankingTable
+	dw RouletteInit
+	dw RouletteIdle
+	dw RouletteSpin
+	dw RouletteShowCourse
+	dw RouletteCourseInput
 ENDPATCH
 
 PATCH 14:4107 14:4113 ; replace -> 14:410b-14:4113 (12 -> 8 bytes)
@@ -5442,9 +5718,43 @@ VJp_14_67e7:
 ENDPATCH
 
 PATCH 14:6846 14:684f ; replace -> 14:6871-14:691a (9 -> 169 bytes)
-VINCBIN 14:6871 14:68e7
+	ld [wPopupContext], a
+	ld a, $14
+	rst $10
+	dwb SaveGlobalSaveData
+	ret
+VINCBIN 14:687b 14:68e7
 VJp_14_68e7:
-VINCBIN 14:68e7 14:691a
+	ld b, $00
+	ld hl, wCalendarStamps
+	ld a, [wCalendarEntry]
+	ld c, a
+	add hl, bc
+	xor a
+	ld [hl], a
+	sla c
+	sla c
+	ld hl, wCalendarEntries
+	add hl, bc
+	xor a
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld a, $14
+	rst $10
+	dwb SaveGlobalSaveData
+	ld de, $687b
+	ld hl, wMessageText
+	ld c, $6c
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec c
+	jr nz, @ - 4
+	ld a, $14
+	rst $10
+	dwb StoreCalendarMemo
 ENDPATCH
 
 PATCH 14:68d3 14:68d8 ; replace -> 14:699e-14:69ba (5 -> 28 bytes)
@@ -5495,16 +5805,35 @@ PATCH 14:69e0 14:69e0 ; insert -> 14:6acf-14:6ad2 (0 -> 3 bytes)
 ENDPATCH
 
 PATCH 14:6abf 14:6ad0 ; replace -> 14:6bb1-14:6bd8 (17 -> 39 bytes)
-VINCBIN 14:6bb1 14:6bd8
+	ldh a, [hJoypadPressed]
+	and $01
+	ret z
+	call CalendarMemoOpenPopup
+	ld a, $09
+	ld [wPopupContext], a
+	ret
+	ldh a, [hGameSubState]
+	rst $00
+	dw $6cd5
+	dw $6d09
+	dw RankingTableInput
+	dw RankingRecordsInit
+	dw RankingTableInput
+	dw $6d09
+	dw RankingTableSavePromptInput
+	dw $7740
+	dw $776d
+	dw $77b6
+	dw $77e2
 ENDPATCH
 
 PATCH 14:6b76 14:6b86 ; replace -> 14:6c7e-14:6ce0 (16 -> 98 bytes)
 VINCBIN 14:6c7e 14:6cd5
-	db $cd
-	dw SilenceAndDisableLCD
-	db $af, $e0, $ff, $e0, $93
-	db $cd
-	dw ClearBGMaps
+	call SilenceAndDisableLCD
+	xor a
+	ldh [$ffff], a
+	ldh [hIECopy], a
+	call ClearBGMaps
 ENDPATCH
 
 PATCH 14:6b8c 14:6ba4 ; replace -> 14:6ce6-14:6d0c (24 -> 38 bytes)
@@ -5758,14 +6087,129 @@ PATCH 14:74a6 14:74bf ; replace -> 14:76ec-14:7705 (25 -> 25 bytes)
 ENDPATCH
 
 PATCH 14:74fa 14:74fa ; insert -> 14:7740-14:77ee (0 -> 174 bytes)
-VINCBIN 14:7740 14:77ee
+	ld hl, wWindowY
+	dec [hl]
+	dec [hl]
+	ld a, [hl]
+	cp $7a
+	call c, RankingTableNextSubState
+	call $774f
+	ret
+	ld a, [wWindowY]
+	add a, $17
+	ld c, a
+	ld hl, wShadowOAM
+	ld a, [wCalendarEntry]
+	sla a
+	sla a
+	sla a
+	add a, c
+	ld [hli], a
+	ld a, $49
+	ld [hli], a
+	ld a, $b4
+	ld [hli], a
+	ld a, $04
+	ld [hl], a
+	ret
+	call $774f
+	ldh a, [hJoypadPressed]
+	and $c4
+	jr z, @ + 15
+	ld a, [wCalendarEntry]
+	xor $01
+	ld [wCalendarEntry], a
+	ld a, $47
+	ldh [hSFX1Request], a
+	ret
+	ldh a, [hJoypadPressed]
+	bit 1, a
+	jr z, @ + 10
+	call RankingTableNextSubState
+	ld a, $31
+	ldh [hSFX2Request], a
+	ret
+	and $09
+	ret z
+	ld a, [wCalendarEntry]
+	and a
+	jr z, @ - 15
+	ld hl, $0000
+	ld [hl], $0a
+	ld hl, sRankingChecksum
+	inc [hl]
+	ld hl, $0000
+	ld [hl], $ff
+	ld a, $49
+	ldh [hSFX3Request], a
+	ld a, $30
+	ld [wSubMenuTimer], a
+	ld a, $0a
+	ldh [hGameSubState], a
+	ret
+	ld hl, wWindowY
+	inc [hl]
+	inc [hl]
+	ld a, [hl]
+	cp $90
+	jr c, @ + 32
+	ld a, $02
+	ldh [hGameSubState], a
+	ld a, $d0
+	ld [wHDMATileSrc], a
+	ld a, $75
+	ld [wHDMATileSrcHi], a
+	ld a, $90
+	ld [wHDMAAttrSrc], a
+	ld a, $79
+	ld [wHDMAAttrSrcHi], a
+	ld a, [wCalendarEntry]
+	and a
+	jr z, @ + 2
+	call $774f
+	ret
+	call $774f
+	ld hl, wSubMenuTimer
+	dec [hl]
+	ret nz
+	xor a
+	ldh [hGameSubState], a
+	ret
 ENDPATCH
 
 PATCH 14:7d0c 14:8000 ; replace -> 14:8000-14:8000 (756 -> 0 bytes)
 ENDPATCH
 
 PATCH 15:4000 15:4037 ; replace -> 15:4000-15:4039 (55 -> 57 bytes)
-VINCBIN 15:4000 15:4039
+	call $4004
+	ret
+	ldh a, [hGameSubState]
+	rst $00
+	dw PrintPopupSlideIn
+	dw PrintPopupInput
+	dw PrintPopupSlideOut
+	dw MessageEntryInit
+	dw MessageEntryUpdate
+	dw $56fb
+	dw PrintStart
+	dw Jump_15_582f
+	dw PrintSendInitPacket
+	dw $59b4
+	dw $5a10
+	dw $5c36
+	dw $5c9b
+	dw $5df6
+	dw Jump_15_5602
+	dw $5719
+	dw $5bb5
+	dw $5be4
+	dw Jump_15_5d0d
+	dw $5b91
+	dw $5a63
+	dw $5aef
+	dw Jump_15_5a2e
+	dw $5aab
+	dw Jump_15_5a42
 ENDPATCH
 
 PATCH 15:4237 15:4249 ; replace -> 15:4239-15:42cd (18 -> 148 bytes)
@@ -5831,16 +6275,51 @@ VJp_15_4368:
 ENDPATCH
 
 PATCH 15:42fd 15:431d ; replace -> 15:4398-15:43ba (32 -> 34 bytes)
-	db $ea, $2c, $c4, $3e, $47, $e0, $f2
+	ld [wPopupChoice], a
+	ld a, $47
+	ldh [hSFX1Request], a
 Jump_15_4304:
-	db $c3, $db, $42
+	jp PrintPopupDrawLabels
 VJp_15_43a2:
-	db $fa, $46, $c4, $c7, $ba, $43, $c2, $43, $c3, $43, $c8, $43, $e9, $44, $f3, $44
-	db $ed, $43, $88, $44, $c8, $43, $07, $44
+	ld a, [wPopupContext]
+	rst $00
+	dw Jump_15_431d
+	dw Jump_15_4325
+	dw Jump_15_4326
+	dw Jump_15_432b
+	dw Jump_15_4423
+	dw Jump_15_442d
+	dw Jump_15_4350
+	dw VJp_15_4488
+	dw Jump_15_432b
+	dw $4407
 ENDPATCH
 
 PATCH 15:4350 15:436a ; replace -> 15:43ed-15:4430 (26 -> 67 bytes)
-VINCBIN 15:43ed 15:441c
+	xor a
+	ldh [hSFX1Request], a
+	ld a, $3d
+	ldh [hSFX2Request], a
+	ld a, $90
+	ld [wWindowY], a
+	ld a, $2d
+	ldh [hGameState], a
+	ld a, $0c
+	ldh [hGameSubState], a
+	ld a, $03
+	ld [wPopupContext], a
+	ret
+	xor a
+	ldh [hSFX1Request], a
+	ld a, $3d
+	ldh [hSFX2Request], a
+	ld a, $90
+	ld [wWindowY], a
+	ld a, $2d
+	ldh [hGameState], a
+	ld a, $09
+	ldh [hGameSubState], a
+	ret
 Data_15_4359:
 	db $3f, $00, $4e, $00, $65, $00, $4a, $00, $40, $00, $00, $00, $45, $00, $56, $00
 	db $6c, $00, $59, $eb
@@ -5910,10 +6389,21 @@ PATCH 15:4ea1 15:4ea4 ; replace -> 15:4f67-15:4f6a (3 -> 3 bytes)
 ENDPATCH
 
 PATCH 15:4f81 15:4f9c ; replace -> 15:5047-15:5064 (27 -> 29 bytes)
-	db $fa, $46, $c4, $c7, $5f, $50, $60, $50, $61, $50, $9a, $50, $a1, $50, $a2, $50
-	db $9d, $50, $a0, $50, $9a, $50, $9d, $50, $c9, $c9
+	ld a, [wPopupContext]
+	rst $00
+	dw $505f
+	dw $5060
+	dw Jump_15_4f99
+	dw Jump_15_4fd2
+	dw Jump_15_4fd9
+	dw Jump_15_4fda
+	dw Jump_15_4fd5
+	dw Jump_15_4fd8
+	dw Jump_15_4fd2
+	dw Jump_15_4fd5
+	db $c9, $c9
 Jump_15_4f99:
-	db $21, $86, $c4
+	ld hl, wMessageTextMarks
 ENDPATCH
 
 PATCH 15:500f 15:503e ; replace -> 15:50d7-15:512c (47 -> 85 bytes)
@@ -6017,11 +6507,46 @@ Jump_15_5425:
 	ld [wMessageEntryTextCol], a
 	ret
 VJp_15_5511:
-VINCBIN 15:5511 15:553a
+	ld a, [wMessageEntryKeyFlags]
+	and $0f
+	rst $00
+	dw $5523
+	dw $5533
+	dw Jump_15_54a4
+	dw Jump_15_54c3
+	dw Jump_15_5514
+	dw Jump_15_55c0
+	ld a, $47
+	ldh [hSFX1Request], a
+	ld a, [wMessageEntryCharset]
+	inc a
+	and $03
+	ld [wMessageEntryCharset], a
+	jp MessageEntrySetCharset
+	ld a, [wMessageEntryTextLine]
+	and a
+	ld a, [wMessageEntryTextCol]
 ENDPATCH
 
 PATCH 15:5518 15:553c ; replace -> 15:5600-15:5626 (36 -> 38 bytes)
-VINCBIN 15:5600 15:5626
+	ld a, [wPopupContext]
+	rst $00
+	dw $5618
+	dw $5619
+	dw $561a
+	dw MessageEntrySaveMemo
+	dw Jump_15_559f
+	dw Jump_15_55a0
+	dw Jump_15_55b3
+	dw Jump_15_55b3
+	dw MessageEntrySaveMemo
+	dw Jump_15_55b3
+	db $c9, $c9
+	call MessageEntryStoreText
+	ld a, $15
+	rst $10
+	dwb StoreAlbumMessage
+	ld a, [wPopupReturnState]
 ENDPATCH
 
 PATCH 15:55b3 15:55bd ; replace -> 15:569d-15:56b6 (10 -> 25 bytes)
@@ -6073,7 +6598,24 @@ VJp_15_570e:
 ENDPATCH
 
 PATCH 15:560a 15:5631 ; replace -> 15:5719-15:573f (39 -> 38 bytes)
-VINCBIN 15:5719 15:573f
+	ld a, $09
+	ld [wPrintBandCount], a
+	ld a, [wPopupContext]
+	rst $00
+	dw $5736
+	dw $574d
+	dw $5760
+	dw Jump_15_56a6
+	dw $57eb
+	dw Jump_15_56df
+	dw $57cf
+	dw $57cf
+	dw Jump_15_56a6
+	dw $57cf
+	ld a, [wPrintPagesLeft]
+	and a
+	jr nz, Jump_15_5638
+	ld a, [wPopupReturnState]
 ENDPATCH
 
 PATCH 15:5638 15:5648 ; replace -> 15:5746-15:5756 (16 -> 16 bytes)
@@ -6374,7 +6916,23 @@ PATCH 15:5bd7 15:5bec ; replace -> 15:5d01-15:5d16 (21 -> 21 bytes)
 ENDPATCH
 
 PATCH 15:5cc4 15:5ce0 ; replace -> 15:5dee-15:5e17 (28 -> 41 bytes)
-VINCBIN 15:5dee 15:5e17
+	db $8a, $5d, $a3, $5d, $bc, $5d, $d5, $5d
+	ldh a, [hJoypadPressed]
+	and a
+	jr z, @ + 20
+	ld a, $14
+	ld [wScreenTimer], a
+	ld a, $12
+	ldh [hGameSubState], a
+	ld a, $0e
+	ld [wPrintNextSubState], a
+	ld a, $63
+	ldh [hSFX1Request], a
+	ld a, [wScreenCounter]
+	and a
+	jr z, Jump_15_5ce9
+	dec a
+	ld [wScreenCounter], a
 ENDPATCH
 
 PATCH 15:5cee 15:5cf3 ; replace -> 15:5e25-15:5e2a (5 -> 5 bytes)
@@ -6445,7 +7003,9 @@ ENDPATCH
 PATCH 15:6be8 15:6bf6 ; replace -> 15:6d20-15:6d2e (14 -> 14 bytes)
 	db $90, $0a, $00, $0f, $60, $0a
 Jump_15_6bee:
-	db $3e, $01, $ea, $00, $c5, $fa, $f3, $c4
+	ld a, $01
+	ld [wPopupWindowVariant], a
+	ld a, [wMysteryRoomDesign]
 ENDPATCH
 
 PATCH 15:6bfd 15:6c15 ; replace -> 15:6d35-15:6d4d (24 -> 24 bytes)
@@ -6492,8 +7052,14 @@ ENDPATCH
 PATCH 15:6d33 15:6d4d ; replace -> 15:6e6b-15:6e8a (26 -> 31 bytes)
 	db $50, $56, $3d, $b0, $08, $c0, $07, $c0, $07, $c0, $07, $40, $04
 Jump_15_6d3b:
-	db $af, $ea, $00, $c5, $3e, $04, $ea, $f4, $c4, $3e, $15, $d7, $87, $5f, $07, $fa
-	db $f3, $c4
+	xor a
+	ld [wPopupWindowVariant], a
+	ld a, $04
+	ld [wMysteryRoomItemKind], a
+	ld a, $15
+	rst $10
+	dwb LoadMysteryRoomMessage
+	ld a, [wMysteryRoomDesign]
 ENDPATCH
 
 PATCH 15:6d54 15:6d6c ; replace -> 15:6e91-15:6ea9 (24 -> 24 bytes)
@@ -6517,8 +7083,14 @@ ENDPATCH
 PATCH 15:6da0 15:6dbd ; replace -> 15:6edd-15:6efa (29 -> 29 bytes)
 	db $c0, $5b, $36, $d0, $05, $20, $07, $a0, $05, $60, $08
 Jump_15_6dab:
-	db $af, $ea, $00, $c5, $3e, $06, $ea, $f4, $c4, $3e, $15, $d7, $87, $5f, $07, $fa
-	db $f3, $c4
+	xor a
+	ld [wPopupWindowVariant], a
+	ld a, $06
+	ld [wMysteryRoomItemKind], a
+	ld a, $15
+	rst $10
+	dwb LoadMysteryRoomMessage
+	ld a, [wMysteryRoomDesign]
 ENDPATCH
 
 PATCH 15:6dc4 15:6ddc ; replace -> 15:6f01-15:6f19 (24 -> 24 bytes)
@@ -6540,12 +7112,11 @@ PATCH 15:6dc4 15:6ddc ; replace -> 15:6f01-15:6f19 (24 -> 24 bytes)
 ENDPATCH
 
 PATCH 15:6e1a 15:6e39 ; replace -> 15:6f57-15:6f76 (31 -> 31 bytes)
-	db $c3
-	dw CopyBytesFromBank
+	jp CopyBytesFromBank
 	db $00, $40, $38, $60, $45, $38, $d0, $4b, $38, $30, $50, $38, $50, $56, $38, $60
 	db $05, $70, $06, $60, $04, $20, $06, $f0, $07
 Jump_15_6e36:
-	db $fa, $f3, $c4
+	ld a, [wMysteryRoomDesign]
 ENDPATCH
 
 PATCH 15:6e40 15:6e58 ; replace -> 15:6f7d-15:6f95 (24 -> 24 bytes)
@@ -6567,17 +7138,28 @@ PATCH 15:6e40 15:6e58 ; replace -> 15:6f7d-15:6f95 (24 -> 24 bytes)
 ENDPATCH
 
 PATCH 15:6e65 15:6e92 ; replace -> 15:6fa2-15:6fcf (45 -> 45 bytes)
-	db $c3
-	dw CopyBytesFromBank
+	jp CopyBytesFromBank
 Jump_15_6e68:
-	db $c9
+	ret
 Jump_15_6e69:
-	db $3e, $3d, $ea, $29, $c4, $21, $90, $5a, $11, $00, $88, $01, $90, $0d, $3e, $15
-	db $c3
-	dw CopyBytesFromBank
+	ld a, $3d
+	ld [wCopyBank], a
+	ld hl, $5a90
+	ld de, $8800
+	ld bc, $0d90
+	ld a, $15
+	jp CopyBytesFromBank
 MysteryRoomBuildItemTilemap:
-	db $fa, $14, $c5, $c7, $d7, $6f, $ce, $72, $27, $73, $77, $73, $c5, $73, $14, $74
-	db $8f, $74, $d1, $74
+	ld a, [wMysteryRoomItem]
+	rst $00
+	dw BuildBannerTilemap
+	dw $72ce
+	dw Jump_15_71e8
+	dw Jump_15_7238
+	dw Jump_15_7286
+	dw $7414
+	dw Jump_15_734e
+	dw Jump_15_7390
 Data_15_6e90:
 	db $80, $56
 ENDPATCH
@@ -6615,9 +7197,18 @@ PATCH 15:71d8 15:71d8 ; insert -> 15:7315-15:7317 (0 -> 2 bytes)
 ENDPATCH
 
 PATCH 15:725b 15:7286 ; replace -> 15:739a-15:73c5 (43 -> 43 bytes)
-	db $21, $59, $73, $09, $2a, $5f, $2a, $57, $7e, $ea, $29, $c4, $6b, $62, $3e, $15
-	db $c3
-	dw ExpandScreenTilemap
+	ld hl, $7359
+	add hl, bc
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a
+	ld a, [hl]
+	ld [wCopyBank], a
+	ld l, e
+	ld h, d
+	ld a, $15
+	jp ExpandScreenTilemap
 Data_15_726e:
 	db $60, $67, $3f, $30, $6a, $3f, $00, $6d, $3f, $d0, $6f, $3f, $a0, $72, $3f, $70
 	db $75, $3f, $40, $78, $3f, $10, $7b, $3f
@@ -6678,14 +7269,13 @@ PATCH 15:738d 15:7390 ; replace -> 15:74ce-15:74d1 (3 -> 3 bytes)
 ENDPATCH
 
 PATCH 15:744b 15:745e ; replace -> 15:758c-15:75a2 (19 -> 22 bytes)
-	db $c3
-	dw CopyScreenTilemap
+	jp CopyScreenTilemap
 Jump_15_744e:
-	db $c9
+	ret
 Data_15_744f:
 	db $20, $68, $3d, $f0, $6a, $3d, $c0, $6d, $3d, $90, $70, $3d, $60, $73, $3d
 Jump_15_745b:
-	db $fa, $f3, $c4
+	ld a, [wMysteryRoomDesign]
 ENDPATCH
 
 PATCH 15:7586 15:7588 ; replace -> 15:76ca-15:76cc (2 -> 2 bytes)
@@ -6699,7 +7289,9 @@ PATCH 15:7641 15:764b ; replace -> 15:7785-15:778f (10 -> 10 bytes)
 Data_15_7642:
 	db $04, $00
 Jump_15_7644:
-	db $f0, $8c, $cb, $47, $c2, $26, $76
+	ldh a, [hJoypadPressed]
+	bit 0, a
+	jp nz, Jump_15_74e2
 ENDPATCH
 
 PATCH 15:767a 15:7689 ; replace -> 15:77be-15:77cd (15 -> 15 bytes)
@@ -7482,11 +8074,32 @@ VJp_1f_5677:
 ENDPATCH
 
 PATCH 1f:567f 1f:56d2 ; replace -> 1f:568f-1f:5779 (83 -> 234 bytes)
-VINCBIN 1f:568f 1f:5779
+	ld hl, $56cc
+	jp StartNoiseSFX
+	call SoundDecrementDE
+	ret nz
+	call SoundIncrementBC
+	cp $04
+	jp z, ClearNoiseSFX
+	ld hl, $56aa
+	call SoundTablePointer
+	jp SetNoiseRegsSkipZeroUnused
+VINCBIN 1f:56aa 1f:5779
 ENDPATCH
 
 PATCH 1f:67f0 1f:67f1 ; replace -> 1f:6897-1f:69c0 (1 -> 297 bytes)
-VINCBIN 1f:6897 1f:69c0
+	db $02
+	ld hl, $68db
+	jp StartNoiseSFX
+	call SoundDecrementDE
+	ret nz
+	call SoundIncrementBC
+	cp $15
+	jp z, EndNoiseSFX
+	ld hl, $68b3
+	call SoundTablePointer
+	jp SetNoiseRegsSkipZeroUnused
+VINCBIN 1f:68b3 1f:69c0
 ENDPATCH
 
 PATCH 1f:7e31 1f:8000 ; replace -> 1f:8000-1f:8000 (463 -> 0 bytes)

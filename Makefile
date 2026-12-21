@@ -115,7 +115,8 @@ draft-%: $(BASEROM) baserom-%.gbc
 	rm -rf .draft && mkdir .draft
 	DISASM_DUMP=.draft/state.pkl $(PYTHON) tools/disasm.py $(BASEROM) .draft \
 		tools/trace/smbdx.cdl.gz --gfx tools/trace/gfx.map.gz > /dev/null
-	$(PYTHON) tools/mkpatch.py $(BASEROM) baserom-$*.gbc $* .draft/state.pkl \
+	$(PYTHON) tools/mkpatch.py $(if $(wildcard tools/trace/$*.cdl.gz),--trace tools/trace/$*.cdl.gz) \
+		$(BASEROM) baserom-$*.gbc $* .draft/state.pkl \
 		$(wildcard tools/versions/$*.extra.txt) > .draft/$*.asm
 	mv .draft/$*.asm tools/versions/$*.asm
 	rm -rf .draft

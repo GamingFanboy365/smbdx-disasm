@@ -2,7 +2,7 @@
 """Draft a version's patch file from the differences between two ROMs.
 
 usage: DISASM_DUMP=state.pkl python3 tools/disasm.py baserom.gbc OUT ...   (once)
-       mkpatch.py baserom.gbc baserom-KEY.gbc KEY state.pkl [extra.txt] > tools/versions/KEY.asm
+       mkpatch.py [--trace KEY.cdl.gz] baserom.gbc baserom-KEY.gbc KEY state.pkl [extra.txt] > tools/versions/KEY.asm
        (`make draft-KEY` does both, with tools/versions/KEY.extra.txt if there is one)
 
 The ROMs are aligned bank by bank (tools/versions.py).  Each stretch that
@@ -17,6 +17,11 @@ differs becomes a PATCH, widened to whole lines of the generated source:
     A plain call or jump to a named routine inside it is written as a label;
   * a stretch of code that differs only in addresses that are labels in the
     source is left out, since the labels follow the moved code by themselves.
+
+--trace gives a trace of the other ROM (tools/trace/KEY.cdl.gz, from
+tools/tracer): where a stretch holds code the other version changed, the
+code it ran is disassembled, with the far pointers and jump tables in it,
+instead of being kept as bytes.
 
 extra.txt lists base ROM ranges (`BB:SSSS BB:EEEE`) to patch even if they
 look like moved addresses, found by building and comparing (see
@@ -122,7 +127,90 @@ def code_lines(rom, a, b, sym=None):
     return out
 
 
+def mixed_lines(rom, a, b, executed, sym=None, raw=None):
+    """Lines for a stretch holding both code and data, or None.  executed
+    is the set of opcode offsets a trace of this ROM ran; from them the code
+    is followed through fall-throughs and branches inside the stretch.  The
+    operand of rst $10 (FarCall) and the table after rst $00 (JumpTable)
+    are written as pointers; everything else stays bytes."""
+    sym = sym or (lambda kind, x: None)
+    starts = {}
+    todo = [o for o in range(a, b) if o in executed]
+    if not todo:
+        return None
+    tables = set()
+    while todo:
+        o = todo.pop()
+        while a <= o < b and o not in starts:
+            op = rom[o]
+            if op == 0xd7:                      # rst $10: far pointer follows
+                starts[o] = 4
+                o += 4
+                continue
+            r = insn_text(rom, o, sym)
+            if r is None or o + r[1] > b:
+                return None
+            starts[o] = r[1]
+            text, ln, flow = disasm.OPS[op] if op != 0xcb else ('', 2, None)
+            if op == 0xc7:                      # rst $00: jump table follows
+                tables.add(o + 1)
+                break
+            if op in JR_OPS:
+                v = rom[o + 1]
+                todo.append(o + 2 + (v - 256 if v > 127 else v))
+            elif op in FLOW_OPS:
+                v = rom[o + 1] | rom[o + 2] << 8
+                t = v if v < BANK else o - o % BANK + v - BANK
+                if v < 0x8000 and (v < BANK) == (o < BANK):
+                    todo.append(t)
+            if flow in ('jp', 'jr', 'ret', 'reti') or op in (0xc3, 0x18, 0xc9, 0xd9, 0xe9):
+                break
+            o += ln
+    # instructions must not overlap
+    cover = {}
+    for o, n in starts.items():
+        for i in range(o, o + n):
+            if i in cover:
+                return None
+            cover[i] = o
+    out, o, run = [], a, a
+    lo = BANK if a >= BANK else 0
+
+    def flush(end):
+        if end > run:
+            out.extend(raw(run, end) if raw else db_lines(rom, run, end))
+    while o < b:
+        if o in starts:
+            flush(o)
+            if rom[o] == 0xd7:
+                out.extend(code_lines(rom, o, o + 4, sym))
+            else:
+                out.append('\t' + insn_text(rom, o, sym)[0])
+            o += starts[o]
+            run = o
+            if o in tables:
+                while o + 2 <= b and o not in cover and o + 1 not in cover:
+                    v = rom[o] | rom[o + 1] << 8
+                    if not (lo <= v < lo + BANK):
+                        break
+                    t = v if v < BANK else o - o % BANK + v - BANK
+                    out.append('\tdw ' + (sym('rom', t) or '${:04x}'.format(v)))
+                    o += 2
+                run = o
+        else:
+            o += 1
+    flush(b)
+    return out
+
+
 def main():
+    executed = set()
+    if '--trace' in sys.argv:
+        i = sys.argv.index('--trace')
+        import gzip
+        cdl = gzip.open(sys.argv[i + 1]).read()
+        executed = {o for o, x in enumerate(cdl) if x}
+        del sys.argv[i:i + 2]
     base = open(sys.argv[1], 'rb').read()
     other = open(sys.argv[2], 'rb').read()
     key = sys.argv[3]
@@ -322,6 +410,10 @@ def main():
             return []
         if code_ok:
             lines = code_lines(other, seg_t, seg_f, sym)
+            if lines is not None:
+                return lines
+        if any(o in executed for o in range(seg_t, seg_f)):
+            lines = mixed_lines(other, seg_t, seg_f, executed, sym, raw_body)
             if lines is not None:
                 return lines
         # data, or code that doesn't decode as a whole: still name the

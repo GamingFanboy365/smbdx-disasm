@@ -74,6 +74,13 @@ Rev 1's and Rev 2's patches are written by hand. Japan's are too many for that, 
   gets one (`VJp_BB_AAAA`), so that Japan (Rev 1), which moves the home bank, can move it.
 * Data becomes `db` lines, or `VINCBIN` for longer stretches. A plain `call` or `jp` to a
   named routine inside it is still written with the label.
+* A stretch that mixes code and data (a routine Japan rewrote around a jump table or a far
+  call) is split using a trace of the other ROM, `tools/trace/jp.cdl.gz`: the code it ran is
+  disassembled, following branches inside the stretch, the operand of each `rst $10` becomes a
+  far pointer and the table after each `rst $00` a list of `dw` addresses. Only real data is
+  left as bytes. `tools/tracer/make_save.py --jp` makes the unlocked save that trace started
+  from, and `TRACER_CODEBANKS` lets a first trace of a ROM run code in the banks the original
+  keeps code in.
 * A label of the source that falls inside a patch is put where the other ROM's code that uses
   it says it is.
 * It works out the other version's RAM layout from the RAM operands of the code both share.
