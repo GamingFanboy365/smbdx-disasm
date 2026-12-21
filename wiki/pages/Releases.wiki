@@ -28,6 +28,7 @@ Rev 2 has everything in Rev 1 and changes one more thing: the routine that copie
 The Japanese release (according to Nintendo's public record, sold through the Nintendo Power service, which wrote games onto rewritable cartridges in shops) differs from the first USA, Europe release in about a tenth of the ROM:
 * All the text is in Japanese, with the fonts and title graphics it needs.
 * The [[Challenge mode|Challenge]] score goals are lower in 14 of the first 16 levels (worlds 1–4); those of worlds 5–8 are the same.
+* A few levels were touched up: [[Bowser]] stands three tiles further left in every castle; [[World 6-3]] uses the castle graphics for its ground but keeps its usual music; [[World 8-1]] loses a small cloud; the flying [[Cheep Cheep]]s of [[World 8-4]]'s second part start at different places; two [[You vs. Boo]] courses have blocks moved; and in [[For Super Players]] a Goomba in 4-1 and a group of Koopas in 5-1 are moved and one underwater room uses a new ground block.
 * The game's variables sit at slightly different places in memory.
 * The sound effects were reworked: the third effect queue accepts three more effects, and some effect routines were added or rewritten. In the underground theme, rests on one channel now fade out instead of letting the last note ring.
 * It already contains all three Rev 1 changes, including the build number 2717, so it was finished no earlier than Rev 1.

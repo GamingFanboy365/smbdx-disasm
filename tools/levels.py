@@ -40,6 +40,49 @@ METATILE_COUNT = 0x9e
 TEMPLATES = 0x3e9f               # home bank, object tile templates ($3E9F-$3EDE)
 TEMPLATES_END = 0x3edf
 VS_FIRST = 0x3a                  # smb areas $3A+ are You vs Boo courses (extra header byte)
+TSHIFT = 0                       # how far this release moved the templates (see select)
+SCORE_TARGETS = (0x11, 0x6f84)   # ChallengeScoreTargets: 3 bytes per level, points / 10
+
+# Where the other releases keep the tables above, by tools/versions.py key.
+# Anything not listed is where USA, Europe keeps it.  Taken from the .sym
+# files that `make us1 us2 jp jp1` write.
+MOVED = {
+    'us1': {'score': (0x11, 0x6fdb)},
+    'us2': {'score': (0x11, 0x6fdb), 'templates': 0x3eb8},
+    'jp':  {'score': (0x11, 0x71d4), 'templates': 0x3eb2, 'areas': (0x10, 0x6cff),
+            'enemies': [(0x05, 0x521d), (0x05, 0x668d)], 'lost_enemies': (0x12, 0x6b1c),
+            'overlay': (0x12, 0x4b29), 'metatiles': 0x9f},
+}
+MOVED['jp1'] = dict(MOVED['jp'], templates=0x3ecb)
+_BASE = None
+
+
+def select(rom):
+    """Point the tables at the ones of the release `rom` is (identified by
+    its SHA-1; an unknown ROM is read as USA, Europe).  Returns the key."""
+    global GAMES, SPECIALS, TEMPLATES, TEMPLATES_END, TSHIFT, SCORE_TARGETS, METATILE_COUNT, _BASE
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import versions
+    if _BASE is None:
+        _BASE = (GAMES, SPECIALS, TEMPLATES, TEMPLATES_END, SCORE_TARGETS, METATILE_COUNT)
+    GAMES, SPECIALS, TEMPLATES, TEMPLATES_END, SCORE_TARGETS, METATILE_COUNT = _BASE
+    key = (versions.identify(rom) or ('us',))[0]
+    m = MOVED.get(key, {})
+    TSHIFT = m.get('templates', TEMPLATES) - TEMPLATES
+    TEMPLATES, TEMPLATES_END = TEMPLATES + TSHIFT, TEMPLATES_END + TSHIFT
+    SPECIALS = [(n, a + TSHIFT, w) for n, a, w in SPECIALS]
+    SCORE_TARGETS = m.get('score', SCORE_TARGETS)
+    METATILE_COUNT = m.get('metatiles', METATILE_COUNT)   # Japan adds $9e
+    g = {k: dict(v) for k, v in GAMES.items()}
+    if 'areas' in m:
+        g['smb']['areas'] = m['areas']
+    if 'enemies' in m:
+        g['smb']['enemies'] = [(b, a, n) for (b, a), (_, _, n) in zip(m['enemies'], g['smb']['enemies'])]
+        g['smb']['overlay'] = m['overlay']
+        b, a = m['lost_enemies']
+        g['lost']['enemies'] = [(b, a, g['lost']['enemies'][0][2])]
+    GAMES = g
+    return key
 
 # special objects ($80 | n): name, template address, what the parameter means
 SPECIALS = [
@@ -272,7 +315,7 @@ class Drawer:
                 hl = (hl + (0xff00 | c)) & 0xffff
                 de += 1
         if n == 4:                               # Call_3324: sideways pipe
-            de = 0x3ea7
+            de = 0x3ea7 + TSHIFT
             b = 0
             while True:
                 hl = self.down(hl, rom[de]); de += 1
@@ -284,7 +327,7 @@ class Drawer:
                     de -= 2
                 hl = self.wrap((hl + 0xfff0 + 1) & 0xffff)
         if n == 5:                               # Call_335a: pipe joint
-            de = 0x3eab
+            de = 0x3eab + TSHIFT
             b = param
             while True:
                 hl = self.down(hl, rom[de]); b = (b - 1) & 0xff
@@ -295,7 +338,7 @@ class Drawer:
             self.w[hl] = rom[de]
             return
         if n == 1:                               # Call_337a: cloud
-            de = 0x3eae
+            de = 0x3eae + TSHIFT
             hl = self.down(hl, rom[de]); de += 1
             self.w[hl] = rom[de]; de += 1
             hl = self.wrap((hl + 0xfff0 + 1) & 0xffff)
@@ -329,7 +372,7 @@ class Drawer:
             self.w[hl] = rom[de]
             return
         if n == 3:                               # Call_33e8: hill
-            de = 0x3eb7
+            de = 0x3eb7 + TSHIFT
             if (pos >> 4) >= 0x0d:
                 de += 3 * ((param + 1) & 0xff)
                 b = (3 - param) & 0xff
@@ -352,7 +395,7 @@ class Drawer:
                 hl = self.wrap((hl + 0xffd0 + 1) & 0xffff)
         if n == 6:                               # Call_345b: treetop
             depth = (0x0f - (pos >> 4)) & 0xff
-            de = 0x3ec6
+            de = 0x3ec6 + TSHIFT
             hl = self.right(hl, rom[de]); de += 1
             b = param
             while True:
@@ -382,7 +425,7 @@ class Drawer:
             self.w[hl] = rom[de]
             return
         if n == 11:                              # Call_34f8: pulley rope
-            de = 0x3ed1
+            de = 0x3ed1 + TSHIFT
             hl = self.right(hl, rom[de]); de += 1
             b = param
             while True:
@@ -394,7 +437,7 @@ class Drawer:
             return
         if n == 13:                              # Call_3545: mushroom stem
             b = (0x0f - (pos >> 4)) & 0xff
-            de = 0x3ed7
+            de = 0x3ed7 + TSHIFT
             hl = self.down(hl, rom[de]); de += 1
             while b != 0:
                 hl = self.down(hl, rom[de]); b = (b - 1) & 0xff
@@ -615,6 +658,7 @@ def main(argv):
         print(__doc__)
         return 1
     rom = open(argv[1], 'rb').read()
+    select(rom)
     flags = [a for a in argv[3:] if a.startswith('--')]
     args = [a for a in argv[3:] if not a.startswith('--')]
     challenge, vs = '--challenge' in flags, '--vs' in flags

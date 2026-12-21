@@ -18,7 +18,6 @@ import levels  # noqa: E402
 
 BANK = 0x4000
 TIME_TABLES = {'smb': (0x04, 0x493f), 'lost': (0x04, 0x497f)}   # LevelTimeLimits, Lost...
-SCORE_TARGETS = (0x11, 0x6f84)          # ChallengeScoreTargets: 3 bytes per level, points / 10
 FIRST_SUBAREA = {'smb': 0x21, 'lost': 0x34}
 
 KIND = {0: 'an outdoor level', 1: 'an underground level', 2: 'an underwater level',
@@ -194,8 +193,8 @@ def page(rom, game, i):
     if game == 'smb':
         cgrid, _ = levels.build_map(rom, game, i, challenge=True)
         ct = collections.Counter(v for row in cgrid for v in row)
-        goal = rom[levels.off(*SCORE_TARGETS) + 3 * i] | rom[levels.off(*SCORE_TARGETS) + 3 * i + 1] << 8 | \
-            rom[levels.off(*SCORE_TARGETS) + 3 * i + 2] << 16
+        goal = rom[levels.off(*levels.SCORE_TARGETS) + 3 * i] | rom[levels.off(*levels.SCORE_TARGETS) + 3 * i + 1] << 8 | \
+            rom[levels.off(*levels.SCORE_TARGETS) + 3 * i + 2] << 16
         L.append('== In Challenge mode ==')
         L.append('In [[Challenge mode]] the level has these additions:')
         for ids_, text in CHALLENGE:
@@ -254,6 +253,7 @@ def main(argv):
         print(__doc__)
         return 1
     rom = open(argv[1], 'rb').read()
+    levels.select(rom)
     out = argv[2] if len(argv) > 2 else 'wiki/pages'
     os.makedirs(out, exist_ok=True)
     rows = {'smb': [], 'lost': []}

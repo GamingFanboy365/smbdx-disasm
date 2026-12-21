@@ -54,6 +54,9 @@ and the Makefile assembles with <code>-D _US1</code> (and so on). Because every 
 
 To build a version, put its ROM in the repository root as <code>baserom-KEY.gbc</code> next to <code>baserom.gbc</code> and run <code>make KEY</code> (for example <code>make us1</code>). All four build byte-identically. <code>make versions</code> builds every version and refreshes the comparison table in the README; <code>tools/versions.py diff OTHER.gbc</code> lists what changed.
 
+== Japanese level data ==
+The Japanese releases keep the level tables at other addresses: <code>AreaPointers</code> at <code>10:6cff</code>, the enemy-list pointers at <code>05:521d</code>, <code>05:668d</code> and <code>12:6b1c</code>, and <code>ChallengeOverlayPointers</code> at <code>12:4b29</code>. The metatile table at <code>12:4000</code> has one more entry, <code>$9e</code>, used only by the For Super Players underwater room <code>$4c</code>. Area <code>$16</code> (6-3) has area type 4 (castle), and <code>PlayAreaMusic</code> special-cases it to request song <code>$62</code>. Every Bowser entry's X position is 3 lower.
+
 == See also ==
 * [[Releases]]
 * [[History]]

@@ -108,6 +108,7 @@ def main(argv):
     if len(args) < 2:
         sys.exit(__doc__)
     rom = open(args[0], 'rb').read()
+    levels.select(rom)
     out = args[1]
     jobs = []
     for i in range(palettes.INDEX_TABLES[0][2]):     # $42-$49 are unused copies

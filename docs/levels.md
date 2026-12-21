@@ -15,6 +15,10 @@ python3 tools/levels.py baserom.gbc map smb 1-1 --challenge
 
 An index can be given as `W-L` (`1-1`, `A-3`) or as a hex area number (`2f`).
 
+The tools read any of the five releases (`baserom-jp.gbc` and so on): `levels.select`
+recognises the ROM by its SHA-1 and points them at that release's tables. The levels Japan
+changed are listed in [versions.md](versions.md).
+
 ## Areas
 
 The game works in *areas*: each level is one main area plus any number of

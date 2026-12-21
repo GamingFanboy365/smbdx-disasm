@@ -157,7 +157,7 @@ cartridge-writing service.
   * **New screens.** A ranking banner on the continue screen (two more entries in
     `VRAMStripLists`, now 20), a dialog for resetting the Boo records, and one for erasing the
     rankings. The popup labels have 10 sprite lists instead of 8.
-  * **Challenge.** 13 of the first 16 score goals are lower.
+  * **Challenge.** 14 of the first 16 score goals are lower.
   * **Album.** Pictures 0-4 have their title lettering redrawn; picture 4 is one tile longer.
   * **Calendar.** The memo tiles have kana headings.
   * **Fortunes.** The card attribute blocks use a second palette for some characters.
@@ -165,8 +165,27 @@ cartridge-writing service.
     saves, rankings or messages are erased, and one nothing requests.
   * **Freed space.** `0f:6da0-8000` and `31:73c0-8000` are zeros: their contents moved.
   * **Levels.** The level tables moved (`AreaPointers` `10:6cff`, enemy pointers `05:521d`,
-    `05:668d`, `12:6b1c`, overlays `12:4b29`); `tools/levels.py` reads the original's addresses,
-    so it does not read the Japanese ROM correctly yet.
+    `05:668d`, `12:6b1c`, overlays `12:4b29`). `tools/levels.py`, `levelmaps.py` and
+    `wiki_levels.py` recognise each release by its SHA-1 and read its own tables (`MOVED` in
+    `levels.py`); see the level changes below.
+* **Level changes.** Comparing every area of both games (`levels.py dump`, and the maps of
+  `levelmaps.py`):
+  * **Bowser** stands 3 tiles further left in every castle that has him: all eight
+    *Super Mario Bros.* castles and the For Super Players ones (worlds 1-8, 9-3 and the
+    sub-area `$54`).
+  * **6-3** (area `$16`) has the castle area type instead of treetops, so it loads the castle
+    tiles at `$8800` (`LoadAreaTypeTiles`). A new check in `PlayAreaMusic` keeps its overground
+    music (`$62`) instead of the castle music the type would pick.
+  * **8-1** loses one small cloud on its third screen.
+  * **8-4**, second part (area `$37`): the flying Cheep-Cheep spawners are at columns 28 and 41
+    instead of 31 and 61.
+  * **The test level** (area `$20`, which no normal path reaches) gains a Piranha Plant in both
+    quests' enemy lists.
+  * **You vs Boo courses** `$3b` and `$3f` have some blocks moved or added.
+  * **For Super Players:** 4-1 moves one Goomba, 5-1 raises one Koopa group by a tile, and the
+    underwater sub-area `$4c` uses a new metatile, `$9e`, in place of `$2f` (the metatile table
+    has one more entry, which moves `ChallengeOverlayPointers` 8 bytes later).
+  * **Time limits** are unchanged.
 * **RAM layout.** Japan keeps its variables in a different place in 19 stretches of RAM: for
   example the save data from `$a422` on sits 16 bytes later, and the work RAM from `$c3eb` to
   `$cb03` 20 bytes later. Japan also uses a few addresses the original leaves alone, such as `$c199`,
