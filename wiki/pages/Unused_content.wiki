@@ -44,11 +44,12 @@ The game was written for a cartridge with a rumble motor. Sixty-five places in t
 The on-screen keyboard used for [[Game Boy Printer|printed]] captions and messages holds four sets of characters: Latin letters, symbols, hiragana and katakana. In the USA, Europe releases Select and the keyboard-switch key only toggle between the first two, so the two kana sets are never shown.
 
 == Build stamp ==
-The routine that resets the ranking table contains code, skipped by a test that is never true, which would write a "V" and four hexadecimal digits into the first ranking name: 4421 in the first release and 2717 in every later one. It looks like a version or build number. See [[Releases]].
+The routine that resets the ranking table contains code, skipped by a test that is never true, which would write a "V" and four hexadecimal digits into the first ranking name: 4421 in the first release and 2717 in every later one. With the test forced in an emulator, the top name of a freshly reset ranking table reads V4421 or V2717. It looks like a version or build number. See [[Releases]].
 
 == Differences between versions ==
 In USA, Europe (Rev 1) and every later release:
 * The disabled build stamp holds 2717 instead of 4421.
+* Nothing else on this page changes in Rev 1 or Rev 2: the same tricks reach the same things, and the emulator shows them exactly as in the first release.
 
 In the Japanese releases:
 * Everything else on this page is still there, including the debug switches, the level select, the unused enemies and the unfinished worlds. The same tricks reach them, and Japan (NP) and Japan (Rev 1) behave the same.
