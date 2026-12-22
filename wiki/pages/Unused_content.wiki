@@ -51,10 +51,12 @@ In USA, Europe (Rev 1) and every later release:
 * The disabled build stamp holds 2717 instead of 4421.
 
 In the Japanese releases:
+* Everything else on this page is still there, including the debug switches, the level select, the unused enemies and the unfinished worlds. The same tricks reach them, and Japan (NP) and Japan (Rev 1) behave the same.
 * The keyboard switches through all four of its sets, so the kana sets are used.
 * Up on the file screen opens the level choice, but only on a file that has beaten a quest, as A does. On other files the switch is still skipped.
 * The test level has a Piranha Plant at the start of its second screen, in both quests.
 * One new sound effect, a noise, is never requested. The rising tone that the original plays when the view is shifted up or down is still in the cartridge but is no longer played; a noise takes its place.
+* The new noise sound that replaces that rising tone has seventeen steps written out, but it always stops after the third, so the other fourteen never play. Three more unused noise steps sit next to another new sound.
 * Two stretches of the cartridge that hold data in the original are left blank, their contents having moved or been replaced.
 
 == See also ==
