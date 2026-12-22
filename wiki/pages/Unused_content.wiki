@@ -12,6 +12,10 @@
 == Rumble ==
 The game was written for a cartridge with a rumble motor. Sixty-five places in the code ask for a rumble (menu selections, red coins, Bowser's flames, knocking down a VS opponent and more), each with a strength and a length, and a routine called every frame would switch the motor on and off in a pattern chosen by the strength. Both routines were cut by placing a return instruction at their very start, so the motor code after it never runs. The cartridge header names a cartridge type without a motor.
 
+== Enemies ==
+* '''Red Paratroopas that hop or fly across.''' The game has six kinds of [[Koopa Troopa|Paratroopa]]: two that fly up and down, two that hop and two that fly from side to side. The levels use red ones only for flying up and down, and green ones for hopping and flying across. The other two, a red Paratroopa that hops and a red one that flies across, are never placed in any level, but they work when placed: they move like the green ones and have the red colours.
+* '''Long Fire Bars turning the other way.''' Fire Bars come in eight kinds, from every mix of turning direction, length and speed. The long bars in the castles all turn the same way; the two long kinds that turn the other way, one slow and one fast, are never placed. Placed in a level, they work like the others. Two more kinds, a fast short bar turning the other way and a fast long bar, appear only in the unfinished worlds 9 to D below.
+
 == Levels ==
 * '''Test level.''' ''Super Mario Bros.'' area $20, right after 8-4 in the area list, is a small four-screen level with a few rows of bricks, two short pipes and four red Koopa Troopas; in Challenge mode three special blocks are added. Apart from the level select, nothing leads to it.
 * '''Worlds 9 and A–D of For Super Players.''' The data for twenty more levels, 9-1 to D-4, and thirteen sub-areas that belong to them, sits in a bank of its own. The level counter goes back to 1-1 after 8-4, and no pipe, vine or [[Warp Zone]] in worlds 1–8 leads to any of them, so they can only be reached with the level select above. Their pipes and vines lead only to each other and to their own sub-areas. They are unfinished: eight of the above-ground levels (B-1, B-3, C-1 to C-3 and D-1 to D-3) have a flagpole but no flag object, which every finished level with a flagpole has.
@@ -28,7 +32,13 @@ The game was written for a cartridge with a rumble motor. Sixty-five places in t
 == Graphics and colours ==
 * '''Palette-editor files.''' Six blocks of colours were included straight from a palette editor's save files, 544 bytes each, still ending with the editor's name, ''S-CG-CAD'', version 1.23. The game uses only the first part of each file (the colours of the five VS result pictures and of the course roulette in the [[Toy Box]]); the rest, including the signature, is never read.
 * '''Placeholder tiles.''' Several stretches of graphics banks are filled with copies of a single "X" tile, used as filler. Five such stretches sit between the placeholder pictures of the [[Album]], and three in the bank that holds the animated background tiles.
+* '''Palette-file signature.''' Each of those files ends with the text ''NAK1989 S-CG-CADVer1.23 901226'': a name and a year, the editor's name and version, and a date code that probably means 26 December 1990.
 * '''Date tiles.''' Among the graphics of the [[Toy Box]] calendar memos is a frozen copy of eight date tiles showing the digits 1, 9, 9, 9, a blank, then 3, 1, 3. Nothing loads it.
+
+== Other leftovers ==
+* '''Toy Box menu.''' The table that says what each [[Toy Box]] item opens has ten entries; the menu has four items and uses only the first four.
+* '''Fortune Teller colours.''' Three colours sit among the [[Fortune Teller]]'s tables without anything reading them.
+* '''Sound-effect notes.''' Some sound effects ask for musical notes by number. The table of note pitches covers seven octaves, but a request can only reach the middle part of it: the two lowest octaves and the highest one can never be played.
 
 == Kana keyboards ==
 The on-screen keyboard used for [[Game Boy Printer|printed]] captions and messages holds four sets of characters: Latin letters, symbols, hiragana and katakana. In the USA, Europe releases Select and the keyboard-switch key only toggle between the first two, so the two kana sets are never shown.
@@ -37,6 +47,9 @@ The on-screen keyboard used for [[Game Boy Printer|printed]] captions and messag
 The routine that resets the ranking table contains code, skipped by a test that is never true, which would write a "V" and four hexadecimal digits into the first ranking name: 4421 in the first release and 2717 in every later one. It looks like a version or build number. See [[Releases]].
 
 == Differences between versions ==
+In USA, Europe (Rev 1) and every later release:
+* The disabled build stamp holds 2717 instead of 4421.
+
 In the Japanese releases:
 * The keyboard switches through all four of its sets, so the kana sets are used.
 * Up on the file screen opens the level choice, but only on a file that has beaten a quest, as A does. On other files the switch is still skipped.

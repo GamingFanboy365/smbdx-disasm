@@ -89,6 +89,25 @@ Object type <code>$3d</code>'s update routine <code>UpdateObject3DStub</code> (<
 
 Smaller dead fragments follow an unconditional jump or <code>ret</code>: <code>00:2166</code>, <code>00:23fa</code>, <code>00:2b83</code>, <code>02:5cc0</code>, <code>03:5d37</code> and an identical copy at <code>03:64ca</code>, <code>04:69d5</code>, <code>08:507d</code>, <code>08:5e47</code> (unreferenced <code>scf</code> / <code>ccf</code> / <code>ret</code>), <code>0b:5ec9</code>, <code>15:5d92</code>, <code>15:60b1</code>, <code>15:6315</code> and <code>1f:6259</code>.
 
+== Object types no level places ==
+<code>ObjectInitPointers</code> (<code>06:6336</code>) and <code>ObjectUpdatePointers</code> (<code>06:6462</code>) have entries for types 1 to 100. Most types that no enemy list places are spawned by code (items, fireballs, hammers, Bowser's flames, Spiny eggs and so on). These are neither placed nor spawned:
+{| class="wikitable"
+! Type !! Routines !! What it is
+|-
+| <code>$28</code> || <code>InitParatroopa</code>, <code>UpdateParatroopa</code> (bank $08) || <code>InitParatroopa</code> stores type − $26 in <code>wObjectVarC</code>, sets the motion <code>wObjectSubState</code> = (index AND $0E) / 2, and sets <code>wObjectVarB</code> = $10 (the green sprite frames in <code>Data_08_45ED</code>) only for indexes 3 and 5 (<code>$29</code>, <code>$2B</code>). Index 2 gets motion 1 (hopping) with the red frames: a red hopping Paratroopa.
+|-
+| <code>$2A</code> || same || Index 4: motion 2 (flying across) with the red frames.
+|-
+| <code>$12</code> || <code>InitFireBar</code>, <code>UpdateFireBar</code> || Fire Bar index 3 (type − $0F): bit 0 reverses the turning direction, bit 1 makes it long, bit 2 fast. Long and reversed. The placed long bars are <code>$11</code> and <code>$15</code>.
+|-
+| <code>$16</code> || same || Index 7: long, reversed and fast.
+|-
+| <code>$3D</code>, <code>$40</code> || see [[#Unreferenced routines|above]] || A stub and a type with no real update routine.
+|}
+Fire Bar types <code>$14</code> (index 5: fast and reversed) and <code>$15</code> (index 6: long and fast) are placed only in the unused For Super Players areas <code>$20</code>–<code>$33</code> (see [[#For Super Players|below]]); no other type is placed only in unused areas.
+
+Types <code>$06</code>–<code>$08</code> share <code>$05</code>'s entries (<code>SpawnSwimmingCheepCheep</code>, <code>UpdateSwimmingCheepCheep</code>); nothing places or spawns them. The four Paratroopa and two Fire Bar types were checked in an emulator by writing them into the enemy map of 1-1 (WRAM bank 2, <code>$D000</code> + screen × $100 + row × $10 + column): each spawns and moves as described.
+
 == Areas ==
 === Super Mario Bros. ===
 * Area <code>$20</code> (<code>10:67b3</code>, 4 screens, overground) is the test level. No warp record in any area names it, <code>AdvanceToNextLevel</code> (<code>03:4d26</code>) resets <code>wLevel</code> to 0 when it reaches <code>$20</code>, and the warp-zone destination tables (<code>Data_03_75c3</code>, <code>Data_03_75dc</code>) hold only values below <code>$20</code>. It has three rows of bricks and two pipes, the same four red Koopa Troopas (type <code>$02</code>) in both quests' enemy lists, and a Challenge overlay of three special blocks.
@@ -159,8 +178,15 @@ Unread sound-effect data includes a wave register record and a sawtooth wave pat
 | <code>14:4bbd</code>–<code>4ddd</code> || Toy Box course roulette (OBJ) || <code>14:4bbd</code>–<code>4bfd</code>
 |}
 * '''"X" filler tiles.''' One tile (<code>00 00 00 00 66 22 3c 14 18 08 3c 14 66 22 00 00</code>) repeated: <code>0f:4600</code>–<code>4800</code>, <code>0f:4c80</code>–<code>5000</code>, <code>0f:5600</code>–<code>5800</code> in the animated-tile bank, and <code>17:7380</code>, <code>17:74c0</code>, <code>17:75c0</code>, <code>17:78a0</code> and <code>17:7ba0</code>–<code>8000</code> between the Album placeholder thumbnails. No copy reaches them.
+* '''Palette-file footer.''' The 32 bytes at the end of each file are the ASCII text <code>NAK1989 S-CG-CADVer1.23 901226</code> padded with spaces. Three stray bytes (<code>77 76 70</code>) sit in the zero gap at <code>13:541c</code>, between two of the files.
 * '''Date tiles.''' <code>3a:5770</code>–<code>57f0</code> is a copy of the calendar memo's rendered date tiles (digits 1, 9, 9, 9, blank, 3, 1, 3) at the offset where tiles <code>$f0</code>–<code>$f7</code> would be in the 4 KiB VRAM image at <code>3a:4870</code>. Only the first 2,048 bytes of that image are ever copied.
 * '''Small tables.''' <code>UnusedPauseRowSprites</code> (<code>04:4fea</code>, five OAM entries before <code>PauseLivesSprites</code>), <code>UnusedLivesIconTileSource</code> (<code>04:5094</code>), <code>UnusedCoinBonusDigitTiles</code> (<code>07:4944</code>; the tally computes the tile instead), two colours after <code>NameEntryLetterColours</code> (<code>09:536c</code>), and the filler entries 8, 9, 11–13 and 15 of <code>PlayerPaletteColours</code> (<code>0b:419a</code>).
+
+== Other unread tables ==
+* <code>ToyBoxItemContexts</code> (<code>14:4192</code>) has ten bytes; the menu index is at most 3, so <code>14:4196</code>–<code>419b</code> are never read.
+* <code>14:4498</code>–<code>4499</code>, between the Fortune Teller's cursor limits and cursor positions, and <code>14:456e</code>–<code>4573</code>, three RGB555 colours (<code>$3CBF</code>, <code>$02BC</code>, <code>$04D3</code>), have no reader.
+* The sound-effect note table runs from C2 (<code>1f:4102</code>) to B7 (<code>1f:4192</code>). <code>PlaySFXNoteRequest</code> accepts requests $82–$A6 and indexes the 37 entries from <code>SFXNoteFreqs</code> (<code>1f:4132</code>), so the two lowest octaves (<code>1f:4102</code>–<code>4131</code>) and the top one (<code>1f:417c</code>–<code>4191</code>) are never read. One stray byte, <code>$0F</code>, sits before the table at <code>1f:4101</code>.
+* <code>0a:5657</code>–<code>565b</code> (2, 3, 3, 2, 2) after the Album's page data looks like a count of picture rows per page; nothing reads it.
 
 == RAM that is written but never read ==
 Among others: <code>wJumpStartYHi</code> (<code>$c202</code>), <code>wPowerUpAnimFrame</code> (<code>$c209</code>), <code>wLostLifeFlag</code> (<code>$c28e</code>), <code>wAxeNoBowserFlag</code> (<code>$d2f6</code>), <code>wVsTalliesUnused</code> (<code>$c392</code>, 16 bytes cleared by <code>ResetVsTallies</code>), <code>wPrinterPrevStatus</code> (<code>$cb2b</code>) and <code>hSoundInitMarker</code> (<code>$ffb4</code>). The printer code has a compressed-band path controlled by <code>wPrinterCompress</code> (<code>$cb31</code>), <code>wPrinterBandLengths</code> and <code>wPrinterBandCompress</code>; nothing writes them, so it is never taken.
@@ -171,6 +197,9 @@ Among others: <code>wJumpStartYHi</code> (<code>$c202</code>), <code>wPowerUpAni
 * [[Music/Technical]]
 
 == Versions ==
+In USA, Europe (Rev 1) and later:
+* The build-stamp constant in <code>ResetRankingTable</code> is <code>$2717</code> (operands at <code>07:59b1</code>, <code>59bb</code>, <code>59c3</code>, <code>59cd</code>).
+
 In the Japanese releases:
 * The charset steps use <code>and $03</code>, so the kana keyboards (<code>KeyboardHiragana</code> <code>15:4b5f</code>, <code>KeyboardKatakana</code> <code>15:4d1f</code>) are shown; see [[Game Boy Printer/Technical]].
 * On the file select, Up (handler at <code>11:43da</code>) loads the file and, if <code>wFileQuestsBeaten</code> is non-zero, sets <code>wFileLevelSelect</code> and opens the level choice (<code>11:43f7</code>). Otherwise it reaches the same <code>ld a, $00</code> / <code>and a</code> / <code>jr z</code> test, so the any-file path stays unreachable. Down starts the file directly instead of being handled with A.

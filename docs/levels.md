@@ -198,6 +198,11 @@ used in the enemy lists is identified:
 | `$60`, `$61` | Balance lift, left and right halves: one sinks under the player as the other rises |
 | `$62`, `$63` | Short balance lift |
 
+Four more types work but are never placed: `$28` (a red Paratroopa that hops),
+`$2a` (a red Paratroopa that flies across), and the long Fire Bars `$12` and
+`$16` that turn the other way (`$16` fast). `InitParatroopa` gives the green
+sprite frames only to `$29` and `$2b`. See the Unused content wiki page.
+
 `$5c`–`$5f`, `$62`, `$63` and `$64` are shorter versions of `$58`, `$59`, `$5b`,
 `$5a`, `$60`, `$61` and `$56`. The second quest's enemy lists swap them in, and
 some later levels use them in both quests.
