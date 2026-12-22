@@ -12,6 +12,8 @@ Several debug features are switched off the same way: the code begins with <code
 |-
 | Erase data from the title || <code>09:460d</code>, reached from <code>TitleScreen</code> || Up held and B pressed: sound <code>$24</code> on queue 2, then <code>DebugEraseSaveData</code> (<code>09:4624</code>): enable SRAM, clear <code>sRankingValid</code> (<code>$a2aa</code>), disable SRAM, far call <code>ResetSRAMDefaultTable</code> (<code>0b:75a6</code>), which clears <code>sMessageSlotsInitialized</code> and <code>sAlbumUnlocked</code> and rebuilds the default tables.
 |-
+| Level choice on any file || <code>11:430a</code>, file-select handler <code>Jump_11_4304</code> || Up pressed: <code>wFileLevelSelect</code> (<code>$c359</code>) = 1, then the A path loads the file with <code>LoadSaveFile</code> and, since the flag is set, opens the level choice (<code>DrawFileLevelChoice</code>) whatever <code>wFileQuestsBeaten</code> holds.
+|-
 | Build stamp || <code>07:59a5</code> in <code>ResetRankingTable</code> (<code>07:5997</code>) || After copying <code>DefaultRankingTable</code> to <code>sRankingNames</code> it would write tile <code>$ef</code> ("V") to <code>sRankingNamesPlus1</code> (<code>$a201</code>) and the four nibbles of a 16-bit constant as tiles <code>$d0</code> + nibble to <code>$a203</code>, <code>$a205</code>, <code>$a207</code> and <code>$a209</code>, then blank <code>$f4</code> to <code>$a20b</code>. Names are stored as (attribute, tile) pairs, so these are the tiles of the first name. The constant is <code>$4421</code> in the original release and <code>$2717</code> in Rev 1, Rev 2 and both Japanese releases.
 |}
 
@@ -27,6 +29,9 @@ The state-2 handler of <code>RunPlayerState</code> (<code>03:47fa</code>) is the
 * <code>LoadLevelSelect</code> (<code>11:6ebb</code>): loads tileset <code>$0e</code> (the world-map tiles) with <code>LoadTilesetBothBanks</code>, the palettes <code>WorldMapPalettes</code> (<code>11:5c40</code>) and the player palette, sets <code>wArea</code> to 0, draws <code>LevelSelectStrips</code> (<code>11:6ea0</code>, <code>$1b</code> bytes: the title "MARIO 2" and the number "1-1" in the map font), stops the music (<code>$ff</code>) and increments <code>hGameState</code>.
 * <code>UpdateLevelSelect</code> (<code>11:6f24</code>): while Up or Down is held, every 8 frames (<code>hTemp15</code>) <code>wArea</code> is decremented or incremented, wrapping between 0 and <code>$33</code>. The world digit is tile <code>$d1</code> + <code>wArea</code> / 4 and the level digit <code>$d1</code> + (<code>wArea</code> and 3); the map font has <code>A</code> right after <code>9</code>, so areas <code>$20</code>–<code>$33</code> show as 9-1 to D-4.
 * <code>GameState_LevelSelect</code> also calls <code>DrawLivesSprites</code> (<code>04:5096</code>). When A is pressed it calls <code>StartRumble</code> (which returns at once, see below), copies <code>wArea</code> to <code>wLevel</code> and sets <code>hGameState</code> to <code>$06</code> (load level). The area table is chosen later by <code>wLostLevels</code>, as for any level.
+
+== Kana keyboards ==
+<code>KeyboardPointers</code> (<code>15:4e19</code>) lists four keyboards, <code>KeyboardLatin</code>, <code>KeyboardSymbols</code>, <code>KeyboardHiragana</code> and <code>KeyboardKatakana</code> (<code>15:4719</code>–<code>4e18</code>), indexed by <code>wMessageEntryCharset</code> (<code>$c41f</code>). <code>MessageEntryInit</code> sets it to 0, and the only other writers, Select in <code>MessageEntryUpdate</code> (<code>15:5015</code>) and the charset key (<code>Jump_15_543b</code>), do <code>inc a</code> / <code>and $01</code>, so it is never 2 or 3 and the two kana keyboards are never loaded.
 
 == Rumble motor code ==
 {| class="wikitable"
@@ -164,5 +169,14 @@ Among others: <code>wJumpStartYHi</code> (<code>$c202</code>), <code>wPowerUpAni
 * [[Unused content]]
 * [[Glitches/Technical]]
 * [[Music/Technical]]
+
+== Versions ==
+In the Japanese releases:
+* The charset steps use <code>and $03</code>, so the kana keyboards (<code>KeyboardHiragana</code> <code>15:4b5f</code>, <code>KeyboardKatakana</code> <code>15:4d1f</code>) are shown; see [[Game Boy Printer/Technical]].
+* On the file select, Up (handler at <code>11:43da</code>) loads the file and, if <code>wFileQuestsBeaten</code> is non-zero, sets <code>wFileLevelSelect</code> and opens the level choice (<code>11:43f7</code>). Otherwise it reaches the same <code>ld a, $00</code> / <code>and a</code> / <code>jr z</code> test, so the any-file path stays unreachable. Down starts the file directly instead of being handled with A.
+* Area <code>$20</code> (<code>10:67b0</code>) has a Piranha Plant (type <code>$19</code>) at X 16, Y 13 (screen 1, column 0) at the head of both quests' enemy lists.
+* Queue-3 effect <code>$4a</code> (<code>1f:6953</code>) is never requested. <code>StartSFX77RisingSlide</code> (<code>1f:563e</code>) now hands over to noise effect <code>$3d</code> and returns, so its slide code and step data after it are never run or read; see [[Music/Technical]].
+* <code>0f:6da0</code>–<code>7fff</code> and <code>31:73c0</code>–<code>7fff</code> are all zeros. In the original they hold, among other data, the tilemap of Mystery Room item 1 design 2 (<code>0f:6da0</code>; at <code>3b:65d0</code> in Japan) and the pop-up window graphics (<code>31:79c0</code> onwards; the VBlank copy reads them from bank <code>$34</code> in Japan).
+* The build stamp constant is <code>$2717</code>, as noted above.
 
 [[Category:Super Mario Bros. Deluxe technical]]

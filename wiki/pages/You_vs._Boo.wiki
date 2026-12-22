@@ -14,6 +14,17 @@ The mode's icon appears on the main menu, beside the ''[[For Super Players]]'' i
 * Each course has its own Boo, which goes up a level, and changes colour, as the record time drops below fixed marks. There are four levels.
 * The course screen counts wins and losses. Pressing Start there offers to reset the selected course's record, which brings back the slowest Boo.
 
+== Differences between versions ==
+In the Japanese releases:
+* The mode is also unlocked when a level of ''Original 1985'' is cleared, or the game is saved or quit from the pause window, with at least 100,000 points.
+* The course screen also shows, for the chosen course, how much time was left on the clock when the Boo was last beaten there. This is saved with the records and cleared when the course is reset.
+* The starting Boos are slower: their record times are 6 to 10 seconds longer. The times needed for each Boo level are unchanged.
+* The Boo and the race clock stop whenever the level timer stops, for example while Mario changes size, instead of running on until he reaches the flagpole.
+* Pressing Select on the course screen past Fire Mario goes back to small Mario and switches between Mario and Luigi.
+* The reset dialog is a new window in which Up and Down choose the answer.
+* Two courses are changed. On course 2, near the end, a row of solid blocks with one flipping block in it is added below the brick floor, and the flipping block at the foot of the last column becomes a solid block. On course 6, a few groups of coins, two blocks and some coral and rock are moved one column to the left or right.
+* Restarting the race from the pause window waits a quarter of a second before the course reloads.
+
 == See also ==
 * [[You vs. Boo/Technical]]
 * [[VS Game]]

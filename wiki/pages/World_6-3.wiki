@@ -20,6 +20,10 @@ In [[Challenge mode]] the level has these additions:
 
 Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
 
+== Differences between versions ==
+In the Japanese releases (see [[Releases]]):
+* The level is marked as a castle level in its data, which loads the castle's tiles. The level itself is drawn the same, and two new exceptions keep its outdoor music and keep the castle rule for the camera off. A block hit here bounces and is left behind as the castle kind of block.
+
 == See also ==
 * [[World 6-3/Technical]]
 * [[List of levels]]

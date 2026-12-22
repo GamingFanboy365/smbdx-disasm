@@ -6,4 +6,8 @@ Technical details for [[World 4-4 (Super Players)]].
 * Objects: column×16, row×82, special 0×2.
 * Enemy entries by type: <code>$02</code>×1, <code>$03</code>×3, <code>$0f</code>×2, <code>$10</code>×5, <code>$11</code>×2, <code>$17</code>×1, <code>$19</code>×2, <code>$1a</code>×1, <code>$1c</code>×1, <code>$1f</code>×1, <code>$32</code>×1, <code>$4b</code>×1, <code>$4c</code>×2, <code>$5c</code>×1, <code>$5d</code>×1, <code>$5e</code>×1.
 
+== Versions ==
+In the Japanese releases:
+* Bowser (enemy type <code>$1a</code>) is listed 3 columns earlier: column 199 instead of 202.
+
 [[Category:Super Mario Bros. Deluxe technical]]

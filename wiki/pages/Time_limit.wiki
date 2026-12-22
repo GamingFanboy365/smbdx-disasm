@@ -21,6 +21,9 @@ Time left over is turned into points at the flagpole, 50 points per unit (see [[
 == Race courses ==
 The eight courses of the VS Game and [[You vs. Boo]] have their own limits: 280, 300, 300, 250, 300, 300, 300 and 250.
 
+== Differences between versions ==
+In the Japanese releases, a player who runs out of time dies the same way as one hit by an enemy. He holds still for a moment, then jumps up higher before he falls. In the original he jumps at once, and not as high. This is the same in the VS Game. The time limits themselves are unchanged.
+
 == See also ==
 * [[Time limit/Technical]]
 * [[Scoring]]

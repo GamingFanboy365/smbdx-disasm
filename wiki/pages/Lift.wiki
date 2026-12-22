@@ -15,6 +15,9 @@ Lifts come in a long size (three blocks wide) and a short size (two blocks wide)
 * Original 1985: elevators in 1-2 and 4-2, in the castles 2-4 and 5-4 and in the bonus rooms of 5-2 and 6-2; up-and-down and side-to-side lifts in the tree-top levels (1-3, 3-3, 4-3, 5-3, 6-3); balance lifts in 3-3, 4-3 and 6-3; falling lifts in 3-3, 6-3 and 7-4; a side-to-side lift in each of the castles 1-4, 2-4, 3-4, 5-4, 6-4 and 8-4; riding lifts in the four cloud bonus areas.
 * For Super Players has lifts of every kind in many levels, including balance lifts in 1-3, 3-3, 4-3, 7-3 and 8-3.
 
+== Differences between versions ==
+In the Japanese releases, when the maze part of 8-4 in [[For Super Players]] sends the player back for taking the wrong way, the side-to-side lift there is removed instead of being moved back with everything else.
+
 == See also ==
 * [[Lift/Technical]]
 * [[Springboard]]

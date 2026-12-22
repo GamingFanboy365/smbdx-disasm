@@ -105,8 +105,9 @@ versions:
 	$(PYTHON) tools/versions.py progress --readme README.md
 
 # Regenerate the per-level wiki pages (wiki/pages/World_*.wiki) from the ROM.
+# With baserom-jp.gbc present, each level page also lists the Japanese releases' changes.
 wiki: $(BASEROM)
-	$(PYTHON) tools/wiki_levels.py $(BASEROM)
+	$(PYTHON) tools/wiki_levels.py $(BASEROM) $(if $(wildcard baserom-jp.gbc),--jp baserom-jp.gbc)
 
 # Draft tools/versions/KEY.asm again from baserom.gbc and baserom-KEY.gbc
 # with tools/mkpatch.py (Japan's patches are made this way; see

@@ -24,6 +24,14 @@ The best scores of all 32 levels are added up into a total, shown on the menu wi
 
 Found Yoshi Eggs also open the [[Yoshi roulette]] in the [[Toy Box]].
 
+== Differences between versions ==
+In the Japanese releases:
+* Fourteen of the score goals of worlds 1 to 4 are lower; only 2-3 and 3-4 keep theirs. Goals range from 12,000 points (1-4 and 6-4) to 80,000 points (5-1), and add up to 869,000 instead of 942,000. Each level's page gives its goal.
+* The meter is two tiles longer and is full at 1,296,000 points. It changes colour earlier, at 310,000 and 692,500 points instead of 395,000 and 777,500. The Toad Award is still earned at 1,160,000 points.
+* The red coins collected over all 32 levels count towards eight [[Album]] pictures: one for every 4 coins, up to 32.
+* The pause window has a third choice that restarts the level from the beginning.
+* Going back from the world map to the menu with B plays a sound.
+
 == See also ==
 * [[Challenge mode/Technical]]
 * [[Rankings]] — the records page sums up the Challenge goals.

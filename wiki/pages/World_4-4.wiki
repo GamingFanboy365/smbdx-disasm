@@ -20,6 +20,11 @@ In [[Challenge mode]] the level has these additions:
 
 Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
 
+== Differences between versions ==
+In the Japanese releases (see [[Releases]]):
+* [[Bowser]] stands 3 tiles further to the left.
+* The [[Challenge mode]] score goal is 14,000 instead of 17,000.
+
 == See also ==
 * [[World 4-4/Technical]]
 * [[List of levels]]

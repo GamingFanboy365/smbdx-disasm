@@ -8,4 +8,9 @@ Technical details for [[World 8-4]].
 * Warps: from screen 3 to area <code>$1f</code>; from screen 5 to area <code>$36</code>.
 * Challenge score goal 18,000 (stored as 1800 at <code>ChallengeScoreTargets</code> + 93; scores are kept in tens).
 
+== Versions ==
+In the Japanese releases:
+* Bowser (enemy type <code>$1a</code>) is listed 3 columns earlier: column 39 instead of 42 in sub-area <code>$39</code>.
+* Sub-area <code>$37</code>, second-quest enemy list: the two flying Cheep Cheep spawners (type <code>$22</code>) are at columns 28 and 41, as in the first quest, instead of 31 and 61.
+
 [[Category:Super Mario Bros. Deluxe technical]]

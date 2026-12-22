@@ -13,6 +13,9 @@ The '''Vine''' (beanstalk) grows out of certain [[Brick Block|bricks]] in ''[[Su
 
 The first vine that sprouts unlocks a picture in the [[Album]].
 
+== Differences between versions ==
+In the Japanese releases, a player who grabs a vine near the left edge of the screen is always moved to the vine's right-hand side. In the original this happens only if he was moving left.
+
 == See also ==
 * [[Vine/Technical]]
 * [[Brick Block]]

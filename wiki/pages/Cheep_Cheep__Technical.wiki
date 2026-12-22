@@ -12,12 +12,17 @@ Technical details for the [[Cheep Cheep]]. Neither kind is placed in the enemy l
 
 == Leaping Cheep Cheeps ==
 * Spawner: object type '''$22''', init <code>InitFlyingCheepCheepSpawner</code> (<code>08:4000</code>), update <code>UpdateFlyingCheepCheepSpawner</code> (<code>08:403a</code>). The first one sets bit 2 of <code>wCarriedSpawners</code> and <code>wFlyingCheepSpawnArea</code>; a second one in the same area gets <code>wObjectVarE</code> = 1 and does nothing itself.
-* Each frame the spawner counts the type $22 objects that the player is at or past. With one it runs; with two it stops (in the Japanese releases it deletes both spawners instead). It also stops while the player is to its left.
+* Each frame the spawner counts the type $22 objects that the player is at or past. With one it runs; with two it does nothing that frame. It also stops while the player is to its left.
 * When its timer runs out it is reloaded from <code>Data_08_4036</code> ($10, $60, $20, $48, picked at random), so Cheep Cheeps come 17, 97, 33 or 73 frames apart, and <code>SpawnFlyingCheepCheep</code> (<code>08:40ec</code>) is called.
 * <code>SpawnFlyingCheepCheep</code> allows at most 2 type $23 objects in <code>wLevel</code> $1f (8-4), 3 in $06 (2-3), and 4 elsewhere. The new Cheep Cheep starts at Y $0100, just below the screen, with Y speed $c9 (about −3.4 pixels per frame) and sound $4f.
 * Its X speed comes from <code>Data_08_40e0</code>, indexed by a random 0–3 plus 4 if the player is moving or 8 if his speed is $19 or more: $0e, $05, $06, $0e standing; $1e, $22, $12, $0e moving; $20, $24, $1a, $16 running. When the player stands still and bit 1 of the random value is set, the speed is negated and it faces left. Its X is the player's X plus <code>Data_08_40c0</code> or minus <code>Data_08_40d0</code> for the same index (plus when bit 1 is set).
 * Update <code>UpdateFlyingCheepCheep</code> (<code>08:41d6</code>): gravity adds 1/16 on every other frame. Once it is falling and its Y high byte is 1 again, it is deleted.
 * Contact: from below it hurts; while rising, any other touch defeats it; while falling, only a stomp from above does. The stomp sets both speeds to 0, object state 3, calls <code>RequestStompBounce</code> and <code>AwardPoints</code> 1 (200, not chained). With a Starman, <code>KickObject</code> gives 200 (class 6). Both set bit 6 of <code>wAlbumUnlocked3</code>. Other touches call <code>HurtPlayer</code> on every frame.
 * Property bytes: $00, $0e, $00, $04, $06. Hitbox id $0e, score class 6. A fireball gives 200 with X speed 0 and Y speed $d4; a sliding shell sends it off with Y speed $dc and X speed 0.
+
+== Versions ==
+In the Japanese releases:
+* When <code>UpdateFlyingCheepCheepSpawner</code> (<code>08:403a</code>) counts two type $22 objects at or behind the player, it deletes every type $22 object and returns, so the leaping Cheep Cheeps end for good. Its loop starts at index $0f, one past the last slot, so its first test reads slot 0's <code>wObjectXLo</code> as a type.
+* <code>StopCarriedSpawners</code> (<code>00:2bbb</code>) no longer clears <code>wCarriedSpawners</code> for bit 2 in For Super Players area $1f. <code>PlaceCarriedSpawner</code> (<code>00:2bea</code>), when it brings a flying spawner back into an area, returns without writing the $22 entry to the enemy map in original area $37, and returns at once (before <code>DeleteFlyingCheepSpawner</code>) in For Super Players area $1f.
 
 [[Category:Super Mario Bros. Deluxe technical]]

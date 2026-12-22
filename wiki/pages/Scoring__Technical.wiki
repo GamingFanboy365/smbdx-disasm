@@ -70,4 +70,9 @@ Each object type has a score class, the low nibble of its <code>ObjectProperties
 * <code>ChallengeScoreTargets</code> (<code>11:6f84</code>): 3 bytes per level in units of 10, copied to <code>wChallengeScoreTarget</code> (<code>C19E</code>). The smallest is 12,000 (6-4), the largest 85,000 (3-2).
 * Cloud bonus: when the player falls out of an area that ends that way (<code>wFallExitsArea</code>), <code>CheckPlayerFellOut</code> (<code>03:7043</code>) checks, in Challenge mode and not in the Lost Levels, whether the area is one of <code>Data_03_703b</code> ($26, $27, $2a, $2d) and whether <code>wAreaCoinCount</code> is at least the matching byte of <code>Data_03_703f</code> (41, 52, 41, 52, which is every coin in those areas). If so it plays sound $67 and calls <code>SpawnCoinBonusTally</code> (<code>07:48e2</code>), object type $45 holding 1000 units, which is counted into the score on screen with sound $47.
 
+== Versions ==
+In the Japanese releases:
+* <code>ChallengeScoreTargets</code> (<code>11:71d4</code>) has lower goals for 14 of the first 16 levels. 1-1 to 4-4 ask for 26,000, 30,000, 19,000, 12,000; 28,000, 23,000, 23,000, 13,000; 40,000, 70,000, 21,000, 13,000; 26,000, 29,000, 21,000, 14,000 (the original: 32,000, 38,000, 24,000, 13,000; 40,000, 25,000, 23,000, 14,000; 45,000, 85,000, 23,000, 13,000; 32,000, 33,000, 24,000, 17,000). Worlds 5 to 8 are unchanged, so the range is 12,000 (1-4, 6-4) to 80,000 (5-1).
+* The Challenge air kick of an untouched shell with <code>wPointsChain</code> 0 awards index 2 (400) instead of 3; see [[Koopa Troopa/Technical]].
+
 [[Category:Super Mario Bros. Deluxe technical]]

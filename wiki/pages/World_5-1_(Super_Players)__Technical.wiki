@@ -7,4 +7,8 @@ Technical details for [[World 5-1 (Super Players)]].
 * Enemy entries by type: <code>$09</code>×1, <code>$19</code>×10, <code>$24</code>×3, <code>$26</code>×3, <code>$29</code>×5, <code>$31</code>×5, <code>$3a</code>×1, <code>$3b</code>×1, <code>$47</code>×6, <code>$4a</code>×1, <code>$4b</code>×3, <code>$4c</code>×1.
 * Warps: from screen 2 to area <code>$42</code>; from screen 5 to area <code>$41</code>.
 
+== Versions ==
+In the Japanese releases:
+* The Koopa group (type <code>$4b</code>) at column 75 is on row 9 instead of 10.
+
 [[Category:Super Mario Bros. Deluxe technical]]

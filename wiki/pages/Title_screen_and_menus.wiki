@@ -32,6 +32,15 @@ Pressing Start during a level opens a pause window. In Original 1985 and For Sup
 == Unused ==
 * A level select from development survives in the program but is never reached in normal play (see [[Unused content]]).
 
+== Differences between versions ==
+In the Japanese releases:
+* The main menu shows a flashing ''NEW'' sign above the [[Album]] icon while a picture has been earned but not yet looked at.
+* File screen: Select moves the cursor to the next file, like Right. Down starts the chosen file at once from its saved level, without the level choice. Up opens the level choice on a file that has beaten a quest, as A does; the original has this code but never runs it.
+* The copy and erase dialog works on the file the cursor was on when Start was pressed: copying goes straight to choosing where to copy it, and erasing straight to the confirmation. Empty files can be chosen too, and copying an empty file erases the other one. B while choosing where to copy returns to the copy or erase choice.
+* The pause window of [[Challenge mode]] has three choices: carry on, retry (start the level again) and quit. Start always closes it. In the [[VS Game]] and [[You vs. Boo]], the retry choice waits a quarter of a second before restarting.
+* After a game over, the continue screen is a single menu of continue, save and end (see [[Lives and continues]]).
+* The gameplay and VS Game demonstrations replay different recorded button presses.
+
 == See also ==
 * [[Super Mario Bros. Deluxe/Technical]]
 * [[Save data]]

@@ -28,19 +28,21 @@ Rev 2 has everything in Rev 1 and changes one more thing: the routine that copie
 The Japanese release (according to Nintendo's public record, sold through the Nintendo Power service, which wrote games onto rewritable cartridges in shops) differs from the first USA, Europe release in about a tenth of the ROM:
 * All the text is in Japanese, with the fonts and title graphics it needs.
 * The [[Challenge mode|Challenge]] score goals are lower in 14 of the first 16 levels (worlds 1–4); those of worlds 5–8 are the same.
-* A few levels were touched up: [[Bowser]] stands three tiles further left in every castle; [[World 6-3]] uses the castle graphics for its ground but keeps its usual music; [[World 8-1]] loses a small cloud; the flying [[Cheep Cheep]]s of [[World 8-4]]'s second part start at different places; two [[You vs. Boo]] courses have blocks moved; and in [[For Super Players]] a Goomba in 4-1 and a group of Koopas in 5-1 are moved and one underwater room uses a new ground block.
-* Mario handles a little differently: a slightly higher standing jump, a gentler fall when walking off a ledge, a running jump that keeps its speed in the air, and fixed skid, landing and swimming animations.
-* [[Bowser]] walks the other way first and his flames fly from a different spot; flying [[Cheep Cheep]]s stop for good once two of their spawn points are passed; bumped coin blocks knock enemies above them like other blocks.
+* A few levels were touched up: [[Bowser]] stands three tiles further left in every castle; [[World 6-3]] is marked as a castle level in its data, which changes only how a hit block looks; [[World 8-1]] loses a small cloud; in the [[Second quest]], the flying [[Cheep Cheep]]s of [[World 8-4]]'s third part start where they do in the first quest; two [[You vs. Boo]] courses have blocks moved; and in [[For Super Players]] a Goomba in 4-1 and a group of Koopas in 5-1 are moved and the underwater bonus room of 8-1 uses a new floor block. Each level's page lists its changes, including its Challenge score goal.
+* [[Mario]] handles a little differently: jumps go slightly higher (most at full run), walking off a ledge gives a gentler fall, holding forward in the air keeps speeding him up to full running speed even without B, and some skid, landing and swimming animations are changed.
+* [[Bowser]] walks the other way first, his flames start from a different spot and Mario's fireballs pass through them; flying [[Cheep Cheep]]s stop for good once two of their spawn points are passed; bumped multi-coin bricks knock items above them like other blocks; the hidden [[1-up Mushroom]] block stays hidden after a death.
 * Continuing a saved game brings back Mario's size, fire power, score and coins, which the first release saved but threw away when loading.
-* The continue screen offers continue, save or end, and GAME OVER always leads there; the file select gains shortcuts (Up for the level choice, Down to start at once).
+* GAME OVER lasts longer and always leads to a continue screen offering continue, save or end; a score enters the [[Rankings]] only through save. The file select gains shortcuts (Up for the level choice, Down to start at once), and the main menu marks a new [[Album]] picture.
 * In [[Challenge mode|Challenge]], eight [[Album]] pictures are earned by collecting red coins instead of by defeating Bowser with fireballs.
-* [[You vs. Boo]] remembers the time left on the clock for each course, and the default Boo is slower.
-* In the [[Toy Box]], the message writer reaches its kana keyboards (unreachable in the first release) and can play a message as a tune; the calendar gets a memo view and lets B cancel a change.
+* [[You vs. Boo]] remembers the time left on the clock for each course, the default Boo is slower, and the race clock stops when the level timer does.
+* In the [[Toy Box]], the message writer reaches its kana keyboards (unreachable in the first release) and can play a message as a tune; the [[Calendar|calendar]] gets a memo view and lets B cancel a change; the [[Mystery Room]] has new and changed designs.
 * The game's variables sit at slightly different places in memory.
-* The sound effects were reworked: the third effect queue accepts three more effects, and some effect routines were added or rewritten. In the underground theme, rests on one channel now fade out instead of letting the last note ring.
+* The sound effects were reworked: the third effect queue accepts three more effects, and some effect routines were added or rewritten. In the underground theme, rests on one channel now fade out instead of letting the last note ring. None of the known [[Glitches|glitches]] is fixed.
 * It already contains all three Rev 1 changes, including the build number 2717, so it was finished no earlier than Rev 1.
 
 Japan (Rev 1) adds only the faster colour upload of USA, Europe (Rev 2).
+
+Each subject's page, and each level's, has a ''Differences between versions'' section with the details.
 
 == See also ==
 * [[Releases/Technical]]

@@ -5,4 +5,9 @@ Technical details for the [[Toy Box]].
 * <code>ToyBoxMenuInput</code> (<code>14:41D4</code>, sub-state 2): B returns to the main menu (state $18). The D-pad moves <code>wToyBoxCursorRow</code>/<code>wToyBoxCursorCol</code>; on the bottom row the cursor refuses an item whose flag (<code>wToyBoxMysteryRoomOpen</code> for the left, <code>wToyBoxEggFound</code> for the right) is zero and plays sound $30. A sets <code>wPopupContext</code> from <code>ToyBoxItemContexts</code> (<code>14:4192</code>) and jumps to the item's first sub-state from <code>ToyBoxItemSubStates</code> (<code>14:418E</code>): $09 [[Calendar]], $03 [[Fortune Teller]], $FF [[Mystery Room]] (which switches to game state $41 instead) and $15 [[Yoshi roulette]].
 * Printing goes through the pop-up state $2E (<code>PrintPopup</code>, <code>15:4000</code>), which returns to the saved state and sub-state when it closes; see [[Game Boy Printer/Technical]].
 
+== Versions ==
+In the Japanese releases:
+* <code>ToyBoxInit</code> (<code>14:40BB</code>) no longer clears <code>wToyBoxCursorRow</code> (<code>C431</code>), so the row is kept from the last visit, as the column already was. Sub-state 1, which reloads the menu after an item, is the same code at <code>14:4110</code>.
+* Two sub-states are added for the calendar's memo view: $15 (<code>CalendarMemoInit</code>) and $16 (<code>14:6BB1</code>, A opens the pop-up with <code>wPopupContext</code> 9); see [[Calendar/Technical]]. The [[Yoshi roulette]] moves to $17–$1B, and <code>ToyBoxItemSubStates</code> (<code>14:418E</code>) gives $17 for it.
+
 [[Category:Super Mario Bros. Deluxe technical]]

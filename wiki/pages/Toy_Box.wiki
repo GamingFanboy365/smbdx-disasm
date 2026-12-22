@@ -10,6 +10,14 @@ Items that are not yet open cannot be selected, and trying to move onto one play
 
 Most of the Toy Box can be printed on the [[Game Boy Printer]].
 
+== Differences between versions ==
+In the Japanese releases:
+* The cursor stays on the row of the item chosen last when the player leaves the Toy Box and comes back from the main menu. The original puts it back on the top row each time.
+* The [[Calendar]] shows a finished memo on a page of its own, prints memos from there, and lets B cancel a change to a stamp or a note.
+* The on-screen keyboard reaches its two sets of Japanese kana, has a row of keys for writing tunes, and plays the typed message as a tune when Start is pressed, once that has been unlocked; see [[Game Boy Printer]] and [[Mystery Room]].
+* In the [[Fortune Teller]], Up from the bottom pair of cards goes straight to the top card.
+* The [[Mystery Room]] has a few different designs.
+
 == See also ==
 * [[Toy Box/Technical]]
 

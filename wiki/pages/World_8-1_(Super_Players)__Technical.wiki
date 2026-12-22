@@ -7,4 +7,8 @@ Technical details for [[World 8-1 (Super Players)]].
 * Enemy entries by type: <code>$02</code>×2, <code>$09</code>×1, <code>$17</code>×3, <code>$19</code>×7, <code>$24</code>×4, <code>$29</code>×2, <code>$31</code>×4, <code>$3a</code>×1, <code>$3b</code>×1, <code>$3c</code>×1, <code>$47</code>×5, <code>$49</code>×1, <code>$4a</code>×1, <code>$4e</code>×1, <code>$4f</code>×1.
 * Warps: from screen 7 to area <code>$4c</code>.
 
+== Versions ==
+In the Japanese releases:
+* Sub-area <code>$4c</code> fills with metatile <code>$9e</code> instead of <code>$2f</code>. <code>$9e</code> is a new entry at the end of the metatile table (which moves <code>ChallengeOverlayPointers</code> 8 bytes later), and the Japanese collision code treats it as solid.
+
 [[Category:Super Mario Bros. Deluxe technical]]

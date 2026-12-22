@@ -20,6 +20,9 @@ The '''Goomba''' is the most common enemy in ''[[Super Mario Bros. Deluxe]]'', a
 * Goombas do not appear in the courses of the [[VS Game]] or [[You vs. Boo]].
 * The [[Bowser]] of [[World 1-4]] is a Goomba in disguise: defeated with fireballs, he falls as a Goomba.
 
+== Differences between versions ==
+In the Japanese releases a flattened Goomba is drawn one pixel lower.
+
 == See also ==
 * [[Goomba/Technical]]
 * [[Koopa Troopa]]

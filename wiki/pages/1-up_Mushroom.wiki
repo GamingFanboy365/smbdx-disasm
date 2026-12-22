@@ -15,6 +15,9 @@ The '''1-up Mushroom''' is the item that gives the player an extra life in ''[[S
 == In Challenge mode ==
 In Challenge mode the player has a single life and cannot gain more, so a 1-up Mushroom is worth 2000 points instead, and plays the power-up sound rather than the 1-up sound.
 
+== Differences between versions ==
+In the Japanese releases a used hidden 1-up block stays away until the level is finished, not just for the rest of the attempt: it does not come back when the player loses a life and tries the level again. Each save file keeps this, so saving and continuing later does not bring it back either. Starting a new game clears it.
+
 == See also ==
 * [[1-up Mushroom/Technical]]
 * [[Lives and continues]]

@@ -45,6 +45,14 @@ Defeated with fireballs, each world's Bowser falls as a different enemy:
 * '''[[For Super Players]]''': at the end of 1-4 to 7-4, and twice in the last part of 8-4. The first of the two in 8-4 is not shown in Bowser's own colours and unlocks no Album picture.
 * '''[[VS Game]]''' and '''[[You vs. Boo]]''': the two castle courses each have a Bowser. Here he only breathes fire while a player is near him, and in the VS Game only one of his flames can be on screen at once.
 
+== Differences between versions ==
+In the Japanese releases:
+* Bowser stands three blocks further left on his bridge in every castle, and starts by walking right. The stretch of bridge he paces is the same as before.
+* In the castle courses of the [[VS Game]] and [[You vs. Boo]] he starts two blocks further left, and the stretch he paces is one block further right.
+* His flames start half a block further right, and the part of a flame that can hurt the player is smaller and nearer its front. This applies to the flames that fly in before he appears too.
+* The player's fireballs pass through his flames instead of bursting on them.
+* Defeating him with fireballs unlocks no [[Album]] picture. Those pictures are earned with red coins in [[Challenge mode]] instead.
+
 == See also ==
 * [[Bowser/Technical]]
 * [[Bridge and axe]]

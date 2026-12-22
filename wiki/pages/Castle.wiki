@@ -19,6 +19,12 @@ The levels that end with a [[Flagpole]] have a small castle beyond it. The playe
 * '''[[Challenge mode]]''': each castle's end room has an extra door between two pillars. The player walks up to it, the time left is counted into the score, and the results screen follows. There is no message.
 * '''[[VS Game]]''' and '''[[You vs. Boo]]''': two of the eight race courses are castles, and the axe is their finishing line.
 
+== Differences between versions ==
+In the Japanese releases:
+* [[Bowser]] stands three blocks further left on his bridge in every castle.
+* [[World 6-3]], a tree-top level, is marked as a castle level in its data, which loads the castle's tiles. It keeps its outdoor music and is not held back by the castle camera rule.
+* When the maze part of 8-4 in [[For Super Players]] sends the player back, its side-to-side [[Lift|lift]] is removed instead of being moved back.
+
 == See also ==
 * [[Castle/Technical]]
 * [[Bridge and axe]]

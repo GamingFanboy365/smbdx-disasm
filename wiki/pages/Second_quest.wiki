@@ -15,6 +15,11 @@ Once the first quest has been beaten, the file screen also lets the player start
 == Completion ==
 Beating 8-4 of the second quest earns the '''Bowser Award''' picture in the [[Album]] and its ending scene. After that the file screen lets the player start from any level of either quest.
 
+== Differences between versions ==
+In the Japanese releases:
+* Starting the second quest from the file screen keeps the size, power, points, coins and lives the file was saved with only when the chosen level and quest are both the ones it was saved at. Otherwise the game starts with small Mario, no points or coins and 5 lives (10 after the best [[Fortune Teller]] result).
+* Beating 8-4 saves the file at 1-1 of the second quest with small Mario, no points, no coins and 5 lives (or 10), whatever the player had left.
+
 == See also ==
 * [[Second quest/Technical]]
 

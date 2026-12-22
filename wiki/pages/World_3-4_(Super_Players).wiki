@@ -16,6 +16,10 @@ The [[Time limit]] starts at 300. The level is 13 screens long.
 
 Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
 
+== Differences between versions ==
+In the Japanese releases (see [[Releases]]):
+* [[Bowser]] stands 3 tiles further to the left.
+
 == See also ==
 * [[World 3-4 (Super Players)/Technical]]
 * [[List of levels]]

@@ -15,6 +15,16 @@ Technical details for the [[Calendar]].
 * The entries are saved in the shared block at <code>sCalendarEntries</code> (<code>A384</code>, $38 bytes) and the stamps at <code>sCalendarStamps</code> (<code>B6B7</code>, 14 bytes), by <code>SaveGlobalSaveData</code> (<code>07:57EF</code>).
 
 == Defaults ==
-When the shared block is invalid, the entries are filled from <code>Data_07_56A1</code>: 15 July 1983, 21 April 1989 and 13 September 1985 (the Japanese versions store the first two the other way round), with the remaining 11 entries empty. Their notes are message slots 30–32 of the default message table <code>SRAMDefaultTable</code> (<code>0B:62F0</code>); the other memo slots hold a placeholder title.
+When the shared block is invalid, the entries are filled from <code>Data_07_56A1</code>: 15 July 1983, 21 April 1989 and 13 September 1985, with the remaining 11 entries empty. Their notes are message slots 30–32 of the default message table <code>SRAMDefaultTable</code> (<code>0B:62F0</code>); the other memo slots hold a placeholder title.
+
+== Versions ==
+In the Japanese releases:
+* Two Toy Box sub-states show a finished memo. $15 runs <code>CalendarMemoInit</code> (<code>14:669C</code>), which for this sub-state loads pop-up window variant 6, requests music $7D and moves to $16. $16 (<code>14:6BB1</code>) waits for A, calls <code>CalendarMemoOpenPopup</code> (<code>14:69CD</code>) and sets <code>wPopupContext</code> to 9. Context 9's left choice (<code>15:4407</code>) returns to sub-state $09, the year and month; its right choice prints, and the end of that print (<code>15:57CF</code>) returns to sub-state $15 and requests music $7D again.
+* Context 6, the memo page's pop-up, changes: its left choice (<code>15:43ED</code>) returns to sub-state $0C, the day grid, and its right choice opens message entry (state $2E, sub-state 3). The original has message entry on the left and printing on the right.
+* Leaving message entry for a memo (contexts 6, 7 and 9, <code>15:569D</code>) goes to sub-state $15. With B it stores nothing and plays sound $63; with END it calls <code>MessageEntrySaveMemo</code> (<code>15:5672</code>) first. The original stores the text either way, then returns to the memo page ($0F) after B or to sub-state $09 after END.
+* <code>CalendarMemoInit</code> copies the entry's stamp to <code>wCalendarMemoSavedStamp</code> (<code>DA97</code>), and B on the stamp page (<code>14:699A</code>) writes it back to <code>wCalendarStamps</code> before <code>CalendarMemoExit</code>, undoing the change. <code>CalendarDayInput</code> (<code>14:5C64</code>) increments <code>wCalendarMemoNewEntry</code> (<code>DA98</code>, cleared by <code>CalendarInit</code>) when the chosen date has no entry; B then first calls <code>14:68E7</code>, which clears the entry's stamp and date, saves, and stores the placeholder title (<code>14:687B</code>) in its message slot. In the original the stamp page has already written the entry, so B leaves the date marked.
+* Deleting a date (<code>15:4488</code>, otherwise <code>PrintPopupDeleteDate</code>) requests noise effect $49 on queue 3 instead of $3D on queue 2.
+* <code>Data_07_56A1</code> (<code>07:56D8</code>) lists 21 April 1989 before 15 July 1983.
+* The memo page's tiles have kana headings.
 
 [[Category:Super Mario Bros. Deluxe technical]]

@@ -13,4 +13,8 @@ Technical details for [[Princess Toadstool]].
 * Afterwards <code>AfterCastleScreen</code> (<code>06:5c84</code>, state $3a) shows the text and goes on to the ending (state $1c); For Super Players goes to state $39 instead.
 * Her text is chosen through <code>CastleEndingFirstMessage</code> (<code>03:5339</code>); world 8 of the second quest and of For Super Players switches to a separate closing message. The ending picture is chosen by <code>wEndingType</code> (2 first quest, 4 second quest, 5 For Super Players), set by <code>SetCompletedQuestCode</code> (<code>03:5513</code>).
 
+== Versions ==
+In the Japanese releases:
+* <code>DrawPeachFloatSprite</code> (<code>06:48d8</code>) clears <code>hTemp15</code> before calling <code>DrawSpriteAt</code>, which uses it as the Y high byte and draws nothing when the high byte left after subtracting the camera is not 0. The original passes whatever an earlier routine left in <code>hTemp15</code>.
+
 [[Category:Super Mario Bros. Deluxe technical]]

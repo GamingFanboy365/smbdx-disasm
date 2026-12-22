@@ -13,6 +13,13 @@ Each item offers a set of designs, from four to fifteen, which are flipped throu
 == Melodies ==
 Once the castle of world 6 or world 8 has been cleared, pressing Start on an item's screen plays the item's message as a tune. The message is read one character at a time: note letters play notes, a mark above a letter raises or lowers it, and three special characters set the length of the notes that follow. The tune stops at the first character that is none of these, or when any key is pressed. Some of the greeting-card designs come with a melody already written in this way.
 
+== Differences between versions ==
+In the Japanese releases:
+* The third item has fourteen designs, one more than in the original, and the sixth item five, also one more. The seventh item has fourteen instead of fifteen: it no longer starts with the original's first design.
+* The second design of the fifth item is a different picture, a figure labelled "Disk System".
+* Two designs of the second item print over more pages: nine instead of five, and four instead of three.
+* In a melody a different character stands for a rest, and a new repeat character starts the tune again from the beginning, so it plays until a key is pressed. The keyboard has a row of keys for writing melodies, and Start plays the message while it is being written too; see [[Game Boy Printer]].
+
 == See also ==
 * [[Mystery Room/Technical]]
 * [[Toy Box]]

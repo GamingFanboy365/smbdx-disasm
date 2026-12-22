@@ -12,6 +12,9 @@ A ? block holds only one thing; the coin blocks that pay out many times are [[Br
 * An enemy standing on the block when it is hit is knocked off and defeated, for the same points as a stomp. A coin resting on top is collected.
 * An item that has already come out and is sitting or walking on top of the block is knocked into the air and sent away from the middle of the block.
 
+== Differences between versions ==
+In the Japanese releases a hit block only knocks off enemies and items that are nearer its middle: the area it reaches is four pixels narrower on each side. The same goes for the pieces of a breaking [[Brick Block|brick]].
+
 == See also ==
 * [[Question Block/Technical]]
 * [[Brick Block]]

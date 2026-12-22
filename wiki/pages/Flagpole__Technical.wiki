@@ -10,4 +10,8 @@ Technical details for the [[Flagpole]].
 * The level ends once <code>wFlagpoleTimer</code> reaches $012c (300 frames after the door).
 * For Super Players: object type $3c (<code>InitFlagpoleWall</code>, <code>08:58d1</code>; <code>UpdateFlagpoleWall</code>, <code>08:58e4</code>) undoes any player movement into it.
 
+== Versions ==
+In the Japanese releases:
+* The flag's slide (<code>Jump_07_4eca</code>, <code>07:4ec8</code>, used outside the VS Game) switches the player between frames $07 and $0c every 4 frames, as before. The original stops switching once <code>hPlayerY</code> is $c0, so the slide can end on either frame. Japan drops that check, and sets <code>wPlayerAnimFrame</code> and <code>wPlayerAnimIndex</code> to 7 whenever the player reaches Y $c0. The VS Game's own slide (<code>wVsRecordAnimFrame</code>) is unchanged.
+
 [[Category:Super Mario Bros. Deluxe technical]]

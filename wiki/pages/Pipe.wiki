@@ -26,6 +26,9 @@ A Warp Zone is a hidden room whose pipes send the player to the first level of a
 ** 8-1: a side area sends the player back to world 5.
 * In [[Challenge mode]] the Warp Zones are walled off: the overlay of extra blocks closes the room, and the warp code is not used.
 
+== Differences between versions ==
+In the Japanese releases, a player who goes through a pipe into another area always faces right when he gets there, whether he appears in the room or rises out of a pipe. In the original he keeps the direction he was facing. Arriving by [[Vine|vine]] is unchanged.
+
 == See also ==
 * [[Pipe/Technical]]
 * [[Piranha Plant]]

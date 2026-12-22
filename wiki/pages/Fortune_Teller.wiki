@@ -22,6 +22,11 @@ The first time the best grade is drawn after the game is switched on, an extra a
 == Printing ==
 After a card has been turned over, the fortune can be printed on the [[Game Boy Printer]].
 
+== Differences between versions ==
+In the Japanese releases:
+* Up from the bottom pair of cards moves the cursor straight to the top card, just as Down from the top card goes to the bottom pair. In the original, Up from the bottom pair goes to the middle pair.
+* The fortunes are written in Japanese, and some of their characters use a second set of colours; in the original the whole text uses one.
+
 == See also ==
 * [[Fortune Teller/Technical]]
 * [[Toy Box]]

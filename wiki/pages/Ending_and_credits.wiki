@@ -28,6 +28,9 @@ The '''ending''' of ''[[Super Mario Bros. Deluxe]]'' follows the defeat of Bowse
 * Beating 8-4 of For Super Players skips the text screen and goes to a scrolling staff roll with its own music. It names the developers of the Game Boy Color game and, under a separate heading, the staff of the original game, before the Yoshi Award scene.
 * Beating Original 1985 or its second quest shows no staff roll.
 
+== Differences between versions ==
+In the Japanese releases, beating 8-4 in ''Original 1985'', its second quest or ''For Super Players'' saves the file with small Mario, no points, no coins and 5 lives (10 after the best [[Fortune Teller]] result), where the original keeps the number of lives the player had left. The ranking and the return to the opening are the same.
+
 == See also ==
 * [[Ending and credits/Technical]]
 * [[Album]]

@@ -12,4 +12,9 @@ Technical details for the [[Question Block]].
 * <code>CollectItemAboveBumpedBlock</code> (<code>03:6c06</code>) takes a coin ($27) or red coin ($56) sitting on the block.
 * Items on top (type $0c walkers) touching the bumped block get Y speed $cc and X speed ±$10; see [[Super Mushroom/Technical]].
 
+== Versions ==
+In the Japanese releases:
+* Hitbox 1 (<code>ObjectHitboxes</code>, <code>00:2f72</code>, entry at <code>00:2f76</code>) has half-width 3 instead of 7. It is the hitbox of the bumped blocks (types $01, $1d and $3e) and of brick debris ($0e), so <code>BumpObjectOnBlock</code> (<code>02:45e8</code>) and the item test in <code>UpdateBlockItem</code> (<code>02:4a26</code>) find a touch only when the two box centres are at most 3 pixels plus the other box's half-width apart horizontally, instead of 7 plus it.
+* Items also bounce off a bumped multi-coin or ten-coin block (type $1d); see [[Brick Block/Technical]].
+
 [[Category:Super Mario Bros. Deluxe technical]]

@@ -10,6 +10,9 @@
 
 Most levels keep all five red coins in the open; the outdoor levels hide more of them in blocks. Red coins do not appear outside Challenge mode.
 
+== Differences between versions ==
+In the Japanese releases the red coins also count towards the [[Album]]: the best number found on each level is added up over all 32 levels, and every 4 coins of that total earn one quarter of the two four-part pictures, so all eight quarters need 32 red coins.
+
 == See also ==
 * [[Red coin/Technical]]
 * [[Challenge mode]]

@@ -17,4 +17,9 @@ Technical details for the [[Second quest]].
 == Completion ==
 <code>SetCompletedQuestCode</code> (<code>03:5513</code>) sets <code>wEndingType</code> = 4. <code>RecordGameCompletion</code> (<code>03:5457</code>) ORs $03 into <code>wFileQuestsBeaten</code>, sets bit 7 of <code>wGameBeaten</code> and bit 4 of <code>wAlbumUnlocked</code> (the Bowser Award, [[Album]] picture 3). With <code>wFileQuestsBeaten</code> = 3 the file screen lifts the limit on second-quest start levels.
 
+== Versions ==
+In the Japanese releases:
+* The file screen's level choice (<code>11:4646</code> onwards) compares the chosen quest with the saved <code>wSecondQuest</code> as well as <code>wFileLevelChoice</code> with <code>wLevel</code>; if either differs it clears the furthest screen, spawners, <code>wHideMetatile3F</code>, size, fire, score and coins and sets <code>wLives</code> to 5 or 10 (<code>VJp_11_4675</code>, <code>11:4675</code>). The original compares only the level and never changes the lives.
+* <code>RecordGameCompletion</code> (<code>03:551d</code>) saves the file with size, fire, score and coins at 0 and 5 or 10 lives; see [[Save data/Technical]].
+
 [[Category:Super Mario Bros. Deluxe technical]]

@@ -31,4 +31,8 @@ Technical details for [[Pipe|pipes]] and Warp Zones.
 * The "WARP ZONE" text is enemy type $34; <code>QueueWarpZoneTextStrips</code> (<code>08:63ad</code>) and <code>PutWarpZoneBlocks</code> (<code>08:646d</code>) draw the message and the pipe numbers (<code>WarpZonePipeNumberStrips</code>, <code>08:631c</code>).
 * In Challenge mode the list check is skipped and the overlays build walls over the Warp Zone rooms.
 
+== Versions ==
+In the Japanese releases:
+* <code>ApplyWarpEntryMode</code> (<code>03:7846</code>) sets <code>wPlayerFacing</code> to 2 (right) for entry modes 0 (appear in place) and 1 (rise out of a pipe). The original leaves it as it was. Mode 2 (vine) is unchanged.
+
 [[Category:Super Mario Bros. Deluxe technical]]

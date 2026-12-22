@@ -23,6 +23,9 @@ The '''Piranha Plant''' is a biting plant that lives in pipes in ''[[Super Mario
 * '''[[Challenge mode]]''': three particular Piranha Plants are removed: one in [[World 1-2]], one in [[World 4-2]] and one in a bonus area reached from 4-2.
 * '''[[VS Game]]''' and '''[[You vs. Boo]]''': some courses have Piranha Plants, whose positions come from a table of their own. In the VS Game a Piranha Plant can hurt either player, and stays down while either of them is near.
 
+== Differences between versions ==
+In the Japanese releases, when a fireball or a [[Starman]] defeats a Piranha Plant, the points appear two blocks lower than before; for an upside-down one they appear half a block higher.
+
 == See also ==
 * [[Piranha Plant/Technical]]
 * [[Pipe]]

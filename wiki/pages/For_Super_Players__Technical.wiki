@@ -27,4 +27,11 @@ Technical details for [[For Super Players]].
 * At the end of 8-4 <code>SetCompletedQuestCode</code> (<code>03:5513</code>) sets <code>wEndingType</code> to 5. <code>RecordGameCompletion</code> sets bit 0 of <code>wFileQuestsBeaten</code>, sets bit 3 of <code>wAlbumUnlocked</code> (the Yoshi Award, [[Album]] picture 4), calls <code>UpdateSuperPlayersTopScore</code> (<code>09:4736</code>), clears <code>wSecondQuest</code> and saves the file.
 * <code>AfterCastleScreen</code> (<code>06:5C84</code>) goes to state '''$39''' (<code>CongratulationsScreen</code>, <code>04:681B</code>): the scrolling staff roll, VBlank mode 3, music $6E. It ends in the ending scene (state $1C), and A there sets <code>wSoftResetRequest</code>. See [[Ending and credits/Technical]].
 
+== Versions ==
+In the Japanese releases:
+* Bit 0 of <code>wUnlockedModes</code> is set by a shared check (<code>09:46c9</code>, far-call stub <code>09:46c5</code>) that also runs on every [[Original 1985]] level clear and on Save or Quit in its pause menu; it is still never run while <code>wLostLevels</code> is set. See [[You vs. Boo/Technical]].
+* <code>LoadSaveFile</code> (<code>07:548b</code>) restores size, fire, score, coins and <code>wHideMetatile3F</code> for file 3 as for the others (see [[Save data/Technical]]). <code>SuperPlayersTitleMenu</code> (<code>09:5b73</code>) clears <code>wHideMetatile3F</code> for a new game, and the level choice clears it when the chosen level differs from <code>wLevel</code>.
+* <code>RecordGameCompletion</code> (<code>03:551d</code>) saves the file with size, fire, score and coins at 0 and <code>wLives</code> 5 (10 with <code>wFortuneExtraLives</code>), as in [[Original 1985]].
+* The continue screen (state $1A) is the three-choice menu described in [[Rankings/Technical]]. <code>wRankingPlace</code> is $0A here (set when the main menu loads), so no banner is shown and save does not lead to the name entry.
+
 [[Category:Super Mario Bros. Deluxe technical]]

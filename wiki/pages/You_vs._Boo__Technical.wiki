@@ -34,4 +34,15 @@ Limits in frames (<code>BooRankTimeLimits1</code> <code>13:68AC</code>, then <co
 == Results ==
 <code>wVsOutcome</code> (<code>C36A</code>) is 1 when the player wins and 0 when the Boo does. <code>VsResultScreen</code> (<code>13:685A</code>) adds the tally and returns to the course menu (state $33) on A. The records are kept in SRAM at <code>A3F2</code>–<code>A424</code> (see [[Save data/Technical]]); the win tallies are not saved.
 
+== Versions ==
+In the Japanese releases:
+* Bit 1 of <code>wUnlockedModes</code> is set by a shared check (<code>09:46c9</code>, reached through a far-call stub at <code>09:46c5</code>) that also runs on every [[Original 1985]] level clear (flagpole and castle) and on Save or Quit in the pause menu (not in Challenge mode or [[For Super Players]]), besides <code>LoadGameOverScreen</code> (<code>09:465d</code>) and <code>RecordGameCompletion</code> (<code>03:551d</code>).
+* New record <code>wBooCourseTimeLeft</code> (<code>C3E8</code>, one word per course): on a win the result screen (<code>13:665a</code> onwards) stores <code>wTime</code> for <code>wVsCourse</code> before calling <code>SaveBooCourseRecord</code> (<code>07:5d65</code>), which saves it to <code>sBooCourseTimeLeft</code> (<code>A422</code>). <code>DrawBooTallies</code> (<code>0b:58d1</code>) prints it as digits for the selected course. <code>ResetBooCourseRecord</code> (<code>07:5d27</code>) clears it. The Boo block now runs to <code>A434</code>: valid byte <code>A432</code>, checksum over $41 bytes at <code>A433</code>.
+* <code>DefaultBooRecordTimes</code> (<code>07:5c5d</code>): 3738, 3534, 3496, 3987, 3946, 3968, 3841, 3969 frames, that is 512 more on courses 1–4, 6 and 7, 576 more on course 5 and 368 more on course 8. <code>BooRankTimeLimits1</code>–<code>3</code> are unchanged.
+* <code>CountBooRaceTime</code> (<code>0b:4000</code>) counts only while <code>wTimerRunning</code> is set, instead of whenever <code>wPlayerState</code> is not 5; <code>UpdateBooRacer</code> (<code>07:512b</code>) likewise moves the Boo only while it is set.
+* <code>VsCourseSelect</code> (<code>0b:5ae0</code>): when Select wraps <code>wVsPowerUp1</code> from fire back to small in this mode, <code>wPlayerCharacter</code> is flipped between Mario and Luigi.
+* The reset dialog is drawn as a sliding window; Up and Down change the answer (Left and Right in the original), and yes plays noise effect $49 instead of $24.
+* Course 2 (area $3B), screen 8: the toggle block at column 7, row $B becomes metatile $18, and row $C gains $18 at columns 0–5 and 7 with a toggle block ($84) at column 6. Course 6 (area $3F): on screen 3 the coins at rows $B–$C move one column left; on screen 8 the coins at rows $A and $C and the block-and-coral column at column 7 move one column right; on screen 9 the block, coins and coral at columns 7–8 and the coral and rock at columns $C–$D move one column left.
+* The pause menu's retry waits $10 frames before state $35; see [[VS Game/Technical]].
+
 [[Category:Super Mario Bros. Deluxe technical]]

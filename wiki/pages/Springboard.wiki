@@ -16,6 +16,12 @@ The '''Springboard''' (jumping board) is a spring that launches the player high 
 == Spring blocks ==
 One course of the [[VS Game]] and [[You vs. Boo]] uses spring blocks instead, which bounce a player who lands on them. See [[Face Block]].
 
+== Differences between versions ==
+In the Japanese releases:
+* While a springboard is squashed under the player, A no longer starts an ordinary jump; it only chooses the high bounce.
+* A player who lands on a springboard without moving is shown standing while it squashes.
+* A player thrown up by a spring block can turn around in the air.
+
 == See also ==
 * [[Springboard/Technical]]
 * [[Lift]]

@@ -7,6 +7,9 @@ Technical details for [[Luigi]]. Movement and damage are shared with Mario; see 
 ** The castle-end text: <code>CastleEndingFirstMessage</code> (<code>03:5339</code>) has eight entries for Mario followed by eight for Luigi; only the first line differs (a thank-you naming the brother). World 8 of the second quest and of For Super Players switches to a message that names neither.
 ** The ending scene in bank 6 (<code>EndingScene</code>, <code>DrawEndingSprites</code>, with <code>EndingLuigiSprites</code>).
 ** The You vs. Boo result screen in bank $13: in game mode 7 <code>wVsResultSide</code> comes from <code>wPlayerCharacter</code> instead of <code>wLinkMaster</code>.
-* Japanese releases only: in the course select (<code>VsCourseSelect</code>, <code>0b:5a4d</code>) of You vs. Boo, Select cycles <code>wVsPowerUp1</code> through small, big and fire, and wrapping from fire back to small also flips <code>wPlayerCharacter</code>. The USA/Europe code only wraps the power-up.
+
+== Versions ==
+In the Japanese releases:
+* In the course select (<code>VsCourseSelect</code>, <code>0b:5ae0</code>), Select cycles <code>wVsPowerUp1</code> through small, big and fire. In You vs. Boo (<code>wGameMode</code> 7), wrapping from fire back to small also flips <code>wPlayerCharacter</code>. The original code only wraps the power-up.
 
 [[Category:Super Mario Bros. Deluxe technical]]

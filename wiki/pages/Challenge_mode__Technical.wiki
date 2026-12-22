@@ -20,7 +20,7 @@ State '''$20'''/'''$21''' (<code>ChallengeResults</code>, <code>11:68F5</code>, 
 * Losing the life goes to state '''$22''' (<code>ChallengeMissScreen</code>, <code>06:590E</code>) and nothing is saved.
 
 === Score targets ===
-<code>ChallengeScoreTargets</code> (<code>11:6F84</code>), three bytes per level in tens of points (USA/Europe; the Japanese versions have their own table):
+<code>ChallengeScoreTargets</code> (<code>11:6F84</code>), three bytes per level in tens of points (for the Japanese table see [[#Versions|Versions]]):
 {| class="wikitable"
 ! World !! 1 !! 2 !! 3 !! 4
 |-
@@ -44,11 +44,31 @@ The targets add up to 942,000 points.
 
 == Meter and awards ==
 * <code>GetChallengeMeterLength</code> (<code>11:543A</code>) turns the total into a length in eighths of a tile: one step per $384 units (9,000 points) for the first 8 steps, then one per $352 units (8,500 points), up to $88 (136). The meter is therefore full at 116,000 units, 1,160,000 points.
-* When the total has changed the menu counts the meter up a step at a time. At lengths $2E, $5B and $88 it loads <code>ChallengeMeterColours1</code>–<code>3</code> and plays sound $67 (the Japanese versions change at $24, $51 and $88).
+* When the total has changed the menu counts the meter up a step at a time. At lengths $2E, $5B and $88 it loads <code>ChallengeMeterColours1</code>–<code>3</code> and plays sound $67.
 * Reaching $88 sets bit 7 of <code>wAlbumUnlocked</code> (Toad Award) and <code>wEndingType</code> = 1. When the menu fades in with all three counts at 32 and no new goal marks waiting, it sets bit 5 of <code>wAlbumUnlocked</code> (Peach Award) and <code>wEndingType</code> = 3. Either way the menu then goes to the ending scene (state $1C), which returns to the Challenge menu; see [[Ending and credits/Technical]].
 * All red coins, all scores and all eggs set bits $10, $08 and $04 of <code>wAlbumUnlocked2</code> (see [[Album/Technical]]). The menu sets each bit when it draws the new goal mark that brings that count to 32 (<code>11:551F</code> and the two blocks after it).
 
 == Save data ==
 The records sit in their own SRAM block (<code>A2AD</code>–<code>A36F</code>): best scores 32 × 3 bytes at <code>sChallengeBestScores</code>, red coins at <code>A30D</code>, eggs at <code>A32D</code>, score goals at <code>A34D</code>, a valid byte and a checksum over the $C1 bytes. The open levels and the total are in the shared block at <code>A370</code>. See [[Save data/Technical]].
+
+== Versions ==
+In the Japanese releases:
+* <code>ChallengeScoreTargets</code> (<code>11:71d4</code>) has lower targets for 14 of the first 16 levels:
+{| class="wikitable"
+! World !! 1 !! 2 !! 3 !! 4
+|-
+| 1 || 26,000 || 30,000 || 19,000 || 12,000
+|-
+| 2 || 28,000 || 23,000 || 23,000 || 13,000
+|-
+| 3 || 40,000 || 70,000 || 21,000 || 13,000
+|-
+| 4 || 26,000 || 29,000 || 21,000 || 14,000
+|}
+:Worlds 5–8 are unchanged. The targets add up to 869,000 points.
+* <code>GetChallengeMeterLength</code> (<code>11:55eb</code>) caps the length at $98 (19 tiles, 129,600 units or 1,296,000 points) instead of $88, and <code>DrawChallengeMeter</code> (<code>11:561c</code>) draws up to 19 tiles instead of 17. The colour changes come at $24 (310,000 points) and $51 (692,500) instead of $2E (395,000) and $5B (777,500); <code>ChallengeMeterColours3</code> and the Toad Award still come at $88. The count-up after a result (<code>Jump_11_5745</code>, <code>11:58f8</code>) stops at $88, so length past that is drawn only when <code>LoadChallengeMenu</code> (<code>11:544c</code>) next draws the meter from the total.
+* <code>SumChallengeTotalScore</code> (<code>11:5517</code>) also adds the 32 best red-coin counts into <code>wChallengeRedCoinTotal</code> (<code>C199</code>). After the results (<code>11:6e57</code>) the game sets the "all red coins", "all scores" and "all eggs" bits as Rev 1 does, and one [[Album]] quarter picture (23 to 30) for each 4 coins of that total; see [[Album/Technical]].
+* The pause menu has three options. Up and Down move through them; A on option 1 (retry, <code>04:4f54</code>) plays sound $44 and after $10 frames clears the score, coins, red-coin counters, <code>wYoshiEggFound</code>, size, fire, <code>wHideMetatile3F</code>, <code>wFurthestScreen</code> and <code>wCarriedSpawners</code> and reloads the level (state $0A). Option 2 returns to the Challenge menu. Start always resumes.
+* B on the Challenge world map (<code>Jump_396c</code>, <code>00:397b</code>, under the world-map state) plays sound $63 before going back to state $1D.
 
 [[Category:Super Mario Bros. Deluxe technical]]

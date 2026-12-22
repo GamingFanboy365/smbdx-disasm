@@ -26,6 +26,9 @@ The points depend on how high the player grabs the pole:
 * In [[For Super Players]] an invisible wall at the pole stops the player from getting past it without touching the pole.
 * In the [[VS Game]] and [[You vs. Boo]] the flagpole is the finish line of the race. Once one racer has taken it, the other is kept from passing the pole. You vs. Boo gives no points for the grab.
 
+== Differences between versions ==
+In the Japanese releases, the player always ends his slide down the pole in the same pose (except in the VS Game). In the original he can stop in either of his two climbing poses.
+
 == See also ==
 * [[Flagpole/Technical]]
 * [[Castle]]

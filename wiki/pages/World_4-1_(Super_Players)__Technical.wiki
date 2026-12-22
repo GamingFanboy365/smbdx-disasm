@@ -7,4 +7,8 @@ Technical details for [[World 4-1 (Super Players)]].
 * Enemy entries by type: <code>$04</code>×1, <code>$09</code>×1, <code>$19</code>×10, <code>$2d</code>×1, <code>$2e</code>×4, <code>$3b</code>×1, <code>$3c</code>×1.
 * Warps: from screen 9 to area <code>$3e</code>; from screen 10 to area <code>$3f</code>.
 
+== Versions ==
+In the Japanese releases:
+* One Goomba (type <code>$04</code>) is at column 188, row 7 instead of column 189, row 6.
+
 [[Category:Super Mario Bros. Deluxe technical]]

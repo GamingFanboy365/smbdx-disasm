@@ -19,6 +19,9 @@ The '''Fire Flower''' is the power-up that gives [[Mario]] or [[Luigi]] the powe
 * In the [[VS Game]] each player can have only one fireball out at a time, and a fireball that hits the other player stuns him. No points are given for power-ups in the VS Game or [[You vs. Boo]]; a flower that cannot improve the player gives 5 coins instead.
 * In both VS modes the player can choose to start the course with fire power.
 
+== Differences between versions ==
+In the Japanese releases, a fireball that has gone above the top of the level does not check for a floor, so it cannot bounce up there.
+
 == See also ==
 * [[Fire Flower/Technical]]
 * [[Super Mushroom]]

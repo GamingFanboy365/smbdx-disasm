@@ -67,7 +67,7 @@ Technical details for the [[Album]]. Picture numbers here count from 0 (picture 
 === Bowser ===
 Each fireball hit on Bowser adds one to its <code>wObjectVarC</code>; at 5 (<code>02:69AE</code>) the Album bit is chosen from <code>wLevel</code>: world 1 sets <code>wAlbumUnlocked3</code> bit 0, worlds 2–8 OR <code>Data_02_69A7</code> ($80, $40, $20, $10, $08, $04, $02) into <code>wAlbumUnlocked4</code>. In [[For Super Players]] area $54 the bit is not set while the camera is on its first four screens.
 
-The Japanese versions drop this and instead, on the Challenge results screen, sum the levels' red coins (<code>SumChallengeTotalScore</code> keeps the total at <code>C199</code>) and set one quarter per 4 coins: 4 → picture 23, 8 → 24, … 32 → 30.
+The Japanese releases set these bits from red coins instead; see [[#Versions|Versions]].
 
 === Memory page ===
 <code>AlbumInit</code> sets bit 0 of <code>wAlbumUnlocked4</code> and saves when byte 0 AND $07, bytes 1 and 2, and byte 3 AND $FE are all complete, that is pictures 5–30. With the bit set, page 0 is drawn differently and Left from page 0 opens <code>AlbumLoadMemoryPage</code> (<code>0A:7396</code>, sub-state 11), a message page that can be printed.
@@ -78,5 +78,12 @@ The Japanese versions drop this and instead, on the Challenge results screen, su
 * <code>AlbumPageInput</code> (<code>0A:53F8</code>): B exits, A opens the picture view (<code>AlbumLoadPictureView</code>, <code>0A:6C67</code>), the D-pad moves or turns the page (<code>AlbumPageTurn</code>, 20 frames).
 * In the view A slides in a pop-up (<code>AlbumPopupInput</code>, <code>0A:7060</code>): the left choice opens the message card (<code>AlbumLoadMessageCard</code>, <code>0A:714B</code>; Left/Right cycle <code>wAlbumOverlayIndex</code> over three frames and none; A prints), the right choice goes to the print pop-up (state $2E, context 2).
 * Captions are message slots: slots 0–22 by picture, and slots 23–29 by page for the later pages (<code>sAlbumPageMessages</code>, <code>ADD9</code>). Their default text comes from <code>SRAMDefaultTable</code> (<code>0B:62F0</code>).
+
+== Versions ==
+In the Japanese releases:
+* Bowser's defeat sets no Album bit: the code after the fifth fireball hit (<code>02:69ae</code>) no longer reaches <code>wAlbumUnlocked3</code> or <code>wAlbumUnlocked4</code>, and <code>Data_02_69A7</code> is empty. Instead <code>SumChallengeTotalScore</code> (<code>11:5517</code>) adds the 32 best red-coin counts into <code>wChallengeRedCoinTotal</code> (<code>C199</code>), and after the Challenge results (<code>11:6e57</code>) one quarter is set per 4 coins: 4 → picture 23, 8 → 24, … 32 → 30. The same step sets the "all red coins", "all scores" and "all eggs" bits, as in Rev 1.
+* <code>LoadMainMenu</code> (<code>11:4c7d</code>) compares <code>wAlbumUnlocked</code>–<code>wAlbumUnlocked4</code> (byte 4 without bit 0, the memory-page bit) with <code>wAlbumViewed</code>–<code>wAlbumViewed4</code> and sets <code>wAlbumPictureUnseen</code> (<code>C1B5</code>) when they differ. While it is set the main menu draws two sprites spelling ''NEW'' above the Album icon (<code>11:5239</code>), switching between OBJ palettes 4 and 2 every 8 frames.
+* Printing with <code>wAlbumPage</code> = 5 (the memory page) ends by returning to <code>wPopupReturnState</code> and <code>wPopupReturnSubState</code>, as other prints do (<code>15:5778</code>, <code>15:579c</code>); the original goes to the main menu (state $18).
+* The view tiles of the five award pictures (0–4) differ in the area with their title lettering, and the default captions are in Japanese.
 
 [[Category:Super Mario Bros. Deluxe technical]]

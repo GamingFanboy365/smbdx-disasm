@@ -12,6 +12,14 @@ Eight of the stamps are always available. One more becomes available once any of
 == Preset dates ==
 A new save already has three dates marked, each with a stamp and a short note: 15 July 1983, 21 April 1989 and 13 September 1985. The note on the last one marks the Japanese release of ''Super Mario Bros.''; the other two carry only a brief title.
 
+== Differences between versions ==
+In the Japanese releases:
+* Pressing A on a date's memo page offers either to go back to the calendar, keeping the date and its stamp, or to write the note. Printing is no longer offered there.
+* Once the note is finished with END, the memo is shown on a page of its own. From there A offers either to go back to the calendar or to print the memo; after printing, the memo is shown again.
+* Leaving the keyboard with B throws away the changes made to the note; only END keeps them. In the original B kept them too.
+* B on the memo page cancels: a date that was not marked stays unmarked, and a marked date keeps the stamp it had. In the original B kept the stamp being shown and marked the date with it.
+* Deleting a marked date plays a different sound.
+
 == See also ==
 * [[Calendar/Technical]]
 * [[Toy Box]]

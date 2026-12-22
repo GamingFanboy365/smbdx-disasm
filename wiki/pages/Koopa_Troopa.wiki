@@ -32,6 +32,9 @@ The '''Koopa Troopa''' is a turtle that walks along the ground in ''[[Super Mari
 * '''[[For Super Players]]''': both colours appear in many levels.
 * The [[Bowser]] of [[World 2-4]] is a green Koopa Troopa in disguise; defeated with fireballs, he falls as a Koopa shell.
 
+== Differences between versions ==
+In the Japanese releases, in [[Challenge mode]], kicking a still shell by jumping onto it gives 400 points instead of 500 when no stomp chain is running and the shell has not yet been stopped and kicked again.
+
 == See also ==
 * [[Koopa Troopa/Technical]]
 * [[Koopa Paratroopa]]

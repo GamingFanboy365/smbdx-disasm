@@ -15,6 +15,17 @@ Not saved: the [[VS Game]] and You vs. Boo win counts, and the extra lives from 
 * Every part has its own check value. When the game starts it checks them, and a part that fails is cleared or reset to its starting contents, so damage to one part does not affect the others.
 * On the [[Original 1985]] file screen, a single file can be erased, or copied over another, from the dialog opened with Start. Holding Select and pressing A in that dialog offers to erase all the game's data; this clears every file and record, unlocks and pictures, and brings back the starting captions and calendar dates.
 
+== Differences between versions ==
+In the Japanese releases:
+* Loading a file brings back Mario's size and Fire power, the score and the coins as they were saved, so a continued game picks up exactly where it was left.
+* A file also remembers whether the hidden 1-up block of the level being played has already been found.
+* Beating the game saves the file with small Mario, no points, no coins and 5 lives (10 after the best [[Fortune Teller]] result), whatever the player had.
+* Choosing a starting level on a finished file keeps the saved size, points, coins and lives only when the chosen level and quest are the ones the file was saved at. Any other choice starts with small Mario, no points or coins and 5 (or 10) lives.
+* After a game over, the file is saved from the new continue screen, which then lets the player carry on playing (see [[Lives and continues]]).
+* [[You vs. Boo]] also keeps, for each course, the time that was left when its Boo was last beaten.
+* Copying and erasing on the file screen act on the file the cursor was on when Start was pressed. Copying an empty file erases the file it is copied onto.
+* The [[Rankings]] table can be erased on its own, from a dialog opened with Start on the table.
+
 == See also ==
 * [[Save data/Technical]]
 

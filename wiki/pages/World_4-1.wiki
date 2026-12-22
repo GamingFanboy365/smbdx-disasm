@@ -27,6 +27,10 @@ In [[Challenge mode]] the level has these additions:
 
 Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
 
+== Differences between versions ==
+In the Japanese releases (see [[Releases]]):
+* The [[Challenge mode]] score goal is 26,000 instead of 32,000.
+
 == See also ==
 * [[World 4-1/Technical]]
 * [[List of levels]]

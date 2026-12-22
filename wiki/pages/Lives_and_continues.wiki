@@ -21,6 +21,18 @@
 * '''[[You vs. Boo]]''': losing a life simply loses the race; no lives are counted.
 * '''[[VS Game]]''': there are no lives. A player who dies loses the race, and the race is a draw if both die.
 
+== Differences between versions ==
+In the Japanese releases:
+* The ''GAME OVER'' screen stays up about 8 seconds instead of 4 (as before, A or Start ends it early once the first 2 seconds have passed). It always leads to the continue screen; the ranking does not come first.
+* The continue screen is a single menu of three choices: continue, save and end. When the score is high enough for the [[Rankings|ranking]], a flashing banner says so and the cursor starts on save.
+* Save writes the file (with no points, no coins and 5 lives, as before). If the score ranks, the name entry and the ranking table follow; either way the game then comes back to the menu, now offering only continue and end, so the player can save and still play on. A score is entered in the ranking only through this choice: continuing or ending straight away skips it.
+* End returns to the main menu (or the ''For Super Players'' title) without saving.
+* Loading a saved file brings back Mario's size and power, the score and the coins, instead of starting from zero.
+* On a finished file, choosing a starting level or quest other than the one saved starts with 5 lives (or 10), small Mario and no points or coins.
+* Beating the game saves the file with 5 lives (or 10), whatever the player had left.
+* The 100,000 and 300,000-point unlocks of [[You vs. Boo]] and [[For Super Players]] are also checked each time an ''Original 1985'' level is cleared and when the game is saved or quit from the pause menu, not only at a game over or when the game is beaten.
+* In [[Challenge mode]] the pause window has a third choice that restarts the level.
+
 == See also ==
 * [[Mario]]
 * [[Scoring]]

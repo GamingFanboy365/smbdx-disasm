@@ -13,4 +13,8 @@ Technical details for the [[Vine]].
 * With <code>wFallExitsArea</code> set, falling below the area (<code>CheckPlayerFellOut</code>, <code>03:7043</code>) gives state $12 instead of a pit death, and the player returns through the area's own warp record to the main level.
 * Destinations: original 2-1 → area $26, 3-1 → $27, 4-2 → $30 (Warp Zone), 5-2 → $2a, 6-2 → $2d. For Super Players: 1-2 → $35, 3-1 → $3c, 5-1 → $42, 5-2 → $44, among others.
 
+== Versions ==
+In the Japanese releases:
+* When the player grabs the stem (<code>RunVineState</code>, <code>02:7797</code>; the grab at <code>02:783e</code>), he is moved to the vine's X + 8 whenever he is less than $18 pixels from the left edge of the screen. The original makes that check only when he is moving left: negative <code>hPlayerXSpeed</code>, or X speed 0 with bit 7 of <code>wPlayerXSpeedSub</code> set. Otherwise the original leaves him where he is. <code>wPlayerFacing</code> is then set towards the stem as before.
+
 [[Category:Super Mario Bros. Deluxe technical]]

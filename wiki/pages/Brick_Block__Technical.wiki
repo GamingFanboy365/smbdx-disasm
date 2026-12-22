@@ -56,4 +56,12 @@ Contents indexes are positions in <code>BumpableBlockMetatiles</code> (<code>02:
 == Used blocks ==
 * <code>UpdateBumpedBlock</code> (<code>02:44f5</code>) writes the used block $02. In underground and castle areas (area type 1 or 4, from <code>hAreaFlags</code>) the bricks with contents and the hidden blocks become $8c instead.
 
+== Versions ==
+In the Japanese releases:
+* <code>SpawnBrickDebris</code> (<code>02:5773</code>) starts the debris with X speed $f3 instead of $f6 and upper-pair Y speed $b8 (−4.5 px/frame) instead of $d0 (−3); the lower pair still starts at $d8.
+* <code>UpdateBrickDebris</code> (<code>02:57e4</code>): the upper pair gains 3 per frame (1/16 px/frame each) while rising and 5 while falling, and once falling its speed is kept between $10 and $70. The lower pair gains 2 while the upper pair is rising and 5 after, with the same limits. The original adds 2 per frame to both, with no upper limit, and a pair's speed jumps to $30 (upper) or $20 (lower) as soon as it stops rising.
+* Debris and the bumped blocks use hitbox 1, which is narrower; see [[Question Block/Technical]].
+* <code>CheckObjectBumpsObject</code> (<code>00:2194</code>) lets an item (type $0c) touch a type $1d as well as a type $01, and <code>UpdateBlockItem</code> (<code>02:4a26</code>) gives it the bounce (Y speed $cc, X speed ±$10) for either. So the bumped coin block that <code>SpawnBumpedCoinBlock</code> (<code>02:7428</code>) makes for multi-coin and ten-coin blocks now knocks items on top of it; enemies were already knocked by <code>BumpObjectOnBlock</code>.
+* <code>wHideMetatile3F</code> is kept in the save file; see [[1-up Mushroom/Technical]].
+
 [[Category:Super Mario Bros. Deluxe technical]]

@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
 """Write the per-level wiki pages (wiki/pages/World_*.wiki) from the ROM.
 
-usage: wiki_levels.py baserom.gbc [OUTDIR]       (default wiki/pages)
+usage: wiki_levels.py baserom.gbc [OUTDIR] [--jp baserom-jp.gbc]
+       (OUTDIR defaults to wiki/pages)
 
 For each of the 32 levels of the original game and of For Super Players it
 counts the main area's enemies and features from the level data, the
 Challenge additions from the Challenge overlay, and reads the time limit
 and the Challenge score goal from their tables.  The pages hold counts
 only, no level data.  `make wiki` runs it; edit this script, not the pages.
+
+With --jp, each page also gets a "Differences between versions" section for
+the Japanese releases: the notes in JP_NOTES, written by hand from
+`levels.py dump`, and the Challenge score goal read from the Japanese ROM.
+The script compares every level (its main area and the sub-areas it leads
+to) between the two ROMs and stops if a level that differs has no note or a
+level with a note does not differ, so the notes can't go stale.
 """
 import collections
 import os
@@ -133,7 +141,143 @@ def enemy_lines(c):
     return out
 
 
-def page(rom, game, i):
+# The Japanese releases' level changes, by (game, area index): (general
+# lines, technical lines).  Checked against the ROMs by jp_differs().
+BOWSER = ('[[Bowser]] stands 3 tiles further to the left.',
+          'Bowser (enemy type <code>$1a</code>) is listed 3 columns earlier: column {} '
+          'instead of {}{}.')
+
+
+def _bowser(new, old, where=''):
+    return [BOWSER[0]], [BOWSER[1].format(new, old, where)]
+
+
+JP_NOTES = {
+    ('smb', 0x03): _bowser(135, 138),
+    ('smb', 0x07): _bowser(135, 138),
+    ('smb', 0x0b): _bowser(135, 138),
+    ('smb', 0x0f): _bowser(167, 170),
+    ('smb', 0x13): _bowser(135, 138),
+    ('smb', 0x16): (
+        ['The level is marked as a castle level in its data, which loads the castle\'s tiles. '
+         'The level itself is drawn the same, and two new exceptions keep its outdoor music '
+         'and keep the castle rule for the camera off. A block hit here bounces and is left '
+         'behind as the castle kind of block.'],
+        ['Area type 4 (castle) instead of 3 (treetops) in the header, so '
+         '<code>LoadAreaTypeTiles</code> loads the castle tiles at <code>$8800</code>. '
+         '<code>PlayAreaMusic</code> checks for area <code>$16</code> and plays music '
+         '<code>$62</code> instead of the castle music, and <code>CheckCastleCameraLimit</code> '
+         'exempts area <code>$16</code>.',
+         'The area type is also read by <code>UpdateBumpedBlock</code>: in type 1 and 4 areas '
+         'the bouncing block uses the second set of <code>BumpedBlockSprites</code>, and a '
+         'block with contents <code>$03</code>-<code>$11</code> (except <code>$09</code> and '
+         '<code>$0e</code>) is left as metatile <code>$8c</code> instead of '
+         '<code>$04</code>.']),
+    ('smb', 0x17): _bowser(135, 138),
+    ('smb', 0x1b): _bowser(199, 202),
+    ('smb', 0x1c): (
+        ['One small cloud on the third screen is missing.'],
+        ['The cloud object on screen 2 is gone: 6 metatiles of the map differ, in normal '
+         'and Challenge mode alike.']),
+    ('smb', 0x1f): (
+        [BOWSER[0],
+         'In the [[Second quest]], the flying [[Cheep Cheep]]s in the third part of the '
+         'castle (the last before the water) start at the same places as in the first '
+         'quest.'],
+        [BOWSER[1].format(39, 42, ' in sub-area <code>$39</code>'),
+         'Sub-area <code>$37</code>, second-quest enemy list: the two flying Cheep Cheep '
+         'spawners (type <code>$22</code>) are at columns 28 and 41, as in the first quest, '
+         'instead of 31 and 61.']),
+    ('lost', 0x03): _bowser(135, 138),
+    ('lost', 0x07): _bowser(135, 138),
+    ('lost', 0x0b): _bowser(167, 170),
+    ('lost', 0x0c): (
+        ['One [[Goomba]] starts one tile further left and one tile lower.'],
+        ['One Goomba (type <code>$04</code>) is at column 188, row 7 instead of column 189, '
+         'row 6.']),
+    ('lost', 0x0f): _bowser(199, 202),
+    ('lost', 0x10): (
+        ['One group of [[Koopa Troopa]]s starts one tile higher.'],
+        ['The Koopa group (type <code>$4b</code>) at column 75 is on row 9 instead of 10.']),
+    ('lost', 0x13): _bowser(199, 202),
+    ('lost', 0x17): _bowser(199, 202),
+    ('lost', 0x1b): _bowser(231, 234),
+    ('lost', 0x1c): (
+        ['The floor of the underwater bonus room is drawn with a different block, one that '
+         'only the Japanese releases have.'],
+        ['Sub-area <code>$4c</code> fills with metatile <code>$9e</code> instead of '
+         '<code>$2f</code>. <code>$9e</code> is a new entry at the end of the metatile table '
+         '(which moves <code>ChallengeOverlayPointers</code> 8 bytes later), and the Japanese '
+         'collision code treats it as solid.']),
+    ('lost', 0x1f): (
+        [BOWSER[0]],
+        ['Bowser (enemy type <code>$1a</code>) is listed 3 columns earlier in sub-area '
+         '<code>$54</code>, at both of its places: columns 20 and 135 instead of 23 and 138.']),
+}
+
+
+def reach(rom, game, i):
+    """The level's main area and every sub-area its warps lead to."""
+    levels.select(rom)
+    seen, todo = set(), [i]
+    while todo:
+        x = todo.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        todo += [w[0] for w in levels.read_area(rom, game, x).warps
+                 if w[0] >= FIRST_SUBAREA[game]]
+    return sorted(seen)
+
+
+def area_data(rom, game, x):
+    levels.select(rom)
+    a = levels.read_area(rom, game, x)
+    d = [(a.last, a.fill, a.start_row, a.type), a.warps, levels.build_map(rom, game, x)[0]]
+    if game == 'smb' and x < 32:
+        d.append(levels.build_map(rom, game, x, challenge=True)[0])
+    for table in levels.GAMES[game]['enemies'] if game == 'smb' else [levels.GAMES[game]['enemies'][0]]:
+        d.append(levels.enemy_list(rom, table, x)[2])
+    if x < 32:
+        tb, ta = TIME_TABLES[game]
+        d.append(word(rom, levels.off(tb, ta) + 2 * x))
+    return d
+
+
+def jp_differs(us, jp, game, i):
+    areas = reach(us, game, i)
+    assert areas == reach(jp, game, i)
+    return any(area_data(us, game, x) != area_data(jp, game, x) for x in areas)
+
+
+def score_goal(rom, i):
+    levels.select(rom)
+    o = levels.off(*levels.SCORE_TARGETS) + 3 * i
+    return rom[o] | rom[o + 1] << 8 | rom[o + 2] << 16
+
+
+def jp_section(us, jp, game, i):
+    """(general lines, technical lines) for the Japanese releases, or None."""
+    gen, tech = [list(x) for x in JP_NOTES.get((game, i), ([], []))]
+    if game == 'smb':
+        a, b = score_goal(us, i), score_goal(jp, i)
+        levels.select(us)
+        if a != b:
+            gen.append('The [[Challenge mode]] score goal is {:,} instead of {:,}.'.format(
+                b * 10, a * 10))
+            tech.append('Challenge score goal {:,} (stored as {} in the Japanese '
+                        '<code>ChallengeScoreTargets</code>).'.format(b * 10, b))
+    if not gen:
+        return None
+    G = ['== Differences between versions ==',
+         'In the Japanese releases (see [[Releases]]):']
+    G += ['* ' + x for x in gen]
+    T = ['== Versions ==', 'In the Japanese releases:']
+    T += ['* ' + x for x in tech]
+    return G + [''], T + ['']
+
+
+def page(rom, game, i, jp=None):
     area = levels.read_area(rom, game, i)
     grid, _ = levels.build_map(rom, game, i)
     tiles = collections.Counter(v for row in grid for v in row)
@@ -209,6 +353,9 @@ def page(rom, game, i):
     L.append('Counts cover the level\'s main area, not its bonus rooms. Groups of enemies '
              'count once each.')
     L.append('')
+    jps = jp_section(rom, jp, game, i) if jp else None
+    if jps:
+        L += jps[0]
     L.append('== See also ==')
     L.append('* [[{}/Technical]]'.format(t))
     L.append('* [[List of levels]]')
@@ -244,6 +391,8 @@ def page(rom, game, i):
         T.append('* Challenge score goal {:,} (stored as {} at <code>ChallengeScoreTargets</code> '
                  '+ {}; scores are kept in tens).'.format(goal * 10, goal, 3 * i))
     T.append('')
+    if jps:
+        T += jps[1]
     T.append('[[Category:Super Mario Bros. Deluxe technical]]')
     return t, L, T, area, time
 
@@ -252,14 +401,30 @@ def main(argv):
     if len(argv) < 2:
         print(__doc__)
         return 1
+    argv = list(argv)
+    jp = None
+    if '--jp' in argv:
+        k = argv.index('--jp')
+        jp = open(argv[k + 1], 'rb').read()
+        del argv[k:k + 2]
     rom = open(argv[1], 'rb').read()
-    levels.select(rom)
     out = argv[2] if len(argv) > 2 else 'wiki/pages'
     os.makedirs(out, exist_ok=True)
+    if jp:
+        bad = [(g, i) for g in ('smb', 'lost') for i in range(32)
+               if jp_differs(rom, jp, g, i) != ((g, i) in JP_NOTES)]
+        if bad:
+            print('JP_NOTES out of step with the ROMs for', ', '.join(
+                '{} {}'.format(g, level_name(g, i)) for g, i in bad))
+            return 1
+    else:
+        print('no --jp ROM: pages get no Japanese-release sections')
+    levels.select(rom)
     rows = {'smb': [], 'lost': []}
     for game in ('smb', 'lost'):
         for i in range(32):
-            t, L, T, area, time = page(rom, game, i)
+            levels.select(rom)
+            t, L, T, area, time = page(rom, game, i, jp)
             fn = t.replace(' ', '_').replace('/', '__')
             open(os.path.join(out, fn + '.wiki'), 'w').write('\n'.join(L) + '\n')
             open(os.path.join(out, fn + '__Technical.wiki'), 'w').write('\n'.join(T) + '\n')

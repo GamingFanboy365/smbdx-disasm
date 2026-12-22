@@ -7,4 +7,8 @@ Technical details for [[World 4-3]].
 * Enemy entries by type: <code>$02</code>×5, <code>$09</code>×1, <code>$27</code>×1, <code>$3a</code>×1, <code>$58</code>×3, <code>$60</code>×4, <code>$61</code>×4.
 * Challenge score goal 24,000 (stored as 2400 at <code>ChallengeScoreTargets</code> + 42; scores are kept in tens).
 
+== Versions ==
+In the Japanese releases:
+* Challenge score goal 21,000 (stored as 2100 in the Japanese <code>ChallengeScoreTargets</code>).
+
 [[Category:Super Mario Bros. Deluxe technical]]

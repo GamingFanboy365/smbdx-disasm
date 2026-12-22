@@ -21,6 +21,9 @@ The '''Cheep Cheep''' is a fish in ''[[Super Mario Bros. Deluxe]]''. There are t
 * '''Swimming''': [[World 2-2]], [[World 7-2]] and the underwater bonus areas of 5-2 and 6-2 in [[Original 1985]]; 3-2 and 6-2 in [[For Super Players]].
 * '''Leaping''': 2-3, 7-3 and part of 8-4 in Original 1985; 2-3, 6-3, 7-1 and 8-4 in For Super Players.
 
+== Differences between versions ==
+In the Japanese releases, once the player has passed the second marker the leaping Cheep Cheeps stop for good. In the other releases they only pause while he is past it, and start again if he goes back to its left.
+
 == See also ==
 * [[Cheep Cheep/Technical]]
 

@@ -9,4 +9,11 @@ Technical details for the [[Springboard]].
 * Block items reverse their X speed on touching type $2d (<code>RunBlockItemState</code>, <code>02:4a69</code>).
 * The VS spring block, metatile '''$8a''' (class $14, <code>wSpringBlockContacts</code>), is a separate object; see [[Face Block/Technical]].
 
+== Versions ==
+In the Japanese releases:
+* A new flag, <code>wPlayerOnSpring</code> (<code>$c3fe</code>), is set by <code>PressSpringUnderPlayer</code> (<code>08:5c3a</code>) when it presses a spring. If <code>hPlayerXSpeed</code> is 0 it also sets <code>wPlayerAnimFrame</code> 0 (standing). <code>BouncePlayerOnSpring</code> (<code>08:5d84</code>) clears the flag along with <code>wObjectVarH</code> when the spring's frame comes back to 0. <code>ResetPlayerState</code> (<code>03:72e7</code>) clears it too.
+* While the flag is set, <code>CheckPlayerJump</code> (<code>03:560e</code>) starts no jump unless the player is on a lift. The original only needs <code>wPlayerOnGround</code>, which the spring's base metatile gives. The high-bounce press (<code>wObjectVarG</code>) is unchanged.
+* While the flag is set, the block contact routine called by <code>UpdatePlayerBlocks</code> (<code>03:6627</code>) no longer turns a standing frame into frame 2 when the player has no floor contact.
+* Player state $14, the spring block launch (<code>SpringBlockLaunchPlayer</code>, <code>07:4559</code>), can change <code>wPlayerFacing</code> in the air; see [[Mario/Technical]].
+
 [[Category:Super Mario Bros. Deluxe technical]]

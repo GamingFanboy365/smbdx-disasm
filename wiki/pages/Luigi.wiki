@@ -3,7 +3,7 @@
 == Choosing Luigi ==
 * Pressing Select on the world map swaps between Mario and Luigi, with a short sound. The swap can be made before any level, in Original 1985, [[Challenge mode]] and [[For Super Players]] alike.
 * In the [[VS Game]], one Game Boy plays as Mario and the other as Luigi.
-* In [[You vs. Boo]] the player uses whichever brother was chosen. In the Japanese releases, cycling the starting power-up past fire on the course screen also swaps the brother; the English releases do not do this.
+* In [[You vs. Boo]] the player uses whichever brother was chosen.
 
 == Differences from Mario ==
 Luigi runs, jumps and swims exactly like Mario: the game reads the choice of brother only for these things:
@@ -11,6 +11,9 @@ Luigi runs, jumps and swims exactly like Mario: the game reads the choice of bro
 * '''Castle messages.''' The rescued [[Mushroom Retainer]] at the end of each castle, and [[Princess Toadstool]] at the end of the first quest, thank Luigi by name. (The closing message after the [[Second quest]] and For Super Players names neither brother.)
 * '''Ending.''' The closing scene shows Luigi instead of Mario.
 * '''You vs. Boo results.''' The result screen puts the player on the side that matches the chosen brother.
+
+== Differences between versions ==
+In the Japanese releases, on the [[You vs. Boo]] course screen, pressing Select past fire to go back to small also swaps between Mario and Luigi. The original only changes the starting form.
 
 == See also ==
 * [[Luigi/Technical]]

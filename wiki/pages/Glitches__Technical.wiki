@@ -38,4 +38,12 @@ It decrements <code>wRunHoldTimer</code> (<code>$c1fe</code>) only when it is 0,
 * [[Glitches]]
 * [[Unused content/Technical]]
 
+== Versions ==
+In the Japanese releases:
+* Palette loads: <code>LoadPalettes</code> (<code>00:0f24</code>) and its four callers are unchanged, and so are the four tables: <code>RankingScreenPalettes</code> (<code>09:50b4</code>, followed by <code>LoadRankingFindPlace</code>, <code>09:50f4</code>), <code>OpeningLogoPalettes</code> (<code>18:7850</code>), <code>FileSelectPalettes</code> (<code>19:7620</code>) and <code>YoshiHatchPalettes</code> (<code>1c:75e0</code>). The 64 bytes after the first three are different (code or tilemap data that changed); those after the Yoshi table are the same graphics.
+* Area <code>$05</code> is still at <code>0d:473c</code> with header byte <code>$12</code>, and <code>tools/levels.py</code> still reads the row <code>0d 03 d0</code> on screen 17. <code>Metatiles</code> (<code>12:4000</code>) gains one entry, to <code>$9f</code>, so <code>$d0</code> is still past its end.
+* <code>StarPaletteOffsets</code> (<code>0b:42fc</code>), <code>PowerUpFlashOffsets</code> (<code>0b:4304</code>) and <code>LoadStarPalette</code> (<code>0b:435b</code>) are unchanged.
+* <code>TickRunHoldTimer</code> (<code>03:581f</code>) is the same code, and so is the check at <code>03:5927</code> that reads <code>wRunHoldTimer</code>.
+* The VBlank copy of the pop-up window's tiles (<code>00:0d93</code>) tests whether <code>wHDMATileSrc</code> is set with <code>ld a, [hli]</code> / <code>or [hl]</code>, where the original (<code>00:0d97</code>) has <code>and [hl]</code>, which would skip a pointer with a zero byte. Every pointer stored there in either version has two non-zero bytes, so both behave the same.
+
 [[Category:Super Mario Bros. Deluxe technical]]

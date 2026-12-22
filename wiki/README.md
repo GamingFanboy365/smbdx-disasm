@@ -32,6 +32,13 @@ their `/Technical` subpages and `List_of_levels` are generated: `make wiki`
 pipes, enemies and Challenge additions from your ROM and rewrites them.
 Edit the generator, not the pages.
 
+With `baserom-jp.gbc` next to `baserom.gbc`, `make wiki` also gives each
+level that the Japanese releases change a "Differences between versions"
+section (and a "Versions" section on its Technical page). The notes are
+written by hand in the generator (`JP_NOTES`); the generator compares every
+level in both ROMs and stops if a note is missing or no longer applies.
+Without the Japanese ROM it writes the pages without those sections.
+
 ## Sources
 
 Everything on the technical pages, and the game facts on the general

@@ -15,6 +15,15 @@ Pressing Right on the table turns to a second page that shows, for each of the 3
 == Printing ==
 Both the table and the records page can be printed on the [[Game Boy Printer]].
 
+== Differences between versions ==
+In the Japanese releases:
+* After a game over the score is checked against the table at once, and the continue screen shows a flashing banner when it ranks. The name is asked for only if the player then chooses to save; continuing or ending without saving leaves the table as it was. After entering the name and seeing the table, the player returns to the continue screen. See [[Lives and continues]].
+* After beating the game the ranking works as before, and the game then restarts at its opening.
+* The table and the records page play music, the tune of the name entry screen; in the original they are silent.
+* Start on the table opens a dialog that erases the rankings, bringing back the preset table.
+* When tables are traded by infrared, an entry identical to one already in the table (same name, score, level and quest) is not added a second time.
+* Six of the ten names in the preset table are different.
+
 == See also ==
 * [[Rankings/Technical]]
 

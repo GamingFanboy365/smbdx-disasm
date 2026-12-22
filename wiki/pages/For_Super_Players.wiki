@@ -14,6 +14,13 @@ The mode appears on the main menu, beside the ''[[You vs. Boo]]'' icon, once a g
 == Finishing ==
 Beating 8-4 shows a staff roll followed by the '''Yoshi Award''' picture, which is added to the [[Album]]; the game then returns to its opening. From then on the mode's title screen lets the player choose any of the 32 levels to start from.
 
+== Differences between versions ==
+In the Japanese releases:
+* The 300,000 points that unlock the mode are also checked each time an ''Original 1985'' level is cleared and when that game is saved or quit from the pause menu.
+* Continuing from the mode's file brings back Mario's size and power, the score and the coins as they were saved.
+* Beating 8-4 saves the file with small Mario, no points, no coins and 5 lives (10 after the best Fortune Teller result).
+* After a game over, the continue screen is a single menu of continue, save and end; end returns to the mode's title screen (see [[Lives and continues]]).
+
 == See also ==
 * [[For Super Players/Technical]]
 * [[Ending and credits]]

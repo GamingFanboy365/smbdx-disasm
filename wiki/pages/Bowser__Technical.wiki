@@ -7,8 +7,8 @@ Technical details for [[Bowser]], his flames, and the fake Bowsers.
 * In the [[VS Game]] and [[You vs. Boo]] (<code>wGameMode</code> 2 or 7) the X position is replaced from <code>Data_02_63f5</code> by area ($3d: X $0d90; $41: X $0e90).
 
 == Walking and jumping ==
-* X speed $fc (0.25 pixels per frame to the left); the Japanese releases start with $04.
-* <code>InitBowser</code> stores his starting X − $50 in <code>wObjectHomeX</code> and his starting X in <code>wObjectHomeY</code> (the Japanese releases add $30 to both). He turns right when X falls below <code>wObjectHomeX</code> + <code>wObjectVarJ</code>, and left when it reaches <code>wObjectHomeY</code> − <code>wObjectVarJ</code>. <code>wObjectVarJ</code> is re-picked at each turn as <code>Random</code> & $30 (0, 16, 32 or 48 pixels).
+* X speed $fc (0.25 pixels per frame to the left).
+* <code>InitBowser</code> stores his starting X − $50 in <code>wObjectHomeX</code> and his starting X in <code>wObjectHomeY</code>. He turns right when X falls below <code>wObjectHomeX</code> + <code>wObjectVarJ</code>, and left when it reaches <code>wObjectHomeY</code> − <code>wObjectVarJ</code>. <code>wObjectVarJ</code> is re-picked at each turn as <code>Random</code> & $30 (0, 16, 32 or 48 pixels).
 * Gravity adds 1/16 per frame up to $20. He walks only while <code>wObjectStep</code> is nonzero or he faces right.
 * When he is standing on the bridge (Y $a0 or more, landed), facing left, <code>wObjectTimer3</code> counts down; at 0 he jumps with Y speed $de and <code>wObjectVarH</code> = $40. The timer is reloaded from <code>Data_02_6524</code> ($21, $41, $11, $31, at random); in the VS Game it comes from <code>wLinkFrameCounter</code> so that both Game Boys agree.
 * <code>UpdateBowserFacing</code> (<code>02:682f</code>, not used in the VS Game): if the player is to his right (by 8 pixels or more once he faces right) and Bowser is at Y $a0 or more, he faces right, moves 16 pixels left, sets X speed $08 and <code>wObjectTimer4</code> = $40. Facing right, he neither jumps nor breathes fire.
@@ -16,7 +16,7 @@ Technical details for [[Bowser]], his flames, and the fake Bowsers.
 == Fire ==
 * <code>wLevel</code> / 4 picks the attack: worlds 1–5 and world 8 run the fire timer, worlds 6 and 7 skip it. Hammers are thrown in worlds 6 and 7, and in world 8 too (<code>wLevel</code> $1c or more). In You vs. Boo the fire timer runs only while <code>CheckBowserNearPlayer</code> (<code>02:68a2</code>) finds the player to his right or less than 256 pixels to his left; in the VS Game <code>VsCheckBowserNearPlayers</code> does the same for both players.
 * <code>wObjectTimer4</code> starts at $df. When it passes $20, <code>wObjectStep</code> is cleared so he stops walking. At 0, <code>wObjectVarI</code> (starting at $14) is incremented and masked with 7, and the timer is reloaded from <code>Data_02_651c</code> ($df, $60, $df, $df, $df, $60, $60, $df), less $10 from <code>wLevel</code> $10 (world 5); <code>wObjectStep</code> is set and <code>BowserBreatheFire</code> (<code>02:6cba</code>) is called.
-* <code>BowserBreatheFire</code> checks <code>CheckBowserFlameRoom</code> (<code>02:6d4b</code>: fewer than 2 type $1b objects, or fewer than 1 in the VS Game), then spawns type '''$1b''' 24 pixels to his left (16 in the Japanese releases) and 8 below his Y. Its target height <code>wObjectHomeY</code> is Bowser's starting Y (<code>wObjectVarB</code>) plus <code>Data_02_6cb2</code>[<code>hFrameCounter</code> & 7] ($14, $00, $f0, …). It moves at X speed $ec (−1.25 pixels per frame) and Y speed ±$10 toward that height. Sound $42 on the third channel.
+* <code>BowserBreatheFire</code> checks <code>CheckBowserFlameRoom</code> (<code>02:6d4b</code>: fewer than 2 type $1b objects, or fewer than 1 in the VS Game), then spawns type '''$1b''' 24 pixels to his left and 8 below his Y. Its target height <code>wObjectHomeY</code> is Bowser's starting Y (<code>wObjectVarB</code>) plus <code>Data_02_6cb2</code>[<code>hFrameCounter</code> & 7] ($14, $00, $f0, …). It moves at X speed $ec (−1.25 pixels per frame) and Y speed ±$10 toward that height. Sound $42 on the third channel.
 
 == Hammers ==
 * While <code>wObjectVarH</code> (set to $40 at each jump) is nonzero it counts down, and on every fourth frame <code>BowserThrowHammer</code> (<code>02:68fd</code>) picks a random slot (0–10) and, if it is free, creates a type $18 hammer there with X speed $f0, Y speed $e0, <code>wObjectTimer4</code> = 8 (held in his hand for 8 frames by <code>HoldHammerInHand</code>) and <code>wObjectVarH</code> = Bowser's slot. See [[Hammer Bro/Technical]] for the hammer itself.
@@ -35,7 +35,7 @@ Technical details for [[Bowser]], his flames, and the fake Bowsers.
 
 == Defeat by fireballs ==
 * At 5 hits: X speed 0, <code>wObjectDefeated</code> = 1, sub-state 3, sound $4a and <code>AwardPoints</code> 8 (5000). The Y speed comes from <code>Data_02_699f</code> by world: $f0 for worlds 1–4 and 7, $ee for 5, $e4 for 6, $e0 for 8; $f0 in the VS Game and You vs. Boo.
-* [[Album]]: world 1 sets bit 0 of <code>wAlbumUnlocked3</code> (<code>C42B</code>); worlds 2–8 set bits 7 to 1 of <code>wAlbumUnlocked4</code> (<code>Data_02_69a7</code>). In For Super Players area $54 (the last part of 8-4) a Bowser with X high byte below 4 sets no bit. The Japanese releases have none of this code, so there the fireball defeat sets no Album bit.
+* [[Album]]: world 1 sets bit 0 of <code>wAlbumUnlocked3</code> (<code>C42B</code>); worlds 2–8 set bits 7 to 1 of <code>wAlbumUnlocked4</code> (<code>Data_02_69a7</code>). In For Super Players area $54 (the last part of 8-4) a Bowser with X high byte below 4 sets no bit.
 
 == Disguises ==
 * <code>DrawBowser</code> sub-state 3 (<code>02:6b8b</code>) draws by <code>wLevel</code> & $1c. Worlds 1–4 and 6 use that value as an offset into <code>Data_02_6b3f</code>; world 5 draws a two-part figure from <code>Data_02_6b67</code> and <code>Data_02_6b6b</code>; world 7 calls <code>DrawDefeatedHammerBro</code> (<code>02:5ea0</code>); world 8 goes on to the upside-down Bowser drawing. In the VS Game and You vs. Boo the entry is $20 for area $3d and $24 otherwise.
@@ -45,5 +45,15 @@ Technical details for [[Bowser]], his flames, and the fake Bowsers.
 * Reaching the axe runs the castle-end code in bank $03 (from <code>03:4e8d</code>). If a live Bowser that is not in sub-state 3 exists, <code>wBowserCastleEndAnim</code> is set (<code>AnimateBowserAtCastleEnd</code>, <code>02:64f7</code>, then toggles his frame every 4 frames) and the bridge is removed one block every 4 frames with sound $41, 16 pixels at a time toward the left. In the VS Game the count is 12 blocks, or 13 in area $3d.
 * 32 frames after the last block, Bowser is set to sub-state 1 with both speeds 0 and falls; <code>wBowserCastleEndAnim</code> is cleared and sound $4a plays. No points are given.
 * If there is no live Bowser, <code>wAxeNoBowserFlag</code> (<code>D2F6</code>) is set to 1; nothing reads it.
+
+== Versions ==
+In the Japanese releases:
+* The enemy lists put every type $1a three columns (48 pixels) further left: original areas $03, $07, $0b, $0f, $13, $17, $1b and $39, and For Super Players areas $03, $07, $0b, $0f, $13, $17, $1b, $22 and both Bowsers of $54.
+* <code>InitBowser</code> (<code>02:6306</code>) sets X speed $04, so he starts walking right, and adds $30 to his X low byte before working out <code>wObjectHomeX</code> (X + $30 − $50) and <code>wObjectHomeY</code> (X + $30). Together with the new position this leaves the turning points where they were. The $30 is not carried into the high byte; no list places him with a low byte of $d0 or more.
+* <code>Data_02_63f5</code> (<code>02:62f6</code>) gives X $0d70 for area $3d and $0e70 for $41, 32 pixels left of the original. With the $30 added, his range there is $0d50–$0da0 (or $0e50–$0ea0), 16 pixels right of the original.
+* <code>BowserBreatheFire</code> (<code>02:6b82</code>) spawns the flame 16 pixels to his left instead of 24.
+* Hitbox $0b (<code>ObjectHitboxes</code>, <code>00:2f72</code>, entry at <code>00:2f9e</code>) has X offset $06 and half-width $05 instead of $0c and $06, so the box sits over the front (left) part of the 24-pixel flame instead of its middle.
+* <code>ObjectProperties3</code> for type $1b (<code>05:6941</code>) is $03 instead of $02. With bit 0 set, <code>CheckObjectBumpsObject</code> (<code>00:2194</code>) and <code>CheckObjectOverlapsObject</code> (<code>00:2447</code>) skip the flame as a target, so <code>MovePlayerFireball</code> never finds it and the fireball flies on instead of bursting. Flames from the spawner (type $32) get the same properties.
+* The fireball defeat (<code>Jump_02_69ae</code>, <code>02:68aa</code>) has no Album code and <code>Data_02_69a7</code> is gone: defeating him sets no bit. The same bits are set from the Challenge red-coin total instead; see [[Album/Technical]].
 
 [[Category:Super Mario Bros. Deluxe technical]]

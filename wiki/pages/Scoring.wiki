@@ -69,6 +69,11 @@ In the [[VS Game]] and [[You vs. Boo]], power-ups and block coins give no points
 == Extra lives ==
 A 1-up comes from a [[1-up Mushroom]], from 100 [[Coin|coins]], or from a long shell or mid-air kick chain. See [[Lives and continues]].
 
+== Differences between versions ==
+In the Japanese releases:
+* The [[Challenge mode]] score goals of worlds 1 to 4 are lower: all but 2-3 and 3-4 ask for less, by 1,000 to 15,000 points. The goals now range from 12,000 (1-4 and 6-4) to 80,000 (5-1).
+* In Challenge mode, kicking a still shell by jumping onto it gives 400 instead of 500 when no stomp chain is running (see [[Koopa Troopa]]).
+
 == See also ==
 * [[Scoring/Technical]]
 * [[Time limit]]

@@ -23,6 +23,11 @@ In [[Challenge mode]] the level has these additions:
 
 Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
 
+== Differences between versions ==
+In the Japanese releases (see [[Releases]]):
+* [[Bowser]] stands 3 tiles further to the left.
+* In the [[Second quest]], the flying [[Cheep Cheep]]s in the third part of the castle (the last before the water) start at the same places as in the first quest.
+
 == See also ==
 * [[World 8-4/Technical]]
 * [[List of levels]]

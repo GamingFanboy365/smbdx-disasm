@@ -14,6 +14,13 @@ The '''VS Game''' is the two-player mode of ''[[Super Mario Bros. Deluxe]]''. Tw
 == Rewards ==
 Playing a VS race earns a picture in the [[Album]] showing Mario and Luigi with a link cable.
 
+== Differences between versions ==
+In the Japanese releases:
+* On the two castle courses the loser no longer stays frozen when the winner reaches the axe. If he is near the end of the course he walks on the spot while the bridge is taken away, and when Bowser falls he falls too.
+* Choosing to restart the race from the pause window waits a quarter of a second before the course reloads.
+* The title-screen demonstration of the VS Game plays different recorded moves.
+* Courses 2 and 6 have a few blocks, coins and other pieces moved or added (see [[You vs. Boo]]).
+
 == See also ==
 * [[VS Game/Technical]]
 * [[You vs. Boo]]

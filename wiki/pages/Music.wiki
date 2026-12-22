@@ -76,6 +76,14 @@ Sound effects are played on three queues, each with its own sound channel: one f
 == Unused music and sounds ==
 Twenty-six sound effects are never used, the underground theme, the death jingle and one VS jingle have drum parts that are switched off, and the music engine still holds a list of song sizes and handlers for commands no song can use. See [[Unused content]].
 
+== Differences between versions ==
+In the Japanese releases:
+* The [[Rankings]] table and its records page play the name-entry song. In the original they are silent.
+* The sound for shifting the view up or down with the D-pad while standing is a short noise instead of a rising tone.
+* Erasing a file, a [[You vs. Boo]] record or a [[Calendar]] date, and clearing the text on the keyboard, play a new sound.
+* The music stops while the on-screen keyboard is open.
+* [[World 6-3]] keeps the overworld theme although its data now marks it as a castle level (see [[Castle]]).
+
 == See also ==
 * [[Music/Technical]]
 * [[Unused content]]

@@ -23,4 +23,8 @@ All are placed by the Challenge overlays (<code>LoadChallengeOverlay</code>, <co
 * For $7a the slot's count (<code>wMultiCoinCounts</code>) goes up by one per hit. Hits 1–9 each give a coin (<code>SpawnBumpedCoinBlock</code>, <code>02:7560</code>, and <code>CollectCoin</code>). On the tenth, <code>wObjectTemp4</code> is set, so no coin is given; when the bump ends <code>UpdateBumpedCoinBlock</code> (<code>02:75e4</code>) releases item kind 6 (as contents 9) and the block becomes a used block ($02, or $8c in underground areas).
 * If the timer has run out before the tenth hit, that hit still gives a coin and turns the block into a used block, so the red coin is never released.
 
+== Versions ==
+In the Japanese releases:
+* <code>SumChallengeTotalScore</code> (<code>11:5517</code>) adds the 32 per-level records of <code>wChallengeRedCoins</code> into <code>wChallengeRedCoinTotal</code> (<code>C199</code>). After the results (<code>11:6e57</code>) each 4 coins of the total set one quarter picture in <code>wAlbumUnlocked3</code>/<code>wAlbumUnlocked4</code> (pictures 23–30); see [[Album/Technical]].
+
 [[Category:Super Mario Bros. Deluxe technical]]

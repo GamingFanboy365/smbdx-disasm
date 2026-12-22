@@ -39,4 +39,8 @@ Technical details for [[Lift|lifts]].
 * When the rising partner sits at Y $49 on two successive checks while the player is still on the other half (<code>wObjectTimer4</code> reaches 2), both halves switch to state 1 and <code>AwardPoints</code> is called with index 5 (1000 points).
 * State 1 (rope snapped): Y speed +1 per frame up to $20 (2 px/frame); the player is still carried.
 
+== Versions ==
+In the Japanese releases:
+* When a maze check loops the player back in For Super Players sub-area $53 (8-4), the loop (<code>08:606b</code>) first deletes every live object of type $59 or $5d (the side-to-side lifts; the area has one $5d). The original moves them back with the other objects, changing only their X high byte, not <code>wObjectHomeX</code>. See [[Castle/Technical]].
+
 [[Category:Super Mario Bros. Deluxe technical]]

@@ -26,6 +26,10 @@ The [[Time limit]] starts at 300. The level is 25 screens long.
 
 Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
 
+== Differences between versions ==
+In the Japanese releases (see [[Releases]]):
+* One group of [[Koopa Troopa]]s starts one tile higher.
+
 == See also ==
 * [[World 5-1 (Super Players)/Technical]]
 * [[List of levels]]

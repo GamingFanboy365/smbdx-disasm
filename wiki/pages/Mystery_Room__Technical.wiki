@@ -20,4 +20,12 @@ Technical details for the [[Mystery Room]].
 == Melody ==
 <code>PlayMessageAsMelody</code> (<code>15:7A3B</code>) returns at once unless <code>wChallengeOpenLevels4</code> AND $A0 is non-zero (world 6 or world 8 castle). Start sets <code>wMelodyPlaying</code>. The message buffer <code>wMessageText</code> holds two bytes per character, and the routine steps through it with <code>wMelodyCharIndex</code>, up to $36 characters. One of the three characters at <code>15:7A19</code> sets <code>wMelodyNoteLength</code> from the table after it (a message must start with one); a character found among the eight <code>MelodyNoteChars</code> (<code>15:7A1F</code>) is mapped through <code>15:7A27</code> to a plain-note sound effect of the first square channel ($82–$A6, or $81 for silence), and its second byte is checked against <code>MelodyAccidentalChars</code> (<code>15:7A2F</code>) to raise or lower the note. Any other character ends the tune, as does any key; both play sound $80.
 
+== Versions ==
+In the Japanese releases:
+* The design limits in <code>MysteryRoomItemInput</code> (<code>15:7608</code>) give 5, 5, 14, 10, 8, 5, 14 and 4 designs: item 2 gains one, item 5 gains one, and item 6 loses its first (<code>Data_15_7321</code> starts at the original's second entry). Item 4 design 1 is a different picture, a mascot labelled DISK SYSTEM.
+* Item 1's page counts (<code>Data_15_7187</code>, <code>15:72C4</code>) are $85, $84, $89, $88, $84: design 2 prints 9 rotated pages instead of 5, and design 4 prints 4 instead of 3. Design 2's entry in the tilemap table <code>Data_15_7178</code> (<code>15:72B5</code>) points at <code>3B:65D0</code> instead of <code>0F:6DA0</code>.
+* The banner font has three more glyphs before the marks: <code>BannerRenderPrintPage</code> (<code>15:783D</code>) maps a mark to glyph $E3 + (mark − $E7) ÷ 2 instead of $E0 + (mark − $E7) ÷ 2 (<code>15:7966</code>).
+* <code>wMysteryRoomItem</code> is at <code>C514</code> and <code>wMysteryRoomDesign</code> at <code>C4F3</code>.
+* <code>PlayMessageAsMelody</code> (<code>15:7B7F</code>): the rest in <code>MelodyNoteChars</code> (<code>15:7B63</code>) is character $DF instead of $CF, and a character $E1 sets <code>wMelodyCharIndex</code> back to 0, so the tune starts again and repeats until a key is pressed. Message entry also calls it: see [[Game Boy Printer/Technical]].
+
 [[Category:Super Mario Bros. Deluxe technical]]

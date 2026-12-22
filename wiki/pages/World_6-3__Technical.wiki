@@ -7,4 +7,9 @@ Technical details for [[World 6-3]].
 * Enemy entries by type: <code>$09</code>×1, <code>$2d</code>×2, <code>$36</code>×2, <code>$3a</code>×4, <code>$3b</code>×1, <code>$5c</code>×2, <code>$5d</code>×4, <code>$5e</code>×4, <code>$62</code>×3, <code>$63</code>×3.
 * Challenge score goal 21,000 (stored as 2100 at <code>ChallengeScoreTargets</code> + 66; scores are kept in tens).
 
+== Versions ==
+In the Japanese releases:
+* Area type 4 (castle) instead of 3 (treetops) in the header, so <code>LoadAreaTypeTiles</code> loads the castle tiles at <code>$8800</code>. <code>PlayAreaMusic</code> checks for area <code>$16</code> and plays music <code>$62</code> instead of the castle music, and <code>CheckCastleCameraLimit</code> exempts area <code>$16</code>.
+* The area type is also read by <code>UpdateBumpedBlock</code>: in type 1 and 4 areas the bouncing block uses the second set of <code>BumpedBlockSprites</code>, and a block with contents <code>$03</code>-<code>$11</code> (except <code>$09</code> and <code>$0e</code>) is left as metatile <code>$8c</code> instead of <code>$04</code>.
+
 [[Category:Super Mario Bros. Deluxe technical]]

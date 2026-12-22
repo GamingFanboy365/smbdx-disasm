@@ -6,4 +6,8 @@ Technical details for [[World 1-4 (Super Players)]].
 * Objects: column×18, row×48.
 * Enemy entries by type: <code>$03</code>×1, <code>$0f</code>×5, <code>$10</code>×4, <code>$1a</code>×1, <code>$1c</code>×1, <code>$32</code>×1, <code>$5d</code>×1.
 
+== Versions ==
+In the Japanese releases:
+* Bowser (enemy type <code>$1a</code>) is listed 3 columns earlier: column 135 instead of 138.
+
 [[Category:Super Mario Bros. Deluxe technical]]

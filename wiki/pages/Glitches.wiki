@@ -16,6 +16,9 @@ When Mario or Luigi has the Fire Flower and touches a Starman, the flashing colo
 == Run timer that never counts down ==
 A timer appears meant to let the player keep running speed for a few frames after letting go of B, as in the original game. The routine that should count it down only changes it when it is already zero, so it never reaches zero again and the "B was just let go" case is always taken. In a test run the player still slowed to walking speed as normal, so the effect is hard to see.
 
+== Differences between versions ==
+In the Japanese releases all four glitches are still present. The colours past the end of a table come from different bytes on three of the four screens, since what follows those tables has changed.
+
 == See also ==
 * [[Glitches/Technical]]
 * [[Unused content]]

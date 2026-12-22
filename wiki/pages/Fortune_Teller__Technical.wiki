@@ -14,4 +14,9 @@ Technical details for the [[Fortune Teller]].
 * <code>wFortuneExtraLives</code> is read by <code>LoadSaveFile</code> (<code>07:5485</code>, table <code>Data_07_5483</code> = 5, 10), <code>ContinueScreen</code> (<code>11:407E</code>) and <code>SuperPlayersTitleMenu</code> (<code>09:5B66</code>). It is not part of any save block, and the reset code clears it.
 * The pop-up's print context is 4 (<code>ToyBoxItemContexts</code>); see [[Game Boy Printer/Technical]].
 
+== Versions ==
+In the Japanese releases:
+* <code>FortuneSelectInput</code> (<code>14:4588</code>): Up with <code>wSubMenuCursorY</code> at 2 (the bottom pair) sets it to 0, the top card (<code>14:460D</code> onwards). The original adds Up's step from <code>Data_14_4494</code> ($FF) instead, so Up from row 2 goes to row 1. Down from row 0 goes to row 2 in both.
+* <code>FortuneTextPointers</code> (<code>14:48BD</code>) and <code>FortuneAttrPointers</code> (<code>14:48C7</code>) point at the Japanese texts in bank $31. In the original every attribute byte of the texts is $00; in Japan some are $01, so those characters use background palette 1.
+
 [[Category:Super Mario Bros. Deluxe technical]]

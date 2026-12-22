@@ -9,9 +9,18 @@
 
 == Printing ==
 * On these screens A opens a small pop-up window at the bottom of the screen. Its right-hand choice prints; the left-hand choice depends on the screen (for example editing a message, or trading the rankings).
-* Captions and messages are written on an on-screen keyboard with Latin letters, symbols and two sets of Japanese kana.
+* Captions and messages are written on an on-screen keyboard. Select, or the key at the left of its bottom row, switches between Latin letters and symbols. The keyboard also holds two sets of Japanese kana, but in this release they can never be shown (see [[Unused content]]).
 * Longer prints, such as banners, are printed page by page; pressing B during the print cancels the pages still to come.
 * If the print fails, an error notice shows the cause: low printer batteries, no printer connected, a paper jam, or another fault.
+
+== Differences between versions ==
+In the Japanese releases:
+* The keyboard switches through all four of its sets, the two kana sets included. The symbol set has a row of keys for writing tunes: note lengths, a rest, the notes C to B, and two repeat signs, one of which makes the tune start over.
+* Start moves the keyboard cursor to END and, once the castle of world 6 or world 8 has been cleared, plays the typed message as a tune, as on the items of the [[Mystery Room]]. Any key stops it.
+* The music stops while the keyboard is open, and clearing the text plays a new sound.
+* A [[Calendar]] memo is printed from a page that shows the finished memo, reached after writing its note, instead of from the memo page itself.
+* After the [[Album]]'s message page has been printed, the game goes back to the Album instead of to the main menu.
+* When an error notice is closed with a button, it stays on screen for another third of a second, and a sound plays.
 
 == See also ==
 * [[Game Boy Printer/Technical]]

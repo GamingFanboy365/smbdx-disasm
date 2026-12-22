@@ -22,6 +22,19 @@ Mario loses a life when he is hit while small, falls into a pit or runs out of t
 * In the [[VS Game]], one Game Boy plays as Mario and the other as Luigi. On the course screen each player can pick whether to start small, big or with fire, and both race to the goal.
 * In [[You vs. Boo]] he races a Boo alone and can also pick his starting form.
 
+== Differences between versions ==
+In the Japanese releases:
+* Jumps go a little higher: about one pixel more from a standstill or at walking speed, and about four pixels more at full running speed. Dropping off a ledge without jumping is gentler, so he falls a little more slowly at first.
+* In a running jump, holding forward keeps him speeding up to full running speed in the air, even without B. In the original his speed stays where it was when he left the ground.
+* His swimming animation is slower, with two of its pictures in the other order.
+* A few poses are tidied up. For example, the skidding pose no longer shows in the air.
+* While a [[Springboard|springboard]] is squashed under him, A no longer starts an ordinary jump; it only chooses the high bounce. If he lands on it without moving, he is shown standing.
+* When thrown up by a spring block in the [[VS Game]] or [[You vs. Boo]], he can turn around in the air.
+* After going into a new area by a [[Pipe|pipe]], he always faces right.
+* At the bottom of the [[Flagpole|flagpole]] he always ends in the same pose.
+* Grabbing a [[Vine|vine]] near the left edge of the screen always puts him on the vine's right-hand side.
+* Running out of time gives the same death jump as being hit (see [[Time limit]]).
+
 == See also ==
 * [[Mario/Technical]]
 * [[Luigi]]

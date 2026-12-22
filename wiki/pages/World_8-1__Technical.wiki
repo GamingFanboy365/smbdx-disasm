@@ -8,4 +8,8 @@ Technical details for [[World 8-1]].
 * Warps: from screen 6 to area <code>$33</code>.
 * Challenge score goal 40,000 (stored as 4000 at <code>ChallengeScoreTargets</code> + 84; scores are kept in tens).
 
+== Versions ==
+In the Japanese releases:
+* The cloud object on screen 2 is gone: 6 metatiles of the map differ, in normal and Challenge mode alike.
+
 [[Category:Super Mario Bros. Deluxe technical]]

@@ -52,4 +52,8 @@ Technical details for the [[Koopa Troopa]]. The same code runs the [[Buzzy Beetl
 == Fireballs ==
 * Fireballs defeat red and green Koopa Troopas for 200 points (score class 1, byte 3). A Buzzy Beetle's <code>wObjectProps3</code> is $02 instead, so fireballs burst on it with sound $43.
 
+== Versions ==
+In the Japanese releases:
+* The air kick in [[Challenge mode]] (the still-shell code that calls <code>KickKoopaShell</code>, <code>02:5544</code>; the new branch is at <code>02:51be</code>): when <code>wPointsChain</code> is 0 and <code>wObjectVarD</code> is still $83 (no quick stop yet), it awards index 2 (400) and leaves <code>wObjectVarD</code> alone. Otherwise it awards <code>wObjectVarD</code> & $3f as before, which is 3 (500) for an untouched shell.
+
 [[Category:Super Mario Bros. Deluxe technical]]

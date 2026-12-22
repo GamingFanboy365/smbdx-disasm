@@ -14,4 +14,8 @@ Technical details for the [[Fire Flower]] and the player's fireballs.
 * <code>AnimateFireballBurst</code> (<code>02:4359</code>) shows three burst frames, two frames each, then deletes the fireball.
 * VS Game: <code>CheckVsFireballHitPlayers</code> (<code>07:4155</code>) tests the fireball against the player who did not throw it; <code>VsFireballHitPlayer</code> (<code>07:41a4</code>) puts that player into state $13, deletes the fireball and plays sound $6c.
 
+== Versions ==
+In the Japanese releases:
+* The floor check in <code>MovePlayerFireball</code> (at <code>Jump_02_432a</code>, <code>02:432a</code> in both) is skipped while the fireball's <code>wObjectYHi</code> is negative (above the top of the area). Up there it neither snaps to a row nor bounces. The original calls <code>CheckObjectFloor</code> whatever the height.
+
 [[Category:Super Mario Bros. Deluxe technical]]

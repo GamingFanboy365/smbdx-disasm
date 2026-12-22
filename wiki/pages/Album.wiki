@@ -65,7 +65,11 @@ An enemy is recorded when it is stomped, burnt with a fireball or hit by a kicke
 The five awards also appear as the final pictures of the matching endings (see [[Ending and credits]]).
 
 == Differences between versions ==
-In the Japanese versions the two four-part pictures are earned by collecting red coins in Challenge mode instead. The best red-coin counts of all levels are added up, and each four red coins in that total earn one more quarter, so all eight quarters need 32 red coins.
+In the Japanese releases:
+* The two four-part pictures are earned by collecting red coins in Challenge mode instead of by defeating Bowser. The best red-coin counts of all levels are added up, and each four red coins in that total earn one more quarter, so all eight quarters need 32 red coins.
+* The lettering on the five award pictures is redrawn in Japanese, and the starting captions are Japanese.
+* The main menu shows a flashing ''NEW'' sign above the Album while an earned picture has not yet been viewed.
+* After printing the message page the game returns to the Album instead of the main menu.
 
 == See also ==
 * [[Album/Technical]]

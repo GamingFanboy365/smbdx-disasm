@@ -29,6 +29,10 @@ Technical details for the [[Goomba]].
 * <code>SpawnEnemyColumn</code> (<code>00:2ce2</code>) changes type $04 to $31 ([[Buzzy Beetle]]) when <code>wSecondQuest</code> (<code>C166</code>) is set. The swap happens as each enemy spawns, not when the list is loaded. Group markers spawn Goombas directly, but the second-quest enemy lists (<code>EnemyPointersSecondQuest</code>, <code>05:6687</code>) contain none.
 
 == Versions ==
-* The Japanese releases keep a copy of the Goomba's routines in bank $06, and their object tables point type $04's init at <code>06:4a79</code> instead of at bank $02.
+In the Japanese releases:
+* The Goomba's routines are moved from bank $02, which no longer has them, to bank $06: <code>InitGoomba</code> <code>06:4a79</code>, <code>UpdateGoomba</code> <code>06:4a98</code>, <code>RunGoombaState</code> <code>06:4abd</code>, <code>DrawGoomba</code> <code>06:4ac7</code>. <code>ObjectInitPointers</code> and <code>ObjectUpdatePointers</code> (<code>06:647e</code>, <code>06:65aa</code>) point type $04 there, and <code>SpawnEnemyGroup</code> (<code>06:48f7</code>) calls the init directly, so there is no <code>FarInitGoomba</code>.
+* After a stomp or a Starman kill the walking state (<code>06:4ad1</code>) goes on to the <code>CheckObjectFloor</code> call and the walk-frame timer instead of returning at once.
+* The flattened state (<code>06:4b7e</code>) calls <code>CheckObjectFloor</code> before counting <code>wObjectTimer2</code> down, so it also runs on the frame the Goomba is deleted.
+* The flattened frame (<code>06:4baf</code>) is drawn with <code>wObjectYLo</code> + 1, one pixel lower; the walking frames are drawn as before.
 
 [[Category:Super Mario Bros. Deluxe technical]]

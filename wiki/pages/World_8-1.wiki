@@ -37,6 +37,10 @@ In [[Challenge mode]] the level has these additions:
 
 Counts cover the level's main area, not its bonus rooms. Groups of enemies count once each.
 
+== Differences between versions ==
+In the Japanese releases (see [[Releases]]):
+* One small cloud on the third screen is missing.
+
 == See also ==
 * [[World 8-1/Technical]]
 * [[List of levels]]

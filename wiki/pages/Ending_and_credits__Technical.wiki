@@ -57,4 +57,10 @@ State $14 (<code>LoadRankingFindPlace</code>) enters the score into the [[Rankin
 * The symbol comment for <code>wEndingType</code> lists only 2, 4 and 5; the Challenge awards also use 1 and 3.
 * State $1C is entered with <code>wScreenStep</code> = 0 from both routes; <code>hGameSubState</code> is cleared by the ending's step 1.
 
+== Versions ==
+In the Japanese releases:
+* <code>RecordGameCompletion</code> (<code>03:551d</code>) saves the file with size, fire, score and coins at 0 and <code>wLives</code> 5, or 10 with <code>wFortuneExtraLives</code>; the mode unlocks go through the shared check at <code>09:46c9</code>. See [[Save data/Technical]].
+* After the ranking the route is shorter but ends the same way. <code>GameState_LoadRankingFindPlace</code> (<code>00:0a3c</code>), with <code>wGameBeaten</code> set, sets <code>wSoftResetRequest</code> itself when the score does not qualify; <code>RankingScreen</code> (<code>09:4bcb</code>) sets <code>wLevel</code> = 0 and <code>wSecondQuest</code> = 1 and then sets <code>wSoftResetRequest</code> directly instead of going through state $1A.
+* <code>DrawPeachFloatSprite</code> (<code>06:48d8</code>) clears <code>hTemp15</code>, the high byte of the Y position that <code>DrawSpriteAt</code> compares with <code>hCameraYHi</code>, before drawing the floating sprite. The original leaves whatever value was there.
+
 [[Category:Super Mario Bros. Deluxe technical]]

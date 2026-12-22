@@ -25,4 +25,10 @@ Technical details for the [[Castle]].
 == Small castles ==
 * The small castle behind a flagpole is part of the level map. When the player walks in, <code>SpawnCastleFlag</code> (<code>06:499f</code>) spawns object type $0a, which rises behind the castle (<code>UpdateCastleFlag</code>, <code>06:49e0</code>; <code>RaiseCastleFlag</code>, <code>06:49ea</code>). See [[Flagpole/Technical]].
 
+== Versions ==
+In the Japanese releases:
+* Area $16 (6-3) has area type 4, so it counts as a castle for <code>LoadAreaTypeTiles</code> and <code>UpdateBumpedBlock</code>. <code>PlayAreaMusic</code> (<code>04:49f5</code>) plays its music $62 instead of $68, and <code>CheckCastleCameraLimit</code> (<code>03:61e8</code>) returns at once for area $16 in the original game. See [[World 6-3/Technical]].
+* Every Bowser is placed 48 pixels further left; see [[Bowser/Technical]].
+* The loop (<code>08:606b</code>) deletes the side-to-side lifts (types $59 and $5d) before moving the objects when the area is For Super Players $53; see [[Lift/Technical]]. On the other For Super Players mazes that new code jumps to its <code>pop de</code> without the matching <code>push</code>. That pops the return address into <code>UpdateMazeCheck</code> (<code>08:5ffa</code>), so the loop returns straight to that routine's caller; as <code>UpdateMazeCheck</code> only calls <code>RunMazeCheck</code> and returns, nothing goes wrong.
+
 [[Category:Super Mario Bros. Deluxe technical]]

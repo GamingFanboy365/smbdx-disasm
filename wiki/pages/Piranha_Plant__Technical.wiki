@@ -30,4 +30,8 @@ Technical details for the [[Piranha Plant]].
 * Sub-states: 0 wait (17 frames the first time, 33 afterwards), then Y speed $10 (1 pixel per frame down); 1 extend until <code>wObjectHomeY</code>, then wait $20 (33 frames); 2 then Y speed $f0; 3 retract until <code>wObjectHomeX</code>, then <code>wObjectTimer2</code> $20 and back to 0; 4 delete. There is no test of the player's position.
 * Contact as for type $19 (odd-frame <code>HurtPlayer</code>, or with a Starman sound $45 and 200 points), but it is not checked in sub-state 0.
 
+== Versions ==
+In the Japanese releases:
+* <code>SpawnScorePopup</code> (<code>02:757b</code>) places the popup by the type of the defeated object: its Y + 8 for type $19, its Y − $20 for type $47, and its Y − $18 for every other type. The original uses Y − $18 for all. The fireball and Starman code pass the plant itself; a sliding shell's points are placed at the shell, as before.
+
 [[Category:Super Mario Bros. Deluxe technical]]

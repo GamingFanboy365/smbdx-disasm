@@ -7,4 +7,8 @@ Technical details for [[World 8-4 (Super Players)]].
 * Enemy entries by type: <code>$0f</code>×3, <code>$19</code>×3, <code>$1f</code>×1, <code>$22</code>×2, <code>$26</code>×1, <code>$37</code>×1.
 * Warps: from screen 2 to area <code>$51</code>.
 
+== Versions ==
+In the Japanese releases:
+* Bowser (enemy type <code>$1a</code>) is listed 3 columns earlier in sub-area <code>$54</code>, at both of its places: columns 20 and 135 instead of 23 and 138.
+
 [[Category:Super Mario Bros. Deluxe technical]]

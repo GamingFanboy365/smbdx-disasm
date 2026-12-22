@@ -161,8 +161,9 @@ cartridge-writing service.
   * **Album.** Pictures 0-4 have their title lettering redrawn; picture 4 is one tile longer.
   * **Calendar.** The memo tiles have kana headings.
   * **Fortunes.** The card attribute blocks use a second palette for some characters.
-  * **Sound.** Three new noise effects: one played by the look-down sound, one when records,
-    saves, rankings or messages are erased, and one nothing requests.
+  * **Sound.** Three new noise effects: `$3d`, played by the camera-look sound `$77` (looking
+    up or down); `$49`, when records, saves, rankings, messages or calendar dates are erased
+    and by the message writer's CLR key; and `$4a`, which nothing requests.
   * **Freed space.** `0f:6da0-8000` and `31:73c0-8000` are zeros: their contents moved.
   * **Levels.** The level tables moved (`AreaPointers` `10:6cff`, enemy pointers `05:521d`,
     `05:668d`, `12:6b1c`, overlays `12:4b29`). `tools/levels.py`, `levelmaps.py` and
@@ -177,7 +178,8 @@ cartridge-writing service.
     tiles at `$8800` (`LoadAreaTypeTiles`). A new check in `PlayAreaMusic` keeps its overground
     music (`$62`) instead of the castle music the type would pick.
   * **8-1** loses one small cloud on its third screen.
-  * **8-4**, second part (area `$37`): the flying Cheep-Cheep spawners are at columns 28 and 41
+  * **8-4**, third part (area `$37`, the last before the water): in the second quest's enemy
+    list the flying Cheep-Cheep spawners are at columns 28 and 41, as in the first quest's,
     instead of 31 and 61.
   * **The test level** (area `$20`, which no normal path reaches) gains a Piranha Plant in both
     quests' enemy lists.
@@ -194,77 +196,108 @@ cartridge-writing service.
   `IF DEF(_JP)`) was compared with the original, with moved addresses masked out. Most only
   follow something that moved. These are the ones that change what the game does:
   * **Mario's movement.**
-    * A standing jump starts at Y speed `$c1` instead of `$c0` (X speed below `$1c`), and
-      falling without having jumped uses gravity `$07.28` instead of `$08.aa` per frame.
-    * A running jump keeps the running top speed in the air while |X speed| is `$19` or more
-      (a new airborne flag at `$c3fd`).
-    * Swimming strokes clear the Y fractions; the swimming animation is slower, with two
-      frames swapped. Several skid and landing frames are fixed.
+    * Jumps go slightly higher. The take-off Y speed for |X speed| below `$1c` is `$c1`
+      instead of `$c0` (`Data_03_5541`), but the new state-0 gravity below is added on the
+      take-off frame, so the speed after it is `$c8.28` against `$c8.aa` (`$c3.28` against
+      `$c4.aa` for a running jump). Measured in 1-1, small Mario holding A: 68 pixels against
+      67 from a standstill, 80 against 76 at full run; a 4-frame tap is 23 in both.
+    * Falling without having jumped (state 0) uses gravity `$07.28` instead of `$08.aa` per
+      frame.
+    * In the air, holding forward keeps accelerating Mario up to the running top speed `$28`,
+      even without B (`AcceleratePlayerX`, with a new airborne flag at `$c3fd`). The original
+      keeps whatever speed he left the ground with.
+    * Swimming strokes clear the Y fractions. The stroke pictures last 3 frames each instead
+      of 3, 3, 2, 2, 2, 2, the glide picture 5 instead of 3, and pictures `$10` and `$09` swap
+      places (`Data_03_6311`). Several skid and landing frames are fixed.
     * Springs: a new flag at `$c3fe` is set while a spring is pressed under Mario; it blocks
       an ordinary jump and shows the standing frame, and the spring clears it at the end of
       its cycle.
-    * A dying player's Y speed isn't reset by a head bump; entering an area by walking in or
-      rising from a pipe faces right; in state `$14` the player can turn in the air; the
-      flagpole slide always ends on frame 7; grabbing a vine always snaps to it.
+    * A dying player's Y speed isn't reset by a head bump. Warp entry modes 0 (appear in
+      place) and 1 (rise from a pipe) set the player facing right. In state `$14` (thrown by a
+      spring block, `SpringBlockLaunchPlayer`) the player can turn in the air. The flagpole
+      slide always ends on frame 7 (outside the VS Game, whose slide code is unchanged).
+      Grabbing a vine within `$18` pixels of the screen's left edge moves the player to the
+      vine's right as before, but no longer only when he is moving left.
   * **Objects and enemies.**
-    * Bowser starts walking right and his walking range moves `$30` to match his new place
-      (in VS, courses `$3d` and `$41` start him 32 pixels further left). His flame spawns 8
-      pixels further right with a smaller hitbox.
-    * Bumped coin blocks knock items above them like other bumped blocks, and the bumped-block
-      hitbox is narrower (half-width 3 instead of 7).
-    * Brick debris starts faster with a new gravity; player fireballs above the screen don't
-      bounce; a defeated object that is removed is no longer drawn for one more frame.
-    * The Goomba's code moved from bank `$02` to `$06`: its squashed sprite is 1 pixel lower,
-      and after a stomp or star kill it still runs that frame's floor check.
+    * Bowser starts walking right and his walking range moves `$30` to match his new place.
+      In VS, courses `$3d` and `$41` start him 32 pixels further left, and with the `$30` added
+      by `InitBowser` his range there moves 16 pixels right. His flame spawns 8 pixels further
+      right, with hitbox `$0b` narrowed (X offset `$0c` to `$06`, half-width 6 to 5), and its
+      `ObjectProperties3` entry is `$03` instead of `$02`, so the player's fireballs pass
+      through it. Defeating him with fireballs no longer unlocks Album pictures (see Challenge).
+    * Bumped multi-coin and ten-coin bricks (type `$1d`) knock items above them like other
+      bumped blocks; enemies were knocked in both releases. The bumped-block hitbox is
+      narrower (half-width 3 instead of 7), which also applies to brick debris.
+    * Brick debris starts faster with a new gravity; player fireballs above the top of the
+      level skip their floor check, so they don't bounce there; a defeated object that is
+      removed is no longer drawn for one more frame (the original draws the type-0 entry of
+      `DefeatedObjectSpritePointers` on that frame).
+    * The Goomba's code moved from bank `$02` to `$06` (it is no longer in bank `$02`): its
+      squashed sprite is 1 pixel lower, the squashed state checks the floor before its timer,
+      and after a stomp or Starman kill it still runs that frame's floor check and walk-frame
+      timer.
     * Flying Cheep Cheep spawners: once two are passed, all are removed, so the fish stop for
-      good. Bullet Bill blasters are removed as soon as they fall behind the camera's furthest
-      point instead of `$80` pixels later.
-    * For Super Players 8-4's maze (area `$53`): going the wrong way removes its lifts.
-    * Piranha Plant score popups are placed differently; in Challenge mode, kicking a shell
-      by landing on it in mid-air scores 400 instead of 500.
+      good (in the original they start again if the player goes back). Bullet Bill blasters
+      are removed once X + 16 is at or behind the camera's furthest point, instead of X + 8
+      behind that point less `$80`. `StopCarriedSpawners` and `PlaceCarriedSpawner` also
+      change for areas `$37` (original) and `$1f` (For Super Players).
+    * For Super Players 8-4's maze (area `$53`): going the wrong way deletes its lift instead
+      of moving it back.
+    * Piranha Plant score popups for fireball and Starman kills are 2 blocks lower (half a
+      block higher for the upside-down kind). In Challenge mode, kicking a shell by landing on
+      it in mid-air scores 400 instead of 500 (when `wPointsChain` is 0 and `wObjectVarD` is
+      still `$83`).
     * Metatile `$9e` is solid (for the For Super Players room `$4c`), and 6-3 is exempt from
-      the castle camera limit (it now has the castle area type).
+      the castle camera limit (it now has the castle area type, which also gives its bumped
+      blocks the castle sprite and used-block metatile `$8c`).
   * **Saving.**
     * Continuing a file restores Mario's size and fire power, score and coins; the original
       saves them but resets them to 0 when loading.
     * Each file record has 4 more bytes (checksum over `$1d` bytes instead of `$19`). One holds
-      the flag that hides metatile `$3f` once it is bumped, which is now kept with the file.
+      the flag that hides metatile `$3f` (the hidden 1-up block) once it is bumped. Japan no
+      longer clears that flag on the world map or in the state-9 level load, only at the end
+      of a level (and in the level select when level or quest differ), so it survives a death
+      and is kept with the file.
     * Beating the game saves the file small, without fire, with 0 coins, score 0 and 5 lives
-      (10 with the fortune bonus).
+      (10 with the fortune bonus). Save on the continue screen always writes 5 lives.
     * Starting from the level select keeps the saved progress only if both level and quest
       match; otherwise score, coins and lives are reset too.
     * The 100,000 and 300,000-point unlocks of You vs Boo and For Super Players are also
-      checked on every level clear and when saving from the pause menu, not only at game over
-      and the end of the game.
+      checked when an Original 1985 level of worlds 1-7 is cleared (castle or flagpole) and on
+      Save or Quit from the pause menu, not only at game over and the end of the game.
   * **Game over, continue and rankings.**
-    * GAME OVER works out the ranking place first, waits about 6 seconds instead of 1.9, and
-      always goes to the continue screen.
-    * The continue screen is one menu of three: continue, save (which goes to name entry when
-      the score ranks) and end (quit without saving).
-    * If the game hasn't been beaten, Japan skips the ranking search and goes straight to name
-      entry; a score that doesn't rank soft-resets. After beating the game the ranking
-      soft-resets too.
+    * GAME OVER works out the ranking place first and lasts about 8.3 seconds instead of 4.0
+      (a fixed 129 frames, then a skippable 369 instead of 113), and always goes to the
+      continue screen, which shows a ranking banner.
+    * The continue screen is one menu of three: continue, save and end (quit without
+      saving). A score reaches the ranking only through Save: name entry follows when the
+      score ranks, then the game returns to the continue menu.
+    * After beating the game the ranking soft-resets as in the original, now directly from
+      `GameState_LoadRankingFindPlace` and `RankingScreen`.
     * The ranking table and records page play music `$77`; the infrared ranking merge skips a
-      received entry identical to one already there.
+      received entry identical to one already there; six preset names differ.
   * **Menus.**
-    * File select: Up opens the level select when the file has finished quests (dead code in
-      the original), Down starts at once, and Select moves the cursor too.
+    * File select: Up on a file with a finished quest does what A does there, opening the
+      level select (dead code in the original); Down starts at once, skipping it; Select moves
+      the cursor too.
     * Copy and erase act on the file under the cursor when Start was pressed; copying an empty
       file erases the destination.
-    * The main menu shows a blinking marker when an Album picture was unlocked but not yet
-      viewed (flag `$c1b5`).
+    * The main menu shows a two-sprite NEW label, its palette alternating every 8 frames,
+      when an Album picture was unlocked but not yet viewed (flag `$c1b5`).
     * The Challenge pause menu has a third choice, retry; the VS pause retry waits 16 frames.
-      B on the Challenge world map plays the back sound.
+      B on the Challenge world map plays the back sound. The demo inputs differ.
   * **Challenge.** Eight Album pictures that the original unlocks by defeating Bowser with
     fireballs are unlocked instead by the red coins collected over all Challenge levels
     (`$c199`), one picture per 4 coins up to 32. The meter on the Challenge menu is 19 tiles
-    long instead of 17.
+    long instead of 17 (full at 1,296,000 points), with its colour changes at `$24` and `$51`.
   * **VS and You vs Boo.**
-    * The losing player in VS, frozen at the end, walks in place once the winner reaches the
-      castle, and falls with the bridge (a new state `$17`) when Bowser's bridge collapses.
-    * You vs Boo keeps a new 16-byte record per course (`$c3e8`, saved at `$a422`): the time
-      left when the Boo was beaten, shown on the course select. The default Boo times are
-      about 512 frames longer, so the default Boo is slower.
+    * The losing player in VS, frozen at the end (state `$15`), walks in place while the
+      winner's bridge is being removed, past screen `$0d` or `$0e` on the two castle courses,
+      and falls with the bridge (a new state `$17`) when it collapses.
+    * You vs Boo keeps a new 16-byte record (`$c3e8`, saved at `$a422`), one word per course:
+      the time left when the Boo was beaten, shown on the course select. The default Boo
+      times are longer (by 512 frames on six courses, 576 on course 5 and 368 on course 8), so
+      the default Boo is slower.
     * The race clock and the Boo stop when the level timer stops. Select past fire on the
       course select also switches between Mario and Luigi.
   * **Toy Box.**
@@ -273,14 +306,17 @@ cartridge-writing service.
       once that feature is unlocked; opening message entry stops the music.
     * The melody player uses a new rest character and a repeat character that starts the tune
       again.
-    * Calendar: a new memo view, B on the stamp page cancels the change, erasing a date blanks
-      its memo, leaving a memo edit with B discards it (END saves), and the first two preset
-      dates are swapped.
+    * Calendar: a new memo view (sub-states `$15` and `$16`, with OK or Print), B on the stamp
+      page cancels the change, and B on a newly made date resets its memo and deletes it as
+      deleting a date always did; leaving a memo edit with B discards it (END saves);
+      deleting a date plays sound `$49`; the first two preset dates are swapped.
     * Fortune: Up from row 2 goes to row 0. The Toy Box keeps its cursor row when re-entered.
+      The Toy Box roulette moves from sub-states `$15`-`$19` to `$17`-`$1b`.
   * **Printing.** After printing from Album page 5, Japan goes back to where it was instead
     of to the main menu. A printer error stays on screen 20 frames after a button press.
   * **Fixes.** A test in the popup-window code during the screen refresh (`00:0d93`) uses `or`
-    where the original uses `and`; with the addresses involved both work. The Peach-scene
+    where the original uses `and`; every pointer it tests has two non-zero bytes, so both
+    work. None of the four glitches on the wiki's Glitches page is fixed. The Peach-scene
     float sprite clears `hTemp15` first, which the original could leave set.
 * **RAM layout.** Japan keeps its variables in a different place in 10 stretches of RAM (the
   `RAM` lines of `tools/versions/jp.asm`): for example the save data from `$a422` on sits 16
@@ -316,7 +352,7 @@ cartridge-writing service.
     450 bytes of new sound-effect code and data behind it;
   * `InitSound` stops the music and effects instead of starting over when the sound hardware
     is already on;
-  * square-1 effect `$77` (looking down) no longer plays its rising slide: its start routine
+  * square-1 effect `$77` (looking up or down) no longer plays its rising slide: its start routine
     just queues noise effect `$3d` and returns, leaving the slide code unused.
 * **Running out of time.** `KillPlayerTimeUp` throws the player up harder and holds the death
   pose longer: Y speed `$c8` and death timer `$30`, against `$e0` and `$18`, and zeroes the

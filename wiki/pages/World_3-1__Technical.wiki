@@ -8,4 +8,8 @@ Technical details for [[World 3-1]].
 * Warps: from screen 2 to area <code>$23</code>; from screen 8 to area <code>$27</code>.
 * Challenge score goal 45,000 (stored as 4500 at <code>ChallengeScoreTargets</code> + 24; scores are kept in tens).
 
+== Versions ==
+In the Japanese releases:
+* Challenge score goal 40,000 (stored as 4000 in the Japanese <code>ChallengeScoreTargets</code>).
+
 [[Category:Super Mario Bros. Deluxe technical]]

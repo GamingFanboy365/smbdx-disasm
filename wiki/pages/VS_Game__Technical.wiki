@@ -17,4 +17,11 @@ Technical details for the [[VS Game]].
 == Results ==
 States $25/$26 (<code>VsResultScreen</code>, <code>13:685A</code>). <code>VsAddResultTally</code> (<code>13:683E</code>) adds one to <code>wVsWinsP1</code>, <code>wVsWinsP2</code> or <code>wVsDraws</code> (<code>C38F</code>–<code>C391</code>), each capped at 99; <code>DrawVsTallies</code> (<code>0B:5834</code>) shows them on the course screen. The tallies are cleared by <code>ResetVsTallies</code> (<code>0B:572E</code>) and are not saved. A on the result screen leads to state $27 (<code>VsLinkSyncThenLoadMenuStep</code>, <code>00:069F</code>), which resynchronises the two systems before the next screen; after a link error it goes to the main menu instead.
 
+== Versions ==
+In the Japanese releases:
+* The loser's state $15 no longer does nothing (<code>03:4eb2</code>). While the other record (<code>wVsRecordState</code> + $80 × the other player) is in state $0A sub-state 1 (Bowser's bridge being taken away) and the loser's <code>hPlayerXHi</code> is at least the course's entry in a table at <code>03:4eaa</code> ($0D on course 4, $0E on course 8, 0 elsewhere), his walking animation keeps cycling, with no movement.
+* When the bridge starts to collapse (<code>Jump_03_4fcb</code>, <code>03:5069</code>), a record in state $15 is set to the new state $17 with X speed 0. State $17 (<code>03:43bc</code>) clears that player's buttons and runs the normal movement, so he drops through the gap.
+* <code>VsPauseMenu</code> (<code>04:4ad0</code>): the retry choice sets <code>wMenuScreenTimer</code> to $10 and goes to a new step 6 that waits it out before state $23 (VS Game) or $35 ([[You vs. Boo]]); the original changes state at once.
+* <code>VsDemoInputs1</code> and <code>VsDemoInputs2</code> hold different recordings.
+
 [[Category:Super Mario Bros. Deluxe technical]]

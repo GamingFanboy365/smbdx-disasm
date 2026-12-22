@@ -161,4 +161,15 @@ Commonly used effects include <code>$42</code>/<code>$4c</code> (jump, small and
 * [[Music]]
 * [[Unused content/Technical]]
 
+== Versions ==
+In the Japanese releases:
+* <code>WavePatternStandard</code> (<code>1d:557f</code>) holds the same 32 samples moved one sample earlier, the first one going to the end: <code>8c cc … c8 40 00 … 04</code> instead of <code>48 cc … cc 84 00 … 00</code>.
+* In <code>Song63Square2Section1</code> (<code>1d:55b7</code>) the <code>$99</code> command at <code>1d:55bb</code> sets the rest envelope to <code>$27</code> instead of <code>$00</code>.
+* <code>InitSound</code> (<code>1f:4000</code>), after clearing the sound RAM, reads NR52 and, if bit 7 is set (sound already on), jumps to <code>StopMusicAndSFX</code> (<code>1f:6aca</code>) instead of writing the start-up registers.
+* <code>UpdateNoiseWaveSFX</code> (<code>1f:473f</code>) accepts queue-3 ids <code>$3d</code>–<code>$4a</code> instead of <code>$3e</code>–<code>$48</code>. The three new effects are on the noise channel: <code>$3d</code> (<code>1f:568f</code>), <code>$49</code> (<code>1f:6898</code>) and <code>$4a</code> (<code>1f:6953</code>). Nothing requests <code>$4a</code>.
+* <code>StartSFX77RisingSlide</code> (<code>1f:563e</code>), the camera-look sound requested from bank <code>$03</code> when Up or Down moves the view, writes <code>$3d</code> to <code>wSFXQueue3</code> and returns, so effect <code>$77</code> plays the noise effect and its own slide code and data are never used. It still clears itself when <code>wSFXQueue2</code> is <code>$25</code>.
+* <code>$49</code> is requested when a file is erased (<code>11:4aeb</code>), a [[You vs. Boo]] record is reset (<code>0b:5fdf</code>), the rankings are erased (<code>14:77a8</code>), a calendar date is deleted (<code>15:448b</code>) and the keyboard's CLR key is used (<code>15:56f6</code>).
+* <code>RankingTableLoadScreen</code> (<code>14:6d11</code>) and <code>RankingRecordsInit</code> (<code>14:748f</code>) request song <code>$77</code>; in the original the table stops the music and the records page requests nothing. <code>MessageEntryInit</code> (<code>15:4f67</code>) stops the music with <code>SilenceAndDisableLCD</code>.
+* <code>PlayAreaMusic</code> (<code>04:49f5</code>) checks area <code>$16</code> (6-3) of the first game and requests <code>$62</code> (<code>04:4a68</code>). Its area type is castle in these versions, which would otherwise select <code>$66</code>.
+
 [[Category:Super Mario Bros. Deluxe technical]]

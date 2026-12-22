@@ -25,6 +25,13 @@ Some bricks look ordinary but hold an item. Hitting one, small or big, releases 
 * They hold a coin, a [[1-up Mushroom]], a power-up (For Super Players), a Poison Mushroom (For Super Players) or a Yoshi Egg (Challenge mode).
 * A used hidden 1-up block is not put back if the level map is redrawn during the same attempt (for example after a bonus room).
 
+== Differences between versions ==
+In the Japanese releases:
+* The pieces of a broken brick are thrown higher and further to the sides, and gravity pulls them harder.
+* A hit brick, and the pieces of a broken one, only knock off enemies and items that are nearer the brick's middle (see [[Question Block]]).
+* Hitting a multi-coin brick knocks an item sitting on it into the air, as other hit blocks do.
+* A used hidden 1-up block also stays away after the player loses a life, and is kept in the save file; see [[1-up Mushroom]].
+
 == See also ==
 * [[Brick Block/Technical]]
 * [[Question Block]]
