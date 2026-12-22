@@ -951,10 +951,7 @@ GameOverScreen:
 	rst $00
 JumpTable_09_476e:
 IF DEF(_JP) || DEF(_JP1)
-	ld a, c
-	ld b, a
-	sub [hl]
-	ld b, a
+	db $79, $47, $96, $47
 	ld hl, wFailScreenTimer
 	ld a, [hl]
 	dec [hl]

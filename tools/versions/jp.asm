@@ -1413,14 +1413,9 @@ PATCH 03:5512 03:5512 ; insert -> 03:55c9-03:55d8 (0 -> 15 bytes)
 ENDPATCH
 
 PATCH 03:5541 03:5566 ; replace -> 03:5607-03:5633 (37 -> 44 bytes)
-	pop bc
-	pop bc
-	pop bc
-	pop bc
-	cp h
+	db $c1, $c1, $c1, $c1, $bc
 Data_03_5546:
-	ld b, d
-	ld c, h
+	db $42, $4c
 CheckPlayerJump:
 	ld a, [wPlayerOnLift]
 	and a
@@ -1747,13 +1742,9 @@ ENDPATCH
 PATCH 03:6505 03:6552 ; replace -> 03:661d-03:666a (77 -> 77 bytes)
 	db $fe, $65, $08, $66
 PlayerTestPointsY:
-	inc bc
-	ld h, [hl]
-	rrca
-	ld h, [hl]
+	db $03, $66, $0f, $66
 PlayerTestPointCount:
-	dec b
-	rlca
+	db $05, $07
 UpdatePlayerBlocks:
 	call VJp_03_662e
 	call ClampPlayerPosition
@@ -3144,10 +3135,7 @@ VJp_09_46f9:
 ENDPATCH
 
 PATCH 09:476e 09:478c ; replace -> 09:4775-09:4791 (30 -> 28 bytes)
-	ld a, c
-	ld b, a
-	sub [hl]
-	ld b, a
+	db $79, $47, $96, $47
 	ld hl, wFailScreenTimer
 	ld a, [hl]
 	dec [hl]
@@ -7453,8 +7441,7 @@ ENDPATCH
 PATCH 15:767a 15:7689 ; replace -> 15:77be-15:77cd (15 -> 15 bytes)
 	db $0e
 Data_15_767b:
-	dec c
-	nop
+	db $0d, $00
 Jump_15_767d:
 	ldh a, [hJoypadPressed]
 	bit 0, a

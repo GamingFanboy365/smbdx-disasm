@@ -6353,8 +6353,7 @@ Data_15_7679:
 IF DEF(_JP) || DEF(_JP1)
 	db $0e
 Data_15_767b:
-	dec c
-	nop
+	db $0d, $00
 Jump_15_767d:
 	ldh a, [hJoypadPressed]
 	bit 0, a

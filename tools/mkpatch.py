@@ -712,6 +712,7 @@ def main():
         label_inserts[y] = names
     merged.sort(key=lambda m: (m[0], m[1]))
 
+    name_at = {n: o for o, n in labels.items()}
     nbytes, unplaced = 0, 0
     for m in merged:
         if m[2] is None:
@@ -739,10 +740,17 @@ def main():
             out += db_lines(other, t, f)
         else:
             cuts = sorted(set([t, f] + list(marks)))
+            # a patch that starts on a data label of the original starts as data
+            seg_code = is_code and not (s in labels and kind[s] not in (CODE, CODE_CONT))
             for a, b in zip(cuts, cuts[1:] + [None]):
                 out += [n + ':' for n in marks.get(a, [])]
+                # a stretch that starts at a label the original has on data (or on
+                # code) is written as data (or code), whatever most of the patch is
+                ks = [kind[name_at[n]] for n in marks.get(a, []) if n in name_at]
+                if ks:
+                    seg_code = is_code if not is_code else all(k in (CODE, CODE_CONT) for k in ks)
                 if b is not None:
-                    out += body_for(a, b, is_code)
+                    out += body_for(a, b, seg_code)
         out.append('ENDPATCH')
         out.append('')
     print('\n'.join(out))

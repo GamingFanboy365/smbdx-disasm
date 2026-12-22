@@ -3038,14 +3038,9 @@ Data_03_5537:
 	db $00, $0a, $00, $0a, $00, $0a, $00, $0a, $c0, $09
 Data_03_5541:
 IF DEF(_JP) || DEF(_JP1)
-	pop bc
-	pop bc
-	pop bc
-	pop bc
-	cp h
+	db $c1, $c1, $c1, $c1, $bc
 Data_03_5546:
-	ld b, d
-	ld c, h
+	db $42, $4c
 CheckPlayerJump:
 	ld a, [wPlayerOnLift]
 	and a
@@ -5616,13 +5611,9 @@ PlayerTestPointsX:
 IF DEF(_JP) || DEF(_JP1)
 	db $fe, $65, $08, $66
 PlayerTestPointsY:
-	inc bc
-	ld h, [hl]
-	rrca
-	ld h, [hl]
+	db $03, $66, $0f, $66
 PlayerTestPointCount:
-	dec b
-	rlca
+	db $05, $07
 UpdatePlayerBlocks:
 	call VJp_03_662e
 	call ClampPlayerPosition
