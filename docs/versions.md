@@ -103,13 +103,17 @@ bank `$09` only where code moved).
 * **Challenge Album pictures.** Rev 1 adds code to `SumChallengeTotalScore` (which adds up
   the best scores of the 32 Challenge levels) that also counts, from each level's saved
   record, how many levels have all 5 red coins, the score goal and the Yoshi egg
-  (`wChallengeRedCoinLevels`, `wChallengeScoreLevels`, `wChallengeEggLevels`). Once a count
-  reaches 32, the matching Album picture is unlocked (`wAlbumUnlocked2` bits 4, 3 and 2). In
-  the original those pictures depend only on the counts kept while playing, so a save that
-  had already finished the levels could miss them.
-* **Printer error.** Before starting a print, Rev 1 calls `PrinterSetErrorCode`, and if the
-  printer's keep-alive byte is not `$81` it sets `wPrinterErrorCode` to 1 (no printer
-  connected) instead of carrying on.
+  (`wChallengeRedCoinLevels`, `wChallengeScoreLevels`, `wChallengeEggLevels`). After a
+  level's result is saved (`ChallengeResults`), a count of 32 unlocks the matching Album
+  picture (`wAlbumUnlocked2` bits 4, 3 and 2). The original counts the same records when the
+  Challenge menu loads, but sets those bits only as the menu draws the new goal mark that
+  brings a count to 32.
+* **Printer error.** After the first exchange of a print, if the keep-alive byte is not `$81`
+  (something other than a printer answered) Rev 1 sets `wPrinterErrorCode` to 1 (no printer
+  connected) and shows the error instead of carrying on; with nothing connected every release
+  already shows that error. And where every printing step goes when the printer stops
+  answering (`wPrinterStatus` `$ff`), Rev 1 calls `PrinterSetErrorCode` first; the original
+  shows the notice with the error code as it was.
 * **Unused build stamp.** `ResetRankingTable` has code that never runs (it follows
   `ld a, $00 / and a / jr z`) which would write a 4-digit hex number into the ranking names:
   `$4421` in the original, `$2717` in Rev 1. It looks like a build number.

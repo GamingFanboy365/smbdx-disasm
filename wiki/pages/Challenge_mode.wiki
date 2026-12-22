@@ -25,6 +25,9 @@ The best scores of all 32 levels are added up into a total, shown on the menu wi
 Found Yoshi Eggs also open the [[Yoshi roulette]] in the [[Toy Box]].
 
 == Differences between versions ==
+In USA, Europe (Rev 1) and every later release (Rev 2 and both Japanese releases):
+* The [[Album]] pictures for all red coins, all score goals and all Yoshi Eggs are also checked after each level's result is saved, not only when the menu shows the goal mark that completes the set.
+
 In the Japanese releases:
 * Fourteen of the score goals of worlds 1 to 4 are lower; only 2-3 and 3-4 keep theirs. Goals range from 12,000 points (1-4 and 6-4) to 80,000 points (5-1), and add up to 869,000 instead of 942,000. Each level's page gives its goal.
 * The meter is two tiles longer and is full at 1,296,000 points. It changes colour earlier, at 310,000 and 692,500 points instead of 395,000 and 777,500. The Toad Award is still earned at 1,160,000 points.

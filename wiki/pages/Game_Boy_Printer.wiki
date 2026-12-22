@@ -14,6 +14,10 @@
 * If the print fails, an error notice shows the cause: low printer batteries, no printer connected, a paper jam, or another fault.
 
 == Differences between versions ==
+In USA, Europe (Rev 1) and every later release (Rev 2 and both Japanese releases):
+* Before printing, the game checks that whatever answers on the link cable answers as a printer; if not, it shows the no-printer error instead of going on to send the picture. (With nothing connected, every release shows that error.)
+* If the printer stops answering partway through, the error notice is given its cause first, so it shows the no-printer error. The first release shows the notice without setting the cause, so it shows the number left from before.
+
 In the Japanese releases:
 * The keyboard switches through all four of its sets, the two kana sets included. The symbol set has a row of keys for writing tunes: note lengths, a rest, the notes C to B, and two repeat signs, one of which makes the tune start over.
 * Start moves the keyboard cursor to END and, once the castle of world 6 or world 8 has been cleared, plays the typed message as a tune, as on the items of the [[Mystery Room]]. Any key stops it.

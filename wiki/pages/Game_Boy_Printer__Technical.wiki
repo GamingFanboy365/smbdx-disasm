@@ -18,6 +18,10 @@ Technical details for the [[Game Boy Printer]] support. All of it is in bank $15
 * Image data goes in bands of 40 tiles (640 bytes): <code>PrinterBuildBandTiles</code> (<code>15:6120</code>) renders them into <code>wPrinterBandTiles</code> (<code>CB60</code>) using the home-bank helpers <code>PrintCopyBandTile</code> (<code>00:16C4</code>), which can mirror tiles, and <code>PrintRotateTile</code> (<code>00:1756</code>). When bit 7 of <code>wPrintPageCount</code> is set, as for the [[Mystery Room]] banner, the page is sent rotated (<code>PrintGetBandMapPointer</code>, <code>00:1783</code>).
 
 == Versions ==
+In USA, Europe (Rev 1) and later (Rev 2 and both Japanese releases):
+* After <code>PrinterTrySendInit</code>, the sub-state that starts a print checks <code>wPrinterKeepAlive</code>; if it is not $81 it sets <code>wPrinterErrorCode</code> to 1 (no printer) and goes to the error notice (<code>PrinterNotConnected</code>). A reply of $FF (nothing connected) already goes to the notice in the original.
+* <code>Jump_15_57CF</code>, where every printing step goes when <code>wPrinterStatus</code> is $FF, calls <code>PrinterSetErrorCode</code> (<code>15:60FD</code> in Rev 1) before showing the notice. The original shows it with <code>wPrinterErrorCode</code> as it was (0 after it is reset at <code>Jump_15_5602</code>).
+
 In the Japanese releases:
 * Select and the charset key step <code>wMessageEntryCharset</code> (<code>C433</code>) with AND $03 instead of AND $01, so all four keyboards (<code>KeyboardLatin</code> <code>15:47DF</code> … <code>KeyboardKatakana</code> <code>15:4D1F</code>) can be shown. In the original <code>MessageEntryInit</code> sets 0 and the only other writers toggle bit 0, so the two kana keyboards are never shown.
 * The last row of <code>KeyboardSymbols</code> holds keys for melodies: the three note-length signs, a rest, the letters C D E F G A B, and two repeat signs, characters $E0 and $E1. Only $E1 does anything in a melody (see [[Mystery Room/Technical]]); $E0 ends it like any other character. The bottom bar has only the charset key, new line, space, CLR and END.
@@ -28,6 +32,5 @@ In the Japanese releases:
 * <code>wPopupContext</code> 9 is the calendar memo view; see [[Calendar/Technical]]. Context 6 offers going back and message entry instead of message entry and printing, and leaving message entry for contexts 6, 7 and 9 with B stores nothing.
 * After the Album's page 5 has been printed (<code>15:579C</code>) or skipped (<code>15:5760</code>), the game returns to <code>wPopupReturnState</code> and <code>wPopupReturnSubState</code>. The original sets game state $18 instead.
 * A button press on an error notice sets <code>wScreenTimer</code> to $14, <code>wPrintNextSubState</code> to $0E and the sub-state to $12, and requests sound $63: the wait at <code>15:5E44</code> counts the 20 frames down before going to sub-state $0E (<code>15:5711</code>, the original's $0D). The original goes to $0D at once.
-* <code>PrintStart</code> has the Rev 1 keep-alive check.
 
 [[Category:Super Mario Bros. Deluxe technical]]

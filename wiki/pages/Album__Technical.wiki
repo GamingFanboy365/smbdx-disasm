@@ -29,7 +29,7 @@ Technical details for the [[Album]]. Picture numbers here count from 0 (picture 
 |-
 | 10 infrared trade || 1, $20 || <code>RankingTrade</code> (<code>06:5616</code>) after a successful exchange
 |-
-| 11 all red coins || 1, $10 || <code>ChallengeMenu</code> when <code>wChallengeRedCoinLevels</code> reaches 32 (also <code>ChallengeResults</code> in Rev 1/Rev 2)
+| 11 all red coins || 1, $10 || <code>ChallengeMenu</code> when <code>wChallengeRedCoinLevels</code> reaches 32 (also <code>ChallengeResults</code> in Rev 1 and later; see Versions)
 |-
 | 12 all score goals || 1, $08 || same, <code>wChallengeScoreLevels</code>
 |-
@@ -80,6 +80,10 @@ The Japanese releases set these bits from red coins instead; see [[#Versions|Ver
 * Captions are message slots: slots 0–22 by picture, and slots 23–29 by page for the later pages (<code>sAlbumPageMessages</code>, <code>ADD9</code>). Their default text comes from <code>SRAMDefaultTable</code> (<code>0B:62F0</code>).
 
 == Versions ==
+In USA, Europe (Rev 1) and later (Rev 2 and both Japanese releases):
+* <code>SumChallengeTotalScore</code> (<code>11:539E</code>) clears <code>wChallengeRedCoinLevels</code>, <code>wChallengeScoreLevels</code> and <code>wChallengeEggLevels</code> with the total and, for each of the 32 levels it loads with <code>LoadLevelChallengeRecord</code>, adds <code>wChallengeScoreGoalMet</code> and <code>wChallengeHasEgg</code> and counts 5 red coins.
+* <code>ChallengeResults</code> (<code>11:691F</code> in Rev 1), after <code>SaveLevelChallengeRecord</code> and <code>SumChallengeTotalScore</code> (<code>11:6CBE</code>), sets <code>wAlbumUnlocked2</code> bit 4, 3 or 2 for each count that is 32, before the global save data is written. In the original these bits are set only by <code>ChallengeMenu</code> as it draws the new goal mark that brings a count to 32 (<code>11:54F9</code> for the red coins).
+
 In the Japanese releases:
 * Bowser's defeat sets no Album bit: the code after the fifth fireball hit (<code>02:69ae</code>) no longer reaches <code>wAlbumUnlocked3</code> or <code>wAlbumUnlocked4</code>, and <code>Data_02_69A7</code> is empty. Instead <code>SumChallengeTotalScore</code> (<code>11:5517</code>) adds the 32 best red-coin counts into <code>wChallengeRedCoinTotal</code> (<code>C199</code>), and after the Challenge results (<code>11:6e57</code>) one quarter is set per 4 coins: 4 → picture 23, 8 → 24, … 32 → 30. The same step sets the "all red coins", "all scores" and "all eggs" bits, as in Rev 1.
 * <code>LoadMainMenu</code> (<code>11:4c7d</code>) compares <code>wAlbumUnlocked</code>–<code>wAlbumUnlocked4</code> (byte 4 without bit 0, the memory-page bit) with <code>wAlbumViewed</code>–<code>wAlbumViewed4</code> and sets <code>wAlbumPictureUnseen</code> (<code>C1B5</code>) when they differ. While it is set the main menu draws two sprites spelling ''NEW'' above the Album icon (<code>11:5239</code>), switching between OBJ palettes 4 and 2 every 8 frames.

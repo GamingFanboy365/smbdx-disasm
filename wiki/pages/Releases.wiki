@@ -17,9 +17,11 @@
 All five are 1 MB Game Boy Color-only cartridges with 8 KB of battery-backed save memory, and all five keep the same [[Unused content|unused content]].
 
 == Rev 1 ==
-* '''Challenge Album pictures.''' Three [[Album]] pictures are awarded for collecting all the red coins, reaching all the score goals and finding all the Yoshi eggs in the 32 [[Challenge mode|Challenge]] levels. In the first release they depend on counts kept while playing; Rev 1 also recounts them from each level's saved record every time the Challenge total is worked out, and awards a picture as soon as a count reaches 32.
-* '''Printer check.''' While starting a print, Rev 1 checks that a [[Game Boy Printer]] actually answered and, if none did, reports error 1 (no printer connected) instead of carrying on.
+* '''Challenge Album pictures.''' Three [[Album]] pictures are awarded for collecting all the red coins, reaching all the score goals and finding all the Yoshi eggs in the 32 [[Challenge mode|Challenge]] levels. In the first release each is given only at the moment the Challenge menu shows the goal mark that completes its set; Rev 1 also checks the saved records of all 32 levels each time a level's result is saved, and gives any picture whose set is complete.
+* '''Printer check.''' While starting a print, Rev 1 checks that what answers on the link cable is a [[Game Boy Printer]] and, if it is not, reports error 1 (no printer connected) instead of carrying on. If the printer stops answering partway, the error notice now shows that cause instead of whatever number was left from before.
 * '''Build stamp.''' A disabled piece of code that would write a version number into the ranking table holds 2717 instead of 4421.
+
+The levels, enemies and Challenge score goals of Rev 1 and Rev 2 are the same as the first release's. The pages of the [[Album]], [[Challenge mode]] and [[Game Boy Printer]] describe these changes in their ''Differences between versions'' sections.
 
 == Rev 2 ==
 Rev 2 has everything in Rev 1 and changes one more thing: the routine that copies the game's colour palettes to the screen hardware sends four bytes at a time instead of one, so a frame in which the colours change takes much less processor time. Nothing else in the game is different.

@@ -52,6 +52,9 @@ The targets add up to 942,000 points.
 The records sit in their own SRAM block (<code>A2AD</code>–<code>A36F</code>): best scores 32 × 3 bytes at <code>sChallengeBestScores</code>, red coins at <code>A30D</code>, eggs at <code>A32D</code>, score goals at <code>A34D</code>, a valid byte and a checksum over the $C1 bytes. The open levels and the total are in the shared block at <code>A370</code>. See [[Save data/Technical]].
 
 == Versions ==
+In USA, Europe (Rev 1) and later (Rev 2 and both Japanese releases):
+* <code>SumChallengeTotalScore</code> also recounts <code>wChallengeRedCoinLevels</code>, <code>wChallengeScoreLevels</code> and <code>wChallengeEggLevels</code> from the saved records, and <code>ChallengeResults</code> sets the matching <code>wAlbumUnlocked2</code> bits when a count is 32. See [[Album/Technical]].
+
 In the Japanese releases:
 * <code>ChallengeScoreTargets</code> (<code>11:71d4</code>) has lower targets for 14 of the first 16 levels:
 {| class="wikitable"

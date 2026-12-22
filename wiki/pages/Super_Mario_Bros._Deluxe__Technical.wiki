@@ -87,6 +87,10 @@ The score is a 24-bit binary number of tens of points (<code>wScore</code>, <cod
 == Save memory ==
 SRAM holds, in order: four save files of $40 bytes at <code>A100</code> (three ''Original 1985'' files and the ''For Super Players'' file), the ranking table at <code>A200</code>, the Challenge records at <code>A2AD</code>, a block of shared progress at <code>A370</code> (Challenge levels, unlocked modes, Album, calendar), a link-error record at <code>A3C2</code>, the You vs. Boo records at <code>A3F2</code>, 44 message slots from <code>A425</code>, and a signature at <code>B6C5</code>. Every block has its own checksum. The full layout is on [[Save data/Technical]].
 
+== Versions ==
+The changes of each release are listed on the pages they concern, and all together on [[Releases/Technical]]. The one that belongs here:
+* In USA, Europe (Rev 2) and Japan (Rev 1), <code>UpdatePalettes</code> (<code>00:0E29</code>), which the VBlank routine calls to copy <code>wBGPalettes</code> and <code>wObjPalettes</code> to the hardware when they have changed, writes the 64 BG bytes and then the 64 OBJ bytes to <code>rBCPD</code> and <code>rOCPD</code>, four per loop with <code>ld a, [hli]</code>. The original writes one BG and one OBJ byte per loop and works out both addresses again each time. The new code is 25 bytes longer; the bytes come from the padding at the end of bank $00, and every home-bank routine after it moves 25 bytes later.
+
 == Documentation in the repository ==
 * <code>docs/levels.md</code>: level, area, warp and enemy-list formats, and the Challenge overlays.
 * <code>docs/text.md</code>: fonts, text formats and where the text is.

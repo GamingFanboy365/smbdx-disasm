@@ -65,6 +65,9 @@ An enemy is recorded when it is stomped, burnt with a fireball or hit by a kicke
 The five awards also appear as the final pictures of the matching endings (see [[Ending and credits]]).
 
 == Differences between versions ==
+In USA, Europe (Rev 1) and every later release (Rev 2 and both Japanese releases):
+* The three pictures for finishing all 32 [[Challenge mode|Challenge]] levels (all red coins, all score goals, all Yoshi Eggs) are also checked each time a Challenge level's result is saved, from the saved records of all 32 levels. In the first release each of them is given only at the moment the Challenge menu shows the goal mark that completes the set.
+
 In the Japanese releases:
 * The two four-part pictures are earned by collecting red coins in Challenge mode instead of by defeating Bowser. The best red-coin counts of all levels are added up, and each four red coins in that total earn one more quarter, so all eight quarters need 32 red coins.
 * The lettering on the five award pictures is redrawn in Japanese, and the starting captions are Japanese.
