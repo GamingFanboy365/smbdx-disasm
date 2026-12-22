@@ -60,7 +60,7 @@ IF DEF(_JP) || DEF(_JP1)
 	ld hl, wBGPalettes
 	ld [hli], a
 	ld [hl], a
-	ld hl, $df88
+	ld hl, wBGPal1
 	ld de, $4096
 	ld b, $08
 VJp_11_40d7:
@@ -167,7 +167,7 @@ VJp_11_416f:
 	jr z, VJp_11_4186
 	ld hl, wVRAMBufferPlus4
 	ld [hl], $f4
-	ld hl, $df0f
+	ld hl, wVRAMBufferPlus14
 	ld [hl], $ca
 	jr VJp_11_4190
 VJp_11_4186:
@@ -1937,9 +1937,9 @@ VJp_11_4b4f:
 	ld a, [wCopyEraseChoice]
 	and a
 	jr z, VJp_11_4b7c
-	ld hl, $df32
+	ld hl, wVRAMBufferPlus49
 	ld [hl], $f4
-	ld hl, $df34
+	ld hl, wVRAMBufferPlus51
 	ld [hl], $ca
 VJp_11_4b7c:
 	ld a, $01
@@ -6570,7 +6570,7 @@ IF DEF(_JP) || DEF(_JP1)
 	ld a, [wRedCoinCount]
 	cp $05
 	jr c, VJp_11_6d32
-	ld de, $df0f
+	ld de, wVRAMBufferPlus14
 	ld hl, $6884
 	ld bc, $000f
 	call CopyBytes

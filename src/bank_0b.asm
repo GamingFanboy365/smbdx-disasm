@@ -80,11 +80,11 @@ VJp_0b_404d:
 	ld [wVsRecordBig], a
 	ld [wVsRecord2Big], a
 	ld [wVsRecordYFraction], a
-	ld [$c59c], a
+	ld [wVsRecord2YFraction], a
 	ld [wVsRecordYSubpixel], a
-	ld [$c5dc], a
+	ld [wVsRecord2YSubpixel], a
 	ld [wVsRecordXSubpixel], a
-	ld [$c5d9], a
+	ld [wVsRecord2XSubpixel], a
 	inc a
 	ld [wVsRecordGoalLock], a
 	ld [wVsRecord2GoalLock], a

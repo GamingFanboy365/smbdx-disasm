@@ -977,7 +977,7 @@ DEF wIRSendScore0Hi EQU $d9dc
 DEF wLinkLocalFrame EQU $db2a
 DEF wLinkLocalJoypad EQU $db2b
 DEF wRankingTradeTimer EQU $da0c
-DEF wLinkLocalBufferEnd EQU $da36
+DEF wLinkLocalBufferEnd EQU $db58
 DEF wLinkPartnerFrame EQU $db5a
 DEF wLinkPartnerJoypad EQU $db5b
 DEF wLinkPartnerData EQU $db5c
@@ -1245,12 +1245,30 @@ DEF hSFX3Request EQU $fff4
 ; RAM only JP, JP1 has
 DEF sSaveFileHideMetatile3F EQU $a10f
 DEF sBooCourseTimeLeft EQU $a422
+DEF wShadowOAM11 EQU $c02c
+DEF wShadowOAM11X EQU $c02d
+DEF wShadowOAM11Tile EQU $c02e
+DEF wShadowOAM11Attr EQU $c02f
 DEF wChallengeRedCoinTotal EQU $c199
 DEF wAlbumPictureUnseen EQU $c1b5
 DEF wRankingReturnMode EQU $c35d
 DEF wBooCourseTimeLeft EQU $c3e8
 DEF wPlayerAirborneCached EQU $c3fd
 DEF wPlayerOnSpring EQU $c3fe
+DEF wVsRecord2YFraction EQU $c59c
+DEF wVsRecord2XSubpixel EQU $c5d9
+DEF wVsRecord2YSubpixel EQU $c5dc
+DEF wIRRecvBufferPlus150 EQU $d94e
+DEF wIRRecvBufferPlus160 EQU $d958
+DEF wRankingEraseDialogTiles EQU $d970
+DEF wIRSendBufferPlus150 EQU $d9f8
+DEF wIRSendBufferPlus160 EQU $da02
+DEF wCalendarMemoSavedStamp EQU $da97
+DEF wCalendarMemoNewEntry EQU $da98
+DEF wVRAMBufferPlus14 EQU $df0f
+DEF wVRAMBufferPlus49 EQU $df32
+DEF wVRAMBufferPlus51 EQU $df34
+DEF wBGPal1 EQU $df88
 ELSE
 SECTION "SRAM", SRAM[$a000]
 

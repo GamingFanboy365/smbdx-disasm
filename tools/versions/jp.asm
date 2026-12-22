@@ -14,17 +14,35 @@ RAM $c3eb $cb03 +20
 RAM $d970 $d977 +288
 RAM $d977 $d9dc +290
 RAM $da08 $da0c +290
-RAM $da38 $dc00 +290
+RAM $da36 $dc00 +290
 
 ; RAM only this version has: name it in its code ($address name)
 RAMNAME $a10f sSaveFileHideMetatile3F ; per save file (+$0f): wHideMetatile3F, kept with the file
 RAMNAME $a422 sBooCourseTimeLeft ; You vs Boo time left per course: saved copy of wBooCourseTimeLeft
+RAMNAME $c02c wShadowOAM11 ; OAM entry 11 (Y), filled by the calendar memo cursor
+RAMNAME $c02d wShadowOAM11X
+RAMNAME $c02e wShadowOAM11Tile
+RAMNAME $c02f wShadowOAM11Attr
 RAMNAME $c199 wChallengeRedCoinTotal ; red coins over all Challenge levels: unlocks 8 Album pictures
 RAMNAME $c1b5 wAlbumPictureUnseen ; an Album picture unlocked but not yet viewed: main-menu marker
 RAMNAME $c35d wRankingReturnMode ; set before the ranking screen; becomes its first substate
 RAMNAME $c3e8 wBooCourseTimeLeft ; You vs Boo time left when the Boo was beaten, per course (16 bytes)
 RAMNAME $c3fd wPlayerAirborneCached ; airborne flag kept for the running-jump speed limit
 RAMNAME $c3fe wPlayerOnSpring ; set while a spring is pressed under the player: blocks jumping
+RAMNAME $c59c wVsRecord2YFraction ; the second VS record's fields, cleared with the first's
+RAMNAME $c5d9 wVsRecord2XSubpixel
+RAMNAME $c5dc wVsRecord2YSubpixel
+RAMNAME $d94e wIRRecvBufferPlus150 ; ranking rows compared after an infrared trade
+RAMNAME $d958 wIRRecvBufferPlus160
+RAMNAME $d970 wRankingEraseDialogTiles ; 87 tile numbers copied from RankingEraseDialogRows
+RAMNAME $d9f8 wIRSendBufferPlus150
+RAMNAME $da02 wIRSendBufferPlus160
+RAMNAME $da97 wCalendarMemoSavedStamp ; the day's stamp, kept while the memo is open and put back on B
+RAMNAME $da98 wCalendarMemoNewEntry ; set at 14:5ce5 when a memo is started; B then clears the day's entry and saves
+RAMNAME $df0f wVRAMBufferPlus14
+RAMNAME $df32 wVRAMBufferPlus49
+RAMNAME $df34 wVRAMBufferPlus51
+RAMNAME $df88 wBGPal1 ; background palette 1, colour 0
 
 PATCH 00:0134 00:0150 ; replace -> 00:0134-00:0150 (28 -> 28 bytes)
 	db $4d, $41, $52, $49, $4f, $20, $44, $45, $4c, $55, $58, $41, $48, $59, $4a, $c0
@@ -2558,7 +2576,7 @@ PATCH 06:518b 06:51d3 ; replace -> 06:52d4-06:52ee (72 -> 26 bytes)
 	ld [hli], a
 	ldh a, [hJoypadHeld]
 	ld [hli], a
-	ld de, $da98
+	ld de, wCalendarMemoNewEntry
 ENDPATCH
 
 PATCH 06:51e7 06:51ea ; replace -> 06:5302-06:5333 (3 -> 49 bytes)
@@ -2583,7 +2601,7 @@ PATCH 06:51e7 06:51ea ; replace -> 06:5302-06:5333 (3 -> 49 bytes)
 	inc de
 	ld a, [de]
 	ld [hli], a
-	ld de, $db58
+	ld de, wLinkLocalBufferEnd
 	ld a, [de]
 	ld [hli], a
 	inc de
@@ -3415,11 +3433,11 @@ VJp_0b_404d:
 	ld [wVsRecordBig], a
 	ld [wVsRecord2Big], a
 	ld [wVsRecordYFraction], a
-	ld [$c59c], a
+	ld [wVsRecord2YFraction], a
 	ld [wVsRecordYSubpixel], a
-	ld [$c5dc], a
+	ld [wVsRecord2YSubpixel], a
 	ld [wVsRecordXSubpixel], a
-	ld [$c5d9], a
+	ld [wVsRecord2XSubpixel], a
 	inc a
 	ld [wVsRecordGoalLock], a
 	ld [wVsRecord2GoalLock], a
@@ -4196,7 +4214,7 @@ PATCH 11:4057 11:405f ; replace -> 11:40c9-11:40df (8 -> 22 bytes)
 	ld hl, wBGPalettes
 	ld [hli], a
 	ld [hl], a
-	ld hl, $df88
+	ld hl, wBGPal1
 	ld de, $4096
 	ld b, $08
 VJp_11_40d7:
@@ -4284,7 +4302,7 @@ VJp_11_416f:
 	jr z, VJp_11_4186
 	ld hl, wVRAMBufferPlus4
 	ld [hl], $f4
-	ld hl, $df0f
+	ld hl, wVRAMBufferPlus14
 	ld [hl], $ca
 	jr VJp_11_4190
 VJp_11_4186:
@@ -4804,9 +4822,9 @@ VJp_11_4b4f:
 	ld a, [wCopyEraseChoice]
 	and a
 	jr z, VJp_11_4b7c
-	ld hl, $df32
+	ld hl, wVRAMBufferPlus49
 	ld [hl], $f4
-	ld hl, $df34
+	ld hl, wVRAMBufferPlus51
 	ld [hl], $ca
 VJp_11_4b7c:
 	ld a, $01
@@ -5322,7 +5340,7 @@ PATCH 11:6b66 11:6b6f ; replace -> 11:6d16-11:6d32 (9 -> 28 bytes)
 	ld a, [wRedCoinCount]
 	cp $05
 	jr c, VJp_11_6d32
-	ld de, $df0f
+	ld de, wVRAMBufferPlus14
 	ld hl, $6884
 	ld bc, $000f
 	call CopyBytes
@@ -5765,7 +5783,7 @@ ENDPATCH
 PATCH 14:571b 14:5731 ; replace -> 14:5724-14:573d (22 -> 25 bytes)
 	ld [wCalendarAnimTimer], a
 	ld [wCalendarCursorFrame], a
-	ld [$da98], a
+	ld [wCalendarMemoNewEntry], a
 	dec a
 	ld [wCalendarEntry], a
 	call CalendarSaveViewDate
@@ -5797,7 +5815,7 @@ PATCH 14:5cb2 14:5cd9 ; replace -> 14:5cbe-14:5ce9 (39 -> 43 bytes)
 	call RumbleShort
 	ret
 VJp_14_5ce5:
-	ld hl, $da98
+	ld hl, wCalendarMemoNewEntry
 	inc [hl]
 ENDPATCH
 
@@ -5823,7 +5841,7 @@ PATCH 14:629b 14:629e ; replace -> 14:62ab-14:62ae (3 -> 3 bytes)
 ENDPATCH
 
 PATCH 14:66cb 14:66d4 ; replace -> 14:66db-14:66e7 (9 -> 12 bytes)
-	ld [$da97], a
+	ld [wCalendarMemoSavedStamp], a
 	call CalendarMemoBuildTilemap
 	call CalendarMemoDrawDateTiles
 	call CalendarMemoDrawStamp
@@ -5894,7 +5912,7 @@ ENDPATCH
 
 PATCH 14:68d3 14:68d8 ; replace -> 14:699e-14:69ba (5 -> 28 bytes)
 	jr z, VJp_14_69c6
-	ld a, [$da98]
+	ld a, [wCalendarMemoNewEntry]
 	and a
 	jr z, VJp_14_69a9
 	call VJp_14_68e7
@@ -5904,7 +5922,7 @@ VJp_14_69a9:
 	ld c, a
 	ld b, $00
 	add hl, bc
-	ld a, [$da97]
+	ld a, [wCalendarMemoSavedStamp]
 	ld [hl], a
 	call CalendarMemoExit
 ENDPATCH
@@ -5920,23 +5938,23 @@ VJp_14_69c6:
 ENDPATCH
 
 PATCH 14:6969 14:696b ; replace -> 14:6a4b-14:6a50 (2 -> 5 bytes)
-	ld [$c02c], a
+	ld [wShadowOAM11], a
 	ld a, $2d
 ENDPATCH
 
 PATCH 14:6996 14:6996 ; insert -> 14:6a7b-14:6a80 (0 -> 5 bytes)
 	add a, $08
-	ld [$c02d], a
+	ld [wShadowOAM11X], a
 ENDPATCH
 
 PATCH 14:69c3 14:69c3 ; insert -> 14:6aad-14:6ab2 (0 -> 5 bytes)
 	inc a
 	inc a
-	ld [$c02e], a
+	ld [wShadowOAM11Tile], a
 ENDPATCH
 
 PATCH 14:69e0 14:69e0 ; insert -> 14:6acf-14:6ad2 (0 -> 3 bytes)
-	ld [$c02f], a
+	ld [wShadowOAM11Attr], a
 ENDPATCH
 
 PATCH 14:6abf 14:6ad0 ; replace -> 14:6bb1-14:6bd8 (17 -> 39 bytes)
@@ -5980,7 +5998,7 @@ PATCH 14:6b8c 14:6ba4 ; replace -> 14:6ce6-14:6d0c (24 -> 38 bytes)
 	xor a
 	ld [wPopupContext], a
 	ld [wPopupWindowVariant], a
-	ld hl, $d970
+	ld hl, wRankingEraseDialogTiles
 	ld c, $57
 	ld de, $6c7e
 VJp_14_6cfe:
@@ -6073,13 +6091,13 @@ VJp_14_701d:
 	ldh a, [hTemp9]
 	inc a
 	ld c, a
-	ld hl, $d94e
+	ld hl, wIRRecvBufferPlus150
 	add hl, bc
 	ld e, l
 	ld d, h
 	ldh a, [hTemp8]
 	ld c, a
-	ld hl, $d9f8
+	ld hl, wIRSendBufferPlus150
 	add hl, bc
 	ld a, [de]
 	cp [hl]
@@ -6102,13 +6120,13 @@ VJp_14_7040:
 	ldh a, [hTemp9]
 	inc a
 	ld c, a
-	ld hl, $d958
+	ld hl, wIRRecvBufferPlus160
 	add hl, bc
 	ld e, l
 	ld d, h
 	ldh a, [hTemp8]
 	ld c, a
-	ld hl, $da02
+	ld hl, wIRSendBufferPlus160
 	add hl, bc
 	ld a, [de]
 	cp [hl]
@@ -6833,7 +6851,7 @@ PATCH 15:57bf 15:57df ; replace -> 15:58d5-15:58f8 (32 -> 35 bytes)
 	ret
 Jump_15_57cf:
 	ld a, $00
-	ld [$cb03], a
+	ld [wPrinterState], a
 	call PrinterSetErrorCode
 	ld a, $0d
 	ld [wPrintNextSubState], a
@@ -6859,7 +6877,7 @@ VJp_15_5961:
 	jr z, Jump_15_5870
 	cp $ff
 	jr z, VJp_15_59ab
-	ld a, [$cb06]
+	ld a, [wPrinterKeepAlive]
 	cp $81
 	jr nz, VJp_15_59a6
 	ld a, [wScreenTimer]
@@ -6919,7 +6937,7 @@ Jump_15_5939:
 	ldh [hGameSubState], a
 	ret
 	call PrintDrawStatusSprites
-	ld a, [$cb05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
 ENDPATCH
@@ -6938,7 +6956,7 @@ Jump_15_597d:
 	inc [hl]
 	ret
 	call PrintDrawStatusSprites
-	ld a, [$cb05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
 ENDPATCH
@@ -6980,7 +6998,7 @@ PATCH 15:5a8b 15:5a9b ; replace -> 15:5bb0-15:5bc0 (16 -> 16 bytes)
 Jump_15_5a8f:
 	ret
 	call PrintDrawStatusSprites
-	ld a, [$cb05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
 ENDPATCH
@@ -6988,7 +7006,7 @@ ENDPATCH
 PATCH 15:5ab2 15:5ac5 ; replace -> 15:5bd7-15:5bea (19 -> 19 bytes)
 	ld [wScreenFlag], a
 	ld a, $03
-	ld [$cb16], a
+	ld [wPrinterMargins], a
 	ld a, $11
 	ldh [hGameSubState], a
 Jump_15_5abe:
@@ -7006,7 +7024,7 @@ Jump_15_5b10:
 	ld a, [wPrintCancelled]
 	and a
 	jr nz, Jump_15_5b6c
-	ld a, [$cb05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
 	bit 3, a

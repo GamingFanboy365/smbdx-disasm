@@ -202,6 +202,32 @@ used in the enemy lists is identified:
 `$5a`, `$60`, `$61` and `$56`. The second quest's enemy lists swap them in, and
 some later levels use them in both quests.
 
+## Checking against the running game
+
+`tools/levelcheck.py ROM DUMP...` compares the level tools with memory dumps the
+probe takes in a level (`dump FILE` in a probe script). For each dump it checks
+the game's own metatile map of the whole area against `levels.build_map`, then
+every background tile on screen (tile number, attributes and pixels, using the
+dump's own VRAM tiles and palettes) against the metatile table and
+`levelmaps.render`. The docstring lists what it leaves out on purpose: the
+status bar row, the shimmering question-block colour, and animated tiles.
+
+Run on both the original and Japan:
+
+* **Every level at load** (128 save states, one per normal and Challenge area of
+  both games): every whole-area map and every tile on screen matches.
+* **Waypoints through every level** (1,106 dumps in each release, taken as the
+  probe flies through the levels): about 710,000 on-screen tiles in each, with no
+  palette or tile-graphics mismatch. The 155 differing tiles in Japan and 144 in
+  the original are all hit blocks, collected coins or bumped blocks.
+  Japan's whole-area maps differ from `levels.py` in the same areas and by the
+  same counts as the original's: castles whose maze loops rewrite the map as
+  the player goes (SMB 4-4 and 7-4; For Super Players 3-4, 5-3, 6-4, 7-2 and
+  8-4), plus changes the player made.
+* **All eight You vs Boo courses** (`wVsCourse` `$00`-`$03`, `$10`-`$13`): the map
+  and every tile on screen match in both releases. Comparing the two releases'
+  WRAM maps confirms that only courses `$3b` and `$3f` differ.
+
 ## Quirks
 
 - *For Super Players* area `$05` runs 4 bytes into area `$06`'s data.

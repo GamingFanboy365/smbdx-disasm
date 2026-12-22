@@ -385,10 +385,14 @@ def main():
         return v + next((k for a, b, k in segs if a <= v < b), 0)
 
     def ram_back(w):
-        for a, b, k in segs:
-            if k and a + k <= w < b + k and ram_fwd(w - k) == w:
-                return w - k
-        return w if ram_fwd(w) == w else None
+        # a stretch stretched up to its neighbour can map two addresses onto
+        # one: prefer the one that has a name
+        cands = [w - k for a, b, k in segs
+                 if k and a + k <= w < b + k and ram_fwd(w - k) == w]
+        if ram_fwd(w) == w:
+            cands.append(w)
+        named = [v for v in cands if v in ramnames]
+        return (named or cands or [None])[0]
 
     # shared code whose RAM operand, with the shifts above, is a different
     # variable in each version (the same number where the block moved, or a

@@ -2761,7 +2761,7 @@ IF DEF(_JP) || DEF(_JP1)
 	ld [hli], a
 	ldh a, [hJoypadHeld]
 	ld [hli], a
-	ld de, $da98
+	ld de, wCalendarMemoNewEntry
 ELSE
 	ld a, [wLinkMaster]
 	ld [hli], a
@@ -2861,7 +2861,7 @@ IF DEF(_JP) || DEF(_JP1)
 	inc de
 	ld a, [de]
 	ld [hli], a
-	ld de, $db58
+	ld de, wLinkLocalBufferEnd
 	ld a, [de]
 	ld [hli], a
 	inc de

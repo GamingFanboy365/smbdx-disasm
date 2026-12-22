@@ -64,7 +64,7 @@ hand edits to `src/` are lost unless they are carried back into the tools.
 | `gfx/`, `data/` | *Extracted from your ROM, not committed:* graphics (PNG) and bulk data (binary) |
 | `include/hardware.inc` | Hardware register names (`rLCDC`, `rROMB`, …) |
 | `include/macros.inc` | `dwb` (a 3-byte far pointer: `dw addr` + `db BANK(addr)`) |
-| `tools/` | The disassembler, extractor, graphics, sprite, level-map, screen and picture exporters, level, text, music, palette and data-map readers, version comparer, emulator tracer and probe, and save forger |
+| `tools/` | The disassembler, extractor, graphics, sprite, level-map, screen and picture exporters, level, text, music, palette and data-map readers, level checker, version comparer, emulator tracer and probe, and save forger |
 | `docs/levels.md` | The level format: areas, warps, objects, Challenge overlays, enemy lists |
 | `docs/text.md` | The fonts, text formats and where every piece of text is |
 | `docs/music.md` | The music format, the sound engine and the sound effects |

@@ -56,6 +56,9 @@ RAM $c1b5 $c35c +1
 RAM $d9d6 $d9d8 +290
 ; wVRAMBuffer stays put: Japan writes the VS digits 6 bytes earlier in it
 RAM $df17 $df18 +0
+; the local link buffer's end moves with the buffer (the error dump at
+; 06:5227 reads from it); the ranking timer inside the US buffer does not
+RAM $da36 $da37 +290
 
 ; Variables only Japan has (NAME name $address, Japan's address): the source
 ; names them in Japan's code; ram.asm defines them for Japan's builds only.
@@ -67,3 +70,21 @@ NAME wRankingReturnMode $c35d ; set before the ranking screen; becomes its first
 NAME wBooCourseTimeLeft $c3e8 ; You vs Boo time left when the Boo was beaten, per course (16 bytes)
 NAME wPlayerAirborneCached $c3fd ; airborne flag kept for the running-jump speed limit
 NAME wPlayerOnSpring $c3fe ; set while a spring is pressed under the player: blocks jumping
+NAME wShadowOAM11 $c02c ; OAM entry 11 (Y), filled by the calendar memo cursor
+NAME wShadowOAM11X $c02d
+NAME wShadowOAM11Tile $c02e
+NAME wShadowOAM11Attr $c02f
+NAME wVsRecord2YFraction $c59c ; the second VS record's fields, cleared with the first's
+NAME wVsRecord2XSubpixel $c5d9
+NAME wVsRecord2YSubpixel $c5dc
+NAME wRankingEraseDialogTiles $d970 ; 87 tile numbers copied from RankingEraseDialogRows
+NAME wIRRecvBufferPlus150 $d94e ; ranking rows compared after an infrared trade
+NAME wIRRecvBufferPlus160 $d958
+NAME wIRSendBufferPlus150 $d9f8
+NAME wIRSendBufferPlus160 $da02
+NAME wCalendarMemoSavedStamp $da97 ; the day's stamp, kept while the memo is open and put back on B
+NAME wCalendarMemoNewEntry $da98 ; set at 14:5ce5 when a memo is started; B then clears the day's entry and saves
+NAME wVRAMBufferPlus14 $df0f
+NAME wVRAMBufferPlus49 $df32
+NAME wVRAMBufferPlus51 $df34
+NAME wBGPal1 $df88 ; background palette 1, colour 0

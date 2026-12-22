@@ -1701,7 +1701,7 @@ ENDC
 IF DEF(_JP) || DEF(_JP1)
 	ld [wCalendarAnimTimer], a
 	ld [wCalendarCursorFrame], a
-	ld [$da98], a
+	ld [wCalendarMemoNewEntry], a
 	dec a
 	ld [wCalendarEntry], a
 	call CalendarSaveViewDate
@@ -2490,7 +2490,7 @@ IF DEF(_JP) || DEF(_JP1)
 	call RumbleShort
 	ret
 VJp_14_5ce5:
-	ld hl, $da98
+	ld hl, wCalendarMemoNewEntry
 	inc [hl]
 ELSE
 	ld [wPopupChoice], a
@@ -3613,7 +3613,7 @@ Jump_14_66bd:
 	ld a, [hl]
 	ld [wCalendarStamp], a
 IF DEF(_JP) || DEF(_JP1)
-	ld [$da97], a
+	ld [wCalendarMemoSavedStamp], a
 	call CalendarMemoBuildTilemap
 	call CalendarMemoDrawDateTiles
 	call CalendarMemoDrawStamp
@@ -3936,7 +3936,7 @@ Jump_14_68cf:
 	bit 1, a
 IF DEF(_JP) || DEF(_JP1)
 	jr z, VJp_14_69c6
-	ld a, [$da98]
+	ld a, [wCalendarMemoNewEntry]
 	and a
 	jr z, VJp_14_69a9
 	call VJp_14_68e7
@@ -3946,7 +3946,7 @@ VJp_14_69a9:
 	ld c, a
 	ld b, $00
 	add hl, bc
-	ld a, [$da97]
+	ld a, [wCalendarMemoSavedStamp]
 	ld [hl], a
 	call CalendarMemoExit
 ELSE
@@ -4042,7 +4042,7 @@ Jump_14_6949:
 	ld [wShadowOAM9], a
 	ld [wShadowOAM10], a
 IF DEF(_JP) || DEF(_JP1)
-	ld [$c02c], a
+	ld [wShadowOAM11], a
 	ld a, $2d
 ELSE
 	ld a, $30
@@ -4066,7 +4066,7 @@ ENDC
 	ld [wShadowOAM10X], a
 IF DEF(_JP) || DEF(_JP1)
 	add a, $08
-	ld [$c02d], a
+	ld [wShadowOAM11X], a
 ENDC
 	ld a, $04
 	ld [wShadowOAM2Tile], a
@@ -4097,7 +4097,7 @@ ENDC
 IF DEF(_JP) || DEF(_JP1)
 	inc a
 	inc a
-	ld [$c02e], a
+	ld [wShadowOAM11Tile], a
 ENDC
 	ld a, $06
 	ld [wShadowOAM2Attr], a
@@ -4110,7 +4110,7 @@ ENDC
 	ld [wShadowOAM9Attr], a
 	ld [wShadowOAM10Attr], a
 IF DEF(_JP) || DEF(_JP1)
-	ld [$c02f], a
+	ld [wShadowOAM11Attr], a
 ENDC
 	ret
 
@@ -4327,7 +4327,7 @@ IF DEF(_JP) || DEF(_JP1)
 	xor a
 	ld [wPopupContext], a
 	ld [wPopupWindowVariant], a
-	ld hl, $d970
+	ld hl, wRankingEraseDialogTiles
 	ld c, $57
 	ld de, $6c7e
 VJp_14_6cfe:
@@ -4736,13 +4736,13 @@ VJp_14_701d:
 	ldh a, [hTemp9]
 	inc a
 	ld c, a
-	ld hl, $d94e
+	ld hl, wIRRecvBufferPlus150
 	add hl, bc
 	ld e, l
 	ld d, h
 	ldh a, [hTemp8]
 	ld c, a
-	ld hl, $d9f8
+	ld hl, wIRSendBufferPlus150
 	add hl, bc
 	ld a, [de]
 	cp [hl]
@@ -4765,13 +4765,13 @@ VJp_14_7040:
 	ldh a, [hTemp9]
 	inc a
 	ld c, a
-	ld hl, $d958
+	ld hl, wIRRecvBufferPlus160
 	add hl, bc
 	ld e, l
 	ld d, h
 	ldh a, [hTemp8]
 	ld c, a
-	ld hl, $da02
+	ld hl, wIRSendBufferPlus160
 	add hl, bc
 	ld a, [de]
 	cp [hl]

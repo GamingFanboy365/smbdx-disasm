@@ -186,6 +186,10 @@ cartridge-writing service.
     underwater sub-area `$4c` uses a new metatile, `$9e`, in place of `$2f` (the metatile table
     has one more entry, which moves `ChallengeOverlayPointers` 8 bytes later).
   * **Time limits** are unchanged.
+  * **Checked in the running game:** `tools/levelcheck.py` compares the level tools with
+    memory dumps from Japan's levels (every level at load, 1,106 waypoints, all eight You vs
+    Boo courses), and finds the same results as for the original; see
+    [levels.md](levels.md#checking-against-the-running-game).
 * **Every other change in behaviour.** Each Japanese block in the code banks (`src/*.asm`,
   `IF DEF(_JP)`) was compared with the original, with moved addresses masked out. Most only
   follow something that moved. These are the ones that change what the game does:
@@ -293,8 +297,11 @@ cartridge-writing service.
     for the Japanese builds: `wChallengeRedCoinTotal` (`$c199`), `wAlbumPictureUnseen`
     (`$c1b5`), `wRankingReturnMode` (`$c35d`), `wBooCourseTimeLeft` (`$c3e8`, saved as
     `sBooCourseTimeLeft` at `$a422`), `wPlayerAirborneCached` (`$c3fd`), `wPlayerOnSpring`
-    (`$c3fe`) and `sSaveFileHideMetatile3F` (`$a10f`). About 20 addresses Japan uses in only one
-    or two places are left as numbers.
+    (`$c3fe`) and `sSaveFileHideMetatile3F` (`$a10f`). The last few addresses Japan uses in only one or two
+    places are named too: the calendar memo's saved stamp and new-entry flag (`$da97`,
+    `$da98`), the erase-rankings dialog's tile rows (`$d970`), OAM entry 11 for the memo
+    cursor, the second VS record's three fraction fields, and offsets into the infrared,
+    VRAM-update and palette buffers. No RAM operand in Japan's code is a bare number.
 * **Text.** Most of the words in levels stay in English. The Japanese text is
   in the Album captions, the calendar memos, the Toy Box fortunes (with a
   kana font of their own) and the infrared trade prompt. `tools/text.py`

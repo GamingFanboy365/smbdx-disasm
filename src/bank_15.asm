@@ -2061,7 +2061,7 @@ IF DEF(_JP) || DEF(_JP1)
 	ret
 Jump_15_57cf:
 	ld a, $00
-	ld [$cb03], a
+	ld [wPrinterState], a
 	call PrinterSetErrorCode
 	ld a, $0d
 	ld [wPrintNextSubState], a
@@ -2152,7 +2152,7 @@ VJp_15_5961:
 	jr z, Jump_15_5870
 	cp $ff
 	jr z, VJp_15_59ab
-	ld a, [$cb06]
+	ld a, [wPrinterKeepAlive]
 	cp $81
 	jr nz, VJp_15_59a6
 	ld a, [wScreenTimer]
@@ -2354,7 +2354,7 @@ Jump_15_5939:
 	ldh [hGameSubState], a
 	ret
 	call PrintDrawStatusSprites
-	ld a, [$cb05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
 ELSE
@@ -2408,7 +2408,7 @@ Jump_15_597d:
 	inc [hl]
 	ret
 	call PrintDrawStatusSprites
-	ld a, [$cb05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
 ELSE
@@ -2588,7 +2588,7 @@ IF DEF(_JP) || DEF(_JP1)
 Jump_15_5a8f:
 	ret
 	call PrintDrawStatusSprites
-	ld a, [$cb05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
 ELSE
@@ -2617,7 +2617,7 @@ Jump_15_5aa3:
 IF DEF(_JP) || DEF(_JP1)
 	ld [wScreenFlag], a
 	ld a, $03
-	ld [$cb16], a
+	ld [wPrinterMargins], a
 	ld a, $11
 	ldh [hGameSubState], a
 Jump_15_5abe:
@@ -2678,7 +2678,7 @@ Jump_15_5b10:
 	ld a, [wPrintCancelled]
 	and a
 	jr nz, Jump_15_5b6c
-	ld a, [$cb05]
+	ld a, [wPrinterStatus]
 	cp $ff
 	jp z, Jump_15_57cf
 	bit 3, a
